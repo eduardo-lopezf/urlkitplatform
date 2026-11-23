@@ -471,6 +471,8 @@
   "ui.account.keys.new": "Esta es tu clave nueva. Cópiala ahora: no volverás a verla.",
   "ui.account.keys.copy": "Copiar la clave",
   "ui.account.keys.copied": "Copiada",
+  "ui.account.keys.docs": "Ejemplos y límites, en la página de la API.",
+  "ui.account.keys.try": "Pruébala con esta petición:",
   "ui.account.keys.none": "Aún no tienes claves.",
   "ui.account.keys.createdOn": "Activa, creada el {date}",
   "ui.account.keys.revokedOn": "Revocada el {date}",

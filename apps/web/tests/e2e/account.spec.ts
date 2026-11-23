@@ -165,6 +165,12 @@ test('signing out in one tab sends the other one to sign-in', async ({ page, con
   await expect(page).toHaveURL(/\/es\/account\/sign-in$/);
 });
 
+test('the header of every page links to the account (006, FR-061)', async ({ page }) => {
+  await page.goto('/es/');
+  await page.getByRole('banner').getByRole('link', { name: 'Cuenta' }).click();
+  await page.waitForURL(/\/es\/account\/sign-in$/);
+});
+
 test('the account page without a session goes to sign-in', async ({ page }) => {
   await fakeAccountApi(page);
   await page.goto('/es/account');
@@ -197,8 +203,15 @@ test('creates a key, shows it once with a copy button, and revokes it after conf
   await expect(page.getByText('Aún no tienes claves.')).toBeVisible();
   await page.getByRole('button', { name: 'Crear una clave' }).click();
   await expect(page.getByText('Cópiala ahora: no volverás a verla.')).toBeVisible();
-  await expect(page.getByText(`uk_k0bcdefghjkm_${'k'.repeat(43)}`)).toBeVisible();
+  const key = `uk_k0bcdefghjkm_${'k'.repeat(43)}`;
+  await expect(page.getByText(key, { exact: true })).toBeVisible();
   await expect(page.getByRole('button', { name: 'Copiar la clave' })).toBeVisible();
+  // A first request with that key, ready to paste, and the way to the API docs (006, SC-001).
+  await expect(page.locator('pre')).toContainText(`POST http://localhost:8787/v1/clean`);
+  await expect(page.locator('pre')).toContainText(`authorization: Bearer ${key}`);
+  await expect(
+    page.getByRole('link', { name: 'Ejemplos y límites, en la página de la API.' }),
+  ).toHaveAttribute('href', '/es/api');
   await expectAccessible(page);
   await page.getByRole('button', { name: 'Crear una clave' }).click();
   await page.getByRole('button', { name: 'Crear una clave' }).click();

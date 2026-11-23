@@ -471,6 +471,8 @@
   "ui.account.keys.new": "This is your new key. Copy it now: you will not see it again.",
   "ui.account.keys.copy": "Copy the key",
   "ui.account.keys.copied": "Copied",
+  "ui.account.keys.docs": "Examples and limits are on the API page.",
+  "ui.account.keys.try": "Try it with this request:",
   "ui.account.keys.none": "You have no keys yet.",
   "ui.account.keys.createdOn": "Active, created on {date}",
   "ui.account.keys.revokedOn": "Revoked on {date}",

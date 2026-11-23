@@ -92,8 +92,17 @@ const perWindow = ({ hour, day }: Windows) =>
   <p>
     {
       es
-        ? 'La clave es opcional: sin ella, la petición es anónima. Con una clave de organización, envíala en la cabecera Authorization: Bearer y la cuota pasa a ser la de su plan, compartida por todas las claves de la organización. Las claves son para integraciones de servidor a servidor: no las pongas en una página web, porque quedan a la vista, y la API no las acepta desde otros orígenes del navegador. Puedes crearlas tú mismo desde tu cuenta, que se abre con tu correo y sin contraseña; el equipo de URLkit también puede emitirlas.'
-        : 'The key is optional: without one, the request is anonymous. With an organization key, send it in the Authorization: Bearer header and the quota becomes that of its plan, shared by all the keys of the organization. Keys are for server-to-server integrations: do not put them in a web page, where anyone can read them, and the API does not accept them from other browser origins. You can create them yourself from your account, which you open with your e-mail and no password; the URLkit team can also issue them.'
+        ? 'La clave es opcional: sin ella, la petición es anónima. Con una clave de organización, envíala en la cabecera Authorization: Bearer y la cuota pasa a ser la de su plan, compartida por todas las claves de la organización. Las claves son para integraciones de servidor a servidor: no las pongas en una página web, porque quedan a la vista, y la API no las acepta desde otros orígenes del navegador.'
+        : 'The key is optional: without one, the request is anonymous. With an organization key, send it in the Authorization: Bearer header and the quota becomes that of its plan, shared by all the keys of the organization. Keys are for server-to-server integrations: do not put them in a web page, where anyone can read them, and the API does not accept them from other browser origins.'
+    }
+  </p>
+  <p>
+    {es ? 'Puedes crearlas tú mismo desde ' : 'You can create them yourself from '}<a
+      href={`/${lang}/account`}>{es ? 'tu cuenta' : 'your account'}</a
+    >{
+      es
+        ? ', que se abre con tu correo y sin contraseña; el equipo de URLkit también puede emitirlas.'
+        : ', which you open with your e-mail and no password; the URLkit team can also issue them.'
     }
   </p>
   <ul>
@@ -193,10 +202,10 @@ const perWindow = ({ hour, day }: Windows) =>
   <p>{es ? 'Con clave:' : 'With a key:'}</p>
   <pre
     class="mono"
-    tabindex="0">curl -X POST {server}/inspect \
+    tabindex="0">curl -X POST {server}/clean \
   -H 'content-type: application/json' \
   -H "authorization: Bearer $URLKIT_API_KEY" \
-  -d '&#123;"url":"https://ejemplo.com/"&#125;'</pre>
+  -d '&#123;"url":"https://ejemplo.com/?utm_source=x&amp;id=1"&#125;'</pre>
 </Base>
 
 <style>

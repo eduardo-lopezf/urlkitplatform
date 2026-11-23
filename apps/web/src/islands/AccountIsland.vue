@@ -16,6 +16,7 @@ import {
   sessionToken,
 } from '../lib/account-session.ts';
 import { LIMIT_ROWS } from '../lib/api-limits.ts';
+import { API_URL } from '../lib/config.ts';
 import { useText, type Lang } from '../lib/i18n.ts';
 import type { TextKey } from '@urlkit/i18n';
 
@@ -34,6 +35,10 @@ let stop: (() => void) | undefined;
 const keys = ref<AccountKey[]>([]);
 /** The full key, shown only right after creating it (FR-020). */
 const fresh = ref<CreatedKey | null>(null);
+
+/** A first request with the new key, ready to paste: the same one the API page shows. */
+const example = (key: string) =>
+  `curl -X POST ${API_URL}/v1/clean \\\n  -H 'content-type: application/json' \\\n  -H 'authorization: Bearer ${key}' \\\n  -d '{"url":"https://ejemplo.com/?utm_source=x&id=1"}'`;
 
 const keyProblem = ref<TextKey | null>(null);
 const confirming = ref<string | null>(null);
@@ -238,7 +243,10 @@ onBeforeUnmount(() => stop?.());
 
       <section class="uk-card uk-stack" aria-labelledby="account-keys">
         <h2 id="account-keys" class="uk-label">{{ text('ui.account.keys') }}</h2>
-        <p class="uk-muted">{{ text('ui.account.keys.howto') }}</p>
+        <p class="uk-muted">
+          {{ text('ui.account.keys.howto') }}
+          <a :href="`/${props.lang}/api`">{{ text('ui.account.keys.docs') }}</a>
+        </p>
         <div v-if="fresh" class="notice uk-stack" role="status">
           <p>{{ text('ui.account.keys.new') }}</p>
           <p class="mono key">{{ fresh.key }}</p>
@@ -248,6 +256,8 @@ onBeforeUnmount(() => stop?.());
             :copied-label="text('ui.account.keys.copied')"
             variant="primary"
           />
+          <p>{{ text('ui.account.keys.try') }}</p>
+          <pre class="mono" tabindex="0">{{ example(fresh.key) }}</pre>
         </div>
         <ErrorMessage
           v-if="keyProblem"
@@ -474,6 +484,13 @@ onBeforeUnmount(() => stop?.());
 }
 .key {
   overflow-wrap: anywhere;
+}
+pre {
+  margin: 0;
+  overflow-x: auto;
+  padding: var(--space-3);
+  border-radius: var(--radius);
+  background: var(--color-surface);
 }
 .field {
   display: grid;
