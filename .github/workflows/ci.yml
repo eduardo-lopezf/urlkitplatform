@@ -52,6 +52,9 @@ jobs:
     # Job-wide: the selfhosted step runs `up` again, and the API must keep the same secret.
     env:
       QUOTA_SECRET: ci-only-${{ github.run_id }}-0123456789abcdef0123
+      # The API runs in production mode and refuses to start without it (006). Mailpit has no
+      # profile, so the selfhosted `up` starts it too; the first step only needs the URL.
+      SMTP_URL: smtp://mailpit:1025
     steps:
       - uses: actions/checkout@v7
       - name: Start Valkey, API and egress-guard on Docker Engine
