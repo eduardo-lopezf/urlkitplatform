@@ -215,6 +215,7 @@ cuentas sin uso se borran solas a los 24 meses; el operador vincula organizacion
   - Done as: all green, recorded in `validation/quality-gates.md`. `check-selfhosted.sh` ran with `SMTP_URL=smtp://mailpit:1025` on the command line, since the API in the container runs in production mode and needs it. `headers.spec.ts` now allows the footer link to `/es/account`.
 - [X] T060 Run the [quickstart.md](./quickstart.md) scenarios 1–18 and its privacy checks against `pnpm dev` with Mailpit. Time scenario 1 to 9 from opening the web to the first correct API call with an own key (SC-001: under 5 minutes). Record the results in `specs/006-user-accounts/validation/quickstart.md`
   - Done as: against the `selfhosted` profile and Mailpit, recorded in `validation/quickstart.md`; scenarios 7 and 8 by the e2e tests. It found a bug, now fixed: a pending sign-in to the old address outlived an address change (FR-050).
+  - The SC-001 timing with people is in `validation/usability.md`: protocol rehearsed on 2026-11-22, first test of group B in `specs/002-v2-network-analysis/validation/session-day.md`. Pending participants.
 
 ---
 

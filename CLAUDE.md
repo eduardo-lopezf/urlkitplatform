@@ -121,8 +121,8 @@ local** con las puertas de calidad en verde; su despliegue va con el resto (T111
 - `accounts.email` es el único dato personal: se borra con la cuenta, a petición o a los 24 meses sin
   uso. Las copias de seguridad, que sí lo incluyen, se guardan 30 días como mucho.
 - `pnpm size` mide el JS de cada página (`apps/web/.size-limit.mjs`), no la suma de todas.
-- Quedan elegir el proveedor de correo (su fila en `docs/privacidad.md`, antes de abrir las cuentas)
-  y el despliegue.
+- Quedan elegir el proveedor de correo (su fila en `docs/privacidad.md`, antes de abrir las cuentas),
+  el despliegue y la prueba de SC-001 con personas (`validation/usability.md`, primera del grupo B).
 
 Despliegue, lo que no se deduce del código:
 

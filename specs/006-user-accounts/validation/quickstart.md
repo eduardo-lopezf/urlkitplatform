@@ -28,7 +28,8 @@ pruebas e2e (`apps/web/tests/e2e/account.spec.ts` y `privacy.spec.ts`), que simu
 
 **SC-001**: la parte de la API (pedir acceso, entrar con el código, crear una clave y usarla) tarda
 1,1 s; el resto son el tiempo de leer el correo y copiar la clave. Que lo consiga una persona en
-menos de 5 minutos sin ayuda queda para una prueba con personas, como las de la 004 y la 005.
+menos de 5 minutos sin ayuda queda para una prueba con personas, como las de la 004 y la 005:
+protocolo y ensayo en [`usability.md`](./usability.md).
 
 ## Lo que encontró
 

@@ -1,6 +1,6 @@
 # Día de pruebas con personas: guion, preparación y hoja de resultados
 
-Reúne en un solo día las tres pruebas de usabilidad que quedan. No sustituye a sus protocolos:
+Reúne en un solo día las cinco pruebas de usabilidad que quedan. No sustituye a sus protocolos:
 los criterios, las URLs esperadas y los ensayos siguen en cada uno, y los resultados se pasan
 después a sus tablas.
 
@@ -8,7 +8,9 @@ después a sus tablas.
 | --- | --- | --- | --- | --- |
 | Explain URL (001/T103, SC-007) | [`001 validation/usability.md`](../../001-mvp-url-toolkit/validation/usability.md) | Grupo A | ~10 min | ≥ 9 de 10 aciertan las URLs 1 a 4 |
 | Security Analysis (002/T098b, SC-007) | [`usability.md`](./usability.md) | Grupo A, la misma sesión | ~15 min | ≥ 9 de 10 aciertan las dos preguntas en cada enlace |
-| Primera llamada con el SDK (004, SC-001) | [`004 validation/usability.md`](../../004-typescript-sdk/validation/usability.md) | Grupo B | ~10 min | cada una lo consigue en menos de 5 min |
+| Primera llamada con clave propia (006, SC-001) | [`006 validation/usability.md`](../../006-user-accounts/validation/usability.md) | Grupo B, la primera | ~10 min | cada una lo consigue en menos de 5 min |
+| Primera llamada con el SDK (004, SC-001) | [`004 validation/usability.md`](../../004-typescript-sdk/validation/usability.md) | Grupo B, después de las cuentas | ~10 min | cada una lo consigue en menos de 5 min |
+| Primer lote con la API (005, SC-007) | [`005 validation/usability.md`](../../005-batch-analysis/validation/usability.md) | Grupo B, después del SDK | ~15 min | cada una lo consigue en menos de 10 min |
 
 - **Grupo A**: 10 personas sin perfil técnico (no trabajan en desarrollo, sistemas ni
   seguridad), 5 en español y 5 en inglés.
@@ -29,8 +31,9 @@ Antes de la sesión real se hizo una simulación con diez personas ficticias, co
   personas son unas 6 horas: mejor dos medias jornadas de cinco.
 - **Dispositivo**: alterna. Participantes impares en el móvil, pares en el portátil, de modo que
   cada idioma tenga los dos dispositivos. Cada participante usa uno solo.
-- **Grupo B**: bloques de 15 minutos, en cualquier hueco. Usa la API del perfil `selfhosted` en
-  el 8787, no la de la sesión del grupo A.
+- **Grupo B**: bloques de 35 minutos (cuentas, SDK y lotes, en ese orden), en cualquier hueco.
+  Usa la API del perfil `selfhosted` en el 8787, no la de la sesión del grupo A, y la web de
+  `pnpm --filter @urlkit/web dev` en el 4321 para la prueba de las cuentas.
 
 ## La víspera
 
@@ -60,7 +63,9 @@ Con el portátil y el móvil en la misma red Wi-Fi.
 
 5. **Grupo B**: prepara el paquete y la clave como dice la «Preparación» del
    [protocolo del SDK](../../004-typescript-sdk/validation/usability.md), con el perfil
-   `selfhosted` en marcha. Comprueba que `docker compose ps` muestra `api` y `postgres`.
+   `selfhosted` en marcha, y Mailpit y la web como dice la del
+   [protocolo de las cuentas](../../006-user-accounts/validation/usability.md). Comprueba que
+   `docker compose ps` muestra `api`, `postgres` y `mailpit`.
 
 6. **Imprime o abre esta hoja** y prepara un reloj para medir tiempos.
 
@@ -178,7 +183,18 @@ Anota el acierto de cada pregunta, el tiempo y si tuvo que desplazarse para resp
 
 ## Guion del grupo B
 
-Lo dice el [protocolo del SDK](../../004-typescript-sdk/validation/usability.md). En resumen:
+**Primero, las cuentas**: lo dice el
+[protocolo de las cuentas](../../006-user-accounts/validation/usability.md). En resumen:
+
+- la persona empieza en la portada, `http://localhost:4321/es/`, con la bandeja de Mailpit vacía
+  en otra pestaña y un terminal sin clave;
+- solo se dice que la API está en `http://localhost:8787/v1` y qué dirección usar
+  (`b1@ejemplo.test`…), cuyo correo aparece en la otra pestaña;
+- el tiempo termina con un `200` y `https://ejemplo.com/?id=1` a una petición **con su clave**;
+- al terminar, se borra su cuenta con `account delete b1@ejemplo.test`.
+
+**Después, el SDK**: lo dice el [protocolo del SDK](../../004-typescript-sdk/validation/usability.md).
+En resumen:
 
 - solo se dicen dos cosas: que se instala con `npm install ./urlkit-sdk-0.1.0.tgz` y que la API
   está en `http://localhost:8787/v1`;
@@ -213,6 +229,16 @@ enlace sin problemas graves.
 
 ### Grupo B
 
+Cuentas (006):
+
+| Part. | Experiencia | Tiempo | ¿< 5 min? | Tramos (cuenta / entrar / clave / llamada) | Atascos (dónde y cuánto) | Leyó además de la web | Comentarios |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| B1 | | | | | | | |
+| B2 | | | | | | | |
+| B3 | | | | | | | |
+
+SDK (004):
+
 | Part. | Experiencia | Tiempo | ¿< 5 min? | Atascos (dónde y cuánto) | Leyó además del README | Comentarios |
 | --- | --- | --- | --- | --- | --- | --- |
 | B1 | | | | | | |
@@ -222,7 +248,7 @@ enlace sin problemas graves.
 ## Después
 
 1. Revoca las claves del grupo B y para los dos terminales.
-2. Pasa los resultados a las tablas «Resultados» de los tres protocolos, o dame esta hoja
+2. Pasa los resultados a las tablas «Resultados» de cada protocolo, o dame esta hoja
    rellena y lo hago yo, con el cálculo de cada criterio.
 3. Si algún criterio no se cumple, se anota la causa y se corrige antes de dar la tarea por
    cerrada, como dice cada protocolo.
