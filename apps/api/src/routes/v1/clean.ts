@@ -1,7 +1,7 @@
 import { createRoute, type OpenAPIHono } from '@hono/zod-openapi';
-import { cleanTool } from '@urlkit/core';
 import { CleanRequest, CleanResultSchema, ToolErrorSchema } from '@urlkit/contracts';
 import type { AppDeps } from '../../app.ts';
+import { invokeTool } from '../../tools/invoke.ts';
 import {
   AUTH_RESPONSES,
   applyQuota,
@@ -40,7 +40,7 @@ export function registerClean(app: OpenAPIHono, deps: AppDeps): void {
     const { subject } = who;
     const quota = await applyQuota(c, deps, who, 'local'); // 3. quota
     if (!quota.allowed) return quotaExceeded(c, deps, 'clean', quota, subject.type);
-    const result = await cleanTool.run(input, { catalog: deps.catalog }); // 4. invoke (catalog injected)
+    const result = await invokeTool('clean', input, deps); // 4. invoke (context built in tools/invoke.ts)
     measure(deps, 'clean', result); // 5. measure
     return result.ok ? c.json(result.value, 200) : badRequest(c, result.error); // 6. respond
   });

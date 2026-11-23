@@ -2,7 +2,7 @@
 // run `pnpm --filter @urlkit/sdk generate` after changing the contract.
 
 /** Version of the /v1 contract this SDK was generated from. */
-export const CONTRACT_VERSION = "1.2.0";
+export const CONTRACT_VERSION = "1.4.0";
 /** Production base URL declared by the contract. */
 export const DEFAULT_BASE_URL = "https://api.urlkit.example/v1";
 /** Every tool operation of the contract: path and whether it accepts `?lang`. */
@@ -238,6 +238,281 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/batches": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Listar los lotes
+         * @description Los lotes de la organización que siguen existiendo, del más reciente al más antiguo.
+         */
+        get: operations["listBatches"];
+        put?: never;
+        /**
+         * Crear un lote
+         * @description Aplica una herramienta a una lista de entradas en segundo plano. Responde sin esperar al análisis. Las entradas y sus resultados se guardan porque lo pide quien crea el lote, y se borran solos 24 horas después de que termine o se cancele (48 horas como mucho desde la creación); se pueden borrar antes. El cuerpo admite hasta 2 MiB. Las entradas cuentan contra la cuota diaria de lotes del plan, no contra los límites de cada herramienta.
+         */
+        post: operations["createBatch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/batches/{id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Estado de un lote */
+        get: operations["getBatch"];
+        put?: never;
+        post?: never;
+        /**
+         * Borrar un lote
+         * @description Borra el lote con sus entradas y resultados, en cualquier estado. No se pueden recuperar.
+         */
+        delete: operations["deleteBatch"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/batches/{id}/results": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Resultados de un lote
+         * @description Las entradas en orden de posición desde `cursor`, terminadas o no. Cada `result` o `error` es exactamente lo que devolvería el endpoint de la herramienta para esa entrada.
+         */
+        get: operations["getBatchResults"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/batches/{id}/cancel": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Cancelar un lote
+         * @description No se analiza ninguna entrada más; los resultados obtenidos siguen disponibles hasta su borrado. No devuelve cuota.
+         */
+        post: operations["cancelBatch"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/account/sign-in": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pedir acceso a la cuenta
+         * @description Envía a la dirección un correo con un código de 6 cifras y un enlace, válidos 15 minutos. Responde igual tenga la dirección cuenta o no; si no la tiene, la cuenta se crea al verificar. Sin contraseñas.
+         */
+        post: operations["signIn"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/account/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Entrar con el código o el enlace
+         * @description Abre una sesión. Si la dirección no tenía cuenta, la crea con su organización y el plan trial.
+         */
+        post: operations["verifySignIn"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/account/sign-out": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Salir */
+        post: operations["signOut"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/account/sign-out-all": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Cerrar todas las sesiones */
+        post: operations["signOutAll"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/account": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** La cuenta, su organización y lo que le queda de cada límite */
+        get: operations["getAccount"];
+        put?: never;
+        post?: never;
+        /**
+         * Borrar la cuenta
+         * @description Borra la dirección, las sesiones y los retos; la organización queda desactivada y sus claves dejan de funcionar en menos de un minuto.
+         */
+        delete: operations["deleteAccount"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/account/keys": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Claves de la organización */
+        get: operations["listAccountKeys"];
+        put?: never;
+        /**
+         * Crear una clave
+         * @description La clave completa solo aparece en esta respuesta.
+         */
+        post: operations["createAccountKey"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/account/keys/{id}/revoke": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Revocar una clave */
+        post: operations["revokeAccountKey"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/account/usage": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Consumo por día, herramienta y clave */
+        get: operations["getAccountUsage"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/account/email": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Pedir el cambio de dirección
+         * @description Envía un código a la dirección nueva. Responde igual si esa dirección ya tiene cuenta; entonces el código nunca vale.
+         */
+        post: operations["changeAccountEmail"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/account/email/verify": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Confirmar la dirección nueva
+         * @description Cambia la dirección, cierra todas las sesiones, abre una nueva y avisa a la dirección antigua.
+         */
+        post: operations["verifyAccountEmail"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/metrics/events": {
         parameters: {
             query?: never;
@@ -319,7 +594,7 @@ export interface components {
          * @description Stable message code. Part of the public contract: a published code never changes meaning or disappears without deprecation. New codes are added in minor versions: clients MUST accept values they do not know.
          * @enum {string}
          */
-        MessageCode: "url.invalid" | "url.too-long" | "url.unsupported-scheme" | "host.invalid" | "dns.ip-literal" | "dns.special-use" | "inspect.blocked" | "inspect.blocked.private-address" | "inspect.blocked.scheme" | "inspect.blocked.credentials" | "inspect.blocked.port" | "inspect.blocked.unresolvable" | "inspect.timeout" | "inspect.tls" | "inspect.network" | "inspect.invalid-location" | "input.multiple-urls" | "input.scheme-assumed" | "parse.warning.backslash" | "parse.warning.control-chars" | "parse.warning.numeric-ipv4" | "parse.warning.invalid-encoding" | "parse.warning.non-special-scheme" | "clean.reason.campaign" | "clean.reason.ad-click" | "clean.reason.email" | "clean.reason.analytics" | "clean.reason.social" | "clean.reason.affiliate" | "clean.reason.wrapper" | "clean.reason.canonical" | "explain.part.scheme.https" | "explain.part.scheme.http" | "explain.part.scheme.dangerous" | "explain.part.scheme.other" | "explain.part.userinfo" | "explain.part.host" | "explain.part.registrable-domain" | "explain.part.subdomain" | "explain.part.port" | "explain.part.path" | "explain.part.param.tracking" | "explain.part.param.functional" | "explain.part.fragment" | "explain.signal.userinfo-deception" | "explain.signal.ip-host" | "explain.signal.homograph" | "explain.signal.mixed-scripts" | "explain.signal.excessive-encoding" | "explain.signal.double-encoding" | "explain.signal.dangerous-scheme" | "explain.signal.unusual-port" | "explain.signal.nested-url" | "explain.signal.abuse-tld" | "headers.hsts.missing" | "headers.hsts.short-max-age" | "headers.hsts.invalid" | "headers.csp.missing" | "headers.csp.report-only" | "headers.csp.unsafe-inline" | "headers.csp.unsafe-eval" | "headers.csp.unsafe-source" | "headers.csp.no-script-restriction" | "headers.framing.missing" | "headers.framing.invalid" | "headers.nosniff.missing" | "headers.nosniff.invalid" | "headers.referrer.missing" | "headers.referrer.unsafe-url" | "headers.referrer.invalid" | "headers.permissions.missing" | "headers.cookie.not-secure" | "headers.cookie.not-httponly" | "headers.cookie.samesite-none-insecure" | "metadata.missing-title" | "metadata.missing-description" | "metadata.missing-image" | "metadata.canonical-cross-domain" | "metadata.image-relative" | "metadata.truncated" | "metadata.not-html" | "metadata.unknown-encoding" | "tls.expired" | "tls.not-yet-valid" | "tls.self-signed" | "tls.name-mismatch" | "tls.incomplete-chain" | "tls.untrusted-root" | "tls.expiring-soon" | "tls.weak-signature" | "tls.legacy-protocol" | "tls.timeout" | "tls.refused" | "tls.no-tls" | "tls.handshake-failed" | "dns.unavailable" | "dns.nxdomain" | "dns.failed" | "dns.bogus" | "dns.unsigned" | "dns.no-caa" | "dns.no-spf" | "dns.no-dmarc" | "security.part-skipped" | "security.hop.https-downgrade" | "security.hop.domain-change" | "security.not-checked.reputation" | "security.not-checked.content" | "quota.exceeded" | "auth.missing" | "auth.invalid" | "auth.unavailable" | "request.invalid" | "request.too-large" | "internal.error";
+        MessageCode: "url.invalid" | "url.too-long" | "url.unsupported-scheme" | "host.invalid" | "dns.ip-literal" | "dns.special-use" | "inspect.blocked" | "inspect.blocked.private-address" | "inspect.blocked.scheme" | "inspect.blocked.credentials" | "inspect.blocked.port" | "inspect.blocked.unresolvable" | "inspect.timeout" | "inspect.tls" | "inspect.network" | "inspect.invalid-location" | "input.multiple-urls" | "input.scheme-assumed" | "parse.warning.backslash" | "parse.warning.control-chars" | "parse.warning.numeric-ipv4" | "parse.warning.invalid-encoding" | "parse.warning.non-special-scheme" | "clean.reason.campaign" | "clean.reason.ad-click" | "clean.reason.email" | "clean.reason.analytics" | "clean.reason.social" | "clean.reason.affiliate" | "clean.reason.wrapper" | "clean.reason.canonical" | "explain.part.scheme.https" | "explain.part.scheme.http" | "explain.part.scheme.dangerous" | "explain.part.scheme.other" | "explain.part.userinfo" | "explain.part.host" | "explain.part.registrable-domain" | "explain.part.subdomain" | "explain.part.port" | "explain.part.path" | "explain.part.param.tracking" | "explain.part.param.functional" | "explain.part.fragment" | "explain.signal.userinfo-deception" | "explain.signal.ip-host" | "explain.signal.homograph" | "explain.signal.mixed-scripts" | "explain.signal.excessive-encoding" | "explain.signal.double-encoding" | "explain.signal.dangerous-scheme" | "explain.signal.unusual-port" | "explain.signal.nested-url" | "explain.signal.abuse-tld" | "headers.hsts.missing" | "headers.hsts.short-max-age" | "headers.hsts.invalid" | "headers.csp.missing" | "headers.csp.report-only" | "headers.csp.unsafe-inline" | "headers.csp.unsafe-eval" | "headers.csp.unsafe-source" | "headers.csp.no-script-restriction" | "headers.framing.missing" | "headers.framing.invalid" | "headers.nosniff.missing" | "headers.nosniff.invalid" | "headers.referrer.missing" | "headers.referrer.unsafe-url" | "headers.referrer.invalid" | "headers.permissions.missing" | "headers.cookie.not-secure" | "headers.cookie.not-httponly" | "headers.cookie.samesite-none-insecure" | "metadata.missing-title" | "metadata.missing-description" | "metadata.missing-image" | "metadata.canonical-cross-domain" | "metadata.image-relative" | "metadata.truncated" | "metadata.not-html" | "metadata.unknown-encoding" | "tls.expired" | "tls.not-yet-valid" | "tls.self-signed" | "tls.name-mismatch" | "tls.incomplete-chain" | "tls.untrusted-root" | "tls.expiring-soon" | "tls.weak-signature" | "tls.legacy-protocol" | "tls.timeout" | "tls.refused" | "tls.no-tls" | "tls.handshake-failed" | "dns.unavailable" | "dns.nxdomain" | "dns.failed" | "dns.bogus" | "dns.unsigned" | "dns.no-caa" | "dns.no-spf" | "dns.no-dmarc" | "security.part-skipped" | "security.hop.https-downgrade" | "security.hop.domain-change" | "security.not-checked.reputation" | "security.not-checked.content" | "quota.exceeded" | "auth.missing" | "auth.invalid" | "auth.unavailable" | "request.invalid" | "request.too-large" | "internal.error" | "batch.not-found" | "batch.finished" | "batch.unavailable" | "account.code-invalid" | "account.challenge-expired" | "account.key-limit" | "account.key-not-found" | "account.organization-inactive" | "account.confirm-mismatch" | "account.unavailable" | "mail.unavailable";
         ToolError: {
             code: components["schemas"]["ErrorCode"];
             message: components["schemas"]["MessageRef"];
@@ -327,7 +602,7 @@ export interface components {
             retryAfterSeconds?: number;
         };
         /** @enum {string} */
-        ErrorCode: "url.invalid" | "url.too-long" | "url.unsupported-scheme" | "host.invalid" | "dns.ip-literal" | "dns.special-use" | "dns.unavailable" | "quota.exceeded" | "auth.missing" | "auth.invalid" | "auth.unavailable" | "request.invalid" | "request.too-large" | "internal.error";
+        ErrorCode: "url.invalid" | "url.too-long" | "url.unsupported-scheme" | "host.invalid" | "dns.ip-literal" | "dns.special-use" | "dns.unavailable" | "quota.exceeded" | "auth.missing" | "auth.invalid" | "auth.unavailable" | "request.invalid" | "request.too-large" | "internal.error" | "batch.not-found" | "batch.finished" | "batch.unavailable" | "account.code-invalid" | "account.challenge-expired" | "account.key-limit" | "account.key-not-found" | "account.organization-inactive" | "account.confirm-mismatch" | "account.unavailable" | "mail.unavailable";
         UrlInput: string;
         ParsedUrl: {
             input: string;
@@ -625,11 +900,171 @@ export interface components {
             state: "complete" | "incomplete" | "skipped";
             reason?: components["schemas"]["MessageRef"];
         };
+        Batch: {
+            /** Format: uuid */
+            id: string;
+            tool: components["schemas"]["ToolId"];
+            status: components["schemas"]["BatchStatus"];
+            counts: {
+                total: number;
+                done: number;
+                error: number;
+                pending: number;
+            };
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            finishedAt?: string;
+            /**
+             * Format: date-time
+             * @description Cuándo se borrará solo el lote con sus entradas y resultados. Al crearlo, 48 horas después como mucho; al terminar o cancelarse, 24 horas después. Solo puede adelantarse.
+             */
+            expiresAt: string;
+        };
         /**
          * @description Tool identifier. New tools are added in minor versions: clients MUST accept values they do not know.
          * @enum {string}
          */
         ToolId: "clean" | "parse" | "inspect" | "diff" | "explain" | "headers" | "metadata" | "tls" | "dns" | "security";
+        /** @enum {string} */
+        BatchStatus: "queued" | "running" | "completed" | "cancelled";
+        BatchCreateRequest: {
+            tool: components["schemas"]["ToolId"];
+            /** @description Campos de la herramienta que no son de cada entrada, comunes a todo el lote: `mode` y `keep` en clean, `options` en diff, `scope` en dns. Se validan con el esquema de petición de la herramienta. */
+            options?: {
+                [key: string]: unknown;
+            };
+            /** @description De 1 al máximo de entradas por lote del plan. Cada elemento lleva los campos propios de la entrada: `url`; `a` y `b` en diff; `target` en tls y dns. La entrada efectiva es `{ ...options, ...item }` y se valida con el esquema del endpoint de la herramienta; si no lo cumple, esa entrada termina con `request.invalid` y el lote sigue. */
+            items: {
+                [key: string]: unknown;
+            }[];
+        };
+        BatchList: {
+            batches: components["schemas"]["Batch"][];
+            nextCursor?: string;
+        };
+        BatchResults: {
+            batch: components["schemas"]["Batch"];
+            items: components["schemas"]["BatchItem"][];
+            nextCursor?: number;
+        };
+        BatchItem: {
+            position: number;
+            /**
+             * @description `pending`: todavía no terminada. `skipped`: el lote se canceló antes de analizarla.
+             * @enum {string}
+             */
+            status: "done" | "error" | "pending" | "skipped";
+            result?: components["schemas"]["ToolResult"];
+            error?: components["schemas"]["ToolError"];
+        };
+        /** @description Exactamente la respuesta 200 del endpoint de la herramienta del lote. */
+        ToolResult: components["schemas"]["CleanResult"] | components["schemas"]["ParsedUrl"] | components["schemas"]["RedirectChain"] | components["schemas"]["UrlComparison"] | components["schemas"]["Explanation"] | components["schemas"]["HeadersAnalysis"] | components["schemas"]["PageMetadata"] | components["schemas"]["TlsAnalysis"] | components["schemas"]["DnsLookup"] | components["schemas"]["SecurityReview"];
+        /** @description Reto de un solo uso. Se responde igual tenga la dirección cuenta o no: nunca revela si existe. */
+        Challenge: {
+            /** Format: uuid */
+            challengeId: string;
+            /** Format: date-time */
+            expiresAt: string;
+        };
+        SignInRequest: {
+            /** Format: email */
+            email: string;
+            /**
+             * @default es
+             * @enum {string}
+             */
+            lang: "es" | "en";
+        };
+        /** @description El token de sesión, para la cabecera `Authorization: Bearer` de `/v1/account`. Caduca tras 30 días sin uso. */
+        AccountSession: {
+            session: string;
+            account: components["schemas"]["Account"];
+        };
+        Account: {
+            email: string;
+            /** Format: date-time */
+            createdAt: string;
+            organization: {
+                /** Format: uuid */
+                id: string;
+                name: string;
+                /** @enum {string} */
+                status: "active" | "inactive";
+                plan: string;
+            };
+            limits: {
+                bucket: string;
+                hour?: number;
+                day?: number;
+                remaining: number;
+                resetSeconds: number;
+            }[];
+            batch?: {
+                itemsPerDay: number;
+                itemsPerBatch: number;
+                concurrentBatches: number;
+                remainingToday: number;
+            };
+            maxActiveKeys: number;
+        };
+        /** @description El código de 6 cifras del correo con su `challengeId`, o el token del enlace del correo. Usar uno anula el otro. */
+        VerifyRequest: {
+            /** Format: uuid */
+            challengeId: string;
+            code: string;
+        } | {
+            link: string;
+        };
+        /** @description La dirección de la cuenta, escrita como confirmación. */
+        DeleteAccountRequest: {
+            confirm: string;
+        };
+        AccountKeyList: {
+            keys: components["schemas"]["AccountKey"][];
+        };
+        AccountKey: {
+            id: string;
+            /** Format: date-time */
+            createdAt: string;
+            /** Format: date-time */
+            revokedAt?: string;
+        };
+        /** @description La clave completa se muestra solo en esta respuesta. */
+        CreatedKey: {
+            id: string;
+            key: string;
+            /** Format: date-time */
+            createdAt: string;
+        };
+        RevokedKey: {
+            id: string;
+            /** Format: date-time */
+            revokedAt: string;
+        };
+        AccountUsage: {
+            rows: {
+                day: string;
+                keyId: string;
+                bucket: string;
+                count: number;
+            }[];
+            total: number;
+        };
+        EmailChangeRequest: {
+            /** Format: email */
+            email: string;
+            /**
+             * @default es
+             * @enum {string}
+             */
+            lang: "es" | "en";
+        };
+        EmailChangeVerifyRequest: {
+            /** Format: uuid */
+            challengeId: string;
+            code: string;
+        };
     };
     responses: never;
     parameters: never;
@@ -1386,6 +1821,1151 @@ export interface operations {
                 };
             };
             /** @description No se pudo comprobar la clave porque su almacenamiento no responde (auth.unavailable). Reintenta pasados los segundos de Retry-After. Las peticiones sin clave no se ven afectadas. */
+            503: {
+                headers: {
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+        };
+    };
+    listBatches: {
+        parameters: {
+            query?: {
+                cursor?: string;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Lotes */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BatchList"];
+                };
+            };
+            /** @description Entrada inválida */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+            /** @description Sin cabecera `Authorization` (auth.missing) o con una clave no válida (auth.invalid): los lotes son solo para organizaciones con clave. */
+            401: {
+                headers: {
+                    "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+            /** @description Límite por hora de las peticiones a los lotes de la organización (quota.exceeded). Crear un lote cuenta contra su propia cuota diaria, no contra este límite. */
+            429: {
+                headers: {
+                    "Retry-After"?: number;
+                    "RateLimit-Limit"?: string;
+                    "RateLimit-Remaining"?: string;
+                    "RateLimit-Reset"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+            /** @description No se pudo comprobar la clave (auth.unavailable) o el almacén de lotes no responde (batch.unavailable). Reintenta pasados los segundos de Retry-After. Las herramientas individuales no se ven afectadas. */
+            503: {
+                headers: {
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+        };
+    };
+    createBatch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["BatchCreateRequest"];
+            };
+        };
+        responses: {
+            /** @description Lote creado */
+            202: {
+                headers: {
+                    Location?: string;
+                    "RateLimit-Limit"?: string;
+                    "RateLimit-Remaining"?: string;
+                    "RateLimit-Reset"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Batch"];
+                };
+            };
+            /** @description Herramienta desconocida, lista vacía o con más entradas de las que admite el plan, opciones no válidas (request.invalid) o cuerpo de más de 2 MiB (request.too-large). No se crea ningún lote. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+            /** @description Sin cabecera `Authorization` (auth.missing) o con una clave no válida (auth.invalid): los lotes son solo para organizaciones con clave. */
+            401: {
+                headers: {
+                    "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+            /** @description Las entradas no caben en lo que queda de la cuota diaria de lotes, o la organización ya tiene en cola o en curso el máximo de lotes simultáneos de su plan (quota.exceeded). No se crea ningún lote. */
+            429: {
+                headers: {
+                    "Retry-After"?: number;
+                    "RateLimit-Limit"?: string;
+                    "RateLimit-Remaining"?: string;
+                    "RateLimit-Reset"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+            /** @description No se pudo comprobar la clave (auth.unavailable) o el almacén de lotes no responde (batch.unavailable). Reintenta pasados los segundos de Retry-After. Las herramientas individuales no se ven afectadas. */
+            503: {
+                headers: {
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+        };
+    };
+    getBatch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Lote */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Batch"];
+                };
+            };
+            /** @description Sin cabecera `Authorization` (auth.missing) o con una clave no válida (auth.invalid): los lotes son solo para organizaciones con clave. */
+            401: {
+                headers: {
+                    "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+            /** @description El lote no existe para esta organización: nunca existió, se borró, venció o es de otra (batch.not-found). El cuerpo es el mismo en todos los casos. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+            /** @description Límite por hora de las peticiones a los lotes de la organización (quota.exceeded). Crear un lote cuenta contra su propia cuota diaria, no contra este límite. */
+            429: {
+                headers: {
+                    "Retry-After"?: number;
+                    "RateLimit-Limit"?: string;
+                    "RateLimit-Remaining"?: string;
+                    "RateLimit-Reset"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+            /** @description No se pudo comprobar la clave (auth.unavailable) o el almacén de lotes no responde (batch.unavailable). Reintenta pasados los segundos de Retry-After. Las herramientas individuales no se ven afectadas. */
+            503: {
+                headers: {
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+        };
+    };
+    deleteBatch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Borrado */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sin cabecera `Authorization` (auth.missing) o con una clave no válida (auth.invalid): los lotes son solo para organizaciones con clave. */
+            401: {
+                headers: {
+                    "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+            /** @description El lote no existe para esta organización: nunca existió, se borró, venció o es de otra (batch.not-found). El cuerpo es el mismo en todos los casos. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+            /** @description Límite por hora de las peticiones a los lotes de la organización (quota.exceeded). Crear un lote cuenta contra su propia cuota diaria, no contra este límite. */
+            429: {
+                headers: {
+                    "Retry-After"?: number;
+                    "RateLimit-Limit"?: string;
+                    "RateLimit-Remaining"?: string;
+                    "RateLimit-Reset"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+            /** @description No se pudo comprobar la clave (auth.unavailable) o el almacén de lotes no responde (batch.unavailable). Reintenta pasados los segundos de Retry-After. Las herramientas individuales no se ven afectadas. */
+            503: {
+                headers: {
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+        };
+    };
+    getBatchResults: {
+        parameters: {
+            query?: {
+                cursor?: number | null;
+                limit?: number;
+                lang?: "es" | "en";
+            };
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Resultados */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["BatchResults"];
+                };
+            };
+            /** @description Entrada inválida */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+            /** @description Sin cabecera `Authorization` (auth.missing) o con una clave no válida (auth.invalid): los lotes son solo para organizaciones con clave. */
+            401: {
+                headers: {
+                    "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+            /** @description El lote no existe para esta organización: nunca existió, se borró, venció o es de otra (batch.not-found). El cuerpo es el mismo en todos los casos. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+            /** @description Límite por hora de las peticiones a los lotes de la organización (quota.exceeded). Crear un lote cuenta contra su propia cuota diaria, no contra este límite. */
+            429: {
+                headers: {
+                    "Retry-After"?: number;
+                    "RateLimit-Limit"?: string;
+                    "RateLimit-Remaining"?: string;
+                    "RateLimit-Reset"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+            /** @description No se pudo comprobar la clave (auth.unavailable) o el almacén de lotes no responde (batch.unavailable). Reintenta pasados los segundos de Retry-After. Las herramientas individuales no se ven afectadas. */
+            503: {
+                headers: {
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+        };
+    };
+    cancelBatch: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Lote cancelado */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Batch"];
+                };
+            };
+            /** @description Sin cabecera `Authorization` (auth.missing) o con una clave no válida (auth.invalid): los lotes son solo para organizaciones con clave. */
+            401: {
+                headers: {
+                    "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+            /** @description El lote no existe para esta organización: nunca existió, se borró, venció o es de otra (batch.not-found). El cuerpo es el mismo en todos los casos. */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+            /** @description El lote ya había terminado o se había cancelado (batch.finished). */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+            /** @description Límite por hora de las peticiones a los lotes de la organización (quota.exceeded). Crear un lote cuenta contra su propia cuota diaria, no contra este límite. */
+            429: {
+                headers: {
+                    "Retry-After"?: number;
+                    "RateLimit-Limit"?: string;
+                    "RateLimit-Remaining"?: string;
+                    "RateLimit-Reset"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+            /** @description No se pudo comprobar la clave (auth.unavailable) o el almacén de lotes no responde (batch.unavailable). Reintenta pasados los segundos de Retry-After. Las herramientas individuales no se ven afectadas. */
+            503: {
+                headers: {
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+        };
+    };
+    signIn: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SignInRequest"];
+            };
+        };
+        responses: {
+            /** @description Correo enviado */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Challenge"];
+                };
+            };
+            /** @description Entrada inválida */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+            /** @description Límite de uso alcanzado (quota.exceeded) */
+            429: {
+                headers: {
+                    "Retry-After"?: number;
+                    "RateLimit-Limit"?: string;
+                    "RateLimit-Remaining"?: string;
+                    "RateLimit-Reset"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+            /** @description El correo no se pudo enviar (mail.unavailable); no se crea ningún reto. Reintenta pasados los segundos de Retry-After. Las herramientas y las sesiones abiertas no se ven afectadas. */
+            503: {
+                headers: {
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+        };
+    };
+    verifySignIn: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["VerifyRequest"];
+            };
+        };
+        responses: {
+            /** @description Sesión abierta */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountSession"];
+                };
+            };
+            /** @description Código incorrecto (account.code-invalid); message.params.attemptsLeft dice cuántos intentos quedan. También request.invalid. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+            /** @description El reto caducó, se usó o agotó sus intentos (account.challenge-expired): pide otro. */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+            /** @description Límite de uso alcanzado (quota.exceeded) */
+            429: {
+                headers: {
+                    "Retry-After"?: number;
+                    "RateLimit-Limit"?: string;
+                    "RateLimit-Remaining"?: string;
+                    "RateLimit-Reset"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+            /** @description El almacén de cuentas no responde (account.unavailable) o no se pudo comprobar la sesión. Reintenta pasados los segundos de Retry-After. */
+            503: {
+                headers: {
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+        };
+    };
+    signOut: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Hecho */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sin sesión (auth.missing), o sesión no válida, caducada o de una cuenta borrada (auth.invalid). Una clave de API no es una sesión. */
+            401: {
+                headers: {
+                    "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+            /** @description Límite de uso alcanzado (quota.exceeded) */
+            429: {
+                headers: {
+                    "Retry-After"?: number;
+                    "RateLimit-Limit"?: string;
+                    "RateLimit-Remaining"?: string;
+                    "RateLimit-Reset"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+            /** @description El almacén de cuentas no responde (account.unavailable) o no se pudo comprobar la sesión. Reintenta pasados los segundos de Retry-After. */
+            503: {
+                headers: {
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+        };
+    };
+    signOutAll: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Hecho */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Sin sesión (auth.missing), o sesión no válida, caducada o de una cuenta borrada (auth.invalid). Una clave de API no es una sesión. */
+            401: {
+                headers: {
+                    "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+            /** @description Límite de uso alcanzado (quota.exceeded) */
+            429: {
+                headers: {
+                    "Retry-After"?: number;
+                    "RateLimit-Limit"?: string;
+                    "RateLimit-Remaining"?: string;
+                    "RateLimit-Reset"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+            /** @description El almacén de cuentas no responde (account.unavailable) o no se pudo comprobar la sesión. Reintenta pasados los segundos de Retry-After. */
+            503: {
+                headers: {
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+        };
+    };
+    getAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Cuenta */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Account"];
+                };
+            };
+            /** @description Sin sesión (auth.missing), o sesión no válida, caducada o de una cuenta borrada (auth.invalid). Una clave de API no es una sesión. */
+            401: {
+                headers: {
+                    "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+            /** @description Límite de uso alcanzado (quota.exceeded) */
+            429: {
+                headers: {
+                    "Retry-After"?: number;
+                    "RateLimit-Limit"?: string;
+                    "RateLimit-Remaining"?: string;
+                    "RateLimit-Reset"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+            /** @description El almacén de cuentas no responde (account.unavailable) o no se pudo comprobar la sesión. Reintenta pasados los segundos de Retry-After. */
+            503: {
+                headers: {
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+        };
+    };
+    deleteAccount: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["DeleteAccountRequest"];
+            };
+        };
+        responses: {
+            /** @description Cuenta borrada */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description La confirmación no coincide (account.confirm-mismatch) o request.invalid */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+            /** @description Sin sesión (auth.missing), o sesión no válida, caducada o de una cuenta borrada (auth.invalid). Una clave de API no es una sesión. */
+            401: {
+                headers: {
+                    "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+            /** @description Límite de uso alcanzado (quota.exceeded) */
+            429: {
+                headers: {
+                    "Retry-After"?: number;
+                    "RateLimit-Limit"?: string;
+                    "RateLimit-Remaining"?: string;
+                    "RateLimit-Reset"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+            /** @description El almacén de cuentas no responde (account.unavailable) o no se pudo comprobar la sesión. Reintenta pasados los segundos de Retry-After. */
+            503: {
+                headers: {
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+        };
+    };
+    listAccountKeys: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Claves */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountKeyList"];
+                };
+            };
+            /** @description Sin sesión (auth.missing), o sesión no válida, caducada o de una cuenta borrada (auth.invalid). Una clave de API no es una sesión. */
+            401: {
+                headers: {
+                    "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+            /** @description Límite de uso alcanzado (quota.exceeded) */
+            429: {
+                headers: {
+                    "Retry-After"?: number;
+                    "RateLimit-Limit"?: string;
+                    "RateLimit-Remaining"?: string;
+                    "RateLimit-Reset"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+            /** @description El almacén de cuentas no responde (account.unavailable) o no se pudo comprobar la sesión. Reintenta pasados los segundos de Retry-After. */
+            503: {
+                headers: {
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+        };
+    };
+    createAccountKey: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Clave creada */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CreatedKey"];
+                };
+            };
+            /** @description Sin sesión (auth.missing), o sesión no válida, caducada o de una cuenta borrada (auth.invalid). Una clave de API no es una sesión. */
+            401: {
+                headers: {
+                    "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+            /** @description La organización está desactivada (account.organization-inactive) */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+            /** @description Ya hay el máximo de claves activas del plan (account.key-limit) */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+            /** @description Límite de uso alcanzado (quota.exceeded) */
+            429: {
+                headers: {
+                    "Retry-After"?: number;
+                    "RateLimit-Limit"?: string;
+                    "RateLimit-Remaining"?: string;
+                    "RateLimit-Reset"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+            /** @description El almacén de cuentas no responde (account.unavailable) o no se pudo comprobar la sesión. Reintenta pasados los segundos de Retry-After. */
+            503: {
+                headers: {
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+        };
+    };
+    revokeAccountKey: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Clave revocada */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["RevokedKey"];
+                };
+            };
+            /** @description Sin sesión (auth.missing), o sesión no válida, caducada o de una cuenta borrada (auth.invalid). Una clave de API no es una sesión. */
+            401: {
+                headers: {
+                    "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+            /** @description La clave no es de esta organización (account.key-not-found) */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+            /** @description Límite de uso alcanzado (quota.exceeded) */
+            429: {
+                headers: {
+                    "Retry-After"?: number;
+                    "RateLimit-Limit"?: string;
+                    "RateLimit-Remaining"?: string;
+                    "RateLimit-Reset"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+            /** @description El almacén de cuentas no responde (account.unavailable) o no se pudo comprobar la sesión. Reintenta pasados los segundos de Retry-After. */
+            503: {
+                headers: {
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+        };
+    };
+    getAccountUsage: {
+        parameters: {
+            query?: {
+                from?: string;
+                to?: string;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Consumo */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountUsage"];
+                };
+            };
+            /** @description Entrada inválida */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+            /** @description Sin sesión (auth.missing), o sesión no válida, caducada o de una cuenta borrada (auth.invalid). Una clave de API no es una sesión. */
+            401: {
+                headers: {
+                    "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+            /** @description Límite de uso alcanzado (quota.exceeded) */
+            429: {
+                headers: {
+                    "Retry-After"?: number;
+                    "RateLimit-Limit"?: string;
+                    "RateLimit-Remaining"?: string;
+                    "RateLimit-Reset"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+            /** @description El almacén de cuentas no responde (account.unavailable) o no se pudo comprobar la sesión. Reintenta pasados los segundos de Retry-After. */
+            503: {
+                headers: {
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+        };
+    };
+    changeAccountEmail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmailChangeRequest"];
+            };
+        };
+        responses: {
+            /** @description Correo enviado */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Challenge"];
+                };
+            };
+            /** @description Entrada inválida */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+            /** @description Sin sesión (auth.missing), o sesión no válida, caducada o de una cuenta borrada (auth.invalid). Una clave de API no es una sesión. */
+            401: {
+                headers: {
+                    "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+            /** @description Límite de uso alcanzado (quota.exceeded) */
+            429: {
+                headers: {
+                    "Retry-After"?: number;
+                    "RateLimit-Limit"?: string;
+                    "RateLimit-Remaining"?: string;
+                    "RateLimit-Reset"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+            /** @description El correo no se pudo enviar (mail.unavailable); no se crea ningún reto. Reintenta pasados los segundos de Retry-After. Las herramientas y las sesiones abiertas no se ven afectadas. */
+            503: {
+                headers: {
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+        };
+    };
+    verifyAccountEmail: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["EmailChangeVerifyRequest"];
+            };
+        };
+        responses: {
+            /** @description Dirección cambiada */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["AccountSession"];
+                };
+            };
+            /** @description Código incorrecto (account.code-invalid); message.params.attemptsLeft dice cuántos intentos quedan. También request.invalid. */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+            /** @description Sin sesión (auth.missing), o sesión no válida, caducada o de una cuenta borrada (auth.invalid). Una clave de API no es una sesión. */
+            401: {
+                headers: {
+                    "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+            /** @description El reto caducó, se usó o agotó sus intentos (account.challenge-expired): pide otro. */
+            410: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+            /** @description Límite de uso alcanzado (quota.exceeded) */
+            429: {
+                headers: {
+                    "Retry-After"?: number;
+                    "RateLimit-Limit"?: string;
+                    "RateLimit-Remaining"?: string;
+                    "RateLimit-Reset"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+            /** @description El almacén de cuentas no responde (account.unavailable) o no se pudo comprobar la sesión. Reintenta pasados los segundos de Retry-After. */
             503: {
                 headers: {
                     "Retry-After"?: number;

@@ -4,10 +4,16 @@ import { describe, expect, it } from 'vitest';
 import plansFile from '../../src/quota/plans.json' with { type: 'json' };
 import schema from '../../src/quota/plans.schema.json' with { type: 'json' };
 import { createLogger } from '../../src/privacy/logger.ts';
-import { ANONYMOUS_PLAN, PLAN_IDS, planFor } from '../../src/quota/plans.ts';
-import type { QuotaBucket } from '../../src/quota/types.ts';
+import {
+  ANONYMOUS_PLAN,
+  PLAN_IDS,
+  batchLimitsFor,
+  maxActiveKeysFor,
+  planFor,
+} from '../../src/quota/plans.ts';
+import type { LimitBucket } from '../../src/quota/types.ts';
 
-const BUCKETS: QuotaBucket[] = [
+const BUCKETS: LimitBucket[] = [
   'inspect',
   'local',
   'metrics',
@@ -16,6 +22,10 @@ const BUCKETS: QuotaBucket[] = [
   'tls',
   'dns',
   'security',
+  'batches',
+  'account',
+  'account-sign-in',
+  'account-sign-in-email',
 ];
 const ORG = { type: 'organization', organizationId: 'o1' } as const;
 const ANON = { type: 'anon-ip', hash: 'h' } as const;
@@ -24,7 +34,7 @@ describe('plans (003)', () => {
   it('plans.json validates against its schema (FR-021)', () => {
     const validate = new Ajv2020({ allErrors: true }).compile(schema);
     expect(validate(plansFile), JSON.stringify(validate.errors)).toBe(true);
-    expect(PLAN_IDS).toEqual(['anonymous', 'organization']);
+    expect(PLAN_IDS).toEqual(['anonymous', 'organization', 'trial']);
   });
 
   it('keeps the anonymous plan exactly as before', () => {
@@ -38,6 +48,12 @@ describe('plans (003)', () => {
       tls: { hour: 10, day: 50 },
       dns: { hour: 10, day: 50 },
       security: { hour: 10, day: 50 },
+      // 005: requests to /v1/batches other than creating one; anonymous only pays bad keys there.
+      batches: { hour: 60 },
+      // 006: asking for access to an account, and the account's own requests.
+      account: { hour: 600 },
+      'account-sign-in': { hour: 10, day: 30 },
+      'account-sign-in-email': { hour: 5 },
     });
   });
 
@@ -47,6 +63,7 @@ describe('plans (003)', () => {
     for (const bucket of ['inspect', 'headers', 'metadata', 'tls', 'dns', 'security'] as const)
       expect(plan.limits[bucket]).toEqual({ hour: 100, day: 1000 });
     expect(plan.limits.local).toEqual({ hour: 6000 });
+    expect(plan.limits.batches).toEqual({ hour: 3600 });
   });
 
   it('falls back to anonymous for a missing bucket; no plan is unlimited (FR-025)', () => {
@@ -69,5 +86,79 @@ describe('plans (003)', () => {
     );
     expect(plan.limits).toEqual(ANONYMOUS_PLAN.limits);
     expect(lines.join('\n')).toContain('plan.unknown');
+  });
+});
+
+describe('batch limits of the plans (005, research R7)', () => {
+  const validate = new Ajv2020({ allErrors: true }).compile(schema);
+
+  it('gives organizations the batch section of data-model.md, and anonymous none', () => {
+    expect(batchLimitsFor('organization')).toEqual({
+      itemsPerDay: 10000,
+      itemsPerBatch: 1000,
+      concurrentBatches: 3,
+    });
+    expect(batchLimitsFor('anonymous')).toBeUndefined();
+    expect(batchLimitsFor('gold')).toBeUndefined();
+    expect(batchLimitsFor(undefined)).toBeUndefined();
+  });
+
+  it('keeps the batch section out of the per-bucket limits, with no fallback', () => {
+    expect(Object.keys(planFor(ORG, 'organization').limits)).not.toContain('batch');
+    expect(plansFile.plans.anonymous).not.toHaveProperty('batch');
+  });
+
+  it('rejects a batch section with a missing field, a zero or an extra property', () => {
+    const withBatch = (batch: unknown) => ({
+      plans: { anonymous: { local: { hour: 1 } }, x: { local: { hour: 1 }, batch } },
+    });
+    expect(validate(withBatch({ itemsPerDay: 1, itemsPerBatch: 1, concurrentBatches: 1 }))).toBe(
+      true,
+    );
+    expect(validate(withBatch({ itemsPerDay: 1, itemsPerBatch: 1 }))).toBe(false);
+    expect(validate(withBatch({ itemsPerDay: 0, itemsPerBatch: 1, concurrentBatches: 1 }))).toBe(
+      false,
+    );
+    expect(
+      validate(withBatch({ itemsPerDay: 1, itemsPerBatch: 1, concurrentBatches: 1, extra: 1 })),
+    ).toBe(false);
+  });
+});
+
+describe('the trial plan and the key limit (006, research R8)', () => {
+  const validate = new Ajv2020({ allErrors: true }).compile(schema);
+
+  it('gives trial its limits: between anonymous and organization', () => {
+    const plan = planFor(ORG, 'trial');
+    for (const bucket of ['inspect', 'headers', 'metadata', 'tls', 'dns', 'security'] as const)
+      expect(plan.limits[bucket]).toEqual({ hour: 30, day: 150 });
+    expect(plan.limits.local).toEqual({ hour: 1200 });
+    expect(plan.limits.batches).toEqual({ hour: 600 });
+    expect(batchLimitsFor('trial')).toEqual({
+      itemsPerDay: 200,
+      itemsPerBatch: 50,
+      concurrentBatches: 1,
+    });
+  });
+
+  it('caps active keys per plan, and anonymous has none', () => {
+    expect(maxActiveKeysFor('trial')).toBe(5);
+    expect(maxActiveKeysFor('organization')).toBe(20);
+    expect(maxActiveKeysFor('anonymous')).toBeUndefined();
+    expect(maxActiveKeysFor('gold')).toBeUndefined();
+    expect(plansFile.plans.anonymous).not.toHaveProperty('maxActiveKeys');
+  });
+
+  it('keeps maxActiveKeys out of the per-bucket limits', () => {
+    expect(Object.keys(planFor(ORG, 'trial').limits)).not.toContain('maxActiveKeys');
+  });
+
+  it('rejects a maxActiveKeys below 1', () => {
+    const withKeys = (maxActiveKeys: unknown) => ({
+      plans: { anonymous: { local: { hour: 1 } }, x: { local: { hour: 1 }, maxActiveKeys } },
+    });
+    expect(validate(withKeys(1))).toBe(true);
+    expect(validate(withKeys(0))).toBe(false);
+    expect(validate(withKeys('5'))).toBe(false);
   });
 });

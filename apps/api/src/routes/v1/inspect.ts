@@ -1,7 +1,8 @@
 import { createRoute, type OpenAPIHono } from '@hono/zod-openapi';
-import { inspectTool, parseUrl } from '@urlkit/core';
+import { parseUrl } from '@urlkit/core';
 import { InspectRequest, RedirectChainSchema, ToolErrorSchema } from '@urlkit/contracts';
 import type { AppDeps } from '../../app.ts';
+import { invokeTool } from '../../tools/invoke.ts';
 import { withSpan } from '../../observability/tracing.ts';
 import {
   AUTH_RESPONSES,
@@ -54,7 +55,7 @@ export function registerInspect(app: OpenAPIHono, deps: AppDeps): void {
       'inspect',
       { 'urlkit.tool': 'inspect', 'url.registrable_domain': domainOf(input.url) },
       async (span) => {
-        const r = await inspectTool.run(input, { fetchHop: deps.inspectFetcher() });
+        const r = await invokeTool('inspect', input, deps);
         if (r.ok)
           span.set({
             'urlkit.stop_reason': r.value.stopReason,

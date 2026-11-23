@@ -28,6 +28,10 @@ const IPV4 = /\b\d{1,3}(?:\.\d{1,3}){3}\b/g;
 const IPV6 = /\b(?:[0-9a-f]{0,4}:){2,7}[0-9a-f]{0,4}\b/gi;
 /** API keys and anything after `Bearer` (003, FR-042): never written, whatever the field. */
 const API_KEY = /\buk_[0-9a-z]+_[A-Za-z0-9_-]+/g;
+/** Session tokens of the accounts (006, research R11). */
+const SESSION = /\buks_[0-9a-z]+_[A-Za-z0-9_-]+/g;
+/** E-mail addresses (006, FR-053): never written, whatever the field. */
+const EMAIL = /[^\s@"'<>]+@[^\s@"'<>]+\.[^\s@"'<>]+/g;
 const BEARER = /\bbearer\s+\S+/gi;
 
 export type LogFields = Record<string, unknown>;
@@ -42,7 +46,9 @@ export interface Logger {
 export function redact(value: string): string {
   return value
     .replace(BEARER, '[credential]')
+    .replace(SESSION, '[session]')
     .replace(API_KEY, '[key]')
+    .replace(EMAIL, '[email]')
     .replace(URL_LIKE, '[url]')
     .replace(IPV4, '[ip]')
     .replace(IPV6, '[ip]');

@@ -1,7 +1,8 @@
 import { createRoute, type OpenAPIHono } from '@hono/zod-openapi';
-import { analyzeHost, tlsTool } from '@urlkit/core';
+import { analyzeHost } from '@urlkit/core';
 import { LangQuerySchema, TlsAnalysisSchema, TlsRequest, ToolErrorSchema } from '@urlkit/contracts';
 import type { AppDeps } from '../../app.ts';
+import { invokeTool } from '../../tools/invoke.ts';
 import { withSpan } from '../../observability/tracing.ts';
 import { localize } from '../../presentation/localize.ts';
 import {
@@ -57,7 +58,7 @@ export function registerTls(app: OpenAPIHono, deps: AppDeps): void {
       'tls',
       { 'urlkit.tool': 'tls', 'url.registrable_domain': domainOf(input.target) },
       async (span) => {
-        const r = await tlsTool.run(input, { probeTls: deps.tlsProber(), catalog: deps.catalog });
+        const r = await invokeTool('tls', input, deps);
         // Only the protocol version; never a certificate field (research R14).
         if (r.ok && r.value.protocol) span.set({ 'tls.protocol': r.value.protocol });
         return r;

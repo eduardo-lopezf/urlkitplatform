@@ -1,5 +1,5 @@
 import { createRoute, type OpenAPIHono } from '@hono/zod-openapi';
-import { headersTool, parseUrl } from '@urlkit/core';
+import { parseUrl } from '@urlkit/core';
 import {
   HeadersAnalysisSchema,
   HeadersRequest,
@@ -7,6 +7,7 @@ import {
   ToolErrorSchema,
 } from '@urlkit/contracts';
 import type { AppDeps } from '../../app.ts';
+import { invokeTool } from '../../tools/invoke.ts';
 import { withSpan } from '../../observability/tracing.ts';
 import { localize } from '../../presentation/localize.ts';
 import {
@@ -61,8 +62,7 @@ export function registerHeaders(app: OpenAPIHono, deps: AppDeps): void {
     const result = await withSpan(
       'headers',
       { 'urlkit.tool': 'headers', 'url.registrable_domain': domainOf(input.url) },
-      async () =>
-        headersTool.run(input, { fetchChain: deps.chainFetcher(), catalog: deps.catalog }),
+      async () => invokeTool('headers', input, deps),
     );
     measure(deps, 'headers', result);
     return result.ok ? c.json(localize(result.value, lang), 200) : badRequest(c, result.error);

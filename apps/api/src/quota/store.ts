@@ -5,10 +5,12 @@
 import type { Redis } from 'ioredis';
 
 export interface QuotaStore {
-  /** Increments `key`, sets its TTL on first use, returns the new count. */
-  increment(key: string, ttlSeconds: number): Promise<number>;
-  /** Undoes one increment (002/T072). Never goes below zero and never extends the TTL. */
-  decrement?(key: string): Promise<void>;
+  /** Adds `amount` (1 by default) to `key`, sets its TTL on first use, returns the new count. */
+  increment(key: string, ttlSeconds: number, amount?: number): Promise<number>;
+  /** Undoes `amount` (1 by default; 002/T072). Never goes below zero and never extends the TTL. */
+  decrement?(key: string, amount?: number): Promise<void>;
+  /** The current count, 0 if there is none; never creates a key (006, FR-031). */
+  read?(key: string): Promise<number>;
 }
 
 export class MemoryStore implements QuotaStore {
@@ -19,21 +21,26 @@ export class MemoryStore implements QuotaStore {
     this.now = now;
   }
 
-  async increment(key: string, ttlSeconds: number): Promise<number> {
+  async increment(key: string, ttlSeconds: number, amount = 1): Promise<number> {
     const now = this.now();
     const entry = this.counters.get(key);
     if (!entry || entry.expiresAt <= now) {
-      this.counters.set(key, { count: 1, expiresAt: now + ttlSeconds * 1000 });
+      this.counters.set(key, { count: amount, expiresAt: now + ttlSeconds * 1000 });
       if (this.counters.size > 100_000) this.sweep(now);
-      return 1;
+      return amount;
     }
-    entry.count += 1;
+    entry.count += amount;
     return entry.count;
   }
 
-  async decrement(key: string): Promise<void> {
+  async read(key: string): Promise<number> {
     const entry = this.counters.get(key);
-    if (entry && entry.expiresAt > this.now() && entry.count > 0) entry.count -= 1;
+    return entry && entry.expiresAt > this.now() ? entry.count : 0;
+  }
+
+  async decrement(key: string, amount = 1): Promise<void> {
+    const entry = this.counters.get(key);
+    if (entry && entry.expiresAt > this.now()) entry.count = Math.max(0, entry.count - amount);
   }
 
   private sweep(now: number): void {
@@ -48,10 +55,10 @@ export class RedisStore implements QuotaStore {
     this.redis = redis;
   }
 
-  async increment(key: string, ttlSeconds: number): Promise<number> {
+  async increment(key: string, ttlSeconds: number, amount = 1): Promise<number> {
     const result = await this.redis
       .multi()
-      .incr(key)
+      .incrby(key, amount)
       .expire(key, Math.max(1, Math.ceil(ttlSeconds)), 'NX')
       .exec();
     const count = result?.[0]?.[1];
@@ -59,12 +66,20 @@ export class RedisStore implements QuotaStore {
     return count;
   }
 
-  /** DECR only if the key still exists and is positive, so it never creates a key without TTL. */
-  async decrement(key: string): Promise<void> {
+  async read(key: string): Promise<number> {
+    return Number((await this.redis.get(key)) ?? 0);
+  }
+
+  /**
+   * DECRBY only if the key still exists and is positive, so it never creates a key without TTL,
+   * and never below zero.
+   */
+  async decrement(key: string, amount = 1): Promise<void> {
     await this.redis.eval(
-      "if (tonumber(redis.call('GET', KEYS[1]) or '0') > 0) then return redis.call('DECR', KEYS[1]) end return 0",
+      "local v = tonumber(redis.call('GET', KEYS[1]) or '0') if v > 0 then return redis.call('DECRBY', KEYS[1], math.min(v, tonumber(ARGV[1]))) end return 0",
       1,
       key,
+      String(amount),
     );
   }
 }

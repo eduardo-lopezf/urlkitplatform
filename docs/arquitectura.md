@@ -81,7 +81,10 @@ de la sección 11.
 | Persistencia | PostgreSQL | Cuentas, organizaciones, claves de API, trabajos, informes, historial |
 | Acceso a datos | `kysely` sobre `pg`, en `apps/api` | Consultas tipadas del servicio que posee el esquema. La API Node es la que valida las claves en cada petición, así que es la dueña; un servicio Python solo para tres tablas añadiría un lenguaje y una llamada por petición (`specs/003-api-keys/research.md`, R1) |
 | Migraciones | Migrador de Kysely, con `up` y `down` | Evolución del esquema con plan de reversión |
-| Cola de trabajos | arq (Python) o BullMQ (Node), según el servicio dueño | Análisis por lotes e informes |
+| Cola de trabajos | PostgreSQL, en `apps/api`: la tabla `batch_items`, repartida con `FOR UPDATE SKIP LOCKED` | Análisis por lotes. Duradera sin dependencias nuevas, y con entradas y resultados en un solo almacén que se borra a su plazo (`specs/005-batch-analysis/research.md`, R1) |
+| Proceso de trabajo | `apps/api/src/batch/worker.ts`, otro proceso de la imagen de la API | Analiza las entradas de los lotes aparte, para que no compitan con las peticiones individuales (`specs/005-batch-analysis/research.md`, R2) |
+| Correo saliente | SMTP con `nodemailer`, desde `apps/api`; Mailpit en desarrollo y CI | Verificar direcciones y entrar en las cuentas. SMTP vale para cualquier proveedor, aún por elegir (`specs/006-user-accounts/research.md`, R3) |
+| Sesión de la cuenta | Token opaco en `Authorization`, guardado en el navegador solo en las páginas de la cuenta | Mantener la sesión sin ninguna cookie y con la web y la API en dominios independientes (`specs/006-user-accounts/research.md`, R1) |
 | Pagos | Stripe | Planes y API de pago |
 
 Hasta la versión 3 **no hay base de datos**: el MVP no tiene nada que persistir y el Principio V
@@ -159,7 +162,7 @@ El sistema habla TypeScript, Python y SQL. Ningún tipo cruza una frontera sin c
 | Núcleo ↔ catálogo de reglas | Esquema del catálogo | JSON Schema | Semántico propio (sección 6) | Validación en CI + corpus |
 | Adaptadores ↔ catálogo de mensajes | Lista de códigos | Códigos + parámetros | Deprecación anunciada (sección 7) | Paridad de claves entre idiomas |
 | Servicio ↔ Valkey | Convención de claves | Prefijo con versión | Prefijo nuevo al cambiar formato | Integración |
-| Servicio ↔ PostgreSQL (v3) | Esquema SQL | Migraciones Kysely (`up`/`down`) | Migración con plan de reversión | Integración |
+| Servicio ↔ PostgreSQL (v3) | Esquema SQL, también el de las tablas de lotes y su cola | Migraciones Kysely (`up`/`down`) | Migración con plan de reversión | Integración |
 
 Reglas que aplican a todas:
 
@@ -474,3 +477,5 @@ lugar de confiar en los logs.
 | 1.4.0 | 2026-11-11 | Versión 2 en Node dentro de `apps/api`: condición de la sección 11 evaluada y frontera de Python cerrada; pila de la versión 2 sustituida; `services/probes/` sin etapa |
 | 1.5.0 | 2026-11-13 | Versión 3, primera parte (claves de API): PostgreSQL propiedad de la API Node, con `kysely` sobre `pg` y su migrador en lugar de SQLAlchemy y Alembic |
 | 1.6.0 | 2026-11-14 | Versión 3, segunda parte: `packages/sdk/` existe, con tipos generados por `openapi-typescript` y sin dependencias en tiempo de ejecución |
+| 1.7.0 | 2026-11-17 | Versión 3, tercera parte (análisis por lotes): la cola de trabajos es una tabla de PostgreSQL en lugar de arq o BullMQ, y las entradas las analiza un proceso de trabajo aparte de la misma imagen |
+| 1.8.0 | 2026-11-19 | Versión 3, cuarta parte (cuentas): correo saliente por SMTP con `nodemailer` y sesión de la cuenta como token en `Authorization`, sin cookies |

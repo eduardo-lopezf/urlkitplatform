@@ -5,8 +5,14 @@
 import type { Kysely } from 'kysely';
 import { Migrator, type Migration } from 'kysely/migration';
 import * as init from './migrations/0001-init.ts';
+import * as batches from './migrations/0002-batches.ts';
+import * as accounts from './migrations/0003-accounts.ts';
 
-const MIGRATIONS: Record<string, Migration> = { '0001-init': init };
+const MIGRATIONS: Record<string, Migration> = {
+  '0001-init': init,
+  '0002-batches': batches,
+  '0003-accounts': accounts,
+};
 
 function migrator(db: Kysely<unknown>) {
   return new Migrator({ db, provider: { getMigrations: async () => MIGRATIONS } });
@@ -15,6 +21,12 @@ function migrator(db: Kysely<unknown>) {
 /** Brings the schema up to date. Throws if a migration fails; nothing half-applied stays. */
 export async function migrateToLatest<T>(db: Kysely<T>): Promise<void> {
   const { error } = await migrator(db as Kysely<unknown>).migrateToLatest();
+  if (error) throw error;
+}
+
+/** Reverts the latest migration only, for tests of each migration's `down`. */
+export async function migrateDownOnce<T>(db: Kysely<T>): Promise<void> {
+  const { error } = await migrator(db as Kysely<unknown>).migrateDown();
   if (error) throw error;
 }
 

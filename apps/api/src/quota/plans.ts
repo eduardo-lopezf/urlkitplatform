@@ -5,21 +5,27 @@
  */
 import plansFile from './plans.json' with { type: 'json' };
 import type { Logger } from '../privacy/logger.ts';
-import type { Plan, QuotaBucket, QuotaWindow, Subject } from './types.ts';
+import type { BatchLimits, LimitBucket, Plan, QuotaWindow, Subject } from './types.ts';
 
 type Limits = Plan['limits'];
-const DECLARED = plansFile.plans as Record<
-  string,
-  Partial<Record<QuotaBucket, Partial<Record<QuotaWindow, number>>>>
->;
+type Declared = Partial<Record<LimitBucket, Partial<Record<QuotaWindow, number>>>> & {
+  batch?: BatchLimits;
+  maxActiveKeys?: number;
+};
+const DECLARED = plansFile.plans as Record<string, Declared>;
+
+const limitsOf = ({ batch: _batch, maxActiveKeys: _keys, ...limits }: Declared) => limits;
 
 /** The plan of anonymous visitors, unchanged since the MVP. */
-export const ANONYMOUS_PLAN: Plan = { id: 'anonymous', limits: DECLARED.anonymous as Limits };
+export const ANONYMOUS_PLAN: Plan = {
+  id: 'anonymous',
+  limits: limitsOf(DECLARED.anonymous ?? {}) as Limits,
+};
 
 const PLANS = new Map<string, Plan>(
-  Object.entries(DECLARED).map(([id, limits]) => [
+  Object.entries(DECLARED).map(([id, declared]) => [
     id,
-    { id, limits: { ...ANONYMOUS_PLAN.limits, ...limits } },
+    { id, limits: { ...ANONYMOUS_PLAN.limits, ...limitsOf(declared) } },
   ]),
 );
 
@@ -39,4 +45,17 @@ export function planFor(subject: Subject, planId?: string, logger?: Logger): Pla
   if (plan) return plan;
   logger?.warn('plan.unknown', { code: planId });
   return ANONYMOUS_PLAN;
+}
+
+/**
+ * The batch limits of a plan (005, research R7), or undefined if it allows no batches. Unlike the
+ * per-bucket limits there is no fallback to `anonymous`, which has none.
+ */
+export function batchLimitsFor(planId: string | undefined): BatchLimits | undefined {
+  return planId === undefined ? undefined : DECLARED[planId]?.batch;
+}
+
+/** Active keys an organization on this plan may have at once (006, FR-022); none without it. */
+export function maxActiveKeysFor(planId: string | undefined): number | undefined {
+  return planId === undefined ? undefined : DECLARED[planId]?.maxActiveKeys;
 }

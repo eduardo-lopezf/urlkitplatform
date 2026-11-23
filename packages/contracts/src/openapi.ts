@@ -15,6 +15,31 @@ import { SecurityRequest, SecurityReviewSchema } from './v1/security.ts';
 import { InspectRequest, RedirectChainSchema } from './v1/inspect.ts';
 import { MetricsEvent } from './v1/metrics.ts';
 import { ParseRequest, ParsedUrlSchema } from './v1/parse.ts';
+import {
+  BatchCreateRequest,
+  BatchIdParamSchema,
+  BatchListQuerySchema,
+  BatchListSchema,
+  BatchResultsQuerySchema,
+  BatchResultsSchema,
+  BatchSchema,
+} from './v1/batches.ts';
+import {
+  AccountKeyListSchema,
+  AccountSchema,
+  ChallengeSchema,
+  CreatedKeySchema,
+  DeleteAccountRequest,
+  EmailChangeRequest,
+  EmailChangeVerifyRequest,
+  KeyIdParamSchema,
+  RevokedKeySchema,
+  SessionSchema,
+  SignInRequest,
+  UsageQuerySchema,
+  UsageSchema,
+  VerifyRequest,
+} from './v1/account.ts';
 
 const RATE_LIMIT_HEADERS = {
   'RateLimit-Limit': { schema: { type: 'string' as const } },
@@ -77,6 +102,336 @@ function tool(
   });
 }
 
+const RETRY_AFTER = { 'Retry-After': { schema: { type: 'integer' as const } } };
+const keyRequired = {
+  description:
+    'Sin cabecera `Authorization` (auth.missing) o con una clave no válida (auth.invalid): los lotes son solo para organizaciones con clave.',
+  headers: { 'WWW-Authenticate': { schema: { type: 'string' as const } } },
+  content: json(ToolErrorSchema),
+};
+const batchNotFound = {
+  description:
+    'El lote no existe para esta organización: nunca existió, se borró, venció o es de otra (batch.not-found). El cuerpo es el mismo en todos los casos.',
+  content: json(ToolErrorSchema),
+};
+const batchLimited = {
+  description:
+    'Límite por hora de las peticiones a los lotes de la organización (quota.exceeded). Crear un lote cuenta contra su propia cuota diaria, no contra este límite.',
+  headers: { ...RETRY_AFTER, ...RATE_LIMIT_HEADERS },
+  content: json(ToolErrorSchema),
+};
+const batchUnavailable = {
+  description:
+    'No se pudo comprobar la clave (auth.unavailable) o el almacén de lotes no responde (batch.unavailable). Reintenta pasados los segundos de Retry-After. Las herramientas individuales no se ven afectadas.',
+  headers: RETRY_AFTER,
+  content: json(ToolErrorSchema),
+};
+
+/** The six operations of /v1/batches (005, contracts/api-batches.md). They always require a key. */
+function batches(registry: OpenAPIRegistry) {
+  const common = { tags: ['batches'], security: [{ apiKey: [] }] };
+  const byId = { params: BatchIdParamSchema };
+  registry.registerPath({
+    ...common,
+    method: 'post',
+    path: '/batches',
+    operationId: 'createBatch',
+    summary: 'Crear un lote',
+    description:
+      'Aplica una herramienta a una lista de entradas en segundo plano. Responde sin esperar al análisis. Las entradas y sus resultados se guardan porque lo pide quien crea el lote, y se borran solos 24 horas después de que termine o se cancele (48 horas como mucho desde la creación); se pueden borrar antes. El cuerpo admite hasta 2 MiB. Las entradas cuentan contra la cuota diaria de lotes del plan, no contra los límites de cada herramienta.',
+    request: { body: { required: true, content: json(BatchCreateRequest) } },
+    responses: {
+      202: {
+        description: 'Lote creado',
+        headers: { Location: { schema: { type: 'string' as const } }, ...RATE_LIMIT_HEADERS },
+        content: json(BatchSchema),
+      },
+      400: {
+        description:
+          'Herramienta desconocida, lista vacía o con más entradas de las que admite el plan, opciones no válidas (request.invalid) o cuerpo de más de 2 MiB (request.too-large). No se crea ningún lote.',
+        content: json(ToolErrorSchema),
+      },
+      401: keyRequired,
+      429: {
+        description:
+          'Las entradas no caben en lo que queda de la cuota diaria de lotes, o la organización ya tiene en cola o en curso el máximo de lotes simultáneos de su plan (quota.exceeded). No se crea ningún lote.',
+        headers: { ...RETRY_AFTER, ...RATE_LIMIT_HEADERS },
+        content: json(ToolErrorSchema),
+      },
+      503: batchUnavailable,
+    },
+  });
+  registry.registerPath({
+    ...common,
+    method: 'get',
+    path: '/batches',
+    operationId: 'listBatches',
+    summary: 'Listar los lotes',
+    description:
+      'Los lotes de la organización que siguen existiendo, del más reciente al más antiguo.',
+    request: { query: BatchListQuerySchema },
+    responses: {
+      200: { description: 'Lotes', content: json(BatchListSchema) },
+      400: badRequest,
+      401: keyRequired,
+      429: batchLimited,
+      503: batchUnavailable,
+    },
+  });
+  registry.registerPath({
+    ...common,
+    method: 'get',
+    path: '/batches/{id}',
+    operationId: 'getBatch',
+    summary: 'Estado de un lote',
+    request: byId,
+    responses: {
+      200: { description: 'Lote', content: json(BatchSchema) },
+      401: keyRequired,
+      404: batchNotFound,
+      429: batchLimited,
+      503: batchUnavailable,
+    },
+  });
+  registry.registerPath({
+    ...common,
+    method: 'get',
+    path: '/batches/{id}/results',
+    operationId: 'getBatchResults',
+    summary: 'Resultados de un lote',
+    description:
+      'Las entradas en orden de posición desde `cursor`, terminadas o no. Cada `result` o `error` es exactamente lo que devolvería el endpoint de la herramienta para esa entrada.',
+    request: { ...byId, query: BatchResultsQuerySchema },
+    responses: {
+      200: { description: 'Resultados', content: json(BatchResultsSchema) },
+      400: badRequest,
+      401: keyRequired,
+      404: batchNotFound,
+      429: batchLimited,
+      503: batchUnavailable,
+    },
+  });
+  registry.registerPath({
+    ...common,
+    method: 'post',
+    path: '/batches/{id}/cancel',
+    operationId: 'cancelBatch',
+    summary: 'Cancelar un lote',
+    description:
+      'No se analiza ninguna entrada más; los resultados obtenidos siguen disponibles hasta su borrado. No devuelve cuota.',
+    request: byId,
+    responses: {
+      200: { description: 'Lote cancelado', content: json(BatchSchema) },
+      401: keyRequired,
+      404: batchNotFound,
+      409: {
+        description: 'El lote ya había terminado o se había cancelado (batch.finished).',
+        content: json(ToolErrorSchema),
+      },
+      429: batchLimited,
+      503: batchUnavailable,
+    },
+  });
+  registry.registerPath({
+    ...common,
+    method: 'delete',
+    path: '/batches/{id}',
+    operationId: 'deleteBatch',
+    summary: 'Borrar un lote',
+    description:
+      'Borra el lote con sus entradas y resultados, en cualquier estado. No se pueden recuperar.',
+    request: byId,
+    responses: {
+      204: { description: 'Borrado' },
+      401: keyRequired,
+      404: batchNotFound,
+      429: batchLimited,
+      503: batchUnavailable,
+    },
+  });
+}
+
+const err = (description: string, extra: Record<string, unknown> = {}) => ({
+  description,
+  ...extra,
+  content: json(ToolErrorSchema),
+});
+const sessionRequired = err(
+  'Sin sesión (auth.missing), o sesión no válida, caducada o de una cuenta borrada (auth.invalid). Una clave de API no es una sesión.',
+  { headers: { 'WWW-Authenticate': { schema: { type: 'string' as const } } } },
+);
+const accountLimited = err('Límite de uso alcanzado (quota.exceeded)', {
+  headers: { ...RETRY_AFTER, ...RATE_LIMIT_HEADERS },
+});
+const accountUnavailable = err(
+  'El almacén de cuentas no responde (account.unavailable) o no se pudo comprobar la sesión. Reintenta pasados los segundos de Retry-After.',
+  { headers: RETRY_AFTER },
+);
+const mailUnavailable = err(
+  'El correo no se pudo enviar (mail.unavailable); no se crea ningún reto. Reintenta pasados los segundos de Retry-After. Las herramientas y las sesiones abiertas no se ven afectadas.',
+  { headers: RETRY_AFTER },
+);
+const codeErrors = {
+  400: err(
+    'Código incorrecto (account.code-invalid); message.params.attemptsLeft dice cuántos intentos quedan. También request.invalid.',
+  ),
+  410: err('El reto caducó, se usó o agotó sus intentos (account.challenge-expired): pide otro.'),
+};
+
+/** The operations of /v1/account (006, contracts/api-account.md): the web's own API. */
+function account(registry: OpenAPIRegistry) {
+  const open = { tags: ['account'], security: [] as Array<Record<string, string[]>> };
+  const withSession = { tags: ['account'], security: [{ accountSession: [] }] };
+  const common = { 401: sessionRequired, 429: accountLimited, 503: accountUnavailable };
+  registry.registerPath({
+    ...open,
+    method: 'post',
+    path: '/account/sign-in',
+    operationId: 'signIn',
+    summary: 'Pedir acceso a la cuenta',
+    description:
+      'Envía a la dirección un correo con un código de 6 cifras y un enlace, válidos 15 minutos. Responde igual tenga la dirección cuenta o no; si no la tiene, la cuenta se crea al verificar. Sin contraseñas.',
+    request: { body: { required: true, content: json(SignInRequest) } },
+    responses: {
+      202: { description: 'Correo enviado', content: json(ChallengeSchema) },
+      400: badRequest,
+      429: accountLimited,
+      503: mailUnavailable,
+    },
+  });
+  registry.registerPath({
+    ...open,
+    method: 'post',
+    path: '/account/verify',
+    operationId: 'verifySignIn',
+    summary: 'Entrar con el código o el enlace',
+    description:
+      'Abre una sesión. Si la dirección no tenía cuenta, la crea con su organización y el plan trial.',
+    request: { body: { required: true, content: json(VerifyRequest) } },
+    responses: {
+      200: { description: 'Sesión abierta', content: json(SessionSchema) },
+      ...codeErrors,
+      429: accountLimited,
+      503: accountUnavailable,
+    },
+  });
+  for (const [path, operationId, summary] of [
+    ['/account/sign-out', 'signOut', 'Salir'],
+    ['/account/sign-out-all', 'signOutAll', 'Cerrar todas las sesiones'],
+  ] as const)
+    registry.registerPath({
+      ...withSession,
+      method: 'post',
+      path,
+      operationId,
+      summary,
+      responses: { 204: { description: 'Hecho' }, ...common },
+    });
+  registry.registerPath({
+    ...withSession,
+    method: 'get',
+    path: '/account',
+    operationId: 'getAccount',
+    summary: 'La cuenta, su organización y lo que le queda de cada límite',
+    responses: { 200: { description: 'Cuenta', content: json(AccountSchema) }, ...common },
+  });
+  registry.registerPath({
+    ...withSession,
+    method: 'delete',
+    path: '/account',
+    operationId: 'deleteAccount',
+    summary: 'Borrar la cuenta',
+    description:
+      'Borra la dirección, las sesiones y los retos; la organización queda desactivada y sus claves dejan de funcionar en menos de un minuto.',
+    request: { body: { required: true, content: json(DeleteAccountRequest) } },
+    responses: {
+      204: { description: 'Cuenta borrada' },
+      400: err('La confirmación no coincide (account.confirm-mismatch) o request.invalid'),
+      ...common,
+    },
+  });
+  registry.registerPath({
+    ...withSession,
+    method: 'get',
+    path: '/account/keys',
+    operationId: 'listAccountKeys',
+    summary: 'Claves de la organización',
+    responses: { 200: { description: 'Claves', content: json(AccountKeyListSchema) }, ...common },
+  });
+  registry.registerPath({
+    ...withSession,
+    method: 'post',
+    path: '/account/keys',
+    operationId: 'createAccountKey',
+    summary: 'Crear una clave',
+    description: 'La clave completa solo aparece en esta respuesta.',
+    responses: {
+      201: { description: 'Clave creada', content: json(CreatedKeySchema) },
+      403: err('La organización está desactivada (account.organization-inactive)'),
+      409: err('Ya hay el máximo de claves activas del plan (account.key-limit)'),
+      ...common,
+    },
+  });
+  registry.registerPath({
+    ...withSession,
+    method: 'post',
+    path: '/account/keys/{id}/revoke',
+    operationId: 'revokeAccountKey',
+    summary: 'Revocar una clave',
+    request: { params: KeyIdParamSchema },
+    responses: {
+      200: { description: 'Clave revocada', content: json(RevokedKeySchema) },
+      404: err('La clave no es de esta organización (account.key-not-found)'),
+      ...common,
+    },
+  });
+  registry.registerPath({
+    ...withSession,
+    method: 'get',
+    path: '/account/usage',
+    operationId: 'getAccountUsage',
+    summary: 'Consumo por día, herramienta y clave',
+    request: { query: UsageQuerySchema },
+    responses: {
+      200: { description: 'Consumo', content: json(UsageSchema) },
+      400: badRequest,
+      ...common,
+    },
+  });
+  registry.registerPath({
+    ...withSession,
+    method: 'post',
+    path: '/account/email',
+    operationId: 'changeAccountEmail',
+    summary: 'Pedir el cambio de dirección',
+    description:
+      'Envía un código a la dirección nueva. Responde igual si esa dirección ya tiene cuenta; entonces el código nunca vale.',
+    request: { body: { required: true, content: json(EmailChangeRequest) } },
+    responses: {
+      202: { description: 'Correo enviado', content: json(ChallengeSchema) },
+      400: badRequest,
+      401: sessionRequired,
+      429: accountLimited,
+      503: mailUnavailable,
+    },
+  });
+  registry.registerPath({
+    ...withSession,
+    method: 'post',
+    path: '/account/email/verify',
+    operationId: 'verifyAccountEmail',
+    summary: 'Confirmar la dirección nueva',
+    description:
+      'Cambia la dirección, cierra todas las sesiones, abre una nueva y avisa a la dirección antigua.',
+    request: { body: { required: true, content: json(EmailChangeVerifyRequest) } },
+    responses: {
+      200: { description: 'Dirección cambiada', content: json(SessionSchema) },
+      ...codeErrors,
+      ...common,
+    },
+  });
+}
+
 export function buildOpenApiDocument() {
   const registry = new OpenAPIRegistry();
 
@@ -86,6 +441,13 @@ export function buildOpenApiDocument() {
     bearerFormat: 'urlkit-api-key',
     description:
       'Clave de API de una organización en `Authorization: Bearer uk_<id>_<secreto>`. Opcional: sin cabecera, la petición es anónima como siempre. Con una clave válida, la cuota es la del plan de la organización, compartida por todas sus claves, con las mismas cabeceras `RateLimit-*`. Las claves son para integraciones de servidor a servidor: CORS no permite enviarlas desde otros orígenes.',
+  });
+  registry.registerComponent('securitySchemes', 'accountSession', {
+    type: 'http',
+    scheme: 'bearer',
+    bearerFormat: 'urlkit-account-session',
+    description:
+      'Sesión de una cuenta en `Authorization: Bearer uks_<id>_<secreto>`, solo para `/v1/account`. La obtiene la página de la cuenta al entrar con el código o el enlace del correo. No es una clave: no vale en las herramientas ni en los lotes, y una clave no vale aquí.',
   });
 
   tool(
@@ -192,6 +554,9 @@ export function buildOpenApiDocument() {
     },
   );
 
+  batches(registry);
+  account(registry);
+
   registry.registerPath({
     method: 'post',
     path: '/metrics/events',
@@ -216,15 +581,15 @@ export function buildOpenApiDocument() {
     openapi: '3.1.0',
     info: {
       title: 'URLkit API',
-      version: '1.2.0',
+      version: '1.4.0',
       description:
-        'API v1 de URLkit. Anónima y gratuita con limitación de tasa por IP seudonimizada. Las URLs enviadas no se almacenan ni se registran. El esquema `apiKey` está declarado desde esta versión y es opcional. La 1.1.0 añade, de forma compatible, las herramientas de análisis técnico de la v2 del producto. La 1.2.0 activa, de forma compatible, las claves de API de organizaciones: sin clave nada cambia.',
+        'API v1 de URLkit. Anónima y gratuita con limitación de tasa por IP seudonimizada. Las URLs enviadas no se almacenan ni se registran. El esquema `apiKey` está declarado desde esta versión y es opcional. La 1.1.0 añade, de forma compatible, las herramientas de análisis técnico de la v2 del producto. La 1.2.0 activa, de forma compatible, las claves de API de organizaciones: sin clave nada cambia. La 1.3.0 añade, de forma compatible, el análisis por lotes para organizaciones con clave. La 1.4.0 añade, de forma compatible, las cuentas de la web (`/v1/account`), con su propia sesión.',
     },
     servers: [
       { url: 'https://api.urlkit.example/v1', description: 'Producción (dominio provisional)' },
     ],
     // `{}` keeps every endpoint usable without credentials; activating keys in v3 is additive.
     security: [{}, { apiKey: [] }],
-    tags: [{ name: 'tools' }, { name: 'metrics' }],
+    tags: [{ name: 'tools' }, { name: 'batches' }, { name: 'account' }, { name: 'metrics' }],
   });
 }

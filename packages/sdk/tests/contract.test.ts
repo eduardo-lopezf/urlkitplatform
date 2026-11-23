@@ -18,7 +18,7 @@ describe('SDK and contract', () => {
   });
 
   it('notices a contract change that was not regenerated', async () => {
-    const changed = readContract().replace('"version": "1.2.0"', '"version": "9.9.9"');
+    const changed = readContract().replace(/"version": "[^"]+"/, '"version": "9.9.9"');
     expect(changed).not.toBe(readContract());
     expect(await generate(changed)).not.toBe(readFileSync(GENERATED, 'utf8'));
   });

@@ -10,6 +10,13 @@ interface Doc {
 const doc = JSON.parse(readFileSync(new URL('../openapi.json', import.meta.url), 'utf8')) as Doc;
 
 describe('authentication is declared and optional (Principio IV)', () => {
+  it('declares the accountSession bearer scheme apart from apiKey (006)', () => {
+    expect(doc.components.securitySchemes?.accountSession).toMatchObject({
+      type: 'http',
+      scheme: 'bearer',
+    });
+  });
+
   it('declares the apiKey bearer scheme', () => {
     expect(doc.components.securitySchemes?.apiKey).toMatchObject({
       type: 'http',
@@ -17,21 +24,31 @@ describe('authentication is declared and optional (Principio IV)', () => {
     });
   });
 
-  it('lets every endpoint answer without credentials', () => {
+  it('lets every endpoint but the batches and the account answer without credentials', () => {
     const security = doc.security ?? [];
     expect(security).toContainEqual({});
     expect(security).toContainEqual({ apiKey: [] });
     for (const [path, ops] of Object.entries(doc.paths)) {
       for (const [method, op] of Object.entries(ops)) {
-        // An operation-level override must keep the anonymous option too.
-        if (op.security) expect(op.security, `${method} ${path}`).toContainEqual({});
+        // Batches are only for organizations with a key (005, contracts/api-batches.md).
+        if (path.startsWith('/batches'))
+          expect(op.security, `${method} ${path}`).toEqual([{ apiKey: [] }]);
+        // The account takes a session, never a key; asking for access takes nothing (006).
+        else if (/^\/account\/(sign-in|verify)$/.test(path))
+          expect(op.security, `${method} ${path}`).toEqual([]);
+        else if (path.startsWith('/account'))
+          expect(op.security, `${method} ${path}`).toEqual([{ accountSession: [] }]);
+        // Any other operation-level override must keep the anonymous option too.
+        else if (op.security) expect(op.security, `${method} ${path}`).toContainEqual({});
       }
     }
   });
 });
 
 describe('API key responses (003, contracts/api-auth.md)', () => {
-  const tools = Object.entries(doc.paths).filter(([path]) => !/^\/(metrics|openapi)/.test(path));
+  const tools = Object.entries(doc.paths).filter(
+    ([path]) => !/^\/(metrics|openapi|batches|account)/.test(path),
+  );
 
   it('every tool endpoint declares 401 auth.invalid and 503 auth.unavailable', () => {
     expect(tools.length).toBe(10);

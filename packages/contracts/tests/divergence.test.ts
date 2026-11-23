@@ -59,8 +59,104 @@ for (const [name, schema] of Object.entries(designedV2.components.schemas))
  * answers 401 (auth.invalid) and 503 (auth.unavailable). Nothing else in the contract changes.
  */
 for (const [path, methods] of Object.entries(designed.paths))
-  if (!/^\/(metrics|openapi)/.test(path))
+  if (!/^\/(metrics|openapi|batches|account)/.test(path))
     for (const op of Object.values(methods)) op.responses = { ...op.responses, 401: {}, 503: {} };
+
+/**
+ * v3 part 3 additions (specs/005-batch-analysis/contracts/api-batches.md): the six batch
+ * operations and their schemas. That contract is prose, so its operations, statuses, properties
+ * and required fields are written here as it states them.
+ */
+const r = (...codes: number[]) => Object.fromEntries(codes.map((code) => [code, {}]));
+const batchBody = {
+  content: {
+    'application/json': { schema: { $ref: '#/components/schemas/BatchCreateRequest' } },
+  },
+};
+designed.paths['/batches'] = {
+  post: { requestBody: batchBody, responses: r(202, 400, 401, 429, 503) },
+  get: { responses: r(200, 400, 401, 429, 503) },
+};
+designed.paths['/batches/{id}'] = {
+  get: { responses: r(200, 401, 404, 429, 503) },
+  delete: { responses: r(204, 401, 404, 429, 503) },
+};
+designed.paths['/batches/{id}/results'] = { get: { responses: r(200, 400, 401, 404, 429, 503) } };
+designed.paths['/batches/{id}/cancel'] = {
+  post: { responses: r(200, 401, 404, 409, 429, 503) },
+};
+const props = (names: string[], required: string[] = names): Schema => ({
+  properties: Object.fromEntries(names.map((n) => [n, {}])),
+  required,
+});
+Object.assign(designed.components.schemas, {
+  BatchCreateRequest: props(['tool', 'options', 'items'], ['tool', 'items']),
+  BatchStatus: {},
+  Batch: props(
+    ['id', 'tool', 'status', 'counts', 'createdAt', 'finishedAt', 'expiresAt'],
+    ['id', 'tool', 'status', 'counts', 'createdAt', 'expiresAt'],
+  ),
+  BatchList: props(['batches', 'nextCursor'], ['batches']),
+  BatchItem: props(['position', 'status', 'result', 'error'], ['position', 'status']),
+  BatchResults: props(['batch', 'items', 'nextCursor'], ['batch', 'items']),
+  ToolResult: {},
+});
+
+/**
+ * v3 part 4 additions (specs/006-user-accounts/contracts/api-account.md): the operations of
+ * /v1/account and their schemas, written here as that prose contract states them.
+ */
+const accountBody = (name: string) => ({
+  content: { 'application/json': { schema: { $ref: `#/components/schemas/${name}` } } },
+});
+designed.paths['/account/sign-in'] = {
+  post: { requestBody: accountBody('SignInRequest'), responses: r(202, 400, 429, 503) },
+};
+designed.paths['/account/verify'] = {
+  post: { requestBody: accountBody('VerifyRequest'), responses: r(200, 400, 410, 429, 503) },
+};
+designed.paths['/account/sign-out'] = { post: { responses: r(204, 401, 429, 503) } };
+designed.paths['/account/sign-out-all'] = { post: { responses: r(204, 401, 429, 503) } };
+designed.paths['/account'] = {
+  get: { responses: r(200, 401, 429, 503) },
+  delete: {
+    requestBody: accountBody('DeleteAccountRequest'),
+    responses: r(204, 400, 401, 429, 503),
+  },
+};
+designed.paths['/account/keys'] = {
+  get: { responses: r(200, 401, 429, 503) },
+  post: { responses: r(201, 401, 403, 409, 429, 503) },
+};
+designed.paths['/account/keys/{id}/revoke'] = { post: { responses: r(200, 401, 404, 429, 503) } };
+designed.paths['/account/usage'] = { get: { responses: r(200, 400, 401, 429, 503) } };
+designed.paths['/account/email'] = {
+  post: { requestBody: accountBody('EmailChangeRequest'), responses: r(202, 400, 401, 429, 503) },
+};
+designed.paths['/account/email/verify'] = {
+  post: {
+    requestBody: accountBody('EmailChangeVerifyRequest'),
+    responses: r(200, 400, 401, 410, 429, 503),
+  },
+};
+Object.assign(designed.components.schemas, {
+  SignInRequest: props(['email', 'lang'], ['email']),
+  Challenge: props(['challengeId', 'expiresAt']),
+  VerifyRequest: {},
+  Account: props(
+    ['email', 'createdAt', 'organization', 'limits', 'batch', 'maxActiveKeys'],
+    ['email', 'createdAt', 'organization', 'limits', 'maxActiveKeys'],
+  ),
+  AccountSession: props(['session', 'account']),
+  AccountKey: props(['id', 'createdAt', 'revokedAt'], ['id', 'createdAt']),
+  AccountKeyList: props(['keys']),
+  CreatedKey: props(['id', 'key', 'createdAt']),
+  RevokedKey: props(['id', 'revokedAt']),
+  AccountUsage: props(['rows', 'total']),
+  EmailChangeRequest: props(['email', 'lang'], ['email']),
+  EmailChangeVerifyRequest: props(['challengeId', 'code']),
+  DeleteAccountRequest: props(['confirm']),
+});
 
 /** Schemas that only exist in the generated document because they are derived from code. */
 const GENERATED_ONLY = new Set(['MessageCode', 'ErrorCode']);

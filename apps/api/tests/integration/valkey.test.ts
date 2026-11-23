@@ -63,6 +63,29 @@ describe.skipIf(skipUnless(Boolean(REDIS_URL), 'REDIS_URL'))('privacy with a rea
     expect(await redis.exists(missing)).toBe(0);
   });
 
+  it('adds and undoes a batch reservation in one step (005, research R7)', async () => {
+    const store = new RedisStore(redis);
+    const key = `quota:test-batch:${randomBytes(8).toString('hex')}`;
+    touched.add(key);
+    expect(await store.increment(key, 120, 900)).toBe(900);
+    expect(await store.increment(key, 120, 200)).toBe(1100);
+    await store.decrement(key, 200);
+    expect(await redis.get(key)).toBe('900');
+    expect(await redis.ttl(key)).toBeGreaterThan(0);
+    await store.decrement(key, 5000); // never below zero
+    expect(await redis.get(key)).toBe('0');
+  });
+
+  it('reads a counter without creating it (006/T041)', async () => {
+    const store = new RedisStore(redis);
+    const key = `quota:test-peek:${randomBytes(8).toString('hex')}`;
+    touched.add(key);
+    expect(await store.read(key)).toBe(0);
+    expect(await redis.exists(key)).toBe(0);
+    await store.increment(key, 120, 3);
+    expect(await store.read(key)).toBe(3);
+  });
+
   it('replays scenarios 5–7 without leaking URLs or IPs to logs or Valkey', async () => {
     const real = new RedisStore(redis);
     const store: QuotaStore = {

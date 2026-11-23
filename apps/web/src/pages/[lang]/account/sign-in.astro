@@ -1,0 +1,17 @@
+---
+/** Signing in (006, research R2): the address, then the code, or the confirmation of the link. */
+import { t, LANGS, type Lang } from '@urlkit/i18n';
+import SignInIsland from '../../../islands/SignInIsland.vue';
+import Base from '../../../layouts/Base.astro';
+
+export const getStaticPaths = () => LANGS.map((lang) => ({ params: { lang } }));
+const lang = Astro.params.lang as Lang;
+const name = t('ui.account.signin.title', lang);
+const summary = t('ui.account.signin.summary', lang);
+---
+
+<Base lang={lang} page="account/sign-in" title={`${name} · URLkit`} description={summary}>
+  <h1>{name}</h1>
+  <p class="lede">{summary}</p>
+  <SignInIsland client:load lang={lang} />
+</Base>

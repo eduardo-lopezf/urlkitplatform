@@ -1,5 +1,5 @@
 import { createRoute, type OpenAPIHono } from '@hono/zod-openapi';
-import { parseUrl, securityTool } from '@urlkit/core';
+import { parseUrl } from '@urlkit/core';
 import {
   LangQuerySchema,
   SecurityRequest,
@@ -7,6 +7,7 @@ import {
   ToolErrorSchema,
 } from '@urlkit/contracts';
 import type { AppDeps } from '../../app.ts';
+import { invokeTool } from '../../tools/invoke.ts';
 import { withSpan } from '../../observability/tracing.ts';
 import { localize } from '../../presentation/localize.ts';
 import {
@@ -64,7 +65,7 @@ export function registerSecurity(app: OpenAPIHono, deps: AppDeps): void {
     const result = await withSpan(
       'security',
       { 'urlkit.tool': 'security', 'url.registrable_domain': domainOf(input.url) },
-      async () => securityTool.run(input, { ...deps.securityAdapters(), catalog: deps.catalog }),
+      async () => invokeTool('security', input, deps),
     );
     measure(deps, 'security', result);
     return result.ok ? c.json(localize(result.value, lang), 200) : badRequest(c, result.error);

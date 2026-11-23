@@ -6,7 +6,7 @@ import { CODES, ERROR_CODES } from '@urlkit/core/codes';
 
 export const CONTRACT_CODES = [
   'quota.exceeded',
-  /** Reserved: no endpoint requires a key yet (003, research R8). */
+  /** No `Authorization` header on an operation that requires a key: `/v1/batches` (005, R11). */
   'auth.missing',
   /**
    * An `Authorization` header that is present but not a valid key: empty, another scheme,
@@ -21,6 +21,28 @@ export const CONTRACT_CODES = [
   'request.too-large',
   /** Unexpected server failure. The response never contains the input. */
   'internal.error',
+  /** The batch does not exist for this organization: never did, deleted, expired or another's (005). */
+  'batch.not-found',
+  /** The batch already completed or was cancelled; the operation changes nothing (005). */
+  'batch.finished',
+  /** The batch store does not answer; retry later. Individual tools are not affected (005). */
+  'batch.unavailable',
+  /** Wrong sign-in code; `message.params.attemptsLeft` says how many remain (006). */
+  'account.code-invalid',
+  /** The challenge expired, was used or ran out of attempts: ask for another (006). */
+  'account.challenge-expired',
+  /** The organization already has the most active keys its plan allows (006). */
+  'account.key-limit',
+  /** The key does not exist for this organization (006). */
+  'account.key-not-found',
+  /** The organization is inactive: the account can be seen, no key can be created (006). */
+  'account.organization-inactive',
+  /** The confirmation of the deletion does not match the address of the account (006). */
+  'account.confirm-mismatch',
+  /** The account store does not answer; retry later (006). */
+  'account.unavailable',
+  /** The mail could not be sent; retry later. Tools and open sessions are not affected (006). */
+  'mail.unavailable',
 ] as const;
 
 export type ContractCode = (typeof CONTRACT_CODES)[number];

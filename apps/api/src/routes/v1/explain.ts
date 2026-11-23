@@ -1,5 +1,4 @@
 import { createRoute, type OpenAPIHono } from '@hono/zod-openapi';
-import { explainTool } from '@urlkit/core';
 import {
   ExplainRequest,
   ExplanationSchema,
@@ -7,6 +6,7 @@ import {
   ToolErrorSchema,
 } from '@urlkit/contracts';
 import type { AppDeps } from '../../app.ts';
+import { invokeTool } from '../../tools/invoke.ts';
 import { localize } from '../../presentation/localize.ts';
 import {
   AUTH_RESPONSES,
@@ -50,7 +50,7 @@ export function registerExplain(app: OpenAPIHono, deps: AppDeps): void {
     const { subject } = who;
     const quota = await applyQuota(c, deps, who, 'local');
     if (!quota.allowed) return quotaExceeded(c, deps, 'explain', quota, subject.type);
-    const result = await explainTool.run(input, { catalog: deps.catalog });
+    const result = await invokeTool('explain', input, deps);
     measure(deps, 'explain', result);
     return result.ok ? c.json(localize(result.value, lang), 200) : badRequest(c, result.error);
   });

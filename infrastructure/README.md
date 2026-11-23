@@ -11,7 +11,7 @@ necesitan la API y su entorno. Ver [`docs/arquitectura.md`](../docs/arquitectura
 
 ```bash
 docker compose up -d                          # solo Valkey (desarrollo habitual)
-docker compose --profile full up -d           # + API en contenedor y cortafuegos de salida
+docker compose --profile full up -d           # + API y proceso de lotes en contenedor, y cortafuegos de salida
 docker compose --profile selfhosted up -d     # producción en un VPS: lo anterior + Caddy
 docker compose --profile monitoring up -d     # + Prometheus y colector OTel
 ```
@@ -115,7 +115,7 @@ Así se despliega el MVP (research R12): la web en Cloudflare Pages y la API en 
 ```bash
 git clone -b production <repositorio> urlkit && cd urlkit
 cp .env.example .env        # rellenar QUOTA_SECRET (openssl rand -hex 32), POSTGRES_PASSWORD
-                            # (openssl rand -hex 24), API_DOMAIN y WEB_ORIGIN
+                            # (openssl rand -hex 24), API_DOMAIN, WEB_ORIGIN, SMTP_URL y MAIL_FROM
 docker compose --profile selfhosted up -d --build
 ```
 
@@ -135,11 +135,13 @@ infrastructure/check-selfhosted.sh
 
 Lee `API_DOMAIN` de `.env` y comprueba:
 
-- los cinco servicios (con `postgres`) y el 443/udp;
+- los seis servicios (con `postgres` y `batch-worker`), que `batch-worker` no publica ningún
+  puerto, y el 443/udp;
 - las 16 reglas de salida, y que **bloquean**: la API intenta conectar con `10.255.255.1` y el
   contador de la regla `DROP` de `10.0.0.0/8` tiene que subir. Una regla que existe pero no se
   recorre, por otro motor de `iptables` u otra cadena, no bloquea nada. Fallar la conexión no basta,
-  porque también falla sin reglas;
+  porque también falla sin reglas. Lo mismo desde `batch-worker`, que hace las mismas peticiones
+  salientes que la API;
 - la salida a una dirección pública;
 - `/v1/clean`, HTTP → HTTPS, `/internal/metrics` y el escenario 6 a través de Caddy;
 - que los logs no contienen una IP de cliente marcada ni las URLs de prueba.
@@ -180,13 +182,70 @@ Con `--json` la salida es JSON. La clave completa solo aparece en la salida de `
 llegar al cliente por un canal seguro y no la guardes en el servidor. Antes de dar la primera clave
 a un tercero, `docs/privacidad.md` describe qué se guarda (ya lo hace).
 
+### Análisis por lotes
+
+`batch-worker` analiza las entradas de los lotes de `/v1/batches` (005,
+[contrato](../specs/005-batch-analysis/contracts/api-batches.md)). Es otro proceso de la misma
+imagen que la API (`node apps/api/src/batch/worker.ts`), para que ese trabajo no frene las
+peticiones individuales. Toma el trabajo de PostgreSQL, no abre ningún puerto y sale a internet por
+la misma red `egress` que la API, con las mismas reglas.
+
+- **Si se para**, las herramientas individuales siguen funcionando y los lotes esperan en cola. Al
+  volver, retoma lo que quedó a medias: una entrada que estaba analizándose vuelve a la cola cuando
+  vence su plazo de 2 minutos, y ninguna termina dos veces.
+- **`BATCH_CONCURRENCY`** (en `.env`, 8 por defecto) es cuántas entradas analiza a la vez. Súbelo
+  solo después de medir que las peticiones individuales no se vuelven más lentas
+  (`apps/api/scripts/batch-load.ts --sc003`).
+- **Registros**: `docker compose logs batch-worker`. Solo llevan la herramienta y el resultado de
+  cada entrada, nunca sus URLs.
+- **Conservación**: la API borra cada 5 minutos los lotes vencidos, 24 horas después de terminar,
+  con sus entradas y resultados.
+
+```bash
+docker compose exec api node apps/api/src/admin/cli.ts batch list               # todos los lotes
+docker compose exec api node apps/api/src/admin/cli.ts batch list --org Acme    # los de una organización
+```
+
+`batch list` muestra recuentos y fechas, nunca las entradas, las opciones ni los resultados.
+
+### Correo de las cuentas
+
+Las cuentas (006) envían el código para entrar y unos pocos avisos por SMTP
+([research R3](../specs/006-user-accounts/research.md)). En `.env`:
+
+- `SMTP_URL`: `smtp://usuario:contraseña@servidor:587` (STARTTLS) o `smtps://…:465` (TLS desde el
+  principio), del proveedor elegido. En producción la API no arranca sin ella.
+- `MAIL_FROM`: el remitente, por ejemplo `URLkit <no-reply@dominio>`.
+
+Que los correos no acaben en spam depende del proveedor y del DNS del dominio del remitente (SPF,
+DKIM y DMARC, que el proveedor indica). El proveedor necesita su fila en la tabla de proveedores de
+`docs/privacidad.md` **antes de abrir las cuentas al público**.
+
+En desarrollo, `docker compose up -d` arranca **Mailpit**, que recoge todos los correos sin
+enviarlos: su bandeja está en `http://localhost:8025` y la API local usa
+`SMTP_URL=smtp://localhost:1025`. Los códigos se leen ahí; nunca se escriben en un registro.
+
+```bash
+docker compose exec api node apps/api/src/admin/cli.ts account list                 # sin direcciones
+docker compose exec api node apps/api/src/admin/cli.ts account list --show-email
+docker compose exec api node apps/api/src/admin/cli.ts account create --email ana@ejemplo.com --org Acme
+docker compose exec api node apps/api/src/admin/cli.ts account delete ana@ejemplo.com
+```
+
+`account create` vincula una organización que ya existe a la dirección de una persona, que después
+entra pidiendo acceso con ella. No envía nada.
+
 ### Copias de seguridad
 
 PostgreSQL guarda las organizaciones, los resúmenes de las claves y los recuentos de uso. Si se
-pierde, todas las claves dejan de funcionar. Una copia diaria basta:
+pierde, todas las claves dejan de funcionar. Una copia diaria basta. La copia **no incluye los
+datos de los lotes**: tienen URLs y se borran a las 24 horas, y una copia que se guarda más tiempo
+las conservaría (`docs/privacidad.md`). Tras una restauración, los lotes que había se pierden y
+sus organizaciones tienen que volver a crearlos.
 
 ```bash
-docker compose exec -T postgres pg_dump -U urlkit --format=custom urlkit > urlkit-$(date +%F).dump
+docker compose exec -T postgres pg_dump -U urlkit --format=custom \
+  --exclude-table-data=batches --exclude-table-data=batch_items urlkit > urlkit-$(date +%F).dump
 ```
 
 Para restaurar en una base vacía (por ejemplo, en un servidor nuevo, antes de arrancar la API):
@@ -197,9 +256,12 @@ docker compose exec -T postgres pg_restore -U urlkit -d urlkit --clean --if-exis
 docker compose --profile selfhosted up -d
 ```
 
-Las claves activas siguen funcionando y las revocadas siguen revocadas; lo comprueba
-`apps/api/tests/integration/backup.test.ts`. Guarda las copias fuera del servidor: contienen los
-nombres de las organizaciones, pero ninguna clave ni dato de las peticiones.
+Las claves activas siguen funcionando y las revocadas siguen revocadas, y ningún lote viaja en la
+copia; lo comprueba `apps/api/tests/integration/backup.test.ts`. Guarda las copias fuera del
+servidor: contienen los nombres de las organizaciones y **las direcciones de las cuentas** (006),
+pero ninguna clave, contraseña ni URL. Conserva cada copia **30 días como mucho**: así, la dirección
+de una cuenta borrada desaparece también de las copias en ese plazo, como dice
+`docs/privacidad.md`.
 
 ### Poner o cambiar el dominio, o el proveedor de DNS
 

@@ -116,3 +116,43 @@ describe('API keys never reach the error service (003, FR-042)', () => {
     expect(scrubbed).not.toContain(key.secret);
   });
 });
+
+describe('batch bodies never reach the error service (005, FR-042)', () => {
+  it('scrubs the items of a batch request', () => {
+    const event = {
+      event_id: 'e3',
+      level: 'error',
+      message: 'batch failed',
+      request: {
+        url: 'https://api.example/v1/batches',
+        data: { tool: 'inspect', items: [{ url: INPUT[0] }] },
+      },
+      extra: { items: [{ url: INPUT[0] }], input: { url: INPUT[0] } },
+      contexts: { batch: { items: [{ url: INPUT[0] }] } },
+    } as unknown as ErrorEvent;
+    const scrubbed = JSON.stringify(scrubEvent(event));
+    for (const needle of INPUT) expect(scrubbed).not.toContain(needle);
+  });
+});
+
+describe('accounts never reach the error service (006, FR-053)', () => {
+  it('scrubs addresses, codes in messages and session tokens', () => {
+    const session = `uks_abcdefghjkmn_${'s'.repeat(43)}`;
+    const event = {
+      event_id: 'e4',
+      level: 'error',
+      message: `sign-in failed for ana@example.com`,
+      request: {
+        headers: { authorization: `Bearer ${session}` },
+        data: { email: 'ana@example.com', code: '123456' },
+      },
+      extra: { email: 'ana@example.com', session },
+      exception: {
+        values: [{ type: 'Error', value: `no session ${session} for ana@example.com` }],
+      },
+    } as unknown as ErrorEvent;
+    const scrubbed = JSON.stringify(scrubEvent(event));
+    for (const needle of ['ana@example.com', session, 'abcdefghjkmn', '123456'])
+      expect(scrubbed, needle).not.toContain(needle);
+  });
+});

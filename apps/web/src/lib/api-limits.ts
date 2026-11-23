@@ -2,7 +2,7 @@
  * Limits of each API plan, shown on the API page (003/T042a). A copy of the public buckets of
  * apps/api/src/quota/plans.json, because the web may not import apps/api (plan.md, "Grafo de
  * dependencias"); tests/unit/api-limits.test.ts fails if they ever differ. `metrics` is left
- * out: it is internal to the web.
+ * out: it is internal to the web. The batches (005) have their own section: `BATCH_LIMITS`.
  */
 export interface Windows {
   hour: number;
@@ -12,7 +12,10 @@ export interface Windows {
 export type PublicBucket =
   'local' | 'inspect' | 'headers' | 'metadata' | 'tls' | 'dns' | 'security';
 
-export const API_LIMITS: Record<'anonymous' | 'organization', Record<PublicBucket, Windows>> = {
+export const API_LIMITS: Record<
+  'anonymous' | 'trial' | 'organization',
+  Record<PublicBucket, Windows>
+> = {
   anonymous: {
     local: { hour: 600 },
     inspect: { hour: 10, day: 50 },
@@ -21,6 +24,16 @@ export const API_LIMITS: Record<'anonymous' | 'organization', Record<PublicBucke
     tls: { hour: 10, day: 50 },
     dns: { hour: 10, day: 50 },
     security: { hour: 10, day: 50 },
+  },
+  /** The plan of organizations created with an account (006, research R8). */
+  trial: {
+    local: { hour: 1200 },
+    inspect: { hour: 30, day: 150 },
+    headers: { hour: 30, day: 150 },
+    metadata: { hour: 30, day: 150 },
+    tls: { hour: 30, day: 150 },
+    dns: { hour: 30, day: 150 },
+    security: { hour: 30, day: 150 },
   },
   organization: {
     local: { hour: 6000 },
@@ -43,3 +56,15 @@ export const LIMIT_ROWS: Array<{ bucket: PublicBucket; tools: string }> = [
   { bucket: 'dns', tools: 'DNS' },
   { bucket: 'security', tools: 'Security Analysis' },
 ];
+
+/**
+ * Batches of the organization plan (005, data-model.md): the `batch` section of plans.json and
+ * its `batches` bucket, the per-hour limit of every batch operation but creating one. Anonymous
+ * visitors cannot create batches.
+ */
+export const BATCH_LIMITS = {
+  itemsPerDay: 10000,
+  itemsPerBatch: 1000,
+  concurrentBatches: 3,
+  requestsPerHour: 3600,
+};

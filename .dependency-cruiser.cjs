@@ -60,6 +60,16 @@ module.exports = {
       to: { pathNot: `${SRC}packages/sdk/src/`, dependencyTypesNot: ['core'] },
     },
     {
+      name: 'account-session-only-in-account-islands',
+      comment:
+        'The account session (006, FR-052) is read only by the account islands: no tool page may import it, so no tool page can send it or read it.',
+      severity: 'error',
+      from: {
+        pathNot: `${SRC}apps/web/src/(islands/(AccountIsland|SignInIsland)\\.vue|lib/account-session\\.ts)$`,
+      },
+      to: { path: `${SRC}apps/web/src/lib/account-session\\.ts$` },
+    },
+    {
       name: 'packages-never-import-apps',
       severity: 'error',
       from: { path: `${SRC}packages/` },

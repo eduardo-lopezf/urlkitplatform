@@ -9,6 +9,8 @@ import { createDb, type Db } from '../../src/db/client.ts';
 import { createPgKeyStore } from '../../src/db/key-store.ts';
 import { migrateToLatest } from '../../src/db/migrate.ts';
 import { createPgUsageStore } from '../../src/db/usage-store.ts';
+import { createPgBatchStore } from '../../src/db/batch-store.ts';
+import { createPgAccountStore } from '../../src/db/account-store.ts';
 import { PLAN_LIST } from '../../src/quota/plans.ts';
 import { DATABASE_URL, freshDatabase, type TestDatabase } from '../db.ts';
 import { skipUnless } from '../requires.ts';
@@ -34,6 +36,8 @@ describe.skipIf(skipUnless(Boolean(DATABASE_URL), 'DATABASE_URL'))('admin CLI (0
     const code = await runCli(argv, {
       store: createPgKeyStore(db.kysely),
       usage: createPgUsageStore(db.kysely),
+      batches: createPgBatchStore(db.kysely),
+      accounts: createPgAccountStore(db.kysely),
       plans: PLAN_LIST,
       out: (line) => out.push(line),
       err: (line) => err.push(line),
@@ -101,7 +105,8 @@ describe.skipIf(skipUnless(Boolean(DATABASE_URL), 'DATABASE_URL'))('admin CLI (0
   describe('US2: plans (FR-022)', () => {
     it('lists the plans of plans.json', async () => {
       const plans = (await json('plans', 'list')) as unknown as { plans: Array<{ id: string }> };
-      expect(plans.plans.map((p) => p.id)).toEqual(['anonymous', 'organization']);
+      // 006 adds `trial`, the plan of organizations created with an account.
+      expect(plans.plans.map((p) => p.id)).toEqual(['anonymous', 'organization', 'trial']);
     });
 
     it('changes the plan of an organization, and rejects an unknown one', async () => {
@@ -188,6 +193,90 @@ describe.skipIf(skipUnless(Boolean(DATABASE_URL), 'DATABASE_URL'))('admin CLI (0
       const pruned = await json('usage', 'prune');
       expect(pruned.deleted).toBeGreaterThanOrEqual(1);
       expect(((await json('usage', 'show', 'Old')) as unknown as { total: number }).total).toBe(0);
+    });
+  });
+
+  describe('005: batch list (FR-043) and batch usage (FR-033)', () => {
+    it('lists batches with counts and dates, never items, options or results', async () => {
+      const org = await json('org', 'create', '--name', 'BatchCo', '--plan', 'organization');
+      const created = await json('key', 'create', 'BatchCo');
+      const keyId = String((created as { id: string }).id);
+      const batches = createPgBatchStore(db.kysely);
+      const batch = await batches.create({
+        organizationId: String(org.id),
+        keyId,
+        tool: 'clean',
+        options: { keep: ['secret-param'] },
+        items: [{ input: { url: 'https://secret.example/path?token=abc' } }],
+        now: new Date(),
+      });
+      if (batch === 'too-many-active') throw new Error('unexpected');
+      const listed = (await json('batch', 'list', '--org', 'BatchCo')) as {
+        batches: Array<Record<string, unknown>>;
+      };
+      expect(listed.batches).toEqual([
+        expect.objectContaining({
+          id: batch.id,
+          tool: 'clean',
+          status: 'queued',
+          total: 1,
+          done: 0,
+          error: 0,
+        }),
+      ]);
+      const text = (await cli('batch', 'list')).out;
+      expect(text).toContain(batch.id);
+      for (const needle of ['secret.example', 'token=abc', 'secret-param'])
+        expect(text).not.toContain(needle);
+      expect((await cli('batch', 'list', '--org', 'Nadie')).code).toBe(1);
+    });
+  });
+
+  describe('006: accounts (FR-012)', () => {
+    it('links an account to an existing organization, lists accounts and deletes one', async () => {
+      const org = await json('org', 'create', '--name', 'Linked', '--plan', 'organization');
+      const created = await json(
+        'account',
+        'create',
+        '--email',
+        ' Dev@Example.com ',
+        '--org',
+        'Linked',
+      );
+      expect(created).toMatchObject({ email: 'dev@example.com', organization: 'Linked' });
+      const accounts = createPgAccountStore(db.kysely);
+      expect((await accounts.findAccountByEmail('dev@example.com'))?.organizationId).toBe(org.id);
+      // One account per address and per organization; an unknown organization is refused.
+      expect(
+        (await cli('account', 'create', '--email', 'dev@example.com', '--org', 'Linked')).code,
+      ).toBe(1);
+      await json('org', 'create', '--name', 'Other', '--plan', 'organization');
+      expect(
+        (await cli('account', 'create', '--email', 'b@example.com', '--org', 'Linked')).code,
+      ).toBe(1);
+      expect(
+        (await cli('account', 'create', '--email', 'b@example.com', '--org', 'Nadie')).code,
+      ).toBe(1);
+      expect(
+        (await cli('account', 'create', '--email', 'not-an-address', '--org', 'Other')).code,
+      ).toBe(1);
+
+      const listed = (await json('account', 'list')) as {
+        accounts: Array<Record<string, unknown>>;
+      };
+      expect(listed.accounts).toEqual([expect.objectContaining({ organization: 'Linked' })]);
+      expect(JSON.stringify(listed)).not.toContain('dev@example.com');
+      const shown = (await json('account', 'list', '--show-email')) as {
+        accounts: Array<Record<string, unknown>>;
+      };
+      expect(shown.accounts[0]).toMatchObject({ email: 'dev@example.com' });
+
+      expect((await cli('account', 'delete', 'nadie@example.com')).code).toBe(1);
+      expect((await cli('account', 'delete', 'dev@example.com')).code).toBe(0);
+      expect(await accounts.findAccountByEmail('dev@example.com')).toBeNull();
+      expect((await createPgKeyStore(db.kysely).findOrganization('Linked'))?.status).toBe(
+        'inactive',
+      );
     });
   });
 });

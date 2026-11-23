@@ -53,7 +53,10 @@ test('local tools send nothing but the anonymous metrics event', async ({
   }
 });
 
-test('the web never sends an Authorization header (003, FR-014)', async ({ page, requests }) => {
+test('tool pages never send Authorization nor read the session, with one stored or not (006, FR-052)', async ({
+  page,
+  requests,
+}) => {
   // Network tools answer from a stub: only the outgoing request matters here.
   await page.route('**/v1/**', (route) =>
     route.fulfill({
@@ -61,7 +64,24 @@ test('the web never sends an Authorization header (003, FR-014)', async ({ page,
       json: { code: 'quota.exceeded', message: { code: 'quota.exceeded' }, retryAfterSeconds: 60 },
     }),
   );
-  for (const path of PAGES) await page.goto(path);
+  // A stored session, and a record of every localStorage key a page reads.
+  await page.addInitScript(() => {
+    localStorage.setItem('urlkit.account.session', `uks_abcdefghjkmn_${'s'.repeat(43)}`);
+    const read = Storage.prototype.getItem;
+    (window as unknown as { readKeys: string[] }).readKeys = [];
+    Storage.prototype.getItem = function (key: string) {
+      (window as unknown as { readKeys: string[] }).readKeys.push(key);
+      return read.call(this, key);
+    };
+  });
+  for (const path of PAGES) {
+    await page.goto(path);
+    await page.waitForTimeout(100);
+    const readKeys = await page.evaluate(
+      () => (window as unknown as { readKeys: string[] }).readKeys,
+    );
+    expect(readKeys, path).not.toContain('urlkit.account.session');
+  }
   await page.goto('/es/inspect');
   await fill(page, 'URL', 'https://ejemplo.com/');
   await page.getByRole('button', { name: 'Inspeccionar' }).click();
@@ -71,6 +91,30 @@ test('the web never sends an Authorization header (003, FR-014)', async ({ page,
   await page.waitForTimeout(500);
   expect(requests.some((r) => r.url().includes('/v1/inspect'))).toBe(true);
   for (const r of requests) expect(await r.headerValue('authorization'), r.url()).toBeNull();
+  expect(await page.context().cookies()).toEqual([]);
+});
+
+test('the account pages send Authorization only to /v1/account, and set no cookie (006, FR-052)', async ({
+  page,
+  requests,
+}) => {
+  await page.route('**/v1/**', (route) =>
+    route.fulfill({
+      status: 401,
+      json: { code: 'auth.invalid', message: { code: 'auth.invalid' } },
+    }),
+  );
+  await page.addInitScript(() =>
+    localStorage.setItem('urlkit.account.session', `uks_abcdefghjkmn_${'s'.repeat(43)}`),
+  );
+  await page.goto('/es/account');
+  await page.waitForURL(/\/es\/account\/sign-in$/);
+  const sent = [];
+  for (const r of requests)
+    if (await r.headerValue('authorization')) sent.push(new URL(r.url()).pathname);
+  expect(sent.length).toBeGreaterThan(0);
+  for (const path of sent) expect(path).toMatch(/^\/v1\/account(\/|$)/);
+  expect(await page.context().cookies()).toEqual([]);
 });
 
 test('every page carries a strict CSP and no referrer', async ({ page }) => {

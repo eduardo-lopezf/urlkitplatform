@@ -45,6 +45,18 @@ services:
       retries: 10
     networks: [default, internal]
 
+  # Development and CI only (006, research R3): catches every mail the API sends and shows it at
+  # http://localhost:8025, so sign-in codes are read there and never written to a log. Production
+  # sends through a real provider (SMTP_URL in .env); this service is not in `selfhosted`.
+  mailpit:
+    logging: *logging
+    image: axllent/mailpit:v1.29
+    restart: unless-stopped
+    ports:
+      - '127.0.0.1:1025:1025'
+      - '127.0.0.1:8025:8025'
+    networks: [default, internal]
+
   api:
     logging: *logging
     profiles: [full, selfhosted]
@@ -53,6 +65,10 @@ services:
     environment:
       REDIS_URL: redis://redis:6379
       DATABASE_URL: postgres://urlkit:${POSTGRES_PASSWORD:-urlkit}@postgres:5432/urlkit
+      # Outgoing mail of the accounts (006). Empty means accounts are disabled; production needs a
+      # provider. `smtp://mailpit:1025` reaches the development Mailpit (`docker compose up -d`).
+      SMTP_URL: ${SMTP_URL:-}
+      MAIL_FROM: ${MAIL_FROM:-}
       # `:?` would break `docker compose up -d` for Valkey alone: Compose interpolates every service.
       # Without a secret of 32+ characters the API refuses to start (NODE_ENV=production).
       QUOTA_SECRET: ${QUOTA_SECRET:-}
@@ -71,6 +87,24 @@ services:
       postgres: { condition: service_healthy }
     # Outbound traffic of the inspector leaves only through the egress network, whose internal
     # ranges are dropped by egress-guard. Second barrier: never a substitute for IP validation.
+    networks: [internal, egress]
+
+  # Analyses the items of API batches (005, research R2): another process of the API image, so
+  # batch work never competes with individual requests. It takes work from PostgreSQL and needs
+  # no port. Like the API, it reaches the outside only through the egress network.
+  batch-worker:
+    logging: *logging
+    profiles: [full, selfhosted]
+    build: { context: ., dockerfile: apps/api/Dockerfile }
+    command: ['node', 'apps/api/src/batch/worker.ts']
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: postgres://urlkit:${POSTGRES_PASSWORD:-urlkit}@postgres:5432/urlkit
+      BATCH_CONCURRENCY: ${BATCH_CONCURRENCY:-8}
+      SENTRY_DSN: ${SENTRY_DSN:-}
+      OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
+    depends_on:
+      postgres: { condition: service_healthy }
     networks: [internal, egress]
 
   # Applies the egress firewall to the egress network on the Docker host (Linux Docker Engine

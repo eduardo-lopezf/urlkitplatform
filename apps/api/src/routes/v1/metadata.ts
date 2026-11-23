@@ -1,6 +1,5 @@
 import { createRoute, type OpenAPIHono } from '@hono/zod-openapi';
-import { metadataTool, parseUrl } from '@urlkit/core';
-import { parseHtml } from '@urlkit/core/html';
+import { parseUrl } from '@urlkit/core';
 import {
   LangQuerySchema,
   MetadataRequest,
@@ -8,6 +7,7 @@ import {
   ToolErrorSchema,
 } from '@urlkit/contracts';
 import type { AppDeps } from '../../app.ts';
+import { invokeTool } from '../../tools/invoke.ts';
 import { withSpan } from '../../observability/tracing.ts';
 import { localize } from '../../presentation/localize.ts';
 import {
@@ -62,12 +62,7 @@ export function registerMetadata(app: OpenAPIHono, deps: AppDeps): void {
     const result = await withSpan(
       'metadata',
       { 'urlkit.tool': 'metadata', 'url.registrable_domain': domainOf(input.url) },
-      async () =>
-        metadataTool.run(input, {
-          fetchChain: deps.chainFetcher(),
-          parseHtml,
-          catalog: deps.catalog,
-        }),
+      async () => invokeTool('metadata', input, deps),
     );
     measure(deps, 'metadata', result);
     return result.ok ? c.json(localize(result.value, lang), 200) : badRequest(c, result.error);

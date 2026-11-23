@@ -42,3 +42,11 @@ export function expandIPv6(ip: string): string[] {
   const fill = tail === undefined ? [] : Array<string>(8 - left.length - right.length).fill('0');
   return [...left, ...fill, ...right].map((g) => g.padStart(4, '0').toLowerCase());
 }
+
+/**
+ * Pseudonym of an e-mail address for the sign-in limits (006, research R9): the same daily key, so
+ * the count of mails to one address never stores the address and cannot be linked across days.
+ */
+export function addressHash(email: string, secret: string, now: Date): string {
+  return createHmac('sha256', dailyKey(secret, now)).update(`mail:${email}`).digest('hex');
+}

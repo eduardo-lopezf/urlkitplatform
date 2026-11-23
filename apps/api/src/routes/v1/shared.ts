@@ -25,7 +25,7 @@ export function identifyAnonymous(c: Context, deps: AppDeps): Subject {
   return resolveSubject(deps.clientIp(c), deps.secret, new Date(deps.now()));
 }
 
-const authError = <C extends 'auth.invalid' | 'auth.unavailable'>(code: C) => ({
+const authError = <C extends 'auth.missing' | 'auth.invalid' | 'auth.unavailable'>(code: C) => ({
   code,
   message: { code },
 });
@@ -44,13 +44,25 @@ export const AUTH_RESPONSES = {
 
 /**
  * Step 2 of every tool route (003, contracts/api-auth.md). Without `Authorization` the request is
- * anonymous, exactly as before. A valid key identifies its organization. Anything else is a
- * `Response` the route returns as is: 401 `auth.invalid` after charging one anonymous use of the
- * route's bucket (FR-027), or 503 `auth.unavailable` when the key cannot be checked (FR-043).
+ * anonymous, exactly as before; with `requireKey` (005, `/v1/batches`) it is 401 `auth.missing`
+ * instead. A valid key identifies its organization. Anything else is a `Response` the route
+ * returns as is: 401 `auth.invalid` after charging one anonymous use of the route's bucket
+ * (FR-027), or 503 `auth.unavailable` when the key cannot be checked (FR-043).
  */
-export async function identify(c: Context, deps: AppDeps, tool: ToolId, bucket: QuotaBucket) {
+export async function identify(
+  c: Context,
+  deps: AppDeps,
+  tool: ToolId | 'batches',
+  bucket: QuotaBucket,
+  { requireKey = false }: { requireKey?: boolean } = {},
+) {
   const anonymous = identifyAnonymous(c, deps);
   const authorization = c.req.header('authorization');
+  if (authorization === undefined && requireKey) {
+    deps.logger.info('auth.missing', { tool });
+    c.header('WWW-Authenticate', 'Bearer');
+    return c.json(authError('auth.missing'), 401);
+  }
   if (authorization === undefined) return { subject: anonymous } satisfies Identity;
   const verification = await deps.keyVerifier.verify(authorization);
   if (verification.kind === 'valid')
@@ -85,7 +97,7 @@ export async function applyQuota(c: Context, deps: AppDeps, who: Identity, bucke
 export function quotaExceeded(
   c: Context,
   deps: AppDeps,
-  tool: ToolId | 'metrics',
+  tool: ToolId | 'metrics' | 'batches' | 'account',
   decision: QuotaDecision,
   subjectType: Subject['type'] = 'anon-ip',
 ) {

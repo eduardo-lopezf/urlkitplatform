@@ -26,6 +26,7 @@ ko() { printf '  ✗ %s: %s\n' "$1" "$2"; FAILED=1; }
 http() { curl -s -m 20 $INSECURE "$@"; }
 compose() { docker compose --profile selfhosted "$@"; }
 api_node() { compose exec -T api node -e "$1"; }
+worker_node() { compose exec -T batch-worker node -e "$1"; }
 # Packet counter of the DROP rule from the egress subnet to a range.
 drops() {
   compose exec -T egress-guard iptables -L DOCKER-USER -v -n -x 2>/dev/null \
@@ -37,7 +38,7 @@ SINCE=$(date -u +%Y-%m-%dT%H:%M:%SZ)
 
 echo 'Servicios'
 running=$(compose ps --status running --services 2>/dev/null)
-for s in redis postgres api egress-guard caddy; do
+for s in redis postgres api batch-worker egress-guard caddy; do
   if printf '%s\n' "$running" | grep -qx "$s"; then ok "$s en marcha"; else ko "$s" 'no está en marcha'; fi
 done
 # Organizations and key hashes (003): reachable only from the server itself.
@@ -46,6 +47,14 @@ case "$pg_port" in
   127.0.0.1:*) ok "PostgreSQL solo escucha en loopback ($pg_port)" ;;
   *) ko 'PostgreSQL' "puerto publicado fuera de loopback: ${pg_port:-ninguno}" ;;
 esac
+# The batch worker (005) takes its work from PostgreSQL: nothing may connect to it. The image
+# EXPOSEs 8787 (it is the API's), which publishes nothing: only a PublishedPort would.
+worker_ports=$(compose ps --format '{{range .Publishers}}{{if .PublishedPort}}{{.PublishedPort}} {{end}}{{end}}' batch-worker 2>/dev/null | tr -d ' ')
+if [ -z "$worker_ports" ]; then
+  ok 'batch-worker no publica ningún puerto'
+else
+  ko 'batch-worker' "publica puertos: $worker_ports"
+fi
 if compose port --protocol udp caddy 443 >/dev/null 2>&1; then
   ok 'Caddy publica 443/udp (HTTP/3)'
 else
@@ -66,6 +75,17 @@ if [ "$blocked" -eq 0 ] && [ -n "$before" ] && [ "${after:-0}" -gt "$before" ]; 
   ok "la API no llega a 10.255.255.1 y el contador de DROP sube ($before → $after)"
 else
   ko 'bloqueo' "conexión fallida=$([ "$blocked" -eq 0 ] && echo sí || echo no), contador ${before:-?} → ${after:-?}"
+fi
+# The batch worker makes the same outbound requests as the API, so the same rules must apply.
+before=$(drops 10.0.0.0/8)
+worker_node "fetch('http://10.255.255.1/', { signal: AbortSignal.timeout(3000) })
+  .then(() => process.exit(1), () => process.exit(0))" >/dev/null 2>&1
+blocked=$?
+after=$(drops 10.0.0.0/8)
+if [ "$blocked" -eq 0 ] && [ -n "$before" ] && [ "${after:-0}" -gt "$before" ]; then
+  ok "batch-worker no llega a 10.255.255.1 y el contador de DROP sube ($before → $after)"
+else
+  ko 'bloqueo de batch-worker' "conexión fallida=$([ "$blocked" -eq 0 ] && echo sí || echo no), contador ${before:-?} → ${after:-?}"
 fi
 if api_node "fetch('http://1.1.1.1/', { redirect: 'manual', signal: AbortSignal.timeout(5000) })
   .then(() => process.exit(0), () => process.exit(1))" >/dev/null 2>&1; then

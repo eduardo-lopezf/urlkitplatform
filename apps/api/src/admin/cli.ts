@@ -5,7 +5,7 @@
  *   docker compose exec api node apps/api/src/admin/cli.ts <command> [arguments] [--json]
  *   pnpm --filter @urlkit/api admin <command> [arguments] [--json]
  *
- * It never prints a secret except the new key in `key create`. Exit codes: 0 done, 1 invalid
+ * It never prints a secret except the new key in `key create`, nor any item of a batch. Exit codes: 0 done, 1 invalid
  * arguments or not found (nothing changed), 2 the database does not answer.
  */
 import { realpathSync } from 'node:fs';
@@ -16,10 +16,22 @@ import { DuplicateNameError, type KeyStore, type Organization } from '../auth/ke
 import type { Plan } from '../quota/types.ts';
 import { pruneUsage } from '../usage/prune.ts';
 import type { UsageStore } from '../usage/record.ts';
+import type { BatchStore } from '../batch/store.ts';
+import {
+  DuplicateEmailError,
+  OrganizationTakenError,
+  type Account,
+  type AccountStore,
+} from '../account/store.ts';
+import { normalizeEmail } from '../account/service.ts';
 
 export interface CliDeps {
   store: KeyStore;
   usage: UsageStore;
+  /** 005: only for `batch list`, which shows counts and dates, never items (FR-043). */
+  batches: BatchStore;
+  /** 006: accounts; the CLI never shows an address unless asked with --show-email. */
+  accounts: AccountStore;
   plans: readonly Plan[];
   out(line: string): void;
   err(line: string): void;
@@ -36,6 +48,9 @@ const OPTIONS = {
   all: { type: 'boolean' },
   from: { type: 'string' },
   to: { type: 'string' },
+  org: { type: 'string' },
+  email: { type: 'string' },
+  'show-email': { type: 'boolean' },
 } as const;
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -53,6 +68,10 @@ const USAGE = [
   '  key revoke <key-id>',
   '  usage show <org> [--from AAAA-MM-DD] [--to AAAA-MM-DD]',
   '  usage prune',
+  '  batch list [--org <org>]',
+  '  account create --email <dirección> --org <org>',
+  '  account list [--show-email]',
+  '  account delete <id|dirección>',
 ].join('\n');
 
 const iso = (date: Date | null) => (date ? date.toISOString() : null);
@@ -213,6 +232,87 @@ export async function runCli(argv: string[], deps: CliDeps): Promise<number> {
         print({ deleted }, [`Recuentos de más de 13 meses borrados: ${deleted}.`]);
         return 0;
       }
+      case 'account create': {
+        const email = normalizeEmail(values.email ?? '');
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || email.length > 254)
+          throw new UsageError(`Falta --email o no es una dirección válida.\n${USAGE}`);
+        const org = await organization(values.org);
+        let account: Account;
+        try {
+          account = await deps.accounts.createAccount({
+            email,
+            organizationId: org.id,
+            now: new Date(),
+          });
+        } catch (error) {
+          if (error instanceof DuplicateEmailError)
+            throw new UsageError('Esa dirección ya tiene cuenta.');
+          if (error instanceof OrganizationTakenError)
+            throw new UsageError(`La organización «${org.name}» ya tiene cuenta.`);
+          throw error;
+        }
+        print({ id: account.id, email, organization: org.name }, [
+          `Cuenta ${account.id} creada para «${org.name}». La persona entra pidiendo acceso con esa dirección.`,
+        ]);
+        return 0;
+      }
+      case 'account list': {
+        const all = await deps.accounts.listAccounts();
+        const orgs = new Map(
+          (await deps.store.listOrganizations({ all: true })).map((o) => [o.id, o.name]),
+        );
+        const rows = all.map((a) => ({
+          id: a.id,
+          organization: orgs.get(a.organizationId) ?? a.organizationId,
+          createdAt: iso(a.createdAt),
+          lastActiveAt: iso(a.lastActiveAt),
+          ...(values['show-email'] ? { email: a.email } : {}),
+        }));
+        print({ accounts: rows }, [
+          ...rows.map(
+            (r) =>
+              `${r.id}  ${r.organization}  alta ${r.createdAt}  última actividad ${r.lastActiveAt}${'email' in r ? `  ${r.email}` : ''}`,
+          ),
+          `Cuentas: ${rows.length}`,
+        ]);
+        return 0;
+      }
+      case 'account delete': {
+        if (!target) throw new UsageError(`Falta la cuenta.\n${USAGE}`);
+        const account =
+          (await deps.accounts.getAccount(target)) ??
+          (await deps.accounts.findAccountByEmail(normalizeEmail(target)));
+        if (!account) throw new UsageError('No existe esa cuenta.');
+        const organizationId = await deps.accounts.deleteAccount(account.id);
+        if (organizationId) await deps.store.setStatus(organizationId, 'inactive');
+        print({ id: account.id, deleted: true }, [
+          `Cuenta ${account.id} borrada; su organización queda desactivada y sus claves dejan de funcionar en menos de un minuto.`,
+        ]);
+        return 0;
+      }
+      case 'batch list': {
+        const org = values.org === undefined ? undefined : await organization(values.org);
+        const batches = await deps.batches.summaries(org?.id);
+        const rows = batches.map((b) => ({
+          id: b.id,
+          organizationId: b.organizationId,
+          tool: b.tool,
+          status: b.status,
+          total: b.itemCount,
+          done: b.doneCount,
+          error: b.errorCount,
+          createdAt: iso(b.createdAt),
+          expiresAt: iso(b.expiresAt),
+        }));
+        print({ batches: rows }, [
+          ...rows.map(
+            (r) =>
+              `${r.id}  ${r.organizationId}  ${r.tool}  ${r.status}  ${r.done}+${r.error}/${r.total}  ${r.createdAt}  borrado ${r.expiresAt}`,
+          ),
+          `Lotes: ${rows.length}`,
+        ]);
+        return 0;
+      }
       default:
         throw new UsageError(USAGE);
     }
@@ -237,18 +337,28 @@ async function main() {
     process.exitCode = 2;
     return;
   }
-  const [{ createDb }, { createPgKeyStore }, { createPgUsageStore }, { PLAN_LIST }] =
-    await Promise.all([
-      import('../db/client.ts'),
-      import('../db/key-store.ts'),
-      import('../db/usage-store.ts'),
-      import('../quota/plans.ts'),
-    ]);
+  const [
+    { createDb },
+    { createPgKeyStore },
+    { createPgUsageStore },
+    { PLAN_LIST },
+    { createPgBatchStore },
+    { createPgAccountStore },
+  ] = await Promise.all([
+    import('../db/client.ts'),
+    import('../db/key-store.ts'),
+    import('../db/usage-store.ts'),
+    import('../quota/plans.ts'),
+    import('../db/batch-store.ts'),
+    import('../db/account-store.ts'),
+  ]);
   const db = createDb(url);
   try {
     process.exitCode = await runCli(process.argv.slice(2), {
       store: createPgKeyStore(db.kysely),
       usage: createPgUsageStore(db.kysely),
+      batches: createPgBatchStore(db.kysely),
+      accounts: createPgAccountStore(db.kysely),
       plans: PLAN_LIST,
       out: (line) => process.stdout.write(`${line}\n`),
       err: (line) => console.error(line),

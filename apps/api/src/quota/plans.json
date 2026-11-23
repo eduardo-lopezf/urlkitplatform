@@ -1,24 +1,126 @@
 {
-  "$comment": "Plans of the API (003, research R4). Versioned with the code and reviewed like it (Principio X). A bucket missing from a plan falls back to `anonymous`; no plan is ever unlimited.",
+  "$comment": "Plans of the API (003, research R4). Versioned with the code and reviewed like it (Principio X). A bucket missing from a plan falls back to `anonymous`; no plan is ever unlimited. The optional `batch` section (005, research R7) allows API batches; a plan without it allows none, with no fallback. `maxActiveKeys` (006) caps the active keys of an organization; a plan without it allows none. `trial` is the plan of organizations created with an account (006, research R8).",
   "plans": {
     "anonymous": {
-      "inspect": { "hour": 10, "day": 50 },
-      "local": { "hour": 600 },
-      "metrics": { "hour": 300 },
-      "headers": { "hour": 10, "day": 50 },
-      "metadata": { "hour": 10, "day": 50 },
-      "tls": { "hour": 10, "day": 50 },
-      "dns": { "hour": 10, "day": 50 },
-      "security": { "hour": 10, "day": 50 }
+      "inspect": {
+        "hour": 10,
+        "day": 50
+      },
+      "local": {
+        "hour": 600
+      },
+      "metrics": {
+        "hour": 300
+      },
+      "headers": {
+        "hour": 10,
+        "day": 50
+      },
+      "metadata": {
+        "hour": 10,
+        "day": 50
+      },
+      "tls": {
+        "hour": 10,
+        "day": 50
+      },
+      "dns": {
+        "hour": 10,
+        "day": 50
+      },
+      "security": {
+        "hour": 10,
+        "day": 50
+      },
+      "batches": {
+        "hour": 60
+      },
+      "account": {
+        "hour": 600
+      },
+      "account-sign-in": {
+        "hour": 10,
+        "day": 30
+      },
+      "account-sign-in-email": {
+        "hour": 5
+      }
     },
     "organization": {
-      "inspect": { "hour": 100, "day": 1000 },
-      "local": { "hour": 6000 },
-      "headers": { "hour": 100, "day": 1000 },
-      "metadata": { "hour": 100, "day": 1000 },
-      "tls": { "hour": 100, "day": 1000 },
-      "dns": { "hour": 100, "day": 1000 },
-      "security": { "hour": 100, "day": 1000 }
+      "inspect": {
+        "hour": 100,
+        "day": 1000
+      },
+      "local": {
+        "hour": 6000
+      },
+      "headers": {
+        "hour": 100,
+        "day": 1000
+      },
+      "metadata": {
+        "hour": 100,
+        "day": 1000
+      },
+      "tls": {
+        "hour": 100,
+        "day": 1000
+      },
+      "dns": {
+        "hour": 100,
+        "day": 1000
+      },
+      "security": {
+        "hour": 100,
+        "day": 1000
+      },
+      "batch": {
+        "itemsPerDay": 10000,
+        "itemsPerBatch": 1000,
+        "concurrentBatches": 3
+      },
+      "batches": {
+        "hour": 3600
+      },
+      "maxActiveKeys": 20
+    },
+    "trial": {
+      "inspect": {
+        "hour": 30,
+        "day": 150
+      },
+      "local": {
+        "hour": 1200
+      },
+      "headers": {
+        "hour": 30,
+        "day": 150
+      },
+      "metadata": {
+        "hour": 30,
+        "day": 150
+      },
+      "tls": {
+        "hour": 30,
+        "day": 150
+      },
+      "dns": {
+        "hour": 30,
+        "day": 150
+      },
+      "security": {
+        "hour": 30,
+        "day": 150
+      },
+      "batches": {
+        "hour": 600
+      },
+      "batch": {
+        "itemsPerDay": 200,
+        "itemsPerBatch": 50,
+        "concurrentBatches": 1
+      },
+      "maxActiveKeys": 5
     }
   }
 }

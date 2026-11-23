@@ -1,0 +1,17 @@
+---
+/** The account (006): only this page and sign-in load the account islands (FR-052). */
+import { t, LANGS, type Lang } from '@urlkit/i18n';
+import AccountIsland from '../../../islands/AccountIsland.vue';
+import Base from '../../../layouts/Base.astro';
+
+export const getStaticPaths = () => LANGS.map((lang) => ({ params: { lang } }));
+const lang = Astro.params.lang as Lang;
+const name = t('ui.account.title', lang);
+const summary = t('ui.account.summary', lang);
+---
+
+<Base lang={lang} page="account" title={`${name} · URLkit`} description={summary}>
+  <h1>{name}</h1>
+  <p class="lede">{summary}</p>
+  <AccountIsland client:load lang={lang} />
+</Base>

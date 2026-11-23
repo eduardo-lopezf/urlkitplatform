@@ -13,8 +13,33 @@ export type Subject =
  * The v2 network tools each have their own bucket, so exhausting one never blocks another
  * (002 FR-005, research R9).
  */
-export type QuotaBucket =
-  'inspect' | 'local' | 'metrics' | 'headers' | 'metadata' | 'tls' | 'dns' | 'security';
+export type LimitBucket =
+  | 'inspect'
+  | 'local'
+  | 'metrics'
+  | 'headers'
+  | 'metadata'
+  | 'tls'
+  | 'dns'
+  | 'security'
+  /**
+   * Requests to /v1/batches other than creating one (reading, collecting, cancelling, deleting),
+   * and the anonymous charge of a bad key there (005, research R7; Principio V).
+   */
+  | 'batches'
+  /** Requests of a signed-in account to /v1/account (006, research R9). */
+  | 'account'
+  /** Asking for access to an account, by visitor pseudonym (006, research R9). */
+  | 'account-sign-in'
+  /** Mails to one address, counted with a daily HMAC of the address (006, research R9). */
+  | 'account-sign-in-email';
+
+/**
+ * `batch` counts the items of API batches per organization and day (005, research R7). Its limit
+ * is `itemsPerDay` of the plan's `batch` section, not a per-bucket limit: a plan without that
+ * section allows no batches at all.
+ */
+export type QuotaBucket = LimitBucket | 'batch';
 
 export type QuotaWindow = 'hour' | 'day';
 
@@ -22,7 +47,14 @@ export const WINDOW_SECONDS: Record<QuotaWindow, number> = { hour: 3600, day: 86
 
 export interface Plan {
   id: string;
-  limits: Record<QuotaBucket, Partial<Record<QuotaWindow, number>>>;
+  limits: Record<LimitBucket, Partial<Record<QuotaWindow, number>>>;
+}
+
+/** The `batch` section of a plan (005, data-model.md). */
+export interface BatchLimits {
+  itemsPerDay: number;
+  itemsPerBatch: number;
+  concurrentBatches: number;
 }
 
 export interface QuotaDecision {

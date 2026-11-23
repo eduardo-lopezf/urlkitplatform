@@ -163,7 +163,7 @@ test('a TLS error is explained, and dark mode stays accessible', async ({ page }
   ).toBeVisible();
   // Links only go to pages that exist.
   const PAGES =
-    /^\/es\/(|clean|parse|inspect|diff|explain|headers|metadata|tls|dns|security|about|api)(#.*)?$/;
+    /^\/es\/(|clean|parse|inspect|diff|explain|headers|metadata|tls|dns|security|about|api|account)(#.*)?$/;
   for (const href of await page
     .locator('a[href^="/es/"]')
     .evaluateAll((as) => as.map((a) => a.getAttribute('href') ?? '')))

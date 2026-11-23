@@ -6,20 +6,23 @@
 import openapi from '@urlkit/contracts/openapi.json';
 import { LANGS, type Lang } from '@urlkit/i18n';
 import Base from '../../layouts/Base.astro';
-import { API_LIMITS, LIMIT_ROWS, type Windows } from '../../lib/api-limits.ts';
+import { API_LIMITS, BATCH_LIMITS, LIMIT_ROWS, type Windows } from '../../lib/api-limits.ts';
 
 export const getStaticPaths = () => LANGS.map((lang) => ({ params: { lang } }));
 const lang = Astro.params.lang as Lang;
 const es = lang === 'es';
 
-type Op = { summary?: string; description?: string; operationId?: string; responses: Record<string, { description?: string }> };
+type Op = { summary?: string; description?: string; operationId?: string; tags?: string[]; responses: Record<string, { description?: string }> };
 const paths = Object.entries(openapi.paths as Record<string, Record<string, Op>>);
 const server = (openapi.servers?.[0]?.url as string | undefined) ?? '';
 
-// Read from the contract, so the text follows it (003/T042a). /metrics/events is internal to the
-// web and /openapi.json is the contract itself: neither is a tool.
+// Read from the contract, so the text follows it (003/T042a): the tools are the operations tagged
+// `tools`. /metrics/events is internal to the web, /openapi.json is the contract itself and
+// /batches (005) has its own section.
 type Param = { name?: string };
-const toolPaths = paths.filter(([path]) => path !== '/metrics/events' && path !== '/openapi.json');
+const toolPaths = paths.filter(([, methods]) =>
+  Object.values(methods).some((op) => op.tags?.includes('tools')),
+);
 const toolCount = toolPaths.length;
 const langPaths = toolPaths
   .filter(([, methods]) =>
@@ -29,6 +32,8 @@ const langPaths = toolPaths
   )
   .map(([path]) => path)
   .join(', ');
+
+const n = (x: number) => x.toLocaleString(es ? 'es' : 'en');
 
 const perWindow = ({ hour, day }: Windows) =>
   es
@@ -59,7 +64,8 @@ const perWindow = ({ hour, day }: Windows) =>
       <tr>
         <th scope="col">{es ? 'Herramienta' : 'Tool'}</th>
         <th scope="col">{es ? 'Sin clave' : 'Without a key'}</th>
-        <th scope="col">{es ? 'Con clave' : 'With a key'}</th>
+        <th scope="col">{es ? 'Prueba' : 'Trial'}</th>
+        <th scope="col">{es ? 'Organización' : 'Organization'}</th>
       </tr>
     </thead>
     <tbody>
@@ -68,6 +74,7 @@ const perWindow = ({ hour, day }: Windows) =>
           <tr>
             <th scope="row">{tools}</th>
             <td>{perWindow(API_LIMITS.anonymous[bucket])}</td>
+            <td>{perWindow(API_LIMITS.trial[bucket])}</td>
             <td>{perWindow(API_LIMITS.organization[bucket])}</td>
           </tr>
         ))
@@ -77,16 +84,16 @@ const perWindow = ({ hour, day }: Windows) =>
   <p>
     {
       es
-        ? 'Con clave, los límites son los del plan organization, el único que hay por ahora. Cada herramienta de red tiene su propio límite: agotar uno no bloquea las demás. Cada respuesta trae las cabeceras RateLimit-Limit, RateLimit-Remaining y RateLimit-Reset; las 429 traen además Retry-After.'
-        : 'With a key, the limits are those of the organization plan, the only one for now. Each network tool has its own limit: using one up does not block the others. Every response carries the RateLimit-Limit, RateLimit-Remaining and RateLimit-Reset headers; 429 responses also carry Retry-After.'
+        ? 'Con clave, los límites son los del plan de su organización: «Prueba» (trial) para las cuentas creadas en la web, y «Organización» (organization) para las que da de alta el equipo de URLkit. Cada herramienta de red tiene su propio límite: agotar uno no bloquea las demás. Cada respuesta trae las cabeceras RateLimit-Limit, RateLimit-Remaining y RateLimit-Reset; las 429 traen además Retry-After.'
+        : 'With a key, the limits are those of the plan of its organization: "Trial" (trial) for accounts created on the web, and "Organization" (organization) for those the URLkit team sets up. Each network tool has its own limit: using one up does not block the others. Every response carries the RateLimit-Limit, RateLimit-Remaining and RateLimit-Reset headers; 429 responses also carry Retry-After.'
     }
   </p>
   <h2>{es ? 'Claves de API' : 'API keys'}</h2>
   <p>
     {
       es
-        ? 'La clave es opcional: sin ella, la petición es anónima. Con una clave de organización, envíala en la cabecera Authorization: Bearer y la cuota pasa a ser la de su plan, compartida por todas las claves de la organización. Las claves son para integraciones de servidor a servidor: no las pongas en una página web, porque quedan a la vista, y la API no las acepta desde otros orígenes del navegador. Por ahora las emite el equipo de URLkit; no hay alta en la web.'
-        : 'The key is optional: without one, the request is anonymous. With an organization key, send it in the Authorization: Bearer header and the quota becomes that of its plan, shared by all the keys of the organization. Keys are for server-to-server integrations: do not put them in a web page, where anyone can read them, and the API does not accept them from other browser origins. For now the URLkit team issues them; there is no sign-up on the web.'
+        ? 'La clave es opcional: sin ella, la petición es anónima. Con una clave de organización, envíala en la cabecera Authorization: Bearer y la cuota pasa a ser la de su plan, compartida por todas las claves de la organización. Las claves son para integraciones de servidor a servidor: no las pongas en una página web, porque quedan a la vista, y la API no las acepta desde otros orígenes del navegador. Puedes crearlas tú mismo desde tu cuenta, que se abre con tu correo y sin contraseña; el equipo de URLkit también puede emitirlas.'
+        : 'The key is optional: without one, the request is anonymous. With an organization key, send it in the Authorization: Bearer header and the quota becomes that of its plan, shared by all the keys of the organization. Keys are for server-to-server integrations: do not put them in a web page, where anyone can read them, and the API does not accept them from other browser origins. You can create them yourself from your account, which you open with your e-mail and no password; the URLkit team can also issue them.'
     }
   </p>
   <ul>
@@ -102,6 +109,54 @@ const perWindow = ({ hour, day }: Windows) =>
         es
           ? 'no se pudo comprobar la clave en ese momento; reintenta pasados los segundos de Retry-After. Las peticiones sin clave no se ven afectadas.'
           : 'the key could not be checked just then; retry after the seconds in Retry-After. Requests without a key are not affected.'
+      }
+    </li>
+  </ul>
+  <p>
+    {
+      es
+        ? 'Las operaciones /v1/account son las de la página de tu cuenta: usan una sesión, que se obtiene entrando con el código del correo, y no una clave. Una sesión no vale en las herramientas ni en los lotes, y una clave no vale en /v1/account.'
+        : 'The /v1/account operations are those of your account page: they use a session, obtained by signing in with the code of the mail, not a key. A session does not work on the tools or the batches, and a key does not work on /v1/account.'
+    }
+  </p>
+  <h2>{es ? 'Análisis por lotes' : 'Batch analysis'}</h2>
+  <p>
+    {
+      es
+        ? `Con una clave, POST /v1/batches aplica una herramienta a una lista de entradas en segundo plano: responde 202 al momento con el lote, GET /v1/batches/{id} dice cuánto lleva y GET /v1/batches/{id}/results devuelve las entradas en orden, por partes. Cada resultado es exactamente lo que daría el endpoint de la herramienta. El plan organization admite hasta ${n(BATCH_LIMITS.itemsPerBatch)} entradas por lote, ${n(BATCH_LIMITS.itemsPerDay)} al día y ${BATCH_LIMITS.concurrentBatches} lotes a la vez; las demás operaciones de lotes tienen un límite de ${n(BATCH_LIMITS.requestsPerHour)} por hora. Los lotes no gastan los límites de las herramientas.`
+        : `With a key, POST /v1/batches applies one tool to a list of items in the background: it answers 202 at once with the batch, GET /v1/batches/{id} tells how far it is and GET /v1/batches/{id}/results returns the items in order, page by page. Each result is exactly what the tool's endpoint would give. The organization plan allows up to ${n(BATCH_LIMITS.itemsPerBatch)} items per batch, ${n(BATCH_LIMITS.itemsPerDay)} per day and ${BATCH_LIMITS.concurrentBatches} batches at once; the other batch operations are limited to ${n(BATCH_LIMITS.requestsPerHour)} per hour. Batches do not use up the limits of the tools.`
+    }
+  </p>
+  <p>
+    {
+      es
+        ? 'Las entradas de un lote, con sus URLs, y sus resultados se guardan porque lo pides al crearlo, y se borran solos 24 horas después de que termine o se cancele (48 como mucho desde que se creó). DELETE /v1/batches/{id} los borra antes.'
+        : 'The items of a batch, with their URLs, and their results are kept because you ask for it when you create it, and they are deleted on their own 24 hours after it finishes or is cancelled (48 at most from its creation). DELETE /v1/batches/{id} deletes them earlier.'
+    }
+  </p>
+  <ul>
+    <li>
+      <code>401 auth.missing</code> — {
+        es ? 'los lotes exigen clave: la petición no trae Authorization.' : 'batches require a key: the request has no Authorization header.'
+      }
+    </li>
+    <li>
+      <code>404 batch.not-found</code> — {
+        es
+          ? 'el lote no existe para tu organización: nunca existió, se borró, venció o es de otra.'
+          : 'the batch does not exist for your organization: it never did, was deleted, expired or belongs to another.'
+      }
+    </li>
+    <li>
+      <code>409 batch.finished</code> — {
+        es ? 'el lote ya había terminado o se había cancelado.' : 'the batch had already finished or been cancelled.'
+      }
+    </li>
+    <li>
+      <code>503 batch.unavailable</code> — {
+        es
+          ? 'el almacén de lotes no responde; reintenta pasados los segundos de Retry-After. Las herramientas no se ven afectadas.'
+          : 'the batch store does not answer; retry after the seconds in Retry-After. The tools are not affected.'
       }
     </li>
   </ul>

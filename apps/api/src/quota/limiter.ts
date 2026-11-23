@@ -4,7 +4,7 @@
  *   quota:{bucket}:{window}:{windowStart}:{subjectType}:{subjectId}
  */
 import type { Logger } from '../privacy/logger.ts';
-import { planFor } from './plans.ts';
+import { batchLimitsFor, planFor } from './plans.ts';
 import type { QuotaStore } from './store.ts';
 import { subjectKey } from './subject.ts';
 import {
@@ -16,10 +16,24 @@ import {
 } from './types.ts';
 
 export interface Limiter {
-  /** `planId` is the organization's plan for `organization` subjects (003, research R5). */
-  consume(subject: Subject, bucket: QuotaBucket, planId?: string): Promise<QuotaDecision>;
-  /** Gives back one use that the service could not provide (DNS `503`, 002/T072). */
-  refund(subject: Subject, bucket: QuotaBucket, planId?: string): Promise<void>;
+  /**
+   * `planId` is the organization's plan for `organization` subjects (003, research R5). With
+   * `amount`, it is a reservation (005, research R7): `amount` uses are added in one step, and if
+   * they do not fit they are undone, so a refused reservation leaves nothing behind.
+   */
+  consume(
+    subject: Subject,
+    bucket: QuotaBucket,
+    planId?: string,
+    amount?: number,
+  ): Promise<QuotaDecision>;
+  /**
+   * Gives back one use that the service could not provide (DNS `503`, 002/T072), or `amount` of
+   * a reservation that could not be stored (005).
+   */
+  refund(subject: Subject, bucket: QuotaBucket, planId?: string, amount?: number): Promise<void>;
+  /** What is left of a bucket, in the same shape as `consume()`, spending nothing (006, FR-031). */
+  peek(subject: Subject, bucket: QuotaBucket, planId?: string): Promise<QuotaDecision>;
 }
 
 export function createLimiter({
@@ -31,9 +45,15 @@ export function createLimiter({
   now?: () => number;
   logger?: Logger;
 }): Limiter {
+  /** The windows of a bucket; `batch` has a daily one only, and none without a batch section. */
+  const windowsOf = (subject: Subject, bucket: QuotaBucket, planId?: string) => {
+    if (bucket !== 'batch') return planFor(subject, planId, logger).limits[bucket];
+    const batch = subject.type === 'organization' ? batchLimitsFor(planId) : undefined;
+    return batch ? { day: batch.itemsPerDay } : undefined;
+  };
   const keys = (subject: Subject, bucket: QuotaBucket, planId?: string) => {
     const nowSeconds = now() / 1000;
-    const limits = planFor(subject, planId, logger).limits[bucket];
+    const limits = windowsOf(subject, bucket, planId) ?? {};
     return (Object.keys(limits) as QuotaWindow[]).map((window) => {
       const size = WINDOW_SECONDS[window];
       const start = Math.floor(nowSeconds / size) * size;
@@ -41,24 +61,54 @@ export function createLimiter({
     });
   };
   return {
-    async refund(subject, bucket, planId) {
-      for (const key of keys(subject, bucket, planId)) await store.decrement?.(key);
+    async refund(subject, bucket, planId, amount) {
+      for (const key of keys(subject, bucket, planId)) await store.decrement?.(key, amount);
     },
-    async consume(subject, bucket, planId) {
+    async peek(subject, bucket, planId) {
       const nowSeconds = now() / 1000;
-      const windows = Object.entries(planFor(subject, planId, logger).limits[bucket]) as Array<
-        [QuotaWindow, number]
-      >;
+      const declared = windowsOf(subject, bucket, planId);
+      if (!declared) return { allowed: false, limit: 0, remaining: 0, resetSeconds: 0 };
+      const states = [];
+      for (const [window, limit] of Object.entries(declared) as Array<[QuotaWindow, number]>) {
+        const size = WINDOW_SECONDS[window];
+        const start = Math.floor(nowSeconds / size) * size;
+        const count = await (store.read?.(
+          `quota:${bucket}:${window}:${start}:${subjectKey(subject)}`,
+        ) ?? 0);
+        states.push({ limit, count, resetSeconds: Math.ceil(start + size - nowSeconds) });
+      }
+      const tightest = [...states].sort(
+        (a, b) => a.limit - a.count - (b.limit - b.count) || b.resetSeconds - a.resetSeconds,
+      )[0] ?? { limit: 0, count: 0, resetSeconds: 0 };
+      return {
+        allowed: states.every((s) => s.count < s.limit),
+        limit: tightest.limit,
+        remaining: Math.max(0, tightest.limit - tightest.count),
+        resetSeconds: tightest.resetSeconds,
+      };
+    },
+    async consume(subject, bucket, planId, amount) {
+      const nowSeconds = now() / 1000;
+      const declared = windowsOf(subject, bucket, planId);
+      // A plan without batches: refused, with nothing counted.
+      if (!declared) return { allowed: false, limit: 0, remaining: 0, resetSeconds: 0 };
+      const windows = Object.entries(declared) as Array<[QuotaWindow, number]>;
       const states = [];
       for (const [window, limit] of windows) {
         const size = WINDOW_SECONDS[window];
         const start = Math.floor(nowSeconds / size) * size;
         const resetSeconds = start + size - nowSeconds;
         const key = `quota:${bucket}:${window}:${start}:${subjectKey(subject)}`;
-        const count = await store.increment(key, resetSeconds);
-        states.push({ limit, count, resetSeconds: Math.ceil(resetSeconds) });
+        const count = await store.increment(key, resetSeconds, amount ?? 1);
+        states.push({ key, limit, count, resetSeconds: Math.ceil(resetSeconds) });
       }
       const exhausted = states.filter((s) => s.count > s.limit);
+      if (amount !== undefined && exhausted.length > 0) {
+        for (const s of states) {
+          await store.decrement?.(s.key, amount);
+          s.count -= amount;
+        }
+      }
       const tightest = [...states].sort(
         (a, b) => a.limit - a.count - (b.limit - b.count) || b.resetSeconds - a.resetSeconds,
       )[0] ?? { limit: 0, count: 0, resetSeconds: 0 };

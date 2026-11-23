@@ -232,3 +232,89 @@ describe('API keys never reach the logs (003, FR-042)', () => {
       expect(out).not.toContain(needle);
   });
 });
+
+describe('batch items never reach the logs (005, FR-042, SC-005)', () => {
+  it('logs no URL, path or query while creating, processing and collecting a batch', async () => {
+    const { MemoryBatchStore } = await import('../../src/batch/store.ts');
+    const { createWorker } = await import('../../src/batch/worker.ts');
+    const { noUsageRecorder } = await import('../../src/usage/record.ts');
+    const store = new MemoryKeyStore(() => T0);
+    const org = await store.createOrganization({ name: 'Acme', planId: 'organization' });
+    const key = generateKey();
+    await store.createKey(org.id, key.id, hashSecret(key.secret));
+    const auth = { authorization: `Bearer ${key.key}` };
+    const batchStore = new MemoryBatchStore();
+    let calls = 0;
+    const { app, deps, lines } = testApp({
+      keyVerifier: createKeyVerifier({ store, now: () => T0 }),
+      batchStore,
+      // A success, a blocked destination and a failure, as an SSRF block and a crash look.
+      inspectFetcher: () => async () => {
+        calls += 1;
+        if (calls === 2) return { kind: 'blocked', reason: 'private-ip' } as never;
+        if (calls === 3) throw new Error('crash on https://ejemplo.com/secret-path?utm_source=x');
+        return { kind: 'response', status: 200, location: null, html: null, durationMs: 1 };
+      },
+    });
+    const items = [
+      { url: 'https://ejemplo.com/secret-path?utm_source=x' },
+      { url: 'http://203.0.113.7/secret-path' },
+      { url: 'https://ejemplo.com/secret-path?utm_source=y' },
+      { url: 'not a url secret-path' },
+    ];
+    const created = await post(app, '/v1/batches', { tool: 'inspect', items }, auth);
+    const { id } = (await created.json()) as { id: string };
+    await createWorker({
+      store: batchStore,
+      tools: deps,
+      usage: noUsageRecorder,
+      logger: deps.logger,
+      now: () => T0,
+    }).drain();
+    await app.request(`/v1/batches/${id}/results?lang=es`, { headers: auth });
+    await app.request(`/v1/batches/${id}/cancel`, { method: 'POST', headers: auth });
+    await app.request(`/v1/batches/${id}`, { method: 'DELETE', headers: auth });
+    const out = lines.join('\n');
+    expect(out).toContain('batch.item');
+    for (const needle of [...SENSITIVE, key.key]) expect(out).not.toContain(needle);
+  });
+});
+
+describe('accounts never reach the logs (006, FR-053, SC-006)', () => {
+  it('redacts addresses and session tokens even inside an allowed field', () => {
+    const lines: string[] = [];
+    createLogger((line) => lines.push(line)).warn('oops', {
+      code: `failed for ana@example.com with uks_abcdefghjkmn_${'s'.repeat(43)}`,
+    });
+    const out = lines.join('\n');
+    expect(out).not.toContain('ana@example.com');
+    expect(out).not.toContain('uks_abcdefghjkmn');
+  });
+
+  it('logs no address, code, link token or session while signing in, verifying and signing out', async () => {
+    const { MemoryAccountStore } = await import('../../src/account/store.ts');
+    const { MemoryMailer } = await import('../../src/account/mail/mailer.ts');
+    const mailer = new MemoryMailer();
+    const { app, lines } = testApp({ accountStore: new MemoryAccountStore(), mailer });
+    const email = 'secreta@example.com';
+    const asked = await post(app, '/v1/account/sign-in', { email, lang: 'es' });
+    const { challengeId } = (await asked.json()) as { challengeId: string };
+    const text = mailer.last(email)?.text ?? '';
+    const code = /\b(\d{6})\b/.exec(text)?.[1] ?? '';
+    const link = /#t=([A-Za-z0-9_-]+)/.exec(text)?.[1] ?? '';
+    const wrong = code === '000000' ? '111111' : '000000';
+    await post(app, '/v1/account/verify', { challengeId, code: wrong });
+    const verified = await post(app, '/v1/account/verify', { challengeId, code });
+    const { session } = (await verified.json()) as { session: string };
+    await app.request('/v1/account', { headers: { authorization: `Bearer ${session}` } });
+    await app.request('/v1/account', { headers: { authorization: `Bearer ${session}x` } });
+    await app.request('/v1/account/sign-out', {
+      method: 'POST',
+      headers: { authorization: `Bearer ${session}` },
+    });
+    const out = lines.join('\n');
+    expect(out).toContain('account.verify');
+    for (const needle of [email, 'secreta', code, link, session, session.split('_')[2] ?? ''])
+      expect(out, needle).not.toContain(needle);
+  });
+});

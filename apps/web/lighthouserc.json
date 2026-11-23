@@ -13,7 +13,9 @@
         "/es/metadata/",
         "/es/tls/",
         "/es/dns/",
-        "/es/security/"
+        "/es/security/",
+        "/es/account/",
+        "/es/account/sign-in/"
       ],
       "numberOfRuns": 1,
       "settings": {
@@ -31,12 +33,35 @@
     },
     "assert": {
       "assertions": {
-        "categories:accessibility": ["error", { "minScore": 0.95 }],
-        "first-contentful-paint": ["error", { "maxNumericValue": 1000 }],
-        "largest-contentful-paint": ["warn", { "maxNumericValue": 1000 }],
-        "total-byte-weight": ["error", { "maxNumericValue": 307200 }]
+        "categories:accessibility": [
+          "error",
+          {
+            "minScore": 0.95
+          }
+        ],
+        "first-contentful-paint": [
+          "error",
+          {
+            "maxNumericValue": 1000
+          }
+        ],
+        "largest-contentful-paint": [
+          "warn",
+          {
+            "maxNumericValue": 1000
+          }
+        ],
+        "total-byte-weight": [
+          "error",
+          {
+            "maxNumericValue": 307200
+          }
+        ]
       }
     },
-    "upload": { "target": "filesystem", "outputDir": "./.lighthouseci" }
+    "upload": {
+      "target": "filesystem",
+      "outputDir": "./.lighthouseci"
+    }
   }
 }

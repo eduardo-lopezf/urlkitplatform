@@ -10,6 +10,7 @@
 import { execFileSync } from 'node:child_process';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { generateKey, hashSecret } from '../../src/auth/key-format.ts';
+import { createPgBatchStore } from '../../src/db/batch-store.ts';
 import { createKeyVerifier } from '../../src/auth/verify.ts';
 import { createDb, type Db } from '../../src/db/client.ts';
 import { createPgKeyStore } from '../../src/db/key-store.ts';
@@ -73,8 +74,23 @@ describe.skipIf(skipUnless(available(), 'DATABASE_URL and pg_dump/pg_restore 17 
       await store.createKey(org.id, active.id, hashSecret(active.secret));
       await store.createKey(org.id, revoked.id, hashSecret(revoked.secret));
       await store.revokeKey(revoked.id);
+      // A batch with a URL: the backup must not keep it past its 24 h (005, docs/privacidad.md).
+      await createPgBatchStore(db.kysely).create({
+        organizationId: org.id,
+        keyId: active.id,
+        tool: 'parse',
+        options: {},
+        items: [{ input: { url: 'https://secret.example/path?token=abc' } }],
+        now: new Date(),
+      });
 
-      const dump = tool('pg_dump', ['--format=custom', `--dbname=${toolUrl(source.url)}`]);
+      // The command of infrastructure/README.md, "Copias de seguridad".
+      const dump = tool('pg_dump', [
+        '--format=custom',
+        '--exclude-table-data=batches',
+        '--exclude-table-data=batch_items',
+        `--dbname=${toolUrl(source.url)}`,
+      ]);
       tool('pg_restore', ['--no-owner', `--dbname=${toolUrl(target.url)}`], dump);
 
       restored = createDb(target.url);
@@ -85,8 +101,10 @@ describe.skipIf(skipUnless(available(), 'DATABASE_URL and pg_dump/pg_restore 17 
         planId: 'organization',
       });
       expect(await verifier.verify(`Bearer ${revoked.key}`)).toEqual({ kind: 'invalid' });
-      // The restored schema is current: no migration is pending.
+      // The restored schema is current: no migration is pending, and no batch came along.
       await migrateToLatest(restored.kysely);
+      const batches = await restored.kysely.selectFrom('batches').selectAll().execute();
+      expect(batches).toEqual([]);
     });
   },
 );

@@ -87,6 +87,43 @@ licencia es Apache-2.0, la única excepción a la del proyecto (004 research R7)
 - Su prueba contra la API real está en `apps/api/tests/sdk/`, porque un paquete no puede importar
   de una aplicación.
 
+La v3, tercera parte (`specs/005-batch-analysis`, análisis por lotes), está **implementada en local**
+con las puertas de calidad en verde; su despliegue va con el resto (T111–T114):
+
+- `/v1/batches` exige clave. Las entradas las analiza `batch-worker`, otro proceso de la imagen de la
+  API (`apps/api/src/batch/worker.ts`; `pnpm dev` lo arranca junto a la API), llamando a
+  `invokeTool()` (`apps/api/src/tools/invoke.ts`), el mismo punto por el que pasan las diez rutas.
+  El contexto de cada herramienta se arma solo ahí.
+- La cola es la tabla `batch_items` de PostgreSQL, sin BullMQ (005 research R1). Es la **única
+  tabla con URLs**: se borran con su lote 24 h después de terminar, 48 como mucho, y las copias de
+  seguridad excluyen sus datos (`infrastructure/README.md`).
+- La cuota de lotes es la sección `batch` de `plans.json` (entradas por día, por lote y lotes a la
+  vez); el resto de operaciones de lotes cuentan en el grupo `batches`, por hora.
+- SC-001 y SC-003 se midieron en el perfil `selfhosted` (T045, `validation/quality-gates.md`).
+  Mídelos siempre con `batch-worker` dentro de Docker: fuera, el puerto reenviado de Docker
+  Desktop corta conexiones a PostgreSQL bajo carga y falsea el resultado. Queda la prueba de SC-007
+  con personas (`validation/usability.md`, mismo día que la del SDK).
+
+La v3, cuarta parte (`specs/006-user-accounts`, cuentas y autoservicio), está **implementada en
+local** con las puertas de calidad en verde; su despliegue va con el resto (T111–T114):
+
+- Se entra con un código de 6 cifras o un enlace que llegan al correo, sin contraseñas. Cada cuenta
+  tiene una organización, con el plan `trial`, y gestiona sus claves y ve su consumo en
+  `/[lang]/account`.
+- **Sigue sin haber cookies**: la sesión es un token `uks_…` que la página de la cuenta guarda en
+  `localStorage` y envía en `Authorization` solo a `/v1/account`. Una sesión no vale en las
+  herramientas y una clave no vale en la cuenta. Solo las islas de la cuenta pueden importar
+  `apps/web/src/lib/account-session.ts` (regla de `pnpm boundaries`).
+- El correo sale por SMTP con `nodemailer` (`SMTP_URL`, `MAIL_FROM`). En desarrollo, `docker compose
+  up -d` arranca Mailpit (bandeja en `http://localhost:8025`, SMTP en el 1025): los códigos se leen
+  ahí, nunca en un registro. Sin `SMTP_URL`, las cuentas están desactivadas fuera de producción; en
+  producción la API no arranca. Las pruebas del correo necesitan `SMTP_URL` y `MAILPIT_URL`.
+- `accounts.email` es el único dato personal: se borra con la cuenta, a petición o a los 24 meses sin
+  uso. Las copias de seguridad, que sí lo incluyen, se guardan 30 días como mucho.
+- `pnpm size` mide el JS de cada página (`apps/web/.size-limit.mjs`), no la suma de todas.
+- Quedan elegir el proveedor de correo (su fila en `docs/privacidad.md`, antes de abrir las cuentas)
+  y el despliegue.
+
 Despliegue, lo que no se deduce del código:
 
 - `infrastructure/check-selfhosted.sh` comprueba el perfil `selfhosted` igual en local, en el VPS
@@ -134,7 +171,7 @@ pnpm test                    # Vitest en todos los proyectos
 pnpm lint                    # ESLint + Prettier --check
 pnpm typecheck               # tsc --noEmit en todos los paquetes
 pnpm test:e2e                # Playwright + axe: compila la web y la sirve en el 4322 (E2E_PORT), nunca reutiliza un servidor
-pnpm size                    # presupuesto de JS por página
+pnpm size                    # presupuesto de JS por página (tras pnpm build)
 pnpm lhci                    # Lighthouse CI
 docker compose up -d         # Valkey para desarrollo
 ```
@@ -230,9 +267,10 @@ la spec primero.
 
 ## Lo que todavía no existe y no hay que crear
 
-- **Colas, cuentas con sesión, historial, lotes e informes**: llegan en partes posteriores de la
-  v3. La base de datos ya existe (PostgreSQL, ver "Estado actual"), pero solo guarda
-  organizaciones, resúmenes de claves y recuentos de uso; nunca URLs.
+- **Historial, informes, pagos, equipos con varias cuentas y avisos al terminar un lote**: llegan en
+  partes posteriores de la v3. La base de datos ya existe (PostgreSQL, ver "Estado actual") y solo
+  guarda organizaciones, resúmenes de claves, recuentos de uso, lotes y cuentas; URLs, solo las de
+  los lotes y durante su plazo; datos personales, solo la dirección de cada cuenta.
 - **`services/probes/` (Python)**: no entró en la v2, porque Node resolvió su alcance
   (`docs/arquitectura.md` §11). Solo se crea si una necesidad futura reabre esa sección. No hay
   código Python de producción.

@@ -11,4 +11,6 @@ export * from './v1/tls.ts';
 export * from './v1/dns.ts';
 export * from './v1/security.ts';
 export * from './v1/metrics.ts';
+export * from './v1/batches.ts';
+export * from './v1/account.ts';
 export { buildOpenApiDocument } from './openapi.ts';

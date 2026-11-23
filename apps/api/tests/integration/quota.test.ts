@@ -35,6 +35,12 @@ describe('quota limiter', () => {
         tls: { hour: 10, day: 50 },
         dns: { hour: 10, day: 50 },
         security: { hour: 10, day: 50 },
+        // 005: requests to /v1/batches other than creating one.
+        batches: { hour: 60 },
+        // 006: asking for access to an account, and the account's own requests.
+        account: { hour: 600 },
+        'account-sign-in': { hour: 10, day: 30 },
+        'account-sign-in-email': { hour: 5 },
       },
     });
   });
@@ -124,6 +130,55 @@ describe('quota limiter', () => {
     expect(await store.increment('k', 10)).toBe(2);
     now += 10_000;
     expect(await store.increment('k', 10)).toBe(1);
+  });
+});
+
+describe('batch reservations (005, research R7)', () => {
+  const org: Subject = { type: 'organization', organizationId: 'o1' };
+
+  it('reserves a whole batch in one step on the daily window, or nothing', async () => {
+    const now = T0;
+    const limiter = createLimiter({ store: new MemoryStore(() => now), now: () => now });
+    const first = await limiter.consume(org, 'batch', 'organization', 9000);
+    expect(first).toMatchObject({ allowed: true, limit: 10000, remaining: 1000 });
+    const tooMany = await limiter.consume(org, 'batch', 'organization', 1001);
+    expect(tooMany).toMatchObject({ allowed: false, remaining: 1000 });
+    const endOfDay = (Math.floor(T0 / 86_400_000) + 1) * 86_400 - T0 / 1000;
+    expect(tooMany.retryAfterSeconds).toBe(Math.ceil(endOfDay));
+    // The refused reservation left nothing behind.
+    expect(await limiter.consume(org, 'batch', 'organization', 1000)).toMatchObject({
+      allowed: true,
+      remaining: 0,
+    });
+  });
+
+  it('never allows batches to a plan without a batch section', async () => {
+    const limiter = createLimiter({ store: new MemoryStore(() => T0), now: () => T0 });
+    expect(await limiter.consume(org, 'batch', 'anonymous', 1)).toMatchObject({ allowed: false });
+    expect(await limiter.consume(anon, 'batch', undefined, 1)).toMatchObject({ allowed: false });
+  });
+
+  it('keeps consuming one use when no amount is given', async () => {
+    const limiter = createLimiter({ store: new MemoryStore(() => T0), now: () => T0 });
+    expect(await limiter.consume(anon, 'inspect')).toMatchObject({ allowed: true, remaining: 9 });
+  });
+});
+
+describe('peek (006/T041, FR-031)', () => {
+  const org: Subject = { type: 'organization', organizationId: 'o-peek' };
+
+  it('tells what is left of every window without spending anything or creating a counter', async () => {
+    const store = new MemoryStore(() => T0);
+    const limiter = createLimiter({ store, now: () => T0 });
+    expect(await limiter.peek(org, 'headers', 'trial')).toMatchObject({ limit: 30, remaining: 30 });
+    await limiter.consume(org, 'headers', 'trial');
+    await limiter.consume(org, 'headers', 'trial');
+    const left = await limiter.peek(org, 'headers', 'trial');
+    expect(left).toMatchObject({ allowed: true, limit: 30, remaining: 28 });
+    expect(left.resetSeconds).toBeGreaterThan(0);
+    expect(await limiter.peek(org, 'headers', 'trial')).toEqual(left);
+    expect(await limiter.peek(org, 'batch', 'trial')).toMatchObject({ limit: 200, remaining: 200 });
+    expect(await limiter.peek(org, 'batch', 'anonymous')).toMatchObject({ limit: 0, remaining: 0 });
   });
 });
 

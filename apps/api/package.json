@@ -5,8 +5,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node --watch src/server.ts",
+    "dev": "node scripts/dev.ts",
     "start": "node src/server.ts",
+    "worker": "node src/batch/worker.ts",
     "typecheck": "tsc -p tsconfig.json",
     "admin": "node src/admin/cli.ts"
   },
@@ -28,12 +29,14 @@
     "hono": "^4.13.16",
     "ioredis": "^6.0.0",
     "kysely": "^0.29.9",
+    "nodemailer": "10.3.1",
     "pg": "^8.23.1",
     "undici": "^8.12.4",
     "zod": "^4.6.7"
   },
   "devDependencies": {
     "@types/dns-packet": "^5.6.5",
+    "@types/nodemailer": "8.0.2",
     "@types/pg": "^8.23.1",
     "@urlkit/sdk": "workspace:*",
     "ajv": "^8.20.0",

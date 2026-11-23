@@ -11,6 +11,9 @@ jobs:
       redis:
         image: valkey/valkey:8-alpine
         ports: ['6379:6379']
+      mailpit:
+        image: axllent/mailpit:v1.29
+        ports: ['1025:1025', '8025:8025']
       postgres:
         image: postgres:17-alpine
         env: { POSTGRES_USER: urlkit, POSTGRES_PASSWORD: urlkit, POSTGRES_DB: urlkit }
@@ -31,6 +34,8 @@ jobs:
         env:
           REDIS_URL: 'redis://localhost:6379'
           DATABASE_URL: 'postgres://urlkit:urlkit@localhost:5432/urlkit'
+          SMTP_URL: 'smtp://localhost:1025'
+          MAILPIT_URL: 'http://localhost:8025'
           # pg_dump/pg_restore of the server's major version, for the backup test (003/T045).
           PG_TOOLS: 'docker run --rm -i --network host postgres:17-alpine'
       - run: pnpm --filter @urlkit/web exec playwright install --with-deps chromium

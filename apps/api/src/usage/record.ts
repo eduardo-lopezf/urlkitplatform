@@ -48,3 +48,38 @@ export function createUsageRecorder({
     },
   };
 }
+
+/** Usage counts in memory, for tests (006: the account shows them). */
+export class MemoryUsageStore implements UsageStore {
+  private readonly rows = new Map<string, UsageRow & { organizationId: string }>();
+
+  async add(day: string, organizationId: string, keyId: string, bucket: QuotaBucket) {
+    const id = `${day}|${keyId}|${bucket}`;
+    const row = this.rows.get(id);
+    if (row) row.count += 1;
+    else this.rows.set(id, { day, organizationId, keyId, bucket, count: 1 });
+  }
+
+  async read(organizationId: string, from?: string, to?: string) {
+    return [...this.rows.values()]
+      .filter(
+        (r) =>
+          r.organizationId === organizationId &&
+          (from === undefined || r.day >= from) &&
+          (to === undefined || r.day <= to),
+      )
+      .sort((a, b) =>
+        a.day === b.day
+          ? (a.keyId + a.bucket).localeCompare(b.keyId + b.bucket)
+          : a.day.localeCompare(b.day),
+      )
+      .map(({ day, keyId, bucket, count }) => ({ day, keyId, bucket, count }));
+  }
+
+  async prune(before: string) {
+    let deleted = 0;
+    for (const [id, row] of this.rows)
+      if (row.day < before) deleted += Number(this.rows.delete(id));
+    return deleted;
+  }
+}

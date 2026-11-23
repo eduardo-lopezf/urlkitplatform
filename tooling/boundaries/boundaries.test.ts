@@ -38,6 +38,7 @@ describe('package boundaries', () => {
       ['api-i18n-only-in-presentation', 'apps/api/src/routes/bad.ts'],
       ['packages-never-import-apps', 'packages/rules/src/bad.ts'],
       ['sdk-is-standalone', 'packages/sdk/src/bad.ts'],
+      ['account-session-only-in-account-islands', 'apps/web/src/islands/bad-tool.ts'],
     ];
     for (const [rule, from] of expected)
       expect(found, `${rule} from ${from}`).toContainEqual(expect.objectContaining({ rule, from }));

@@ -28,6 +28,15 @@ import { createKeyVerifier, disabledVerifier } from './auth/verify.ts';
 import { createPgUsageStore } from './db/usage-store.ts';
 import { createUsageRecorder, noUsageRecorder } from './usage/record.ts';
 import { pruneUsage } from './usage/prune.ts';
+import { MemoryBatchStore } from './batch/store.ts';
+import { createPgBatchStore } from './db/batch-store.ts';
+import { RETENTION_INTERVAL_MS, runRetention } from './batch/retention.ts';
+import { MemoryAccountStore } from './account/store.ts';
+import { createPgAccountStore } from './db/account-store.ts';
+import { createSmtpMailer, type Mailer } from './account/mail/mailer.ts';
+import { MemoryKeyStore } from './auth/key-store.ts';
+import { INACTIVITY_INTERVAL_MS, runInactivity } from './account/inactivity.ts';
+import { createAccountService } from './account/service.ts';
 
 const env = process.env;
 const production = env.NODE_ENV === 'production';
@@ -103,6 +112,82 @@ if (usage) {
   void prune();
   setInterval(prune, 24 * 60 * 60 * 1000).unref();
 }
+const batchStore = db ? createPgBatchStore(db.kysely) : new MemoryBatchStore();
+if (db) {
+  // Retention of batches (005, FR-040): at start-up and then every 5 minutes.
+  const sweep = () =>
+    runRetention(batchStore)
+      .then(({ deleted, cancelled }) => {
+        if (deleted + cancelled > 0)
+          logger.info('batch.retention', { code: `deleted ${deleted}, cancelled ${cancelled}` });
+      })
+      .catch(() => logger.warn('batch.retention-failed', { code: 'batch.unavailable' }));
+  void sweep();
+  setInterval(sweep, RETENTION_INTERVAL_MS).unref();
+}
+/**
+ * Outgoing mail of the accounts (006, research R3). Without SMTP_URL accounts are disabled outside
+ * production (every /v1/account operation answers 503 mail.unavailable); in production the API
+ * refuses to start, as without DATABASE_URL.
+ */
+function mailer(): Mailer | null {
+  if (!env.SMTP_URL) {
+    if (production) {
+      logger.error('config.invalid', { code: 'SMTP_URL is required in production' });
+      process.exit(1);
+    }
+    logger.warn('accounts.disabled', { code: 'SMTP_URL not set: accounts are disabled' });
+    return null;
+  }
+  return createSmtpMailer({
+    url: env.SMTP_URL,
+    from: env.MAIL_FROM ?? 'URLkit <no-reply@localhost>',
+  });
+}
+
+const keyStore = db ? createPgKeyStore(db.kysely) : new MemoryKeyStore();
+const accountStore = db ? createPgAccountStore(db.kysely) : new MemoryAccountStore();
+if (db) {
+  // One-time challenges live 15 minutes (006, research R2): the expired ones go every 5 minutes.
+  const sweepChallenges = () =>
+    accountStore
+      .deleteExpiredChallenges(new Date())
+      .catch(() => logger.warn('account.sweep-failed', { code: 'account.unavailable' }));
+  void sweepChallenges();
+  setInterval(sweepChallenges, 5 * 60 * 1000).unref();
+}
+
+const accountMailer = db ? mailer() : null;
+if (db && accountMailer) {
+  // Unused accounts (006, FR-042): warned 30 days before 24 months, then deleted; daily.
+  const service = createAccountService({
+    store: accountStore,
+    keys: keyStore,
+    mailer: accountMailer,
+    // Deleting needs no quota: the limiter is only there because the service shows limits.
+    limiter: createLimiter({ store: new MemoryStore() }),
+    usage,
+    now: Date.now,
+    webOrigin: env.WEB_ORIGIN ?? 'http://localhost:4321',
+  });
+  const sweepInactive = () =>
+    runInactivity({
+      store: accountStore,
+      usage,
+      mailer: accountMailer,
+      service,
+      now: new Date(),
+      webOrigin: env.WEB_ORIGIN ?? 'http://localhost:4321',
+    })
+      .then(({ warned, deleted }) => {
+        if (warned + deleted > 0)
+          logger.info('account.inactivity', { code: `warned ${warned}, deleted ${deleted}` });
+      })
+      .catch(() => logger.warn('account.inactivity-failed', { code: 'account.unavailable' }));
+  void sweepInactive();
+  setInterval(sweepInactive, INACTIVITY_INTERVAL_MS).unref();
+}
+
 const app = createApp({
   catalog,
   secret,
@@ -117,8 +202,15 @@ const app = createApp({
   dnsQuerier: () => createQueryDns(),
   securityAdapters: () => createSecurityAdapters({ safeFetch }),
   clientIp,
-  keyVerifier: db ? createKeyVerifier({ store: createPgKeyStore(db.kysely) }) : disabledVerifier,
+  keyVerifier: db ? createKeyVerifier({ store: keyStore }) : disabledVerifier,
   usageRecorder: usage ? createUsageRecorder({ store: usage, logger }) : noUsageRecorder,
+  // Without a database there are no keys, so every batch request is already 401 (005).
+  batchStore,
+  keyStore,
+  accountStore,
+  // Accounts need the database too: without it there is nothing to keep them in.
+  mailer: accountMailer,
+  usageStore: usage,
 });
 
 const port = Number(env.PORT ?? 8787);

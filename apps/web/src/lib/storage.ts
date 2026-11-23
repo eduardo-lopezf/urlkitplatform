@@ -17,3 +17,11 @@ export function writePref(key: string, value: string): void {
     // Not remembered; the tool works the same.
   }
 }
+
+export function removePref(key: string): void {
+  try {
+    localStorage.removeItem(key);
+  } catch {
+    // Nothing stored, nothing to remove.
+  }
+}

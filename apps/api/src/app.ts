@@ -15,7 +15,13 @@ import { reportError } from './observability/errors.ts';
 import type { Logger } from './privacy/logger.ts';
 import type { Limiter } from './quota/limiter.ts';
 import type { KeyVerifier } from './auth/verify.ts';
-import type { UsageRecorder } from './usage/record.ts';
+import type { UsageRecorder, UsageStore } from './usage/record.ts';
+import type { BatchStore } from './batch/store.ts';
+import { registerBatches } from './routes/v1/batches.ts';
+import type { AccountStore } from './account/store.ts';
+import type { Mailer } from './account/mail/mailer.ts';
+import type { KeyStore } from './auth/key-store.ts';
+import { registerAccount } from './routes/v1/account.ts';
 import { registerClean } from './routes/v1/clean.ts';
 import { registerDiff } from './routes/v1/diff.ts';
 import { registerDns } from './routes/v1/dns.ts';
@@ -53,32 +59,56 @@ export interface AppDeps {
   keyVerifier: KeyVerifier;
   /** 003: counts requests served with a key (research R6). */
   usageRecorder: UsageRecorder;
+  /** 005: batches, their items and the work queue (research R1). */
+  batchStore: BatchStore;
+  /** 006: organizations and keys, for the accounts' self-service (the verifier reads the same). */
+  keyStore: KeyStore;
+  /** 006: accounts, sessions and challenges. */
+  accountStore: AccountStore;
+  /** 006: outgoing mail; without it accounts are disabled (research R3). */
+  mailer: Mailer | null;
+  /** 006: the usage counts of the 003, which the account shows (FR-030); null without a database. */
+  usageStore: UsageStore | null;
 }
 
 /** 2 × 32,000 characters for diff, plus JSON overhead. */
 const MAX_BODY_BYTES = 128 * 1024;
+/** A batch of up to 1 000 items (005, research R4). Only `POST /v1/batches` gets it. */
+const MAX_BATCH_BODY_BYTES = 2 * 1024 * 1024;
 
 const invalid = (code: 'request.invalid' | 'request.too-large') => ({ code, message: { code } });
 
 export function createApp(deps: AppDeps) {
   const app = new OpenAPIHono();
 
-  app.use(
-    '/v1/*',
-    cors({
-      origin: deps.webOrigin,
-      allowMethods: ['GET', 'POST'],
-      allowHeaders: ['content-type'],
-      maxAge: 600,
-    }),
+  const toolsCors = cors({
+    origin: deps.webOrigin,
+    allowMethods: ['GET', 'POST'],
+    allowHeaders: ['content-type'],
+    maxAge: 600,
+  });
+  // Only the account pages send a session, and only to /v1/account (006, research R6): API keys
+  // still cannot be sent from another browser origin (003, research R9).
+  const accountCors = cors({
+    origin: deps.webOrigin,
+    allowMethods: ['GET', 'POST', 'DELETE'],
+    allowHeaders: ['content-type', 'authorization'],
+    maxAge: 600,
+  });
+  app.use('/v1/*', (c, next) =>
+    (c.req.path === '/v1/account' || c.req.path.startsWith('/v1/account/')
+      ? accountCors
+      : toolsCors)(c, next),
   );
-  app.use(
-    '/v1/*',
-    bodyLimit({
-      maxSize: MAX_BODY_BYTES,
-      onError: (c) => c.json(invalid('request.too-large'), 400),
-    }),
-  );
+  const toolBody = bodyLimit({
+    maxSize: MAX_BODY_BYTES,
+    onError: (c) => c.json(invalid('request.too-large'), 400),
+  });
+  const batchBody = bodyLimit({
+    maxSize: MAX_BATCH_BODY_BYTES,
+    onError: (c) => c.json(invalid('request.too-large'), 400),
+  });
+  app.use('/v1/*', (c, next) => (c.req.path === '/v1/batches' ? batchBody : toolBody)(c, next));
 
   const v1 = new OpenAPIHono({
     defaultHook: (result, c) =>
@@ -95,6 +125,8 @@ export function createApp(deps: AppDeps) {
   registerDns(v1, deps);
   registerSecurity(v1, deps);
   registerMetrics(v1, deps);
+  registerBatches(v1, deps);
+  registerAccount(v1, deps);
 
   const document = buildOpenApiDocument();
   v1.get('/openapi.json', (c) => c.json(document));

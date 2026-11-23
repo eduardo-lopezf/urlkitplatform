@@ -1,6 +1,6 @@
 # Privacidad: qué se guarda, qué no y por qué
 
-**Estado**: vigente | **Fecha**: 2026-11-13
+**Estado**: vigente | **Fecha**: 2026-11-19
 
 Este documento describe los compromisos de privacidad del producto y cómo se materializan. No es
 un texto legal: es la descripción técnica que cualquier persona puede verificar y que el equipo
@@ -59,10 +59,12 @@ registros.
 
 ## Qué no se guarda nunca
 
-- **Las URLs enviadas.** La única base de datos guarda organizaciones con clave de API y sus
-  recuentos de uso (ver "Claves de API para organizaciones"), y no tiene ninguna columna en la que
-  pueda caber una URL. Cuando llegue el historial (v3), guardar algo requerirá que tú lo pidas
-  explícitamente.
+- **Las URLs enviadas a las herramientas.** La base de datos guarda organizaciones con clave de API
+  y sus recuentos de uso (ver "Claves de API para organizaciones"), sin ninguna columna en la que
+  quepa una URL. La única excepción son los lotes, que una organización crea a propósito para que
+  se analicen después: sus URLs se guardan como mucho 24 horas desde que el lote termina (ver
+  "Análisis por lotes"). Cuando llegue el historial (v3), guardar algo también requerirá que lo
+  pidas explícitamente.
 - **Las URLs en los registros.** Los registros estructurados del servidor excluyen por
   construcción los campos de URL, consulta y dirección IP. No es una política: es un filtro en el
   propio registrador, con una prueba que lo verifica.
@@ -77,11 +79,20 @@ registros.
 nada que consentir.
 
 **No hay identificadores de visitante.** No se asigna ni se almacena ningún identificador
-persistente, ni en el navegador ni en el servidor.
+persistente, ni en el navegador ni en el servidor. Usar las herramientas no te identifica, tengas
+cuenta o no.
 
-Lo único que se guarda en tu navegador es la preferencia de "limpieza máxima", en
-`localStorage`, para que no tengas que volver a activarla. Vive solo en tu dispositivo, no se
-envía a ningún sitio y el producto funciona igual si la bloqueas.
+En tu navegador se guardan, en `localStorage`, como mucho dos cosas:
+
+- La preferencia de "limpieza máxima", para que no tengas que volver a activarla. No se envía a
+  ningún sitio.
+- **Solo si entras en una cuenta**, el token de tu sesión. Lo usan únicamente las páginas de la
+  cuenta (`/es/account`), y solo para hablar con la API de la cuenta. Las páginas de las
+  herramientas no lo leen ni lo envían: una prueba automática lo comprueba en cada cambio. Al salir,
+  se borra.
+
+Las dos viven solo en tu dispositivo, y el producto funciona igual si las bloqueas (sin la segunda,
+simplemente no puedes entrar en una cuenta).
 
 ## Los límites de uso y la seudonimización
 
@@ -122,6 +133,72 @@ número por día. Las claves nunca aparecen en los registros, las trazas ni el s
 Solo el equipo de URLkit puede ver estos datos, con una herramienta de administración que se
 ejecuta en el propio servidor; no hay ninguna página ni endpoint público que los muestre. A la base
 de datos solo se puede conectar desde el propio servidor.
+
+## Cuentas
+
+Desde la v3 puedes crear una cuenta en la web para gestionar tú mismo tus claves de la API y ver tu
+consumo. **No hace falta para nada más**: las diez herramientas funcionan igual sin cuenta, y tener
+una no cambia lo que se guarda al usarlas.
+
+Se entra con un código o un enlace que llega a tu correo, sin contraseñas. De una cuenta se guarda
+**solo** esto:
+
+| Dato | Para qué | Cuánto tiempo |
+|---|---|---|
+| Tu dirección de correo | Enviarte el código para entrar y los avisos de la cuenta | Hasta que borres la cuenta o la cambies; la anterior no se guarda |
+| Fechas de alta y de última actividad | Borrar las cuentas que nadie usa | Mientras exista la cuenta |
+| Tus sesiones abiertas: un resumen SHA-256 de cada token y su último uso | Comprobar que la petición es tuya, sin poder reconstruir el token | Hasta que salgas, o 30 días sin usarla |
+| Cada código o enlace pedido, con la dirección a la que se envió, como resumen | Comprobar el código o el enlace | **15 minutos** como mucho; después se borra solo |
+| Tu organización, sus claves y su consumo | Lo mismo que en "Claves de API para organizaciones" | Lo mismo |
+
+No se guardan contraseñas (no las hay), ni nombre, empresa ni ningún otro dato de perfil. Las
+direcciones, los códigos y los tokens nunca aparecen en los registros, las trazas ni el servicio de
+errores.
+
+- **Quién lo ve**: tú, en la página de tu cuenta. El equipo de URLkit ve las cuentas con la
+  herramienta de administración del servidor, que solo muestra una dirección si se le pide
+  expresamente.
+- **Borrar la cuenta**: desde la propia cuenta, escribiendo tu dirección para confirmarlo. Se borran
+  tu dirección, tus sesiones y tus códigos pendientes al momento, y tus claves dejan de funcionar en
+  menos de un minuto. Tu organización queda desactivada, con sus recuentos de consumo, que ya no
+  están ligados a ninguna persona y se borran a los 13 meses como el resto.
+- **Cuentas sin uso**: una cuenta que pasa **24 meses** sin que nadie entre en ella ni use una de sus
+  claves se borra sola, igual que si la borraras tú. Treinta días antes te avisamos por correo;
+  entrar o usar una clave lo cancela.
+- **Los correos** son solo los imprescindibles: el código para entrar, el código para confirmar una
+  dirección nueva, el aviso a la dirección anterior cuando la cambias y el aviso de inactividad. Sin
+  boletines, sin publicidad, sin imágenes remotas ni enlaces de seguimiento.
+- **Las copias de seguridad** del servidor incluyen las direcciones de las cuentas que existían al
+  hacerlas, y se guardan **30 días** como mucho: la dirección de una cuenta borrada desaparece
+  también de ellas en ese plazo.
+
+## Análisis por lotes
+
+Una organización con clave puede enviar a la API una lista de URLs para analizarlas con una
+herramienta en segundo plano y recoger los resultados después (`/v1/batches`). La web no ofrece
+lotes, y sin clave no se pueden crear.
+
+Es el único caso en que se guardan URLs, y ocurre porque quien crea el lote lo pide: para
+analizarlas más tarde hay que tenerlas. Se guarda **solo** esto:
+
+| Dato | Para qué | Cuánto tiempo |
+|---|---|---|
+| Las entradas del lote, con sus URLs, y las opciones comunes | Analizarlas en segundo plano | **24 horas desde que el lote termina o se cancela**, y nunca más de 48 desde que se creó; después se borran solas |
+| El resultado de cada entrada, que puede contener URLs (por ejemplo, la cadena de redirecciones) | Que la organización lo recoja | Lo mismo: se borra con su lote |
+| Estado, herramienta, recuentos y fechas del lote | Seguir su avance | Lo mismo |
+| Recuento diario de entradas analizadas por herramienta y de lotes creados | Ver el consumo y decidir el plan | **13 meses**, como el resto del consumo; es un número, sin URLs |
+
+- **Quién puede verlo**: solo la organización, con cualquiera de sus claves activas. Para cualquier
+  otra, el lote no existe. Ninguna herramienta ni pantalla muestra las entradas ni los resultados
+  al equipo de URLkit: la herramienta de administración solo enseña recuentos y fechas. Quien
+  administra el servidor tiene, técnicamente, acceso a la base de datos mientras el lote existe,
+  igual que a la memoria del proceso que analiza.
+- **Cómo borrarlo antes**: `DELETE /v1/batches/{id}` borra el lote, sus entradas y sus resultados
+  al momento, en cualquier estado. No se pueden recuperar.
+- **Lo que no cambia**: las entradas de un lote no aparecen en los registros, las trazas ni el
+  servicio de errores, igual que el resto de URLs. Cada entrada se analiza con la misma protección
+  que su herramienta, desde nuestro servidor; el sitio analizado ve nuestra petición, no la de la
+  organización.
 
 ## Qué se mide
 
@@ -176,6 +253,7 @@ copiarlo.
 | DNS de la API | _Por elegir_. Si es Cloudflare, en modo «solo DNS» | Las consultas por el nombre de la API, que normalmente hace tu resolvedor y no tu dispositivo | Si es Cloudflare: no publica cuánto tiempo guarda las consultas a su DNS autoritativo. _Por confirmar_ |
 | Resolutores de la herramienta DNS | Cloudflare (`1.1.1.1`) y Quad9 (`9.9.9.9`), por DNS sobre HTTPS | El nombre que consultas, desde la IP de nuestro servidor. Nunca tu IP ni la URL completa | Cloudflare se compromete a borrar los registros de `1.1.1.1` en 25 horas y a no guardar la IP de origen salvo en un muestreo de paquetes para diagnóstico; esa IP es la de nuestro servidor. Quad9: lo que establezca su política de privacidad |
 | Certificado TLS | La autoridad que usa Caddy (Let's Encrypt por defecto) | Nada de tus visitas: solo el nombre de la API al emitir el certificado | — |
+| Envío de correo de las cuentas | Proveedor de correo _por elegir_ | Si tienes cuenta: tu dirección y el contenido de cada correo (el código o el aviso) | Lo que establezca su política; _por confirmar_ al elegirlo. Sin cuenta, nada |
 
 El repositorio y el build de la web están en GitHub y Cloudflare; ninguno de los dos recibe datos
 de quien visita la web.
@@ -208,6 +286,8 @@ Cloudflare, o declarar en la tabla que no lo publica, como ya se hace.
 - Elegir el proveedor del VPS y enlazar su política de privacidad. Si es Hetzner, preguntarle qué
   registra del tráfico de red de un servidor cloud y durante cuánto tiempo.
 - Decidir el DNS de la API.
+- Elegir el proveedor de correo de las cuentas y enlazar qué registra y durante cuánto tiempo,
+  **antes de abrir las cuentas al público**.
 - Pedir a Cloudflare los plazos de Pages y del DNS autoritativo, o aceptar «no lo publica».
 - Repasar las fuentes, porque las políticas cambian, y actualizar la fecha de la cabecera.
 
@@ -217,7 +297,8 @@ Cloudflare, o declarar en la tabla que no lo publica, como ya se hace.
   la explicación: **no verás ninguna petición** con tu URL.
 - Usa una herramienta de análisis técnico: verás **una sola petición**, un `POST` a la API con la
   URL en el cuerpo. Ninguna va a terceros, tampoco a la imagen de vista previa.
-- Revisa el almacenamiento: no hay cookies.
+- Revisa el almacenamiento: no hay cookies. Con una sesión abierta, en las páginas de las
+  herramientas no verás ninguna cabecera `Authorization`.
 - El código es el que está en este repositorio, y las garantías anteriores tienen pruebas
   automáticas que bloquean la integración si fallan.
 
@@ -227,7 +308,11 @@ Cloudflare, o declarar en la tabla que no lo publica, como ya se hace.
   servidor con cada una está descrito arriba, en "Las herramientas de análisis técnico".
 - **v3, primera parte** (claves de API para organizaciones): ya disponible. Qué se guarda está
   arriba, en "Claves de API para organizaciones".
-- **v3, siguientes partes** (cuentas, historial, informes): guardar algo será **opcional y
+- **v3, tercera parte** (análisis por lotes): ya disponible para organizaciones con clave. Qué se
+  guarda y cuánto tiempo está arriba, en "Análisis por lotes".
+- **v3, cuarta parte** (cuentas): ya disponible. Qué se guarda y cuánto tiempo está arriba, en
+  "Cuentas".
+- **v3, siguientes partes** (historial, informes): guardar algo será **opcional y
   explícito**. Tener cuenta no cambiará el funcionamiento de las herramientas gratuitas, y seguirán
   usándose sin cuenta.
 

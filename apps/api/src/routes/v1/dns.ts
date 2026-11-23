@@ -1,7 +1,8 @@
 import { createRoute, type OpenAPIHono } from '@hono/zod-openapi';
-import { analyzeHost, dnsTool } from '@urlkit/core';
+import { analyzeHost } from '@urlkit/core';
 import { DnsLookupSchema, DnsRequest, LangQuerySchema, ToolErrorSchema } from '@urlkit/contracts';
 import type { AppDeps } from '../../app.ts';
+import { invokeTool } from '../../tools/invoke.ts';
 import { withSpan } from '../../observability/tracing.ts';
 import { localize } from '../../presentation/localize.ts';
 import {
@@ -65,7 +66,7 @@ export function registerDns(app: OpenAPIHono, deps: AppDeps): void {
     const result = await withSpan(
       'dns',
       { 'urlkit.tool': 'dns', 'url.registrable_domain': domainOf(input.target) },
-      async () => dnsTool.run(input, { queryDns: deps.dnsQuerier() }),
+      async () => invokeTool('dns', input, deps),
     );
     measure(deps, 'dns', result);
     if (result.ok) return c.json(localize(result.value, lang), 200);

@@ -1,7 +1,7 @@
 import { createRoute, type OpenAPIHono } from '@hono/zod-openapi';
-import { parseTool } from '@urlkit/core';
 import { ParseRequest, ParsedUrlSchema, ToolErrorSchema } from '@urlkit/contracts';
 import type { AppDeps } from '../../app.ts';
+import { invokeTool } from '../../tools/invoke.ts';
 import {
   AUTH_RESPONSES,
   applyQuota,
@@ -40,7 +40,7 @@ export function registerParse(app: OpenAPIHono, deps: AppDeps): void {
     const { subject } = who;
     const quota = await applyQuota(c, deps, who, 'local');
     if (!quota.allowed) return quotaExceeded(c, deps, 'parse', quota, subject.type);
-    const result = await parseTool.run(input, {});
+    const result = await invokeTool('parse', input, deps);
     measure(deps, 'parse', result);
     return result.ok ? c.json(result.value, 200) : badRequest(c, result.error);
   });
