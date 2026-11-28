@@ -10,6 +10,7 @@ import { catalog } from '@urlkit/rules';
 import { createApp } from './app.ts';
 import { createFetchHop } from './inspect/fetch-hop.ts';
 import { createSafeFetch } from './inspect/safe-fetch.ts';
+import { reputationFromEnv } from './probes/reputation/index.ts';
 import { createMetrics } from './metrics/registry.ts';
 import { createFetchChain } from './probes/chain.ts';
 import { createQueryDns } from './probes/dns/doh.ts';
@@ -29,6 +30,7 @@ import { createPgUsageStore } from './db/usage-store.ts';
 import { createUsageRecorder, noUsageRecorder } from './usage/record.ts';
 import { pruneUsage } from './usage/prune.ts';
 import { MemoryBatchStore } from './batch/store.ts';
+import { createPgHistoryStore } from './db/history-store.ts';
 import { createPgBatchStore } from './db/batch-store.ts';
 import { RETENTION_INTERVAL_MS, runRetention } from './batch/retention.ts';
 import { MemoryAccountStore } from './account/store.ts';
@@ -37,6 +39,9 @@ import { createSmtpMailer, type Mailer } from './account/mail/mailer.ts';
 import { MemoryKeyStore } from './auth/key-store.ts';
 import { INACTIVITY_INTERVAL_MS, runInactivity } from './account/inactivity.ts';
 import { createAccountService } from './account/service.ts';
+import { createBillingService } from './billing/service.ts';
+import { createStripeProvider } from './billing/stripe.ts';
+import { createPgSubscriptionStore } from './db/subscription-store.ts';
 
 const env = process.env;
 const production = env.NODE_ENV === 'production';
@@ -101,6 +106,13 @@ await initTracing(env);
 await initErrorReporting(env);
 
 const safeFetch = createSafeFetch();
+// URL Reputation (010, research R8): off without REPUTATION_SOURCES, also in production.
+const reputation = reputationFromEnv(env, { catalog, safeFetch, logger });
+if (!reputation.ok) {
+  logger.error('config.invalid', { code: reputation.reason });
+  process.exit(1);
+}
+reputation.adapter.start();
 const db = await database();
 const usage = db ? createPgUsageStore(db.kysely) : null;
 if (usage) {
@@ -157,6 +169,42 @@ if (db) {
   setInterval(sweepChallenges, 5 * 60 * 1000).unref();
 }
 
+/**
+ * Paid plans (009, research R7): on only with the three Stripe variables and a database, in every
+ * environment. The hourly sweep reads the subscriptions that are not in a final state (research R5).
+ */
+const stripeConfigured = Boolean(
+  env.STRIPE_SECRET_KEY && env.STRIPE_WEBHOOK_SECRET && env.STRIPE_PRICE_ORGANIZATION,
+);
+const billingService = db
+  ? createBillingService({
+      store: createPgSubscriptionStore(db.kysely),
+      provider: stripeConfigured
+        ? createStripeProvider({
+            secretKey: env.STRIPE_SECRET_KEY ?? '',
+            priceId: env.STRIPE_PRICE_ORGANIZATION ?? '',
+          })
+        : null,
+      keys: keyStore,
+      now: Date.now,
+      webOrigin: env.WEB_ORIGIN ?? 'http://localhost:4321',
+      logger,
+    })
+  : null;
+if (!stripeConfigured)
+  logger.info('billing.disabled', { code: 'Stripe variables not set: payments are off' });
+if (billingService && stripeConfigured) {
+  const sweepBilling = () =>
+    billingService
+      .sweep()
+      .then(({ synced, failed }) => {
+        if (synced + failed > 0)
+          logger.info('billing.sweep', { code: `synced ${synced}, failed ${failed}` });
+      })
+      .catch(() => logger.warn('billing.sweep-failed', { code: 'billing.unavailable' }));
+  setInterval(sweepBilling, 60 * 60 * 1000).unref();
+}
+
 const accountMailer = db ? mailer() : null;
 if (db && accountMailer) {
   // Unused accounts (006, FR-042): warned 30 days before 24 months, then deleted; daily.
@@ -169,6 +217,7 @@ if (db && accountMailer) {
     usage,
     now: Date.now,
     webOrigin: env.WEB_ORIGIN ?? 'http://localhost:4321',
+    billing: billingService,
   });
   const sweepInactive = () =>
     runInactivity({
@@ -200,7 +249,9 @@ const app = createApp({
   chainFetcher: () => createFetchChain({ safeFetch }),
   tlsProber: () => createProbeTls(),
   dnsQuerier: () => createQueryDns(),
-  securityAdapters: () => createSecurityAdapters({ safeFetch }),
+  securityAdapters: () =>
+    createSecurityAdapters({ safeFetch, lookupReputation: reputation.adapter.lookup }),
+  reputation: reputation.adapter,
   clientIp,
   keyVerifier: db ? createKeyVerifier({ store: keyStore }) : disabledVerifier,
   usageRecorder: usage ? createUsageRecorder({ store: usage, logger }) : noUsageRecorder,
@@ -211,6 +262,11 @@ const app = createApp({
   // Accounts need the database too: without it there is nothing to keep them in.
   mailer: accountMailer,
   usageStore: usage,
+  // The history lives in the database too (007); without it, it is disabled with the accounts.
+  historyStore: db ? createPgHistoryStore(db.kysely) : null,
+  billing: billingService
+    ? { service: billingService, webhookSecret: env.STRIPE_WEBHOOK_SECRET ?? '' }
+    : null,
 });
 
 const port = Number(env.PORT ?? 8787);

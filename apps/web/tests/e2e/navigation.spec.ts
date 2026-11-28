@@ -1,3 +1,4 @@
+import { NETWORK_RESULTS } from './tool-results.ts';
 import { expect, expectAccessible, fill, test } from './fixtures.ts';
 
 test('clean → explain → inspect using only "Enviar a"', async ({ page }) => {
@@ -155,4 +156,34 @@ test('Redirect Inspector and Explain URL offer the v2 tools', async ({ page }) =
   await page.goto('/es/explain#u=' + encodeURIComponent('https://e.example/'));
   const nav = page.getByRole('navigation', { name: 'Enviar a' });
   await expect(nav.getByRole('link', { name: 'Security Analysis' })).toBeVisible();
+  await expect(nav.getByRole('link', { name: 'URL Reputation' })).toBeVisible();
+});
+
+test('URL Reputation sends what was checked to the tools of its sendTo, without calling them (010/T045)', async ({
+  page,
+}) => {
+  const calls: Record<string, number> = {};
+  await page.route('**/v1/reputation', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      headers: { 'Access-Control-Allow-Origin': '*' },
+      body: JSON.stringify({ ...NETWORK_RESULTS.reputation, input: 'https://shop.example/' }),
+    }),
+  );
+  await page.route('**/v1/inspect', (route) => {
+    calls.inspect = (calls.inspect ?? 0) + 1;
+    return route.fulfill({ status: 200, contentType: 'application/json', body: '{}' });
+  });
+  await page.goto('/es/reputation');
+  await fill(page, 'URL', 'https://shop.example/');
+  await page.getByRole('button', { name: 'Comprobar' }).click();
+  const nav = page.getByRole('navigation', { name: 'Enviar a' });
+  for (const name of ['Redirect Inspector', 'Security Analysis', 'Explain URL', 'HTTP Headers'])
+    await expect(nav.getByRole('link', { name, exact: true })).toBeVisible();
+  await nav.getByRole('link', { name: 'Redirect Inspector', exact: true }).click();
+  await expect(page).toHaveURL(/\/es\/inspect#u=/);
+  await expect(page.getByLabel('URL')).toHaveValue('https://shop.example/');
+  await page.waitForTimeout(300);
+  expect(calls.inspect ?? 0).toBe(0);
 });

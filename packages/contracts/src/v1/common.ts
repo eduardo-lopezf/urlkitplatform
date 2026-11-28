@@ -25,6 +25,7 @@ export const ToolIdSchema = z
     'tls',
     'dns',
     'security',
+    'reputation',
   ])
   .openapi('ToolId', {
     description:

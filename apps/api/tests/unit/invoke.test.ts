@@ -13,6 +13,7 @@ import {
   inspectTool,
   metadataTool,
   parseTool,
+  reputationTool,
   securityTool,
   tlsTool,
   TOOL_IDS,
@@ -47,7 +48,7 @@ function countingDeps() {
 const URL_IN = 'https://shop.example/p?id=1&utm_source=mail';
 
 describe('invokeTool (005, research R3)', () => {
-  it('runs each of the ten tools with the context its route builds', async () => {
+  it('runs each of the eleven tools with the context its route builds', async () => {
     const { deps } = testApp();
     const { catalog } = deps;
     const cases = [
@@ -110,6 +111,19 @@ describe('invokeTool (005, research R3)', () => {
         { url: URL_IN },
         () => securityTool.run({ url: URL_IN }, { ...deps.securityAdapters(), catalog }),
       ],
+      [
+        'reputation',
+        { url: URL_IN },
+        () =>
+          reputationTool.run(
+            { url: URL_IN },
+            {
+              fetchChain: deps.chainFetcher(),
+              lookupReputation: deps.reputation.lookup,
+              catalog,
+            },
+          ),
+      ],
     ] as const;
     expect(cases.map(([tool]) => tool).sort()).toEqual([...TOOL_IDS].sort());
     for (const [tool, input, direct] of cases)
@@ -128,6 +142,7 @@ describe('invokeTool (005, research R3)', () => {
       tls: { tlsProber: 1 },
       dns: { dnsQuerier: 1 },
       security: { securityAdapters: 1 },
+      reputation: { chainFetcher: 1 },
     };
     const inputs = {
       clean: { url: URL_IN, mode: 'safe', keep: [] },
@@ -144,6 +159,7 @@ describe('invokeTool (005, research R3)', () => {
       tls: { target: 'shop.example' },
       dns: { target: 'shop.example', scope: 'host' },
       security: { url: URL_IN },
+      reputation: { url: URL_IN },
     };
     for (const tool of TOOL_IDS) {
       const { calls, deps } = countingDeps();
@@ -164,6 +180,7 @@ describe('invokeTool (005, research R3)', () => {
       tls: 'tls',
       dns: 'dns',
       security: 'security',
+      reputation: 'reputation',
     });
   });
 });

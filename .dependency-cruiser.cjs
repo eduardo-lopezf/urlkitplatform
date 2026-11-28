@@ -62,12 +62,22 @@ module.exports = {
     {
       name: 'account-session-only-in-account-islands',
       comment:
-        'The account session (006, FR-052) is read only by the account islands: no tool page may import it, so no tool page can send it or read it.',
+        'The account session (006, FR-052) is read only by the account islands (the history one included) and by lib/history-save.ts, which a tool page loads only for a confirmed save (007, research R2).',
       severity: 'error',
       from: {
-        pathNot: `${SRC}apps/web/src/(islands/(AccountIsland|SignInIsland)\\.vue|lib/account-session\\.ts)$`,
+        pathNot: `${SRC}apps/web/src/(islands/(AccountIsland|SignInIsland|HistoryIsland)\\.vue|lib/(account-session|history-save)\\.ts)$`,
       },
       to: { path: `${SRC}apps/web/src/lib/account-session\\.ts$` },
+    },
+    {
+      name: 'history-save-only-in-save-button',
+      comment:
+        'The one way from a tool page to the session (007, research R2): only SaveToHistory.vue loads lib/history-save.ts, and only when a save is confirmed.',
+      severity: 'error',
+      from: {
+        pathNot: `${SRC}apps/web/src/(components/SaveToHistory\\.vue|lib/history-save\\.ts)$`,
+      },
+      to: { path: `${SRC}apps/web/src/lib/history-save\\.ts$` },
     },
     {
       name: 'packages-never-import-apps',

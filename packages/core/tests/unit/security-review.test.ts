@@ -11,6 +11,8 @@ import {
   type ReviewParts,
   type TlsAnalysis,
 } from '../../src/index.ts';
+import { checkReputation } from '../../src/tools/reputation/check.ts';
+import type { ReputationCheck, ReputationSource } from '../../src/tools/reputation/types.ts';
 import { catalog, criteria } from '../fixtures/catalog.ts';
 
 const CATALOG = catalog({
@@ -90,6 +92,43 @@ function parts(over: Partial<ReviewParts> = {}): ReviewParts {
     dns: { state: 'complete', value: dns },
     ...over,
   };
+}
+
+const LIST: ReputationSource = {
+  id: 'list',
+  name: 'List',
+  homepage: 'https://list.example/',
+  license: 'CC0-1.0',
+  files: [{ url: 'https://list.example/l', format: 'url-lines' }],
+  categoryMap: { '*': 'phishing' },
+  matchesIp: false,
+  refreshMinutes: 30,
+  removal: null,
+};
+
+/** A reputation check of the `redirects()` chain whose final hop is listed, or nothing listed. */
+function reputationCheck(listed: boolean): ReputationCheck {
+  return checkReputation({
+    input: 'https://bit.example/x',
+    hops: ['https://bit.example/x', 'http://shop.example/'],
+    chain: { state: 'complete', stopReason: 'final' },
+    lookup: {
+      observedAt: '2026-11-27T12:00:00.000Z',
+      sources: [
+        {
+          source: LIST,
+          state: 'loaded',
+          dataAsOf: '2026-11-27T11:00:00.000Z',
+          version: 'v',
+          targets: [
+            { url: null, domain: null },
+            { url: listed ? { category: 'phishing', originalCategory: '*' } : null, domain: null },
+          ],
+        },
+      ],
+    },
+    catalog: CATALOG,
+  });
 }
 
 describe('review', () => {
@@ -223,6 +262,49 @@ describe('review', () => {
     expect(review(parts(), CATALOG).scope.notChecked).toEqual(['reputation', 'content']);
   });
 
+  it('adds the reputation findings, last on ties, and checks reputation when a list was consulted (010/T031)', () => {
+    const r = review(
+      parts({ reputation: { state: 'complete', value: reputationCheck(true) } }),
+      CATALOG,
+    );
+    expect(r.findings).toContainEqual({
+      code: 'reputation.listed.url',
+      severity: 'high',
+      tool: 'reputation',
+      params: {
+        source: 'list',
+        sourceName: 'List',
+        category: 'phishing',
+        originalCategory: '*',
+        hop: 1,
+      },
+    });
+    const high = r.findings.filter((f) => f.severity === 'high').map((f) => f.tool);
+    expect(high.at(-1)).toBe('reputation');
+    expect(r.parts.reputation).toEqual({ state: 'complete' });
+    expect(r.scope.checked).toContain('reputation');
+    expect(r.scope.notChecked).toEqual(['content']);
+  });
+
+  it('keeps reputation as not checked when it was skipped or not given (010/T031)', () => {
+    const skipped = review(
+      parts({ reputation: { state: 'skipped', reason: { code: 'reputation.disabled' } } }),
+      CATALOG,
+    );
+    expect(skipped.parts.reputation).toEqual({
+      state: 'skipped',
+      reason: { code: 'reputation.disabled' },
+    });
+    expect(skipped.scope.notChecked).toEqual(['reputation', 'content']);
+    expect(skipped.scope.checked).not.toContain('reputation');
+    const absent = review(parts(), CATALOG);
+    expect(absent.parts.reputation).toEqual({
+      state: 'skipped',
+      reason: { code: 'reputation.disabled' },
+    });
+    expect(absent.findings.some((f) => f.tool === 'reputation')).toBe(false);
+  });
+
   it('has no score, grade, rating or verdict (FR-064)', () => {
     const keys: string[] = [];
     JSON.stringify(review(parts(), CATALOG), (key, value: unknown) => (keys.push(key), value));
@@ -332,11 +414,87 @@ describe('securityTool', () => {
       });
   });
 
+  it('looks up the chain it already has, with no second fetch (010/T031)', async () => {
+    const calls: string[] = [];
+    const asked: string[][] = [];
+    const r = await securityTool.run(
+      { url: 'https://www.example.com/' },
+      {
+        catalog: CATALOG,
+        fetchChain: async (url) => (calls.push('chain'), { ok: true, value: observation(url) }),
+        probeTls: async () => ({ kind: 'error', code: 'tls.timeout' }),
+        queryDns: async () => ({ kind: 'unavailable' }),
+        lookupReputation: (keys) => {
+          asked.push(keys.map((k) => k.url));
+          return {
+            observedAt: '2026-11-27T12:00:00.000Z',
+            sources: [
+              {
+                source: LIST,
+                state: 'loaded',
+                dataAsOf: '2026-11-27T11:00:00.000Z',
+                version: 'v',
+                targets: keys.map(() => ({
+                  url: { category: 'phishing', originalCategory: '*' },
+                  domain: null,
+                })),
+              },
+            ],
+          };
+        },
+      },
+    );
+    expect(calls).toEqual(['chain']);
+    expect(asked.at(-1)).toEqual(['www.example.com/']);
+    if (!r.ok) throw new Error('expected ok');
+    expect(r.value.parts.reputation).toEqual({ state: 'complete' });
+    expect(r.value.findings[0]).toMatchObject({
+      code: 'reputation.listed.url',
+      tool: 'reputation',
+    });
+    expect(r.value.scope.notChecked).toEqual(['content']);
+  });
+
+  it('skips reputation when it is off or the chain was blocked (010/T031)', async () => {
+    const off = await securityTool.run(
+      { url: 'https://www.example.com/' },
+      {
+        catalog: CATALOG,
+        fetchChain: async (url) => ({ ok: true, value: observation(url) }),
+        probeTls: async () => ({ kind: 'error', code: 'tls.timeout' }),
+        queryDns: async () => ({ kind: 'unavailable' }),
+        lookupReputation: () => ({ kind: 'disabled' }),
+      },
+    );
+    expect(off.ok && off.value.parts.reputation).toEqual({
+      state: 'skipped',
+      reason: { code: 'reputation.disabled' },
+    });
+    const notLoaded = await securityTool.run(
+      { url: 'https://www.example.com/' },
+      {
+        catalog: CATALOG,
+        fetchChain: async (url) => ({ ok: true, value: observation(url) }),
+        probeTls: async () => ({ kind: 'error', code: 'tls.timeout' }),
+        queryDns: async () => ({ kind: 'unavailable' }),
+        lookupReputation: () => ({
+          observedAt: '2026-11-27T12:00:00.000Z',
+          sources: [{ source: LIST, state: 'not-loaded' }],
+        }),
+      },
+    );
+    expect(notLoaded.ok && notLoaded.value.parts.reputation).toEqual({
+      state: 'skipped',
+      reason: { code: 'reputation.source.not-loaded', params: { source: 'list' } },
+    });
+    expect(notLoaded.ok && notLoaded.value.scope.notChecked).toEqual(['reputation', 'content']);
+  });
+
   it('declares its registry entry', () => {
     expect(securityTool).toMatchObject({
       id: 'security',
       runsOn: 'server',
-      sendTo: ['explain', 'inspect', 'headers', 'tls', 'dns'],
+      sendTo: ['explain', 'inspect', 'headers', 'tls', 'dns', 'reputation'],
     });
   });
 });

@@ -59,6 +59,9 @@
     "inspect.blocked.scheme": "medium",
     "inspect.blocked.credentials": "medium",
     "inspect.blocked.port": "medium",
-    "inspect.blocked.unresolvable": "medium"
+    "inspect.blocked.unresolvable": "medium",
+    "reputation.listed.url": "high",
+    "reputation.listed.domain": "medium",
+    "reputation.stale": "info"
   }
 }

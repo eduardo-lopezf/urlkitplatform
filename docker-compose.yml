@@ -69,6 +69,12 @@ services:
       # provider. `smtp://mailpit:1025` reaches the development Mailpit (`docker compose up -d`).
       SMTP_URL: ${SMTP_URL:-}
       MAIL_FROM: ${MAIL_FROM:-}
+      # Paid plans (009). Empty means payments are off, in every environment (see .env.example).
+      STRIPE_SECRET_KEY: ${STRIPE_SECRET_KEY:-}
+      STRIPE_WEBHOOK_SECRET: ${STRIPE_WEBHOOK_SECRET:-}
+      STRIPE_PRICE_ORGANIZATION: ${STRIPE_PRICE_ORGANIZATION:-}
+      # URL reputation (010). Empty means reputation is off, in every environment (see .env.example).
+      REPUTATION_SOURCES: ${REPUTATION_SOURCES:-}
       # `:?` would break `docker compose up -d` for Valkey alone: Compose interpolates every service.
       # Without a secret of 32+ characters the API refuses to start (NODE_ENV=production).
       QUOTA_SECRET: ${QUOTA_SECRET:-}
@@ -101,6 +107,8 @@ services:
     environment:
       DATABASE_URL: postgres://urlkit:${POSTGRES_PASSWORD:-urlkit}@postgres:5432/urlkit
       BATCH_CONCURRENCY: ${BATCH_CONCURRENCY:-8}
+      # Each process keeps its own copy of the reputation lists (010, research R2).
+      REPUTATION_SOURCES: ${REPUTATION_SOURCES:-}
       SENTRY_DSN: ${SENTRY_DSN:-}
       OTEL_EXPORTER_OTLP_ENDPOINT: ${OTEL_EXPORTER_OTLP_ENDPOINT:-}
     depends_on:

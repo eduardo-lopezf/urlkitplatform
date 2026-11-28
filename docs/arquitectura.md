@@ -78,14 +78,15 @@ de la sección 11.
 
 | Componente | Tecnología | Responsabilidad |
 |---|---|---|
-| Persistencia | PostgreSQL | Cuentas, organizaciones, claves de API, trabajos, informes, historial |
+| Persistencia | PostgreSQL | Cuentas, organizaciones, claves de API, trabajos, historial. Los informes no se guardan: se generan al pedirlos desde el historial o un lote (`specs/008-analysis-reports/research.md`, R1) |
 | Acceso a datos | `kysely` sobre `pg`, en `apps/api` | Consultas tipadas del servicio que posee el esquema. La API Node es la que valida las claves en cada petición, así que es la dueña; un servicio Python solo para tres tablas añadiría un lenguaje y una llamada por petición (`specs/003-api-keys/research.md`, R1) |
 | Migraciones | Migrador de Kysely, con `up` y `down` | Evolución del esquema con plan de reversión |
 | Cola de trabajos | PostgreSQL, en `apps/api`: la tabla `batch_items`, repartida con `FOR UPDATE SKIP LOCKED` | Análisis por lotes. Duradera sin dependencias nuevas, y con entradas y resultados en un solo almacén que se borra a su plazo (`specs/005-batch-analysis/research.md`, R1) |
 | Proceso de trabajo | `apps/api/src/batch/worker.ts`, otro proceso de la imagen de la API | Analiza las entradas de los lotes aparte, para que no compitan con las peticiones individuales (`specs/005-batch-analysis/research.md`, R2) |
 | Correo saliente | SMTP con `nodemailer`, desde `apps/api`; Mailpit en desarrollo y CI | Verificar direcciones y entrar en las cuentas. SMTP vale para cualquier proveedor, aún por elegir (`specs/006-user-accounts/research.md`, R3) |
 | Sesión de la cuenta | Token opaco en `Authorization`, guardado en el navegador solo en las páginas de la cuenta | Mantener la sesión sin ninguna cookie y con la web y la API en dominios independientes (`specs/006-user-accounts/research.md`, R1) |
-| Pagos | Stripe | Planes y API de pago |
+| Pagos | Stripe, por su API REST sin SDK, con Checkout y Customer Portal alojados | Planes y API de pago. La web no carga scripts de Stripe y URLkit no recibe datos de pago; el plan sigue al estado de la suscripción leído en Stripe (`specs/009-paid-plans/research.md`, R1–R3) |
+| Reputación | Listas descargables de licencia abierta (hoy, TweetFeed), en la memoria de cada proceso que ejecuta herramientas, como huellas SHA-256 de 8 bytes; descarga con `safeFetch` en un calendario propio. Sin dependencias nuevas | URL Reputation y su parte en Security Analysis. Nada del enlace sale hacia las listas, porque la consulta es local; las fuentes son datos del catálogo de reglas (`specs/010-url-reputation/research.md`, R1–R4) |
 
 Hasta la versión 3 **no hay base de datos**: el MVP no tiene nada que persistir y el Principio V
 prohíbe almacenar URLs.
@@ -479,3 +480,6 @@ lugar de confiar en los logs.
 | 1.6.0 | 2026-11-14 | Versión 3, segunda parte: `packages/sdk/` existe, con tipos generados por `openapi-typescript` y sin dependencias en tiempo de ejecución |
 | 1.7.0 | 2026-11-17 | Versión 3, tercera parte (análisis por lotes): la cola de trabajos es una tabla de PostgreSQL en lugar de arq o BullMQ, y las entradas las analiza un proceso de trabajo aparte de la misma imagen |
 | 1.8.0 | 2026-11-19 | Versión 3, cuarta parte (cuentas): correo saliente por SMTP con `nodemailer` y sesión de la cuenta como token en `Authorization`, sin cookies |
+| 1.8.1 | 2026-11-27 | Versión 3, sexta parte (informes): se precisa que PostgreSQL no guarda informes, que se generan en la petición. Sin tecnología nueva |
+| 1.9.0 | 2026-11-28 | Versión 3, séptima parte (planes de pago): Stripe por su API REST, sin SDK, con pago y gestión alojados en Stripe |
+| 1.10.0 | 2026-11-28 | Versión 3, octava parte (reputación de enlaces): listas descargables consultadas en memoria, sin servicio externo de consulta ni infraestructura nueva |

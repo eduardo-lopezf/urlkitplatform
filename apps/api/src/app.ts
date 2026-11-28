@@ -11,6 +11,7 @@ import type { FetchChain, FetchHop, ProbeTls, QueryDns, RuleCatalog } from '@url
 import { buildOpenApiDocument } from '@urlkit/contracts';
 import type { Metrics } from './metrics/registry.ts';
 import type { SecurityAdapters } from './probes/security.ts';
+import type { ReputationAdapter } from './probes/reputation/index.ts';
 import { reportError } from './observability/errors.ts';
 import type { Logger } from './privacy/logger.ts';
 import type { Limiter } from './quota/limiter.ts';
@@ -21,7 +22,13 @@ import { registerBatches } from './routes/v1/batches.ts';
 import type { AccountStore } from './account/store.ts';
 import type { Mailer } from './account/mail/mailer.ts';
 import type { KeyStore } from './auth/key-store.ts';
+import type { HistoryStore } from './history/store.ts';
+import { PLAN_IDS, historyLimitsFor } from './quota/plans.ts';
 import { registerAccount } from './routes/v1/account.ts';
+import { registerHistory } from './routes/v1/history.ts';
+import { registerReports } from './routes/v1/reports.ts';
+import { MAX_WEBHOOK_BODY_BYTES, registerBilling } from './routes/v1/billing.ts';
+import type { BillingService } from './billing/service.ts';
 import { registerClean } from './routes/v1/clean.ts';
 import { registerDiff } from './routes/v1/diff.ts';
 import { registerDns } from './routes/v1/dns.ts';
@@ -32,6 +39,7 @@ import { registerMetadata } from './routes/v1/metadata.ts';
 import { registerMetrics } from './routes/v1/metrics.ts';
 import { registerParse } from './routes/v1/parse.ts';
 import { registerSecurity } from './routes/v1/security.ts';
+import { registerReputation } from './routes/v1/reputation.ts';
 import { registerTls } from './routes/v1/tls.ts';
 
 export interface AppDeps {
@@ -54,6 +62,8 @@ export interface AppDeps {
   dnsQuerier: () => QueryDns;
   /** v2: the three adapters of Security Analysis, with its time budgets (002/T084). */
   securityAdapters: () => SecurityAdapters;
+  /** 010: the active reputation sources; `lookup` answers `disabled` when there are none. */
+  reputation: Pick<ReputationAdapter, 'lookup'>;
   clientIp: (c: Context) => string;
   /** 003: checks the `Authorization` header of tool requests (research R3). */
   keyVerifier: KeyVerifier;
@@ -69,12 +79,25 @@ export interface AppDeps {
   mailer: Mailer | null;
   /** 006: the usage counts of the 003, which the account shows (FR-030); null without a database. */
   usageStore: UsageStore | null;
+  /** 007: the personal history; null without a database, and then it answers account.unavailable. */
+  historyStore: HistoryStore | null;
+  /**
+   * 009: paid plans; null without a database. Its provider is null without Stripe's configuration,
+   * and then payments are off (research R7).
+   */
+  billing: { service: BillingService; webhookSecret: string } | null;
 }
 
 /** 2 × 32,000 characters for diff, plus JSON overhead. */
 const MAX_BODY_BYTES = 128 * 1024;
 /** A batch of up to 1 000 items (005, research R4). Only `POST /v1/batches` gets it. */
 const MAX_BATCH_BODY_BYTES = 2 * 1024 * 1024;
+/**
+ * A saved entry (007, research R5): the largest `maxEntryBytes` of any plan, plus room for the
+ * envelope. The service then applies the plan of the account, with its own error.
+ */
+const MAX_HISTORY_BODY_BYTES =
+  Math.max(0, ...PLAN_IDS.map((id) => historyLimitsFor(id)?.maxEntryBytes ?? 0)) + 16 * 1024;
 
 const invalid = (code: 'request.invalid' | 'request.too-large') => ({ code, message: { code } });
 
@@ -108,7 +131,23 @@ export function createApp(deps: AppDeps) {
     maxSize: MAX_BATCH_BODY_BYTES,
     onError: (c) => c.json(invalid('request.too-large'), 400),
   });
-  app.use('/v1/*', (c, next) => (c.req.path === '/v1/batches' ? batchBody : toolBody)(c, next));
+  const webhookBody = bodyLimit({
+    maxSize: MAX_WEBHOOK_BODY_BYTES,
+    onError: (c) => c.json(invalid('request.too-large'), 413),
+  });
+  const historyBody = bodyLimit({
+    maxSize: MAX_HISTORY_BODY_BYTES,
+    onError: (c) => c.json(invalid('request.too-large'), 400),
+  });
+  app.use('/v1/*', (c, next) =>
+    (c.req.path === '/v1/batches'
+      ? batchBody
+      : c.req.path === '/v1/account/history'
+        ? historyBody
+        : c.req.path === '/v1/billing/webhook'
+          ? webhookBody
+          : toolBody)(c, next),
+  );
 
   const v1 = new OpenAPIHono({
     defaultHook: (result, c) =>
@@ -124,9 +163,14 @@ export function createApp(deps: AppDeps) {
   registerTls(v1, deps);
   registerDns(v1, deps);
   registerSecurity(v1, deps);
+  registerReputation(v1, deps);
   registerMetrics(v1, deps);
   registerBatches(v1, deps);
   registerAccount(v1, deps);
+  // Before the history routes: `/account/history/{id}` would take «report» as an id (008).
+  registerReports(v1, deps);
+  registerHistory(v1, deps);
+  registerBilling(v1, deps);
 
   const document = buildOpenApiDocument();
   v1.get('/openapi.json', (c) => c.json(document));

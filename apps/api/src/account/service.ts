@@ -8,6 +8,7 @@
  */
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 import type { KeyStore } from '../auth/key-store.ts';
+import { ProviderError } from '../billing/provider.ts';
 import { generateKey, hashSecret } from '../auth/key-format.ts';
 import type { Limiter } from '../quota/limiter.ts';
 import { batchLimitsFor, maxActiveKeysFor, planFor } from '../quota/plans.ts';
@@ -78,6 +79,7 @@ export function createAccountService({
   usage,
   now,
   webOrigin,
+  billing = null,
 }: {
   store: AccountStore;
   keys: KeyStore;
@@ -87,6 +89,11 @@ export function createAccountService({
   usage: UsageStore | null;
   now: () => number;
   webOrigin: string;
+  /**
+   * 009: paid subscriptions. Deleting an account cancels its subscription first, at once (FR-024);
+   * if the provider does not answer, it throws and nothing is deleted.
+   */
+  billing?: { cancelForDeletion(organizationId: string): Promise<void> } | null;
 }) {
   const date = () => new Date(now());
 
@@ -337,6 +344,8 @@ export function createAccountService({
 
     /** Deletes the account, without confirmation: the CLI and the inactivity sweep use it. */
     async remove(account: Account) {
+      // Before anything is deleted: nobody is left paying without an account (009, research R9).
+      if (billing) await billing.cancelForDeletion(account.organizationId);
       const organizationId = await store.deleteAccount(account.id);
       if (organizationId) await keys.setStatus(organizationId, 'inactive');
     },
@@ -344,7 +353,12 @@ export function createAccountService({
     /** Deletes the account if `confirm` is its address (FR-040). */
     async delete(account: Account, confirm: string) {
       if (normalizeEmail(confirm) !== account.email) return { kind: 'confirm-mismatch' as const };
-      await this.remove(account);
+      try {
+        await this.remove(account);
+      } catch (error) {
+        if (error instanceof ProviderError) return { kind: 'billing-unavailable' as const };
+        throw error;
+      }
       return { kind: 'deleted' as const };
     },
 

@@ -8,11 +8,14 @@
  * - otherwise `pg_dump` and `pg_restore` from the PATH.
  */
 import { execFileSync } from 'node:child_process';
+import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { generateKey, hashSecret } from '../../src/auth/key-format.ts';
 import { createPgBatchStore } from '../../src/db/batch-store.ts';
 import { createKeyVerifier } from '../../src/auth/verify.ts';
 import { createDb, type Db } from '../../src/db/client.ts';
+import { createPgAccountStore } from '../../src/db/account-store.ts';
+import { createPgHistoryStore } from '../../src/db/history-store.ts';
 import { createPgKeyStore } from '../../src/db/key-store.ts';
 import { migrateToLatest } from '../../src/db/migrate.ts';
 import { DATABASE_URL, freshDatabase, type TestDatabase } from '../db.ts';
@@ -66,7 +69,7 @@ describe.skipIf(skipUnless(available(), 'DATABASE_URL and pg_dump/pg_restore 17 
       await target?.drop();
     });
 
-    it('restores into an empty database with active keys working and revoked ones revoked', async () => {
+    it('restores into an empty database with active keys working, revoked ones revoked, the history and no batch', async () => {
       const store = createPgKeyStore(db.kysely);
       const org = await store.createOrganization({ name: 'Backup', planId: 'organization' });
       const active = generateKey();
@@ -83,6 +86,29 @@ describe.skipIf(skipUnless(available(), 'DATABASE_URL and pg_dump/pg_restore 17 
         items: [{ input: { url: 'https://secret.example/path?token=abc' } }],
         now: new Date(),
       });
+      // A saved history entry (007, research R8): the person asked to keep it, so it travels.
+      const accounts = createPgAccountStore(db.kysely);
+      const owner = await store.createOrganization({ name: 'cuenta-backup00', planId: 'trial' });
+      const account = await accounts.createAccount({
+        email: 'copia@example.com',
+        organizationId: owner.id,
+        now: new Date(),
+      });
+      const entryId = randomUUID();
+      await createPgHistoryStore(db.kysely).insertWithin(
+        {
+          id: entryId,
+          accountId: account.id,
+          tool: 'parse',
+          domain: 'example.com',
+          primaryUrl: 'https://example.com/guardada',
+          input: { url: 'https://example.com/guardada' },
+          result: { zeta: 1, alpha: 2 },
+          sizeBytes: 60,
+          savedAt: new Date(),
+        },
+        1000,
+      );
 
       // The command of infrastructure/README.md, "Copias de seguridad".
       const dump = tool('pg_dump', [
@@ -105,6 +131,10 @@ describe.skipIf(skipUnless(available(), 'DATABASE_URL and pg_dump/pg_restore 17 
       await migrateToLatest(restored.kysely);
       const batches = await restored.kysely.selectFrom('batches').selectAll().execute();
       expect(batches).toEqual([]);
+      // The history came along, key order included.
+      const entry = await createPgHistoryStore(restored.kysely).get(account.id, entryId);
+      expect(entry?.primaryUrl).toBe('https://example.com/guardada');
+      expect(JSON.stringify(entry?.result)).toBe('{"zeta":1,"alpha":2}');
     });
   },
 );

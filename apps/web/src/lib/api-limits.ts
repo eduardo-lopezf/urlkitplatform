@@ -10,7 +10,7 @@ export interface Windows {
 }
 
 export type PublicBucket =
-  'local' | 'inspect' | 'headers' | 'metadata' | 'tls' | 'dns' | 'security';
+  'local' | 'inspect' | 'headers' | 'metadata' | 'tls' | 'dns' | 'security' | 'reputation';
 
 export const API_LIMITS: Record<
   'anonymous' | 'trial' | 'organization',
@@ -24,6 +24,7 @@ export const API_LIMITS: Record<
     tls: { hour: 10, day: 50 },
     dns: { hour: 10, day: 50 },
     security: { hour: 10, day: 50 },
+    reputation: { hour: 10, day: 50 },
   },
   /** The plan of organizations created with an account (006, research R8). */
   trial: {
@@ -34,6 +35,7 @@ export const API_LIMITS: Record<
     tls: { hour: 30, day: 150 },
     dns: { hour: 30, day: 150 },
     security: { hour: 30, day: 150 },
+    reputation: { hour: 30, day: 150 },
   },
   organization: {
     local: { hour: 6000 },
@@ -43,6 +45,7 @@ export const API_LIMITS: Record<
     tls: { hour: 100, day: 1000 },
     dns: { hour: 100, day: 1000 },
     security: { hour: 100, day: 1000 },
+    reputation: { hour: 100, day: 1000 },
   },
 };
 
@@ -55,6 +58,7 @@ export const LIMIT_ROWS: Array<{ bucket: PublicBucket; tools: string }> = [
   { bucket: 'tls', tools: 'TLS' },
   { bucket: 'dns', tools: 'DNS' },
   { bucket: 'security', tools: 'Security Analysis' },
+  { bucket: 'reputation', tools: 'URL Reputation' },
 ];
 
 /**
@@ -68,3 +72,27 @@ export const BATCH_LIMITS = {
   concurrentBatches: 3,
   requestsPerHour: 3600,
 };
+
+/**
+ * The personal history (007, research R5): the `history` section of plans.json and its
+ * `history-save` bucket, per plan with an account. Anonymous visitors have no history.
+ */
+export const HISTORY_LIMITS = {
+  trial: { maxEntries: 1000, maxEntryBytes: 262144, savesPerHour: 60 },
+  organization: { maxEntries: 10000, maxEntryBytes: 262144, savesPerHour: 300 },
+};
+
+/**
+ * The reports (008, research R7): the `report` section of plans.json and its `reports` bucket,
+ * per plan with an account or a key. Anonymous visitors have no reports.
+ */
+export const REPORT_LIMITS = {
+  trial: { maxEntries: 1000, perHour: 30 },
+  organization: { maxEntries: 10000, perHour: 30 },
+};
+
+/**
+ * The paid plan (009, research R6): the `selfService` section of plans.json and its `billing`
+ * bucket. Payment happens on Stripe's pages; the price is checked against Stripe's by the API.
+ */
+export const PAID_PLAN = { plan: 'organization', monthlyPrice: 2900, currency: 'eur', perHour: 20 };

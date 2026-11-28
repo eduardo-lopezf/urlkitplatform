@@ -14,8 +14,10 @@
         "/es/tls/",
         "/es/dns/",
         "/es/security/",
+        "/es/reputation/",
         "/es/account/",
-        "/es/account/sign-in/"
+        "/es/account/sign-in/",
+        "/es/account/history/"
       ],
       "numberOfRuns": 1,
       "settings": {

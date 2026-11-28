@@ -1,0 +1,20 @@
+{
+  "$comment": "Hostile values for the report writers (008, research R12, SC-005). Each one is placed in a result field that reaches a report cell. `formula`: a spreadsheet must not read the CSV cell as a formula (FR-024). `html`: the document must show it as text, never as markup. `scheme`: never an active link. `homograph`: shown as given, as text. `text`: quoting and line breaks must not split a CSV cell or a table row. Both writers must neutralize every one.",
+  "vectors": [
+    { "id": "formula-equals", "group": "formula", "value": "=HYPERLINK(\"http://x.example\")" },
+    { "id": "formula-plus", "group": "formula", "value": "+1" },
+    { "id": "formula-minus", "group": "formula", "value": "-1+1" },
+    { "id": "formula-at", "group": "formula", "value": "@SUM(A1)" },
+    { "id": "formula-tab", "group": "formula", "value": "\t=1+1" },
+    { "id": "formula-cr", "group": "formula", "value": "\r=1+1" },
+    { "id": "html-script", "group": "html", "value": "<script>alert(1)</script>" },
+    { "id": "html-img", "group": "html", "value": "<img src=x onerror=alert(1)>" },
+    { "id": "html-attr", "group": "html", "value": "\"><b>x</b>" },
+    { "id": "html-table", "group": "html", "value": "</td></tr></table>" },
+    { "id": "scheme-javascript", "group": "scheme", "value": "javascript:alert(1)" },
+    { "id": "scheme-data", "group": "scheme", "value": "data:text/html,<b>x</b>" },
+    { "id": "homograph-ascii", "group": "homograph", "value": "xn--80ak6aa92e.com" },
+    { "id": "homograph-unicode", "group": "homograph", "value": "аррӏе.com" },
+    { "id": "text-quotes", "group": "text", "value": "a \"quoted\", b; c\r\nd\u0000e" }
+  ]
+}

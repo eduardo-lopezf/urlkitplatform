@@ -1,8 +1,10 @@
 /** POST /v1/security against the designed contract (002/T078). */
 import { describe, expect, it } from 'vitest';
 import type { ChainObservation } from '@urlkit/core';
-import { post, testApp } from '../helpers.ts';
+import { FIXTURE_REPUTATION_SOURCE, post, testApp } from '../helpers.ts';
+import { SECURITY_BUDGETS } from '../../src/probes/security.ts';
 import { expectContract } from './harness.ts';
+import { conforms } from './published.ts';
 
 const observation = (url: string): ChainObservation => ({
   chain: {
@@ -95,5 +97,52 @@ describe('POST /v1/security contract', () => {
     expect(body.findings.length).toBeGreaterThan(0);
     for (const f of body.findings) expect(f.text).toBeTruthy();
     expect(body.parts.tls?.reason?.text).toBeTruthy();
+  });
+
+  it('includes reputation findings and checks reputation when a list was consulted (010/T032)', async () => {
+    const lookupReputation = (keys: Array<{ url: string }>) => ({
+      observedAt: '2026-11-27T12:00:00.000Z',
+      sources: [
+        {
+          source: FIXTURE_REPUTATION_SOURCE,
+          state: 'loaded' as const,
+          dataAsOf: '2026-11-27T11:00:00.000Z',
+          version: 'v',
+          targets: keys.map((k) => ({
+            url:
+              k.url === 'plain.example.com/'
+                ? { category: 'phishing' as const, originalCategory: '*' }
+                : null,
+            domain: null,
+          })),
+        },
+      ],
+    });
+    const { app } = testApp({
+      securityAdapters: () => ({ ...adapters(), lookupReputation }),
+    });
+    const res = await post(app, '/v1/security', { url: 'https://bit.example/x' });
+    expect(res.status).toBe(200);
+    expect(await conforms(res, 'post', '/security')).toMatchObject({
+      parts: { reputation: { state: 'complete' } },
+      scope: { notChecked: ['content'] },
+      findings: expect.arrayContaining([
+        expect.objectContaining({ code: 'reputation.listed.url', tool: 'reputation' }),
+      ]),
+    });
+    // One use of its own limit, none of URL Reputation's (FR-037).
+    expect(res.headers.get('RateLimit-Remaining')).toBe('9');
+    const own = await post(app, '/v1/reputation', { url: 'https://bit.example/x' });
+    expect(own.headers.get('RateLimit-Remaining')).toBe('9');
+    expect(SECURITY_BUDGETS).toEqual({ chainMs: 6000, networkMs: 4000 });
+  });
+
+  it('keeps reputation not checked, with its reason, when it is off (010/T032)', async () => {
+    const { app } = testApp({ securityAdapters: adapters });
+    const res = await post(app, '/v1/security', { url: 'https://bit.example/x' });
+    expect(await conforms(res, 'post', '/security')).toMatchObject({
+      parts: { reputation: { state: 'skipped', reason: { code: 'reputation.disabled' } } },
+      scope: { notChecked: ['reputation', 'content'] },
+    });
   });
 });

@@ -22,6 +22,8 @@ export type LimitBucket =
   | 'tls'
   | 'dns'
   | 'security'
+  /** URL Reputation (010, research R10), with the limits of `inspect`. */
+  | 'reputation'
   /**
    * Requests to /v1/batches other than creating one (reading, collecting, cancelling, deleting),
    * and the anonymous charge of a bad key there (005, research R7; Principio V).
@@ -32,7 +34,15 @@ export type LimitBucket =
   /** Asking for access to an account, by visitor pseudonym (006, research R9). */
   | 'account-sign-in'
   /** Mails to one address, counted with a daily HMAC of the address (006, research R9). */
-  | 'account-sign-in-email';
+  | 'account-sign-in-email'
+  /** Saving to the personal history, per account (007, research R5). */
+  | 'history-save'
+  /** Generating a report, per account (history) or organization (batch) (008, research R7). */
+  | 'reports'
+  /** Opening Checkout or the Customer Portal, per organization (009, research R11). */
+  | 'billing'
+  /** The payment provider's webhook, per IP (009, research R4): public, signed, generous. */
+  | 'billing-webhook';
 
 /**
  * `batch` counts the items of API batches per organization and day (005, research R7). Its limit
@@ -55,6 +65,24 @@ export interface BatchLimits {
   itemsPerDay: number;
   itemsPerBatch: number;
   concurrentBatches: number;
+}
+
+/** The `history` section of a plan (007, data-model.md). */
+export interface HistoryLimits {
+  maxEntries: number;
+  maxEntryBytes: number;
+}
+
+/** The `report` section of a plan (008, data-model.md). */
+export interface ReportLimits {
+  maxEntries: number;
+}
+
+/** The `selfService` section of a plan (009, data-model.md). */
+export interface SelfServiceOffer {
+  /** Minor units (cents). */
+  monthlyPrice: number;
+  currency: string;
 }
 
 export interface QuotaDecision {

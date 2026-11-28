@@ -44,12 +44,18 @@ export type Transport = (req: {
   address: string;
   family: 4 | 6;
   signal: AbortSignal;
+  /** Extra request headers (010: `If-None-Match` of the reputation lists). Never overrides ours. */
+  headers?: Record<string, string>;
 }) => Promise<TransportResponse>;
 
 export type SafeFetchResult =
   { kind: 'blocked'; reason: BlockReason } | ({ kind: 'response' } & TransportResponse);
 
-export type SafeFetch = (url: string, signal: AbortSignal) => Promise<SafeFetchResult>;
+export type SafeFetch = (
+  url: string,
+  signal: AbortSignal,
+  headers?: Record<string, string>,
+) => Promise<SafeFetchResult>;
 
 export const systemResolver: Resolver = async (hostname) => {
   try {
@@ -109,7 +115,7 @@ function captureRawHeaders(sink: {
  */
 export function createUndiciTransport({ ca }: { ca?: Array<string | Buffer> } = {}): Transport {
   const once = async (
-    { url, address, family, signal }: Parameters<Transport>[0],
+    { url, address, family, signal, headers: extra }: Parameters<Transport>[0],
     groups?: string,
   ): Promise<TransportResponse> => {
     const pinned = (
@@ -137,6 +143,7 @@ export function createUndiciTransport({ ca }: { ca?: Array<string | Buffer> } = 
         maxRedirections: 0,
         signal,
         headers: {
+          ...extra,
           'user-agent': USER_AGENT,
           accept: 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.5',
         },
@@ -170,13 +177,19 @@ export function createSafeFetch({
   policy = DEFAULT_POLICY,
   transport = undiciTransport,
 }: { resolve?: Resolver; policy?: Policy; transport?: Transport } = {}): SafeFetch {
-  return async (href, signal) => {
+  return async (href, signal, headers) => {
     const url = new URL(href);
     const target = await resolveTarget(url, resolve, policy);
     if (!target.ok) return { kind: 'blocked', reason: target.reason };
     return {
       kind: 'response',
-      ...(await transport({ url, address: target.address, family: target.family, signal })),
+      ...(await transport({
+        url,
+        address: target.address,
+        family: target.family,
+        signal,
+        ...(headers ? { headers } : {}),
+      })),
     };
   };
 }

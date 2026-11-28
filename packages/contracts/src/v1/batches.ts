@@ -13,6 +13,7 @@ import { InspectRequest, RedirectChainSchema } from './inspect.ts';
 import { MetadataRequest, PageMetadataSchema } from './metadata.ts';
 import { ParseRequest, ParsedUrlSchema } from './parse.ts';
 import { SecurityRequest, SecurityReviewSchema } from './security.ts';
+import { ReputationCheckSchema, ReputationRequest } from './reputation.ts';
 import { TlsAnalysisSchema, TlsRequest } from './tls.ts';
 
 /** Request schema of each tool's endpoint: the same validation applies to every batch item. */
@@ -27,7 +28,26 @@ export const TOOL_REQUESTS = {
   tls: TlsRequest,
   dns: DnsRequest,
   security: SecurityRequest,
+  reputation: ReputationRequest,
 } as const;
+
+/**
+ * The 200 response schema of each tool's endpoint (007, research R1): what a batch item's result
+ * and a saved history entry's result must be.
+ */
+export const TOOL_RESULTS = {
+  clean: CleanResultSchema,
+  parse: ParsedUrlSchema,
+  inspect: RedirectChainSchema,
+  diff: UrlComparisonSchema,
+  explain: ExplanationSchema,
+  headers: HeadersAnalysisSchema,
+  metadata: PageMetadataSchema,
+  tls: TlsAnalysisSchema,
+  dns: DnsLookupSchema,
+  security: SecurityReviewSchema,
+  reputation: ReputationCheckSchema,
+} as const satisfies Record<keyof typeof TOOL_REQUESTS, unknown>;
 
 /** Fields of each request that belong to one item; the rest are the batch's common `options`. */
 export const ITEM_FIELDS = {
@@ -41,6 +61,7 @@ export const ITEM_FIELDS = {
   tls: ['target'],
   dns: ['target'],
   security: ['url'],
+  reputation: ['url'],
 } as const satisfies Record<keyof typeof TOOL_REQUESTS, readonly string[]>;
 
 export const BatchCreateRequest = z

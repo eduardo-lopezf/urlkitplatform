@@ -1,5 +1,5 @@
 /**
- * Schema of the persistence (003/T007, 005/T004 and 006/T007, data-model.md). Runs only with DATABASE_URL.
+ * Schema of the persistence (003/T007, 005/T004, 006/T007 and 007/T004, data-model.md). Runs only with DATABASE_URL.
  * The migration and the Kysely `Database` interface must not diverge: the expected columns below
  * are typed against the interface, and the test compares them with the migrated schema.
  */
@@ -13,6 +13,8 @@ import type {
   ApiKeysTable,
   BatchItemsTable,
   BatchesTable,
+  HistoryEntriesTable,
+  SubscriptionsTable,
   OrganizationsTable,
   SignInChallengesTable,
   UsageDailyTable,
@@ -97,6 +99,31 @@ const SIGN_IN_CHALLENGES = {
   created_at: 'timestamp with time zone',
   expires_at: 'timestamp with time zone',
 } satisfies Record<keyof SignInChallengesTable, string>;
+const HISTORY_ENTRIES = {
+  id: 'uuid',
+  account_id: 'uuid',
+  tool: 'text',
+  domain: 'text',
+  primary_url: 'text',
+  // `json`, like batch_items.result: the key order of the tool's response is kept.
+  input: 'json',
+  result: 'json',
+  size_bytes: 'integer',
+  saved_at: 'timestamp with time zone',
+} satisfies Record<keyof HistoryEntriesTable, string>;
+const SUBSCRIPTIONS = {
+  organization_id: 'uuid',
+  customer_id: 'text',
+  subscription_id: 'text',
+  status: 'text',
+  plan_id: 'text',
+  current_period_end: 'timestamp with time zone',
+  cancel_at_period_end: 'boolean',
+  next_retry_at: 'timestamp with time zone',
+  checkout_session_id: 'text',
+  checkout_expires_at: 'timestamp with time zone',
+  synced_at: 'timestamp with time zone',
+} satisfies Record<keyof SubscriptionsTable, string>;
 
 const HASH = Buffer.alloc(32, 1);
 
@@ -143,8 +170,10 @@ describe.skipIf(skipUnless(Boolean(DATABASE_URL), 'DATABASE_URL'))('database sch
       'api_keys',
       'batch_items',
       'batches',
+      'history_entries',
       'organizations',
       'sign_in_challenges',
+      'subscriptions',
       'usage_daily',
     ]);
     expect(await columns('organizations')).toEqual(ORGANIZATIONS);
@@ -155,9 +184,23 @@ describe.skipIf(skipUnless(Boolean(DATABASE_URL), 'DATABASE_URL'))('database sch
     expect(await columns('accounts')).toEqual(ACCOUNTS);
     expect(await columns('account_sessions')).toEqual(ACCOUNT_SESSIONS);
     expect(await columns('sign_in_challenges')).toEqual(SIGN_IN_CHALLENGES);
+    expect(await columns('history_entries')).toEqual(HISTORY_ENTRIES);
+    expect(await columns('subscriptions')).toEqual(SUBSCRIPTIONS);
   });
 
-  it('keeps URLs out of every column but batch_items.input and batch_items.result (005)', async () => {
+  it('keeps payment, tax and invoice data out of every column of every table (009, SC-003)', async () => {
+    const { rows } = await raw.query<{ table_name: string; column_name: string }>(
+      `SELECT table_name, column_name FROM information_schema.columns
+       WHERE table_schema = 'public' AND table_name NOT LIKE 'kysely_%'`,
+    );
+    expect(rows.length).toBeGreaterThan(50);
+    for (const { table_name, column_name } of rows)
+      expect(`${table_name}.${column_name}`).not.toMatch(
+        /\.(.*_)?(card|pan|cvc|cvv|iban|tax|vat|nif|address|amount|price|invoice|billing_details)(_.*)?$/,
+      );
+  });
+
+  it('keeps URLs out of every column but those of batch_items (005) and history_entries (007)', async () => {
     const all = [
       ...Object.keys(ORGANIZATIONS),
       ...Object.keys(API_KEYS),
@@ -167,8 +210,12 @@ describe.skipIf(skipUnless(Boolean(DATABASE_URL), 'DATABASE_URL'))('database sch
       ...Object.keys(ACCOUNTS),
       ...Object.keys(ACCOUNT_SESSIONS),
       ...Object.keys(SIGN_IN_CHALLENGES),
+      ...Object.keys(HISTORY_ENTRIES).filter((name) => name !== 'primary_url'),
     ];
     for (const name of all) expect(name).not.toMatch(/url|uri|query|^ip$|_ip$|address/);
+    // The history keeps what the person asked to keep, and nothing about the request (007, FR-034).
+    for (const name of Object.keys(HISTORY_ENTRIES))
+      expect(name).not.toMatch(/agent|email|lang|ip$/);
     // The only free-form JSON outside batch_items is batches.options, validated by the tool's schema.
     const json = Object.entries({ ...BATCHES }).filter(([, type]) => type === 'jsonb');
     expect(json.map(([name]) => name)).toEqual(['options']);
@@ -337,7 +384,122 @@ describe.skipIf(skipUnless(Boolean(DATABASE_URL), 'DATABASE_URL'))('database sch
     await raw.query('DELETE FROM sign_in_challenges');
   });
 
-  it('migrates each migration down alone: 0003-accounts, then 0002-batches', async () => {
+  it('enforces the history rules of 007 data-model.md', async () => {
+    const reject = (text: string, values: unknown[] = []) =>
+      expect(raw.query(text, values)).rejects.toThrow();
+    const org = await raw.query<{ id: string }>(
+      `INSERT INTO organizations (name, plan_id) VALUES ('cuenta-hhhhhhhh', 'trial') RETURNING id`,
+    );
+    const account = await raw.query<{ id: string }>(
+      `INSERT INTO accounts (email, organization_id) VALUES ('h@example.com', $1) RETURNING id`,
+      [org.rows[0]?.id],
+    );
+    const accountId = account.rows[0]?.id;
+    const entry = `INSERT INTO history_entries
+      (id, account_id, tool, domain, primary_url, input, result, size_bytes)
+      VALUES (gen_random_uuid(), $1, $2, $3, $4, '{}', '{}', $5)`;
+    await reject(entry, [accountId, 'nope', 'example.com', 'https://example.com/', 10]);
+    await reject(entry, [accountId, 'clean', 'example.com', 'https://example.com/', 0]);
+    await reject(entry, [null, 'clean', 'example.com', 'https://example.com/', 10]);
+    await reject(entry, [accountId, 'clean', 'example.com', null, 10]);
+    for (const tool of [
+      'clean',
+      'parse',
+      'inspect',
+      'diff',
+      'explain',
+      'headers',
+      'metadata',
+      'tls',
+      'dns',
+      'security',
+    ])
+      await raw.query(entry, [accountId, tool, 'example.com', 'https://example.com/', 10]);
+    await raw.query(entry, [accountId, 'parse', null, 'mailto:x', 10]);
+    const saved = await raw.query(`SELECT saved_at FROM history_entries WHERE account_id = $1`, [
+      accountId,
+    ]);
+    expect(saved.rows.every((r: { saved_at: Date | null }) => r.saved_at instanceof Date)).toBe(
+      true,
+    );
+    const indexes = await raw.query<{ indexdef: string }>(
+      `SELECT indexdef FROM pg_indexes WHERE tablename = 'history_entries'`,
+    );
+    const defs = indexes.rows.map((r) => r.indexdef).join('\n');
+    expect(defs).toMatch(/\(account_id, saved_at DESC, id\)/);
+    expect(defs).toMatch(/\(account_id, domain\)/);
+    expect(defs).toMatch(/\(account_id, tool\)/);
+
+    // Deleting the account deletes its history (FR-022).
+    await raw.query('DELETE FROM accounts WHERE id = $1', [accountId]);
+    const left = await raw.query('SELECT 1 FROM history_entries WHERE account_id = $1', [
+      accountId,
+    ]);
+    expect(left.rowCount).toBe(0);
+  });
+
+  it('keeps one subscription per organization, with known states, deleted with it (009)', async () => {
+    const reject = (text: string, values: unknown[] = []) =>
+      expect(raw.query(text, values)).rejects.toThrow();
+    const org = await raw.query<{ id: string }>(
+      `INSERT INTO organizations (name, plan_id) VALUES ('pago-ssssssss', 'trial') RETURNING id`,
+    );
+    const other = await raw.query<{ id: string }>(
+      `INSERT INTO organizations (name, plan_id) VALUES ('pago-tttttttt', 'trial') RETURNING id`,
+    );
+    const orgId = org.rows[0]?.id;
+    const insert = `INSERT INTO subscriptions
+      (organization_id, customer_id, subscription_id, status, plan_id, synced_at)
+      VALUES ($1, $2, $3, $4, 'organization', now())`;
+    await reject(insert, [orgId, 'cus_1', null, 'paid']);
+    await raw.query(insert, [orgId, 'cus_1', null, 'none']);
+    await reject(insert, [orgId, 'cus_2', null, 'none']);
+    await reject(insert, [other.rows[0]?.id, 'cus_1', null, 'none']);
+    for (const status of [
+      'incomplete',
+      'active',
+      'trialing',
+      'past_due',
+      'canceled',
+      'unpaid',
+      'incomplete_expired',
+    ])
+      await raw.query('UPDATE subscriptions SET status = $2 WHERE organization_id = $1', [
+        orgId,
+        status,
+      ]);
+    const row = await raw.query<{ cancel_at_period_end: boolean }>(
+      'SELECT cancel_at_period_end FROM subscriptions WHERE organization_id = $1',
+      [orgId],
+    );
+    expect(row.rows[0]?.cancel_at_period_end).toBe(false);
+    const indexes = await raw.query<{ indexdef: string }>(
+      `SELECT indexdef FROM pg_indexes WHERE tablename = 'subscriptions'`,
+    );
+    expect(indexes.rows.map((r) => r.indexdef).join('\n')).toMatch(/\(status\)/);
+    await raw.query('DELETE FROM organizations WHERE id = $1', [orgId]);
+    const left = await raw.query('SELECT 1 FROM subscriptions WHERE organization_id = $1', [orgId]);
+    expect(left.rowCount).toBe(0);
+  });
+
+  it('migrates 0005-billing down alone', async () => {
+    await migrateDownOnce(db.kysely);
+    expect(await tables()).not.toContain('subscriptions');
+    expect(await tables()).toContain('history_entries');
+  });
+
+  it('migrates each migration down alone: 0004-history, 0003-accounts, then 0002-batches', async () => {
+    await migrateDownOnce(db.kysely);
+    expect(await tables()).toEqual([
+      'account_sessions',
+      'accounts',
+      'api_keys',
+      'batch_items',
+      'batches',
+      'organizations',
+      'sign_in_challenges',
+      'usage_daily',
+    ]);
     await migrateDownOnce(db.kysely);
     expect(await tables()).toEqual([
       'api_keys',

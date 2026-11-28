@@ -1,0 +1,30 @@
+{
+  "source": "Fuentes de reputación de URLkit (010, research R1 y R4). Solo entran las que validation/sources.md da por activables: licencia que permite el uso comercial, procedencia comprobada y fecha de datos fiable (Last-Modified). Comprobadas el 2026-11-27.",
+  "reviewed": "2026-11-27",
+  "sources": [
+    {
+      "id": "tweetfeed",
+      "name": "TweetFeed",
+      "homepage": "https://tweetfeed.live/",
+      "license": "CC0-1.0",
+      "files": [
+        {
+          "url": "https://api.tweetfeed.live/v1/month/url",
+          "format": "tweetfeed-json"
+        }
+      ],
+      "categoryMap": {
+        "phishing": "phishing",
+        "malware": "malware",
+        "ransomware": "malware",
+        "c2": "malware",
+        "cobaltstrike": "malware",
+        "scam": "scam",
+        "*": "other"
+      },
+      "matchesIp": false,
+      "refreshMinutes": 30,
+      "removal": "https://github.com/0xDanielLopez/TweetFeed/issues/new?template=false-positive.yml"
+    }
+  ]
+}

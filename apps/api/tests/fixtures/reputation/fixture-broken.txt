@@ -1,0 +1,7 @@
+# URLkit test list: more than half of its lines cannot be parsed.
+https://ok.example.com/a
+not a url
+http://
+::::
+https://exa mple.com/
+javascript:alert(1)

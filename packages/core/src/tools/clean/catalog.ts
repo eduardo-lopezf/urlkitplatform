@@ -5,6 +5,7 @@
  *
  * Every lookup structure is a plain record so the compiled module is serialisable data.
  */
+import type { ReputationCatalog } from '../reputation/types.ts';
 import type { MessageCode } from '../../codes.ts';
 
 export type RuleMode = 'safe' | 'max';
@@ -61,6 +62,8 @@ export interface RuleCatalog {
   /** v2 criteria (002 research R8). Optional so MVP-only catalogs stay valid. */
   security?: SecurityCriteria;
   metadata?: MetadataCriteria;
+  /** 010: reputation sources and criteria (010 research R4). */
+  reputation?: ReputationCatalog;
 }
 
 export type Severity = 'high' | 'medium' | 'low' | 'info';

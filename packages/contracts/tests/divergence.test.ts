@@ -158,6 +158,118 @@ Object.assign(designed.components.schemas, {
   DeleteAccountRequest: props(['confirm']),
 });
 
+/**
+ * v3 part 5 additions (specs/007-analysis-history/contracts/api-history.md): the six operations of
+ * /v1/account/history and their schemas, written here as that prose contract states them.
+ */
+designed.paths['/account/history'] = {
+  post: {
+    requestBody: accountBody('HistorySaveRequest'),
+    responses: r(200, 201, 400, 401, 403, 409, 413, 429, 503),
+  },
+  get: { responses: r(200, 400, 401, 429, 503) },
+  delete: {
+    requestBody: accountBody('HistoryDeleteAllRequest'),
+    responses: r(200, 400, 401, 429, 503),
+  },
+};
+designed.paths['/account/history/export'] = { get: { responses: r(200, 401, 429, 503) } };
+designed.paths['/account/history/{id}'] = {
+  get: { responses: r(200, 401, 404, 429, 503) },
+  delete: { responses: r(204, 401, 404, 429, 503) },
+};
+Object.assign(designed.components.schemas, {
+  // Unions by tool: `input` and `result` are the tool's own request and 200 schemas.
+  HistorySaveRequest: {},
+  HistoryEntry: {},
+  HistoryEntrySummary: props(['id', 'tool', 'domain', 'primaryUrl', 'savedAt']),
+  HistoryList: props(['items', 'nextCursor', 'total', 'max'], ['items', 'total', 'max']),
+  HistoryExport: props(['exportedAt', 'entries']),
+  HistoryDeleteAllRequest: props(['confirm']),
+  HistoryDeleted: props(['deleted']),
+});
+
+/**
+ * v3 part 6 additions (specs/008-analysis-reports/contracts/api-reports.md): the two report
+ * operations. Their 200 is a file, not a JSON schema.
+ */
+designed.paths['/account/history/report'] = {
+  get: { responses: r(200, 400, 401, 403, 422, 429, 503) },
+};
+designed.paths['/batches/{id}/report'] = {
+  get: { responses: r(200, 400, 401, 403, 404, 409, 422, 429, 503) },
+};
+Object.assign(designed.components.schemas, { ReportFormat: {} });
+
+/**
+ * v3 part 7 additions (specs/009-paid-plans/contracts/api-billing.md): the billing operations of the
+ * account and the payment provider's webhook.
+ */
+designed.paths['/account/billing'] = { get: { responses: r(200, 401, 429, 503) } };
+designed.paths['/account/billing/checkout'] = {
+  post: {
+    requestBody: accountBody('BillingSessionRequest'),
+    responses: r(200, 400, 401, 403, 429, 503),
+  },
+};
+designed.paths['/account/billing/portal'] = {
+  post: {
+    requestBody: accountBody('BillingSessionRequest'),
+    responses: r(200, 400, 401, 404, 429, 503),
+  },
+};
+designed.paths['/account/billing/sync'] = { post: { responses: r(200, 401, 429, 503) } };
+designed.paths['/billing/webhook'] = { post: { responses: r(200, 400, 413, 429, 503) } };
+Object.assign(designed.components.schemas, {
+  BillingState: props(
+    ['available', 'plan', 'offer', 'subscription', 'endedAt', 'organizationActive'],
+    ['available', 'plan', 'organizationActive'],
+  ),
+  BillingSessionRequest: props(['lang']),
+  Checkout: props(['kind', 'url']),
+  Portal: props(['url']),
+  WebhookReceived: props(['received']),
+});
+
+/**
+ * v3 part 8 additions (specs/010-url-reputation/contracts/api-reputation.md): URL Reputation, a tool
+ * operation like the others (200, 400, 401, 429 and 503, which also means reputation.disabled).
+ */
+designed.paths['/reputation'] = {
+  post: {
+    requestBody: { content: { 'application/json': { schema: props(['url']) } } },
+    responses: r(200, 400, 401, 429, 503),
+  },
+};
+Object.assign(designed.components.schemas, {
+  ReputationCategory: {},
+  HopSourceState: {},
+  HopReputation: props(['url', 'sources']),
+  ReputationSourceState: props([
+    'sourceId',
+    'name',
+    'homepage',
+    'license',
+    'removal',
+    'state',
+    'dataAsOf',
+    'version',
+    'stale',
+  ]),
+  ReputationCheck: props([
+    'input',
+    'finalUrl',
+    'chain',
+    'hops',
+    'sources',
+    'summary',
+    'findings',
+    'scope',
+    'catalogVersion',
+    'observedAt',
+  ]),
+});
+
 /** Schemas that only exist in the generated document because they are derived from code. */
 const GENERATED_ONLY = new Set(['MessageCode', 'ErrorCode']);
 

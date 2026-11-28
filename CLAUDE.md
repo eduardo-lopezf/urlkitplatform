@@ -92,11 +92,12 @@ con las puertas de calidad en verde; su despliegue va con el resto (T111–T114)
 
 - `/v1/batches` exige clave. Las entradas las analiza `batch-worker`, otro proceso de la imagen de la
   API (`apps/api/src/batch/worker.ts`; `pnpm dev` lo arranca junto a la API), llamando a
-  `invokeTool()` (`apps/api/src/tools/invoke.ts`), el mismo punto por el que pasan las diez rutas.
+  `invokeTool()` (`apps/api/src/tools/invoke.ts`), el mismo punto por el que pasan las once rutas.
   El contexto de cada herramienta se arma solo ahí.
-- La cola es la tabla `batch_items` de PostgreSQL, sin BullMQ (005 research R1). Es la **única
-  tabla con URLs**: se borran con su lote 24 h después de terminar, 48 como mucho, y las copias de
-  seguridad excluyen sus datos (`infrastructure/README.md`).
+- La cola es la tabla `batch_items` de PostgreSQL, sin BullMQ (005 research R1). Es una de las
+  **dos tablas con URLs** (la otra es `history_entries`, de la 007): se borran con su lote 24 h
+  después de terminar, 48 como mucho, y las copias de seguridad excluyen sus datos
+  (`infrastructure/README.md`).
 - La cuota de lotes es la sección `batch` de `plans.json` (entradas por día, por lote y lotes a la
   vez); el resto de operaciones de lotes cuentan en el grupo `batches`, por hora.
 - SC-001 y SC-003 se midieron en el perfil `selfhosted` (T045, `validation/quality-gates.md`).
@@ -112,8 +113,9 @@ local** con las puertas de calidad en verde; su despliegue va con el resto (T111
   `/[lang]/account`.
 - **Sigue sin haber cookies**: la sesión es un token `uks_…` que la página de la cuenta guarda en
   `localStorage` y envía en `Authorization` solo a `/v1/account`. Una sesión no vale en las
-  herramientas y una clave no vale en la cuenta. Solo las islas de la cuenta pueden importar
-  `apps/web/src/lib/account-session.ts` (regla de `pnpm boundaries`).
+  herramientas y una clave no vale en la cuenta. Solo las islas de la cuenta (la del historial
+  incluida) y `lib/history-save.ts` pueden importar `apps/web/src/lib/account-session.ts` (regla de
+  `pnpm boundaries`).
 - El correo sale por SMTP con `nodemailer` (`SMTP_URL`, `MAIL_FROM`). En desarrollo, `docker compose
   up -d` arranca Mailpit (bandeja en `http://localhost:8025`, SMTP en el 1025): los códigos se leen
   ahí, nunca en un registro. Sin `SMTP_URL`, las cuentas están desactivadas fuera de producción; en
@@ -123,6 +125,80 @@ local** con las puertas de calidad en verde; su despliegue va con el resto (T111
 - `pnpm size` mide el JS de cada página (`apps/web/.size-limit.mjs`), no la suma de todas.
 - Quedan elegir el proveedor de correo (su fila en `docs/privacidad.md`, antes de abrir las cuentas),
   el despliegue y la prueba de SC-001 con personas (`validation/usability.md`, primera del grupo B).
+
+La v3, quinta parte (`specs/007-analysis-history`, historial personal), está **implementada en
+local** con las puertas de calidad en verde; su despliegue va con el resto (T111–T114):
+
+- Con cuenta, «Guardar en el historial» bajo el resultado de las once herramientas guarda la entrada
+  y la respuesta 200 que la página ya tiene; la API las valida con los esquemas de la herramienta
+  (`TOOL_REQUESTS` y `TOOL_RESULTS`) y **nunca vuelve a ejecutar** el análisis. Se consulta, filtra,
+  descarga y borra en `/[lang]/account/history` y en `/v1/account/history`, con la sesión.
+- **Las páginas de las herramientas solo envían la sesión al confirmar un guardado**, y solo a
+  `/v1/account/history`: `SaveToHistory.vue` importa `lib/history-save.ts` de forma dinámica al
+  pulsar «Confirmar», y es el único camino a la sesión (dos reglas de `pnpm boundaries` y una prueba
+  e2e que vigila `localStorage`). La 006 se precisó en FR-052 y SC-003.
+- `history_entries` es la segunda tabla con URLs y la única **sin plazo propio**: se queda hasta que
+  la persona la borra, borra la cuenta o la cuenta caduca (cascada desde `accounts`). `input` y
+  `result` son `json`, no `jsonb`, para conservar el orden de las claves. **Va en las copias de
+  seguridad**, que se guardan 30 días como mucho. La CLI solo muestra cuántas entradas tiene cada
+  cuenta.
+- Los resultados de cada herramienta viven en `apps/web/src/results/<Tool>Result.vue`, que usan su
+  isla y el historial; `interactive` añade los controles que cambian la entrada.
+- `apps/api/scripts/seed-history.ts` siembra un historial de prueba por la API y Mailpit para la
+  prueba de SC-007 con personas (`validation/usability.md`, grupo A, al final de su sesión).
+
+La v3, sexta parte (`specs/008-analysis-reports`, informes), está **implementada en local** con las
+puertas de calidad en verde; su despliegue va con el resto (T111–T114):
+
+- `GET /v1/account/history/report` (sesión, filtros de la lista) y `GET /v1/batches/{id}/report`
+  (clave, lote terminado o cancelado) devuelven un fichero, `format=html` o `csv`. **Un informe no se
+  guarda**: se genera en la petición con lo que ya tienen el historial o el lote, nunca vuelve a
+  analizar y no alarga el plazo del lote. No hay tabla ni migración de informes.
+- `apps/api/src/reports/` elige y cuenta (`rows.ts`, `summary.ts`, `service.ts`), sin textos; el
+  documento y el CSV los escribe `presentation/report-{html,csv}.ts`. Sus textos viven en un
+  catálogo aparte, `@urlkit/i18n/report`, para que la web no los cargue en cada página.
+- Las columnas del CSV (`ROW_COLUMNS` de `rows.ts`) son contrato público, con la versión del formato
+  en `URLkit-Report-Format`: añadir una es MINOR, quitar o cambiar una es MAJOR.
+- La ruta del informe del historial se registra **antes** que las del historial, o
+  `/v1/account/history/{id}` tomaría «report» como identificador.
+
+La v3, séptima parte (`specs/009-paid-plans`, planes de pago), está **implementada en local** con un
+proveedor en memoria y las puertas de calidad en verde; su validación contra Stripe en modo de prueba
+espera la cuenta de prueba de la persona (T047), y su despliegue va con el resto (T111–T114):
+
+- Stripe por su API REST, **sin SDK** (`apps/api/src/billing/stripe.ts`, `Stripe-Version` fijada), con
+  Checkout y Customer Portal alojados: la web no carga scripts de Stripe y URLkit no recibe datos de
+  pago. La tabla `subscriptions` solo guarda identificadores, estado y fechas; una prueba recorre todas
+  las columnas en busca de datos de pago.
+- **El plan sigue al estado actual de la suscripción en Stripe**, que se lee al llegar un aviso firmado
+  (`POST /v1/billing/webhook`), al volver de pagar (`POST /v1/account/billing/sync`) y en un repaso
+  horario. Nunca se aplica el contenido de un aviso.
+- **Sin `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` y `STRIPE_PRICE_ORGANIZATION`, los pagos están
+  desactivados, también en producción.** El precio de `selfService` en `plans.json` es provisional y
+  debe coincidir con el de Stripe, o los pagos se apagan solos.
+- Borrar una cuenta (a petición, por la CLI o por inactividad) cancela antes su suscripción; si Stripe
+  no responde, no se borra. Volver al plan de prueba no borra ni revoca nada.
+
+La v3, octava parte (`specs/010-url-reputation`, reputación de enlaces), está **implementada en local**
+con las puertas de calidad en verde; su despliegue va con el resto (T111–T114). Añade **URL Reputation**,
+la undécima herramienta, y su parte en Security Analysis:
+
+- **Nada del enlace sale hacia las listas.** Cada proceso que ejecuta herramientas (la API y
+  `batch-worker`) descarga las listas enteras con `safeFetch`, en un calendario propio que no depende
+  de las peticiones, y las consulta en memoria como huellas SHA-256 de 8 bytes
+  (`apps/api/src/probes/reputation/`). Una consulta nunca descarga ni espera; una descarga sin
+  `Last-Modified`, vacía, encogida o ilegible se rechaza y se sigue con la anterior.
+- **Sin `REPUTATION_SOURCES`, la reputación está desactivada, también en producción**: `503
+  reputation.disabled`, y Security Analysis la da por no comprobada. `REPUTATION_SNAPSHOT_DIR` lee
+  listas de prueba (`apps/api/tests/fixtures/reputation/`) y en producción impide arrancar.
+- Las fuentes son **datos del catálogo de reglas** (`packages/rules/data/reputation/`, 1.4.0). Hoy solo
+  TweetFeed (CC0): antes de añadir una, se comprueba su licencia, su procedencia y que envíe
+  `Last-Modified` en `validation/sources.md`, y se añade su fila en `docs/privacidad.md`.
+- **Sin veredicto**: «no listado» nunca es «seguro». Una lista no consultada nunca cuenta como «no
+  listado». Security Analysis mantiene `security.not-checked.reputation` mientras no se haya
+  consultado ninguna lista.
+- Un destino bloqueado por la protección SSRF no se busca; uno que ya no resuelve sí, porque la
+  búsqueda es local.
 
 Despliegue, lo que no se deduce del código:
 
@@ -207,9 +283,9 @@ isla Vue ──► core (TS)          ruta /v1 (Hono)
                                   └─► sondas de red (v2: cabeceras, TLS, DNS)
 ```
 
-Cuatro de las diez herramientas (Smart Cleaner, URL Parser, URL Diff y Explain URL) se ejecutan en
+Cuatro de las once herramientas (Smart Cleaner, URL Parser, URL Diff y Explain URL) se ejecutan en
 el navegador y **la web no llama a la API** para ellas (FR-006). Redirect Inspector, las cinco
-herramientas de la v2 y el envío de métricas cruzan la red.
+herramientas de la v2, URL Reputation y el envío de métricas cruzan la red.
 
 ## Reglas que es fácil romper sin darse cuenta
 
@@ -267,10 +343,12 @@ la spec primero.
 
 ## Lo que todavía no existe y no hay que crear
 
-- **Historial, informes, pagos, equipos con varias cuentas y avisos al terminar un lote**: llegan en
-  partes posteriores de la v3. La base de datos ya existe (PostgreSQL, ver "Estado actual") y solo
-  guarda organizaciones, resúmenes de claves, recuentos de uso, lotes y cuentas; URLs, solo las de
-  los lotes y durante su plazo; datos personales, solo la dirección de cada cuenta.
+- **Equipos con varias cuentas, más de un plan de pago y avisos al terminar un lote**: llegan en partes
+  posteriores de la v3. La base de datos ya existe (PostgreSQL, ver "Estado actual") y solo guarda
+  organizaciones, resúmenes de claves, recuentos de uso, lotes, cuentas e historiales; URLs, solo las
+  de los lotes, durante su plazo, y las que cada persona guarda en su historial; datos personales,
+  solo la dirección de cada cuenta. Los informes no se guardan, y de los pagos solo se guarda el estado
+  de cada suscripción, nunca datos de pago.
 - **`services/probes/` (Python)**: no entró en la v2, porque Node resolvió su alcance
   (`docs/arquitectura.md` §11). Solo se crea si una necesidad futura reabre esa sección. No hay
   código Python de producción.

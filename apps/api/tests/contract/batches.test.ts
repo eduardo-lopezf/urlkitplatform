@@ -59,6 +59,19 @@ describe('creating a batch (005)', () => {
     expect(res.headers.get('RateLimit-Remaining')).toBe('9997');
   });
 
+  it('accepts URL Reputation entries, which count in the batch quota like any tool (010/T037)', async () => {
+    const res = await t.create({ tool: 'reputation', items: urls(4) });
+    expect(res.status).toBe(202);
+    expect(await conforms(res, 'post', '/batches')).toMatchObject({
+      tool: 'reputation',
+      counts: { total: 4, pending: 4 },
+    });
+    expect(res.headers.get('RateLimit-Remaining')).toBe('9996');
+    // The individual limit of URL Reputation is untouched (FR-030 of 005).
+    const own = await post(t.app, '/v1/reputation', { url: 'https://s0.example/' }, t.a.auth);
+    expect(own.headers.get('RateLimit-Remaining')).toBe('99');
+  });
+
   it('requires a key: 401 auth.missing without one, auth.invalid with a bad one', async () => {
     const missing = await post(t.app, '/v1/batches', { tool: 'parse', items: urls(1) });
     expect(missing.status).toBe(401);

@@ -6,6 +6,25 @@
       "runtimeExecutable": "pnpm",
       "runtimeArgs": ["--filter", "@urlkit/web", "dev"],
       "port": 4321
+    },
+    {
+      "name": "api-reputation",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "REPUTATION_SOURCES=fixture-urls,fixture-domains,fixture-tweetfeed",
+        "REPUTATION_SNAPSHOT_DIR=tests/fixtures/reputation",
+        "pnpm",
+        "--filter",
+        "@urlkit/api",
+        "dev"
+      ],
+      "port": 8787
+    },
+    {
+      "name": "web-reputation",
+      "runtimeExecutable": "env",
+      "runtimeArgs": ["PUBLIC_API_URL=http://localhost:8788", "pnpm", "--filter", "@urlkit/web", "dev"],
+      "port": 4321
     }
   ]
 }

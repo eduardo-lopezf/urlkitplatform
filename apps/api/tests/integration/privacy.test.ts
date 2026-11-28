@@ -1,3 +1,10 @@
+import { randomUUID } from 'node:crypto';
+import { readFileSync } from 'node:fs';
+import type { ReputationSource } from '@urlkit/core';
+import {
+  createDirFileReader,
+  createReputationAdapter,
+} from '../../src/probes/reputation/refresh.ts';
 import { describe, expect, it } from 'vitest';
 import { createLogger } from '../../src/privacy/logger.ts';
 import { quotaSubjectInput, subjectHash } from '../../src/privacy/subject-hash.ts';
@@ -167,6 +174,35 @@ describe('v2 network tools', () => {
   });
 });
 
+describe('URL Reputation never reaches the logs (010, FR-022, SC-006)', () => {
+  it('logs no URL, host, key or list entry while refreshing and checking', async () => {
+    const dir = new URL('../fixtures/reputation/', import.meta.url).pathname;
+    const sources = (
+      JSON.parse(readFileSync(`${dir}sources.json`, 'utf8')) as { sources: ReputationSource[] }
+    ).sources;
+    const refreshLines: string[] = [];
+    const adapter = createReputationAdapter({
+      sources,
+      fetchFile: createDirFileReader(dir),
+      logger: createLogger((line) => refreshLines.push(line)),
+    });
+    await adapter.refresh();
+    const { app, lines } = testApp({ reputation: adapter });
+    for (const url of [
+      'https://phish.example.com/login?session=1&utm_source=secret-path',
+      'https://x.bad.example.org/secret-path',
+      'http://203.0.113.7/secret-path',
+    ]) {
+      const res = await post(app, '/v1/reputation', { url }, { 'x-test-ip': '203.0.113.7' });
+      expect(res.status, url).toBe(200);
+    }
+    expect(refreshLines.length).toBeGreaterThan(0);
+    const out = [...refreshLines, ...lines].join('\n');
+    for (const needle of [...SENSITIVE, 'phish.example.com', 'bad.example.org', 'session=1'])
+      expect(out).not.toContain(needle);
+  });
+});
+
 describe('subjectHash', () => {
   const day1 = new Date(T0);
   const day2 = new Date(T0 + 24 * 3600 * 1000);
@@ -315,6 +351,184 @@ describe('accounts never reach the logs (006, FR-053, SC-006)', () => {
     const out = lines.join('\n');
     expect(out).toContain('account.verify');
     for (const needle of [email, 'secreta', code, link, session, session.split('_')[2] ?? ''])
+      expect(out, needle).not.toContain(needle);
+  });
+});
+
+describe('the history never reaches the logs (007, FR-031, SC-005)', () => {
+  it('logs no URL, input or result while saving, refusing, listing, reading and deleting', async () => {
+    const { historySetup } = await import('../contract/history-harness.ts');
+    const t = await historySetup();
+    const marked = 'https://marca-007.example/secret-path?token=secreto';
+    const clean = await post(t.app, '/v1/clean', { url: marked });
+    const result = (await clean.json()) as Record<string, unknown>;
+    const body = { id: randomUUID(), tool: 'clean', input: { url: marked }, result };
+    await t.save(body);
+    await t.save(body);
+    await t.save({ ...body, id: randomUUID(), result: { output: marked } });
+    await t.save({
+      ...body,
+      id: randomUUID(),
+      result: { ...result, unwrapped: [`${marked}${'x'.repeat(263_000)}`] },
+    });
+    await t.call('GET', '/v1/account/history?domain=marca-007.example');
+    await t.call('GET', `/v1/account/history/${body.id}`);
+    await t.call('GET', '/v1/account/history/export');
+    await t.call('DELETE', `/v1/account/history/${body.id}`);
+    const out = t.lines.join('\n');
+    expect(out).toContain('history.saved');
+    for (const needle of ['marca-007', 'secret-path', 'secreto', 'token='])
+      expect(out, needle).not.toContain(needle);
+  });
+});
+
+describe('reports never reach the logs (008, FR-034, SC-006)', () => {
+  it('logs only report.generated with source, format, entries and outcome', async () => {
+    const { historySetup } = await import('../contract/history-harness.ts');
+    const t = await historySetup();
+    const marked = 'https://marca-008.example/secret-path?token=secreto';
+    const clean = await post(t.app, '/v1/clean', { url: marked });
+    const result = (await clean.json()) as Record<string, unknown>;
+    await t.save({ id: randomUUID(), tool: 'clean', input: { url: marked }, result });
+    await t.call('GET', '/v1/account/history/report?format=html&lang=es');
+    await t.call('GET', '/v1/account/history/report?format=csv&lang=en&domain=marca-008.example');
+    await t.call('GET', '/v1/account/history/report?format=csv&lang=en&domain=nada-008.example');
+    const out = t.lines.join('\n');
+    const reports = t.lines
+      .map((l) => JSON.parse(l) as Record<string, unknown>)
+      .filter((l) => l.event === 'report.generated');
+    expect(reports).toEqual([
+      {
+        level: 'info',
+        event: 'report.generated',
+        source: 'history',
+        format: 'html',
+        entries: 1,
+        outcome: 'ok',
+      },
+      {
+        level: 'info',
+        event: 'report.generated',
+        source: 'history',
+        format: 'csv',
+        entries: 1,
+        outcome: 'ok',
+      },
+      {
+        level: 'info',
+        event: 'report.generated',
+        source: 'history',
+        format: 'csv',
+        entries: 0,
+        outcome: 'empty',
+      },
+    ]);
+    for (const needle of ['marca-008', 'nada-008', 'secret-path', 'secreto', 'token='])
+      expect(out, needle).not.toContain(needle);
+  });
+
+  it('logs no URL while generating the report of a batch', async () => {
+    const { MemoryBatchStore } = await import('../../src/batch/store.ts');
+    const { createWorker } = await import('../../src/batch/worker.ts');
+    const { noUsageRecorder } = await import('../../src/usage/record.ts');
+    const store = new MemoryKeyStore(() => T0);
+    const org = await store.createOrganization({ name: 'Acme', planId: 'organization' });
+    const key = generateKey();
+    await store.createKey(org.id, key.id, hashSecret(key.secret));
+    const auth = { authorization: `Bearer ${key.key}` };
+    const batchStore = new MemoryBatchStore();
+    const { app, deps, lines } = testApp({
+      keyVerifier: createKeyVerifier({ store, now: () => T0 }),
+      batchStore,
+    });
+    const items = [
+      { url: 'https://marca-008.example/secret-path?token=secreto' },
+      { url: 'no url secret-path' },
+    ];
+    const created = await post(app, '/v1/batches', { tool: 'clean', items }, auth);
+    const { id } = (await created.json()) as { id: string };
+    await createWorker({
+      store: batchStore,
+      tools: deps,
+      usage: noUsageRecorder,
+      logger: deps.logger,
+      now: () => T0,
+    }).drain();
+    for (const format of ['html', 'csv'])
+      expect(
+        (await app.request(`/v1/batches/${id}/report?format=${format}`, { headers: auth })).status,
+      ).toBe(200);
+    const out = lines.join('\n');
+    expect(out).toContain('"source":"batch"');
+    for (const needle of ['marca-008', 'secret-path', 'secreto', key.key])
+      expect(out).not.toContain(needle);
+  });
+});
+
+describe('payments never reach the logs (009, FR-063)', () => {
+  it('logs no provider id, amount, e-mail or event body while buying and receiving events', async () => {
+    const { createHmac } = await import('node:crypto');
+    const { historySetup } = await import('../contract/history-harness.ts');
+    const { MemoryBillingProvider } = await import('../../src/billing/provider.ts');
+    const { createBillingService } = await import('../../src/billing/service.ts');
+    const { MemorySubscriptionStore } = await import('../../src/billing/store.ts');
+    const t = await historySetup();
+    const provider = new MemoryBillingProvider(t.clock.now);
+    const service = createBillingService({
+      store: new MemorySubscriptionStore(),
+      provider,
+      keys: t.deps.keyStore,
+      now: t.clock.now,
+      webOrigin: t.deps.webOrigin,
+      logger: t.deps.logger,
+    });
+    const harness = testApp({ ...t.deps, billing: { service, webhookSecret: 'whsec_x' } });
+    const call = (path: string, body?: unknown) =>
+      harness.app.request(path, {
+        method: 'POST',
+        headers: { ...t.auth, 'content-type': 'application/json' },
+        ...(body === undefined ? {} : { body: JSON.stringify(body) }),
+      });
+    await call('/v1/account/billing/checkout', { lang: 'es' });
+    const session = [...provider.sessions.keys()][0] ?? '';
+    const sub = provider.completeCheckout(session);
+    const customer = provider.subscriptions.get(sub)?.customerId ?? '';
+    const event = JSON.stringify({
+      id: 'evt_secreto_1',
+      type: 'checkout.session.completed',
+      data: {
+        object: {
+          id: session,
+          customer,
+          subscription: sub,
+          amount_total: 2900,
+          customer_email: 'h@example.com',
+        },
+      },
+    });
+    const ts = Math.floor(t.clock.now() / 1000);
+    const v1 = createHmac('sha256', 'whsec_x').update(`${ts}.${event}`).digest('hex');
+    await harness.app.request('/v1/billing/webhook', {
+      method: 'POST',
+      headers: { 'stripe-signature': `t=${ts},v1=${v1}`, 'content-type': 'application/json' },
+      body: event,
+    });
+    await harness.app.request('/v1/billing/webhook', { method: 'POST', body: event });
+    await call('/v1/account/billing/sync');
+    await call('/v1/account/billing/portal', { lang: 'es' });
+    // The service logs through the first harness's logger; the routes, through the second's.
+    const out = [...t.lines, ...harness.lines].join('\n');
+    expect(out).toContain('billing.plan-changed');
+    expect(out).toContain('"eventType":"checkout.session.completed"');
+    for (const needle of [
+      customer,
+      sub,
+      session,
+      'evt_secreto_1',
+      '2900',
+      'h@example.com',
+      'whsec_x',
+    ])
       expect(out, needle).not.toContain(needle);
   });
 });

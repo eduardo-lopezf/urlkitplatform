@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "URLkit API",
-    "version": "1.4.0",
-    "description": "API v1 de URLkit. Anónima y gratuita con limitación de tasa por IP seudonimizada. Las URLs enviadas no se almacenan ni se registran. El esquema `apiKey` está declarado desde esta versión y es opcional. La 1.1.0 añade, de forma compatible, las herramientas de análisis técnico de la v2 del producto. La 1.2.0 activa, de forma compatible, las claves de API de organizaciones: sin clave nada cambia. La 1.3.0 añade, de forma compatible, el análisis por lotes para organizaciones con clave. La 1.4.0 añade, de forma compatible, las cuentas de la web (`/v1/account`), con su propia sesión."
+    "version": "1.8.0",
+    "description": "API v1 de URLkit. Anónima y gratuita con limitación de tasa por IP seudonimizada. Las URLs enviadas a las herramientas no se almacenan ni se registran. El esquema `apiKey` está declarado desde esta versión y es opcional. La 1.1.0 añade, de forma compatible, las herramientas de análisis técnico de la v2 del producto. La 1.2.0 activa, de forma compatible, las claves de API de organizaciones: sin clave nada cambia. La 1.3.0 añade, de forma compatible, el análisis por lotes para organizaciones con clave. La 1.4.0 añade, de forma compatible, las cuentas de la web (`/v1/account`), con su propia sesión. La 1.5.0 añade, de forma compatible, el historial personal (`/v1/account/history`): solo se guarda lo que la persona pide guardar. La 1.6.0 añade, de forma compatible, los informes del historial y de los lotes, que se generan al pedirlos y no se guardan. La 1.7.0 añade, de forma compatible, los planes de pago por autoservicio (`/v1/account/billing`); el pago se hace en las páginas del proveedor. La 1.8.0 añade, de forma compatible, URL Reputation (`/v1/reputation`): listas públicas consultadas en el servidor, sin enviar el enlace a nadie."
   },
   "servers": [
     {
@@ -26,6 +26,9 @@
     },
     {
       "name": "account"
+    },
+    {
+      "name": "billing"
     },
     {
       "name": "metrics"
@@ -292,6 +295,18 @@
           "security.hop.domain-change",
           "security.not-checked.reputation",
           "security.not-checked.content",
+          "reputation.listed.url",
+          "reputation.listed.domain",
+          "reputation.not-listed",
+          "reputation.stale",
+          "reputation.source.not-loaded",
+          "reputation.ip-not-supported",
+          "reputation.disabled",
+          "reputation.category.phishing",
+          "reputation.category.malware",
+          "reputation.category.scam",
+          "reputation.category.unwanted",
+          "reputation.category.other",
           "quota.exceeded",
           "auth.missing",
           "auth.invalid",
@@ -309,7 +324,20 @@
           "account.organization-inactive",
           "account.confirm-mismatch",
           "account.unavailable",
-          "mail.unavailable"
+          "mail.unavailable",
+          "history.full",
+          "history.entry-too-large",
+          "history.id-conflict",
+          "history.not-found",
+          "history.unavailable",
+          "report.empty",
+          "report.too-many-entries",
+          "report.unavailable",
+          "batch.not-finished",
+          "billing.unavailable",
+          "billing.organization-inactive",
+          "billing.signature-invalid",
+          "billing.no-subscription"
         ],
         "description": "Stable message code. Part of the public contract: a published code never changes meaning or disappears without deprecation. New codes are added in minor versions: clients MUST accept values they do not know."
       },
@@ -344,6 +372,7 @@
           "dns.ip-literal",
           "dns.special-use",
           "dns.unavailable",
+          "reputation.disabled",
           "quota.exceeded",
           "auth.missing",
           "auth.invalid",
@@ -361,7 +390,20 @@
           "account.organization-inactive",
           "account.confirm-mismatch",
           "account.unavailable",
-          "mail.unavailable"
+          "mail.unavailable",
+          "history.full",
+          "history.entry-too-large",
+          "history.id-conflict",
+          "history.not-found",
+          "history.unavailable",
+          "report.empty",
+          "report.too-many-entries",
+          "report.unavailable",
+          "batch.not-finished",
+          "billing.unavailable",
+          "billing.organization-inactive",
+          "billing.signature-invalid",
+          "billing.no-subscription"
         ]
       },
       "UrlInput": {
@@ -1570,6 +1612,9 @@
               },
               "dns": {
                 "$ref": "#/components/schemas/PartState"
+              },
+              "reputation": {
+                "$ref": "#/components/schemas/PartState"
               }
             },
             "required": [
@@ -1577,7 +1622,8 @@
               "redirects",
               "headers",
               "tls",
-              "dns"
+              "dns",
+              "reputation"
             ]
           },
           "scope": {
@@ -1592,7 +1638,8 @@
                     "inspect",
                     "headers",
                     "tls",
-                    "dns"
+                    "dns",
+                    "reputation"
                   ]
                 }
               },
@@ -1644,7 +1691,8 @@
               "inspect",
               "headers",
               "tls",
-              "dns"
+              "dns",
+              "reputation"
             ]
           },
           "params": {
@@ -1698,6 +1746,363 @@
         "required": [
           "state"
         ]
+      },
+      "ReputationCheck": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "type": "string"
+          },
+          "finalUrl": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "chain": {
+            "type": "object",
+            "properties": {
+              "state": {
+                "type": "string",
+                "enum": [
+                  "complete",
+                  "incomplete"
+                ]
+              },
+              "stopReason": {
+                "type": "string",
+                "enum": [
+                  "final",
+                  "loop",
+                  "max-hops",
+                  "blocked",
+                  "error",
+                  "timeout"
+                ]
+              },
+              "reason": {
+                "$ref": "#/components/schemas/MessageRef"
+              }
+            },
+            "required": [
+              "state",
+              "stopReason"
+            ],
+            "additionalProperties": false
+          },
+          "hops": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HopReputation"
+            },
+            "description": "En orden; el primero es la entrada. Un destino bloqueado por la protección SSRF no tiene salto: el bloqueo está en chain.reason."
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/ReputationSourceState"
+            }
+          },
+          "summary": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MessageRef"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "reputation.not-listed si se consultó al menos una lista y ningún salto aparece en ellas; si no, null. Su texto dice siempre que no estar en las listas no garantiza que el enlace sea seguro."
+          },
+          "findings": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Finding"
+            }
+          },
+          "scope": {
+            "type": "object",
+            "properties": {
+              "consulted": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "notConsulted": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "sourceId": {
+                      "type": "string"
+                    },
+                    "reason": {
+                      "$ref": "#/components/schemas/MessageRef"
+                    }
+                  },
+                  "required": [
+                    "sourceId",
+                    "reason"
+                  ],
+                  "additionalProperties": false
+                }
+              }
+            },
+            "required": [
+              "consulted",
+              "notConsulted"
+            ],
+            "additionalProperties": false
+          },
+          "catalogVersion": {
+            "$ref": "#/components/schemas/CatalogVersion"
+          },
+          "observedAt": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "input",
+          "finalUrl",
+          "chain",
+          "hops",
+          "sources",
+          "summary",
+          "findings",
+          "scope",
+          "catalogVersion",
+          "observedAt"
+        ],
+        "additionalProperties": false,
+        "description": "Sin campo de nota, puntuación ni veredicto (FR-004)."
+      },
+      "HopReputation": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string"
+          },
+          "sources": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HopSourceState"
+            }
+          }
+        },
+        "required": [
+          "url",
+          "sources"
+        ],
+        "additionalProperties": false
+      },
+      "HopSourceState": {
+        "anyOf": [
+          {
+            "type": "object",
+            "properties": {
+              "sourceId": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "not-listed"
+                ]
+              }
+            },
+            "required": [
+              "sourceId",
+              "state"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "sourceId": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "not-consulted"
+                ]
+              }
+            },
+            "required": [
+              "sourceId",
+              "state"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "sourceId": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "not-applicable"
+                ]
+              },
+              "reason": {
+                "$ref": "#/components/schemas/MessageRef"
+              }
+            },
+            "required": [
+              "sourceId",
+              "state",
+              "reason"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "sourceId": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "listed"
+                ]
+              },
+              "match": {
+                "type": "string",
+                "enum": [
+                  "url"
+                ]
+              },
+              "category": {
+                "$ref": "#/components/schemas/ReputationCategory"
+              },
+              "originalCategory": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "sourceId",
+              "state",
+              "match",
+              "category",
+              "originalCategory"
+            ],
+            "additionalProperties": false
+          },
+          {
+            "type": "object",
+            "properties": {
+              "sourceId": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string",
+                "enum": [
+                  "listed"
+                ]
+              },
+              "match": {
+                "type": "string",
+                "enum": [
+                  "domain"
+                ]
+              },
+              "matchedDomain": {
+                "type": "string"
+              },
+              "category": {
+                "$ref": "#/components/schemas/ReputationCategory"
+              },
+              "originalCategory": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "sourceId",
+              "state",
+              "match",
+              "matchedDomain",
+              "category",
+              "originalCategory"
+            ],
+            "additionalProperties": false
+          }
+        ],
+        "description": "Lo que dice una lista de un salto. not-consulted nunca equivale a not-listed (FR-003): el motivo está en scope.notConsulted."
+      },
+      "ReputationCategory": {
+        "type": "string",
+        "enum": [
+          "phishing",
+          "malware",
+          "scam",
+          "unwanted",
+          "other"
+        ],
+        "description": "Categoría propia de URLkit. La de la lista va en originalCategory. Se añaden categorías en versiones menores: los clientes MUST aceptar valores que no conozcan."
+      },
+      "ReputationSourceState": {
+        "type": "object",
+        "properties": {
+          "sourceId": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "homepage": {
+            "type": "string"
+          },
+          "license": {
+            "type": "string"
+          },
+          "removal": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Dónde pedir la retirada (FR-052)"
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "loaded",
+              "not-loaded"
+            ]
+          },
+          "dataAsOf": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Last-Modified de los datos (ISO 8601)"
+          },
+          "version": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "stale": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "sourceId",
+          "name",
+          "homepage",
+          "license",
+          "removal",
+          "state",
+          "dataAsOf",
+          "version",
+          "stale"
+        ],
+        "additionalProperties": false
       },
       "Batch": {
         "type": "object",
@@ -1770,7 +2175,8 @@
           "metadata",
           "tls",
           "dns",
-          "security"
+          "security",
+          "reputation"
         ],
         "description": "Tool identifier. New tools are added in minor versions: clients MUST accept values they do not know."
       },
@@ -2267,6 +2673,1340 @@
         "required": [
           "challengeId",
           "code"
+        ]
+      },
+      "HistoryEntrySummary": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "tool": {
+            "$ref": "#/components/schemas/ToolId"
+          },
+          "domain": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "description": "Dominio registrable de la URL principal, o su host si no tiene; null si la URL no se puede analizar."
+          },
+          "primaryUrl": {
+            "type": "string",
+            "description": "La URL principal de la entrada: `url`; `a` en diff; `target` en tls y dns."
+          },
+          "savedAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "id",
+          "tool",
+          "domain",
+          "primaryUrl",
+          "savedAt"
+        ]
+      },
+      "HistorySaveRequest": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "tool": {
+                "type": "string",
+                "enum": [
+                  "clean"
+                ]
+              },
+              "input": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "$ref": "#/components/schemas/UrlInput"
+                  },
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "safe",
+                      "max"
+                    ],
+                    "default": "safe"
+                  },
+                  "keep": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "default": []
+                  }
+                },
+                "required": [
+                  "url"
+                ]
+              },
+              "result": {
+                "$ref": "#/components/schemas/CleanResult"
+              }
+            },
+            "required": [
+              "id",
+              "tool",
+              "input",
+              "result"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "tool": {
+                "type": "string",
+                "enum": [
+                  "parse"
+                ]
+              },
+              "input": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "$ref": "#/components/schemas/UrlInput"
+                  }
+                },
+                "required": [
+                  "url"
+                ]
+              },
+              "result": {
+                "$ref": "#/components/schemas/ParsedUrl"
+              }
+            },
+            "required": [
+              "id",
+              "tool",
+              "input",
+              "result"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "tool": {
+                "type": "string",
+                "enum": [
+                  "inspect"
+                ]
+              },
+              "input": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "$ref": "#/components/schemas/UrlInput"
+                  }
+                },
+                "required": [
+                  "url"
+                ]
+              },
+              "result": {
+                "$ref": "#/components/schemas/RedirectChain"
+              }
+            },
+            "required": [
+              "id",
+              "tool",
+              "input",
+              "result"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "tool": {
+                "type": "string",
+                "enum": [
+                  "diff"
+                ]
+              },
+              "input": {
+                "type": "object",
+                "properties": {
+                  "a": {
+                    "$ref": "#/components/schemas/UrlInput"
+                  },
+                  "b": {
+                    "$ref": "#/components/schemas/UrlInput"
+                  },
+                  "options": {
+                    "type": "object",
+                    "properties": {
+                      "ignoreParamOrder": {
+                        "type": "boolean",
+                        "default": true
+                      },
+                      "ignoreTracking": {
+                        "type": "boolean",
+                        "default": false
+                      },
+                      "normalize": {
+                        "type": "boolean",
+                        "default": true
+                      }
+                    },
+                    "default": {
+                      "ignoreParamOrder": true,
+                      "ignoreTracking": false,
+                      "normalize": true
+                    }
+                  }
+                },
+                "required": [
+                  "a",
+                  "b"
+                ]
+              },
+              "result": {
+                "$ref": "#/components/schemas/UrlComparison"
+              }
+            },
+            "required": [
+              "id",
+              "tool",
+              "input",
+              "result"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "tool": {
+                "type": "string",
+                "enum": [
+                  "explain"
+                ]
+              },
+              "input": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "$ref": "#/components/schemas/UrlInput"
+                  }
+                },
+                "required": [
+                  "url"
+                ]
+              },
+              "result": {
+                "$ref": "#/components/schemas/Explanation"
+              }
+            },
+            "required": [
+              "id",
+              "tool",
+              "input",
+              "result"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "tool": {
+                "type": "string",
+                "enum": [
+                  "headers"
+                ]
+              },
+              "input": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "$ref": "#/components/schemas/UrlInput"
+                  }
+                },
+                "required": [
+                  "url"
+                ]
+              },
+              "result": {
+                "$ref": "#/components/schemas/HeadersAnalysis"
+              }
+            },
+            "required": [
+              "id",
+              "tool",
+              "input",
+              "result"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "tool": {
+                "type": "string",
+                "enum": [
+                  "metadata"
+                ]
+              },
+              "input": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "$ref": "#/components/schemas/UrlInput"
+                  }
+                },
+                "required": [
+                  "url"
+                ]
+              },
+              "result": {
+                "$ref": "#/components/schemas/PageMetadata"
+              }
+            },
+            "required": [
+              "id",
+              "tool",
+              "input",
+              "result"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "tool": {
+                "type": "string",
+                "enum": [
+                  "tls"
+                ]
+              },
+              "input": {
+                "type": "object",
+                "properties": {
+                  "target": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 32000,
+                    "description": "URL `https` o nombre de host (con puerto opcional)."
+                  }
+                },
+                "required": [
+                  "target"
+                ]
+              },
+              "result": {
+                "$ref": "#/components/schemas/TlsAnalysis"
+              }
+            },
+            "required": [
+              "id",
+              "tool",
+              "input",
+              "result"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "tool": {
+                "type": "string",
+                "enum": [
+                  "dns"
+                ]
+              },
+              "input": {
+                "type": "object",
+                "properties": {
+                  "target": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 32000,
+                    "description": "URL o nombre"
+                  },
+                  "scope": {
+                    "type": "string",
+                    "enum": [
+                      "host",
+                      "registrable"
+                    ],
+                    "default": "host"
+                  }
+                },
+                "required": [
+                  "target"
+                ]
+              },
+              "result": {
+                "$ref": "#/components/schemas/DnsLookup"
+              }
+            },
+            "required": [
+              "id",
+              "tool",
+              "input",
+              "result"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "tool": {
+                "type": "string",
+                "enum": [
+                  "security"
+                ]
+              },
+              "input": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "$ref": "#/components/schemas/UrlInput"
+                  }
+                },
+                "required": [
+                  "url"
+                ]
+              },
+              "result": {
+                "$ref": "#/components/schemas/SecurityReview"
+              }
+            },
+            "required": [
+              "id",
+              "tool",
+              "input",
+              "result"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "tool": {
+                "type": "string",
+                "enum": [
+                  "reputation"
+                ]
+              },
+              "input": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "$ref": "#/components/schemas/UrlInput"
+                  }
+                },
+                "required": [
+                  "url"
+                ]
+              },
+              "result": {
+                "$ref": "#/components/schemas/ReputationCheck"
+              }
+            },
+            "required": [
+              "id",
+              "tool",
+              "input",
+              "result"
+            ]
+          }
+        ],
+        "description": "La entrada de la herramienta (su cuerpo de petición) y su respuesta 200, tal como la página las tiene. `id` lo genera la página: repetirlo no crea otra entrada."
+      },
+      "HistoryList": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HistoryEntrySummary"
+            }
+          },
+          "nextCursor": {
+            "type": "string"
+          },
+          "total": {
+            "type": "integer",
+            "description": "Entradas que tiene el historial, sin filtros."
+          },
+          "max": {
+            "type": "integer",
+            "description": "Entradas que admite el plan."
+          }
+        },
+        "required": [
+          "items",
+          "total",
+          "max"
+        ]
+      },
+      "HistoryDeleted": {
+        "type": "object",
+        "properties": {
+          "deleted": {
+            "type": "integer"
+          }
+        },
+        "required": [
+          "deleted"
+        ]
+      },
+      "HistoryDeleteAllRequest": {
+        "type": "object",
+        "properties": {
+          "confirm": {
+            "type": "string",
+            "maxLength": 32
+          }
+        },
+        "required": [
+          "confirm"
+        ],
+        "description": "`delete-all`, escrito como confirmación."
+      },
+      "HistoryExport": {
+        "type": "object",
+        "properties": {
+          "exportedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "entries": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/HistoryEntry"
+            }
+          }
+        },
+        "required": [
+          "exportedAt",
+          "entries"
+        ]
+      },
+      "HistoryEntry": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "domain": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Dominio registrable de la URL principal, o su host si no tiene; null si la URL no se puede analizar."
+              },
+              "primaryUrl": {
+                "type": "string",
+                "description": "La URL principal de la entrada: `url`; `a` en diff; `target` en tls y dns."
+              },
+              "savedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "tool": {
+                "type": "string",
+                "enum": [
+                  "clean"
+                ]
+              },
+              "input": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "$ref": "#/components/schemas/UrlInput"
+                  },
+                  "mode": {
+                    "type": "string",
+                    "enum": [
+                      "safe",
+                      "max"
+                    ],
+                    "default": "safe"
+                  },
+                  "keep": {
+                    "type": "array",
+                    "items": {
+                      "type": "string"
+                    },
+                    "default": []
+                  }
+                },
+                "required": [
+                  "url"
+                ]
+              },
+              "result": {
+                "$ref": "#/components/schemas/CleanResult"
+              }
+            },
+            "required": [
+              "id",
+              "domain",
+              "primaryUrl",
+              "savedAt",
+              "tool",
+              "input",
+              "result"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "domain": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Dominio registrable de la URL principal, o su host si no tiene; null si la URL no se puede analizar."
+              },
+              "primaryUrl": {
+                "type": "string",
+                "description": "La URL principal de la entrada: `url`; `a` en diff; `target` en tls y dns."
+              },
+              "savedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "tool": {
+                "type": "string",
+                "enum": [
+                  "parse"
+                ]
+              },
+              "input": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "$ref": "#/components/schemas/UrlInput"
+                  }
+                },
+                "required": [
+                  "url"
+                ]
+              },
+              "result": {
+                "$ref": "#/components/schemas/ParsedUrl"
+              }
+            },
+            "required": [
+              "id",
+              "domain",
+              "primaryUrl",
+              "savedAt",
+              "tool",
+              "input",
+              "result"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "domain": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Dominio registrable de la URL principal, o su host si no tiene; null si la URL no se puede analizar."
+              },
+              "primaryUrl": {
+                "type": "string",
+                "description": "La URL principal de la entrada: `url`; `a` en diff; `target` en tls y dns."
+              },
+              "savedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "tool": {
+                "type": "string",
+                "enum": [
+                  "inspect"
+                ]
+              },
+              "input": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "$ref": "#/components/schemas/UrlInput"
+                  }
+                },
+                "required": [
+                  "url"
+                ]
+              },
+              "result": {
+                "$ref": "#/components/schemas/RedirectChain"
+              }
+            },
+            "required": [
+              "id",
+              "domain",
+              "primaryUrl",
+              "savedAt",
+              "tool",
+              "input",
+              "result"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "domain": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Dominio registrable de la URL principal, o su host si no tiene; null si la URL no se puede analizar."
+              },
+              "primaryUrl": {
+                "type": "string",
+                "description": "La URL principal de la entrada: `url`; `a` en diff; `target` en tls y dns."
+              },
+              "savedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "tool": {
+                "type": "string",
+                "enum": [
+                  "diff"
+                ]
+              },
+              "input": {
+                "type": "object",
+                "properties": {
+                  "a": {
+                    "$ref": "#/components/schemas/UrlInput"
+                  },
+                  "b": {
+                    "$ref": "#/components/schemas/UrlInput"
+                  },
+                  "options": {
+                    "type": "object",
+                    "properties": {
+                      "ignoreParamOrder": {
+                        "type": "boolean",
+                        "default": true
+                      },
+                      "ignoreTracking": {
+                        "type": "boolean",
+                        "default": false
+                      },
+                      "normalize": {
+                        "type": "boolean",
+                        "default": true
+                      }
+                    },
+                    "default": {
+                      "ignoreParamOrder": true,
+                      "ignoreTracking": false,
+                      "normalize": true
+                    }
+                  }
+                },
+                "required": [
+                  "a",
+                  "b"
+                ]
+              },
+              "result": {
+                "$ref": "#/components/schemas/UrlComparison"
+              }
+            },
+            "required": [
+              "id",
+              "domain",
+              "primaryUrl",
+              "savedAt",
+              "tool",
+              "input",
+              "result"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "domain": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Dominio registrable de la URL principal, o su host si no tiene; null si la URL no se puede analizar."
+              },
+              "primaryUrl": {
+                "type": "string",
+                "description": "La URL principal de la entrada: `url`; `a` en diff; `target` en tls y dns."
+              },
+              "savedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "tool": {
+                "type": "string",
+                "enum": [
+                  "explain"
+                ]
+              },
+              "input": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "$ref": "#/components/schemas/UrlInput"
+                  }
+                },
+                "required": [
+                  "url"
+                ]
+              },
+              "result": {
+                "$ref": "#/components/schemas/Explanation"
+              }
+            },
+            "required": [
+              "id",
+              "domain",
+              "primaryUrl",
+              "savedAt",
+              "tool",
+              "input",
+              "result"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "domain": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Dominio registrable de la URL principal, o su host si no tiene; null si la URL no se puede analizar."
+              },
+              "primaryUrl": {
+                "type": "string",
+                "description": "La URL principal de la entrada: `url`; `a` en diff; `target` en tls y dns."
+              },
+              "savedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "tool": {
+                "type": "string",
+                "enum": [
+                  "headers"
+                ]
+              },
+              "input": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "$ref": "#/components/schemas/UrlInput"
+                  }
+                },
+                "required": [
+                  "url"
+                ]
+              },
+              "result": {
+                "$ref": "#/components/schemas/HeadersAnalysis"
+              }
+            },
+            "required": [
+              "id",
+              "domain",
+              "primaryUrl",
+              "savedAt",
+              "tool",
+              "input",
+              "result"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "domain": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Dominio registrable de la URL principal, o su host si no tiene; null si la URL no se puede analizar."
+              },
+              "primaryUrl": {
+                "type": "string",
+                "description": "La URL principal de la entrada: `url`; `a` en diff; `target` en tls y dns."
+              },
+              "savedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "tool": {
+                "type": "string",
+                "enum": [
+                  "metadata"
+                ]
+              },
+              "input": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "$ref": "#/components/schemas/UrlInput"
+                  }
+                },
+                "required": [
+                  "url"
+                ]
+              },
+              "result": {
+                "$ref": "#/components/schemas/PageMetadata"
+              }
+            },
+            "required": [
+              "id",
+              "domain",
+              "primaryUrl",
+              "savedAt",
+              "tool",
+              "input",
+              "result"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "domain": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Dominio registrable de la URL principal, o su host si no tiene; null si la URL no se puede analizar."
+              },
+              "primaryUrl": {
+                "type": "string",
+                "description": "La URL principal de la entrada: `url`; `a` en diff; `target` en tls y dns."
+              },
+              "savedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "tool": {
+                "type": "string",
+                "enum": [
+                  "tls"
+                ]
+              },
+              "input": {
+                "type": "object",
+                "properties": {
+                  "target": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 32000,
+                    "description": "URL `https` o nombre de host (con puerto opcional)."
+                  }
+                },
+                "required": [
+                  "target"
+                ]
+              },
+              "result": {
+                "$ref": "#/components/schemas/TlsAnalysis"
+              }
+            },
+            "required": [
+              "id",
+              "domain",
+              "primaryUrl",
+              "savedAt",
+              "tool",
+              "input",
+              "result"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "domain": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Dominio registrable de la URL principal, o su host si no tiene; null si la URL no se puede analizar."
+              },
+              "primaryUrl": {
+                "type": "string",
+                "description": "La URL principal de la entrada: `url`; `a` en diff; `target` en tls y dns."
+              },
+              "savedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "tool": {
+                "type": "string",
+                "enum": [
+                  "dns"
+                ]
+              },
+              "input": {
+                "type": "object",
+                "properties": {
+                  "target": {
+                    "type": "string",
+                    "minLength": 1,
+                    "maxLength": 32000,
+                    "description": "URL o nombre"
+                  },
+                  "scope": {
+                    "type": "string",
+                    "enum": [
+                      "host",
+                      "registrable"
+                    ],
+                    "default": "host"
+                  }
+                },
+                "required": [
+                  "target"
+                ]
+              },
+              "result": {
+                "$ref": "#/components/schemas/DnsLookup"
+              }
+            },
+            "required": [
+              "id",
+              "domain",
+              "primaryUrl",
+              "savedAt",
+              "tool",
+              "input",
+              "result"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "domain": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Dominio registrable de la URL principal, o su host si no tiene; null si la URL no se puede analizar."
+              },
+              "primaryUrl": {
+                "type": "string",
+                "description": "La URL principal de la entrada: `url`; `a` en diff; `target` en tls y dns."
+              },
+              "savedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "tool": {
+                "type": "string",
+                "enum": [
+                  "security"
+                ]
+              },
+              "input": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "$ref": "#/components/schemas/UrlInput"
+                  }
+                },
+                "required": [
+                  "url"
+                ]
+              },
+              "result": {
+                "$ref": "#/components/schemas/SecurityReview"
+              }
+            },
+            "required": [
+              "id",
+              "domain",
+              "primaryUrl",
+              "savedAt",
+              "tool",
+              "input",
+              "result"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "id": {
+                "type": "string",
+                "format": "uuid"
+              },
+              "domain": {
+                "type": [
+                  "string",
+                  "null"
+                ],
+                "description": "Dominio registrable de la URL principal, o su host si no tiene; null si la URL no se puede analizar."
+              },
+              "primaryUrl": {
+                "type": "string",
+                "description": "La URL principal de la entrada: `url`; `a` en diff; `target` en tls y dns."
+              },
+              "savedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "tool": {
+                "type": "string",
+                "enum": [
+                  "reputation"
+                ]
+              },
+              "input": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "$ref": "#/components/schemas/UrlInput"
+                  }
+                },
+                "required": [
+                  "url"
+                ]
+              },
+              "result": {
+                "$ref": "#/components/schemas/ReputationCheck"
+              }
+            },
+            "required": [
+              "id",
+              "domain",
+              "primaryUrl",
+              "savedAt",
+              "tool",
+              "input",
+              "result"
+            ]
+          }
+        ],
+        "description": "Una entrada guardada. `result` es la respuesta de la herramienta el día que se guardó, con sus versiones; leerla no vuelve a ejecutar el análisis."
+      },
+      "ReportFormat": {
+        "type": "string",
+        "enum": [
+          "html",
+          "csv"
+        ],
+        "description": "`html`: un documento autocontenido, sin scripts ni recursos externos, que se imprime o guarda como PDF desde el navegador. `csv`: una fila por análisis, para hojas de cálculo."
+      },
+      "BillingState": {
+        "type": "object",
+        "properties": {
+          "available": {
+            "type": "boolean",
+            "description": "false si los pagos no están configurados o el precio no coincide."
+          },
+          "plan": {
+            "type": "string",
+            "description": "El plan vigente de la organización."
+          },
+          "offer": {
+            "type": "object",
+            "properties": {
+              "plan": {
+                "type": "string"
+              },
+              "monthlyPrice": {
+                "type": "integer",
+                "description": "En céntimos, sin impuestos."
+              },
+              "currency": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "plan",
+              "monthlyPrice",
+              "currency"
+            ],
+            "description": "El plan de pago que puede contratar, si no lo tiene ya."
+          },
+          "subscription": {
+            "type": "object",
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "active",
+                  "past_due",
+                  "canceling",
+                  "incomplete"
+                ]
+              },
+              "currentPeriodEnd": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "nextRetryAt": {
+                "type": "string",
+                "format": "date-time"
+              }
+            },
+            "required": [
+              "status"
+            ]
+          },
+          "endedAt": {
+            "type": "string",
+            "format": "date-time",
+            "description": "Si la organización tuvo una suscripción que terminó (cancelada o sin cobrar), cuándo: la cuenta explica que volvió al plan de prueba sin perder nada."
+          },
+          "organizationActive": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "available",
+          "plan",
+          "organizationActive"
+        ]
+      },
+      "Checkout": {
+        "type": "object",
+        "properties": {
+          "kind": {
+            "type": "string",
+            "enum": [
+              "checkout",
+              "portal"
+            ],
+            "description": "`portal` si la organización ya tiene una suscripción: nunca se cobra dos veces."
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "required": [
+          "kind",
+          "url"
+        ]
+      },
+      "BillingSessionRequest": {
+        "type": "object",
+        "properties": {
+          "lang": {
+            "type": "string",
+            "enum": [
+              "es",
+              "en"
+            ]
+          }
+        },
+        "required": [
+          "lang"
+        ]
+      },
+      "Portal": {
+        "type": "object",
+        "properties": {
+          "url": {
+            "type": "string",
+            "format": "uri"
+          }
+        },
+        "required": [
+          "url"
+        ]
+      },
+      "WebhookReceived": {
+        "type": "object",
+        "properties": {
+          "received": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "received"
         ]
       }
     },
@@ -3732,6 +5472,155 @@
           },
           "503": {
             "description": "No se pudo comprobar la clave porque su almacenamiento no responde (auth.unavailable). Reintenta pasados los segundos de Retry-After. Las peticiones sin clave no se ven afectadas.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/reputation": {
+      "post": {
+        "tags": [
+          "tools"
+        ],
+        "operationId": "checkReputation",
+        "summary": "URL Reputation",
+        "description": "Sigue las redirecciones con las reglas de Redirect Inspector y busca cada salto y su dominio en listas públicas de phishing y malware descargadas por el servidor: nada del enlace se envía a las listas. No hay veredicto: no aparecer en las listas no significa que el enlace sea seguro. Límite sin cuenta: 10 por hora y 50 por día por visitante.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "es",
+                "en"
+              ],
+              "description": "Si se indica, cada MessageRef incluye también el texto traducido."
+            },
+            "required": false,
+            "description": "Si se indica, cada MessageRef incluye también el texto traducido.",
+            "name": "lang",
+            "in": "query"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "$ref": "#/components/schemas/UrlInput"
+                  }
+                },
+                "required": [
+                  "url"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Comprobación de reputación, posiblemente con listas no consultadas. Bloqueos y cadenas interrumpidas se informan en chain, no como error HTTP.",
+            "headers": {
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReputationCheck"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Cabecera `Authorization` presente pero no válida: vacía, con otro esquema, mal formada, inexistente, revocada o de una organización desactivada (auth.invalid). El cuerpo es el mismo en todos los casos. Cada respuesta 401 consume un uso de la cuota anónima de quien la envía.",
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Límite de uso alcanzado",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "La comprobación de reputación está desactivada en este servicio (reputation.disabled). No se pudo comprobar la clave porque su almacenamiento no responde (auth.unavailable). Reintenta pasados los segundos de Retry-After. Las peticiones sin clave no se ven afectadas.",
             "headers": {
               "Retry-After": {
                 "schema": {
@@ -5738,6 +7627,1715 @@
                 }
               }
             },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/account/history": {
+      "post": {
+        "tags": [
+          "account"
+        ],
+        "security": [
+          {
+            "accountSession": []
+          }
+        ],
+        "operationId": "saveHistoryEntry",
+        "summary": "Guardar un análisis en el historial",
+        "description": "Guarda la entrada y el resultado de una herramienta tal como los envía la página. No vuelve a ejecutar el análisis. Se conserva hasta que la persona lo borra o borra la cuenta. Límite propio por cuenta (`history-save`).",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HistorySaveRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Ese `id` ya estaba guardado en esta cuenta: no se crea otra",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoryEntrySummary"
+                }
+              }
+            }
+          },
+          "201": {
+            "description": "Guardada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoryEntrySummary"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión (auth.missing), o sesión no válida, caducada o de una cuenta borrada (auth.invalid). Una clave de API no es una sesión.",
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "La organización está desactivada (account.organization-inactive) o su plan no tiene historial (history.unavailable)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Historial lleno (history.full, con message.params.max) o identificador en uso (history.id-conflict)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "La entrada supera el tamaño máximo del plan (history.entry-too-large, con message.params.max). Nunca se recorta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Límite de uso alcanzado (quota.exceeded)",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "El almacén de cuentas no responde (account.unavailable) o no se pudo comprobar la sesión. Reintenta pasados los segundos de Retry-After.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "get": {
+        "tags": [
+          "account"
+        ],
+        "security": [
+          {
+            "accountSession": []
+          }
+        ],
+        "operationId": "listHistory",
+        "summary": "Historial, de lo más reciente a lo más antiguo",
+        "parameters": [
+          {
+            "schema": {
+              "$ref": "#/components/schemas/ToolId"
+            },
+            "required": false,
+            "description": "Tool identifier. New tools are added in minor versions: clients MUST accept values they do not know.",
+            "name": "tool",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "description": "Un dominio o una URL; se compara por su dominio registrable."
+            },
+            "required": false,
+            "description": "Un dominio o una URL; se compara por su dominio registrable.",
+            "name": "domain",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "description": "Primer día, incluido (UTC)."
+            },
+            "required": false,
+            "description": "Primer día, incluido (UTC).",
+            "name": "from",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "description": "Último día, incluido (UTC)."
+            },
+            "required": false,
+            "description": "Último día, incluido (UTC).",
+            "name": "to",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "maxLength": 200
+            },
+            "required": false,
+            "name": "cursor",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 100,
+              "default": 50
+            },
+            "required": false,
+            "name": "limit",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Historial",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoryList"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión (auth.missing), o sesión no válida, caducada o de una cuenta borrada (auth.invalid). Una clave de API no es una sesión.",
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Límite de uso alcanzado (quota.exceeded)",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "El almacén de cuentas no responde (account.unavailable) o no se pudo comprobar la sesión. Reintenta pasados los segundos de Retry-After.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "account"
+        ],
+        "security": [
+          {
+            "accountSession": []
+          }
+        ],
+        "operationId": "deleteHistory",
+        "summary": "Borrar todo el historial",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/HistoryDeleteAllRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Borrado",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoryDeleted"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Falta la confirmación o no es `delete-all` (account.confirm-mismatch)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión (auth.missing), o sesión no válida, caducada o de una cuenta borrada (auth.invalid). Una clave de API no es una sesión.",
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Límite de uso alcanzado (quota.exceeded)",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "El almacén de cuentas no responde (account.unavailable) o no se pudo comprobar la sesión. Reintenta pasados los segundos de Retry-After.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/account/history/export": {
+      "get": {
+        "tags": [
+          "account"
+        ],
+        "security": [
+          {
+            "accountSession": []
+          }
+        ],
+        "operationId": "exportHistory",
+        "summary": "Descargar todo el historial",
+        "description": "Un documento JSON con todas las entradas, de la más antigua a la más reciente.",
+        "responses": {
+          "200": {
+            "description": "Historial completo",
+            "headers": {
+              "Content-Disposition": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoryExport"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión (auth.missing), o sesión no válida, caducada o de una cuenta borrada (auth.invalid). Una clave de API no es una sesión.",
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Límite de uso alcanzado (quota.exceeded)",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "El almacén de cuentas no responde (account.unavailable) o no se pudo comprobar la sesión. Reintenta pasados los segundos de Retry-After.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/account/history/{id}": {
+      "get": {
+        "tags": [
+          "account"
+        ],
+        "security": [
+          {
+            "accountSession": []
+          }
+        ],
+        "operationId": "getHistoryEntry",
+        "summary": "Una entrada del historial",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Entrada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/HistoryEntry"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión (auth.missing), o sesión no válida, caducada o de una cuenta borrada (auth.invalid). Una clave de API no es una sesión.",
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No hay ninguna entrada con ese identificador en la cuenta (history.not-found)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Límite de uso alcanzado (quota.exceeded)",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "El almacén de cuentas no responde (account.unavailable) o no se pudo comprobar la sesión. Reintenta pasados los segundos de Retry-After.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          }
+        }
+      },
+      "delete": {
+        "tags": [
+          "account"
+        ],
+        "security": [
+          {
+            "accountSession": []
+          }
+        ],
+        "operationId": "deleteHistoryEntry",
+        "summary": "Borrar una entrada",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "responses": {
+          "204": {
+            "description": "Borrada"
+          },
+          "401": {
+            "description": "Sin sesión (auth.missing), o sesión no válida, caducada o de una cuenta borrada (auth.invalid). Una clave de API no es una sesión.",
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "No hay ninguna entrada con ese identificador en la cuenta (history.not-found)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Límite de uso alcanzado (quota.exceeded)",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "El almacén de cuentas no responde (account.unavailable) o no se pudo comprobar la sesión. Reintenta pasados los segundos de Retry-After.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/account/history/report": {
+      "get": {
+        "tags": [
+          "account"
+        ],
+        "security": [
+          {
+            "accountSession": []
+          }
+        ],
+        "operationId": "getHistoryReport",
+        "summary": "Informe del historial",
+        "description": "Genera, sin guardarlo, el informe de las entradas del historial que cumplen los filtros (los de `GET /account/history`). No vuelve a ejecutar ningún análisis. Límite propio por cuenta (`reports`).",
+        "parameters": [
+          {
+            "schema": {
+              "$ref": "#/components/schemas/ToolId"
+            },
+            "required": false,
+            "description": "Tool identifier. New tools are added in minor versions: clients MUST accept values they do not know.",
+            "name": "tool",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 2048,
+              "description": "Un dominio o una URL; se compara por su dominio registrable."
+            },
+            "required": false,
+            "description": "Un dominio o una URL; se compara por su dominio registrable.",
+            "name": "domain",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "description": "Primer día, incluido (UTC)."
+            },
+            "required": false,
+            "description": "Primer día, incluido (UTC).",
+            "name": "from",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+              "description": "Último día, incluido (UTC)."
+            },
+            "required": false,
+            "description": "Último día, incluido (UTC).",
+            "name": "to",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "$ref": "#/components/schemas/ReportFormat"
+            },
+            "required": true,
+            "description": "`html`: un documento autocontenido, sin scripts ni recursos externos, que se imprime o guarda como PDF desde el navegador. `csv`: una fila por análisis, para hojas de cálculo.",
+            "name": "format",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "es",
+                "en"
+              ],
+              "description": "Idioma del texto del informe; los códigos no cambian."
+            },
+            "required": true,
+            "description": "Idioma del texto del informe; los códigos no cambian.",
+            "name": "lang",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "El informe, como fichero descargable. No se guarda ninguna copia. Lleva las URLs completas analizadas.",
+            "headers": {
+              "Content-Disposition": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "URLkit-Report-Format": {
+                "description": "Versión del formato del informe",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión (auth.missing), o sesión no válida, caducada o de una cuenta borrada (auth.invalid). Una clave de API no es una sesión.",
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "El plan de la organización no tiene informes (report.unavailable)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "La selección no tiene entradas (report.empty) o supera el máximo de entradas por informe del plan (report.too-many-entries, con message.params.max y count). Nunca se recorta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Límite de uso alcanzado (quota.exceeded)",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "El almacén de cuentas no responde (account.unavailable) o no se pudo comprobar la sesión. Reintenta pasados los segundos de Retry-After.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/batches/{id}/report": {
+      "get": {
+        "tags": [
+          "batches"
+        ],
+        "security": [
+          {
+            "apiKey": []
+          }
+        ],
+        "operationId": "getBatchReport",
+        "summary": "Informe de un lote",
+        "description": "Genera, sin guardarlo, el informe de un lote terminado o cancelado, con todas sus entradas en el orden de envío. No cambia el lote ni su plazo de borrado. Límite propio por organización (`reports`).",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 64
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "$ref": "#/components/schemas/ReportFormat"
+            },
+            "required": true,
+            "description": "`html`: un documento autocontenido, sin scripts ni recursos externos, que se imprime o guarda como PDF desde el navegador. `csv`: una fila por análisis, para hojas de cálculo.",
+            "name": "format",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "es",
+                "en"
+              ],
+              "description": "Idioma del texto del informe; `en` si falta."
+            },
+            "required": false,
+            "description": "Idioma del texto del informe; `en` si falta.",
+            "name": "lang",
+            "in": "query"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "El informe, como fichero descargable. No se guarda ninguna copia. Lleva las URLs completas analizadas.",
+            "headers": {
+              "Content-Disposition": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "Cache-Control": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "URLkit-Report-Format": {
+                "description": "Versión del formato del informe",
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "text/html": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "text/csv": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin cabecera `Authorization` (auth.missing) o con una clave no válida (auth.invalid): los lotes son solo para organizaciones con clave.",
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "El plan de la organización no tiene informes (report.unavailable)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "El lote no existe para esta organización: nunca existió, se borró, venció o es de otra (batch.not-found). El cuerpo es el mismo en todos los casos.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "El lote todavía está en cola o en curso (batch.not-finished).",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "La selección supera el máximo de entradas por informe del plan (report.too-many-entries, con message.params.max y count). Nunca se recorta.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Límite de uso alcanzado (quota.exceeded)",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "No se pudo comprobar la clave (auth.unavailable) o el almacén de lotes no responde (batch.unavailable). Reintenta pasados los segundos de Retry-After. Las herramientas individuales no se ven afectadas.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/account/billing": {
+      "get": {
+        "tags": [
+          "account"
+        ],
+        "security": [
+          {
+            "accountSession": []
+          }
+        ],
+        "operationId": "getBilling",
+        "summary": "Plan, precio y estado de la suscripción",
+        "description": "El plan vigente de la organización, el plan de pago que puede contratar con su precio mensual y el estado de su suscripción. No consulta al proveedor de pagos.",
+        "responses": {
+          "200": {
+            "description": "Estado de facturación",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingState"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión (auth.missing), o sesión no válida, caducada o de una cuenta borrada (auth.invalid). Una clave de API no es una sesión.",
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Límite de uso alcanzado (quota.exceeded)",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "El almacén de cuentas no responde (account.unavailable) o no se pudo comprobar la sesión. Reintenta pasados los segundos de Retry-After.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/account/billing/checkout": {
+      "post": {
+        "tags": [
+          "account"
+        ],
+        "security": [
+          {
+            "accountSession": []
+          }
+        ],
+        "operationId": "startCheckout",
+        "summary": "Empezar el pago del plan",
+        "description": "Devuelve la página del proveedor de pagos donde se paga. Si la organización ya tiene una suscripción, devuelve la de su gestión: nunca se cobra dos veces. Los datos de pago se introducen solo en esas páginas.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BillingSessionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Página del proveedor",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Checkout"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión (auth.missing), o sesión no válida, caducada o de una cuenta borrada (auth.invalid). Una clave de API no es una sesión.",
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "La organización está desactivada (billing.organization-inactive)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Límite de uso alcanzado (quota.exceeded)",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Los pagos no están disponibles o el proveedor de pagos no responde (billing.unavailable). Reintenta más tarde.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/account/billing/portal": {
+      "post": {
+        "tags": [
+          "account"
+        ],
+        "security": [
+          {
+            "accountSession": []
+          }
+        ],
+        "operationId": "openBillingPortal",
+        "summary": "Gestionar la suscripción",
+        "description": "Devuelve la página de gestión del proveedor de pagos: facturas, medio de pago, datos de facturación y cancelación.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/BillingSessionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Página de gestión",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Portal"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión (auth.missing), o sesión no válida, caducada o de una cuenta borrada (auth.invalid). Una clave de API no es una sesión.",
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "La organización nunca ha empezado un pago (billing.no-subscription)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Límite de uso alcanzado (quota.exceeded)",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Los pagos no están disponibles o el proveedor de pagos no responde (billing.unavailable). Reintenta más tarde.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/account/billing/sync": {
+      "post": {
+        "tags": [
+          "account"
+        ],
+        "security": [
+          {
+            "accountSession": []
+          }
+        ],
+        "operationId": "syncBilling",
+        "summary": "Poner al día el plan con el proveedor de pagos",
+        "description": "Lee el estado de la suscripción en el proveedor y aplica el plan que corresponde. La página de la cuenta lo llama al volver de pagar.",
+        "responses": {
+          "200": {
+            "description": "Estado de facturación",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/BillingState"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Sin sesión (auth.missing), o sesión no válida, caducada o de una cuenta borrada (auth.invalid). Una clave de API no es una sesión.",
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Límite de uso alcanzado (quota.exceeded)",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "Los pagos no están disponibles o el proveedor de pagos no responde (billing.unavailable). Reintenta más tarde.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/billing/webhook": {
+      "post": {
+        "tags": [
+          "billing"
+        ],
+        "security": [],
+        "operationId": "receiveBillingEvent",
+        "summary": "Avisos del proveedor de pagos",
+        "description": "Solo para el proveedor de pagos (Stripe). Se autentica con la firma de la cabecera `Stripe-Signature`, comprobada antes de leer el cuerpo. Un aviso solo hace que se lea el estado de la suscripción en el proveedor.",
+        "responses": {
+          "200": {
+            "description": "Recibido",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/WebhookReceived"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Sin firma o con una firma no válida (billing.signature-invalid); no cambia nada",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "Cuerpo de más de 256 KB (request.too-large)",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Límite holgado por IP (quota.exceeded); el proveedor reintenta",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "No se pudo leer el estado en el proveedor (billing.unavailable); el proveedor reintenta",
             "content": {
               "application/json": {
                 "schema": {

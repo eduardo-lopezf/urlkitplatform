@@ -100,6 +100,76 @@
           }
         }
       }
+    },
+    "reputationSources": {
+      "description": "Reputation sources (010 research R4, contracts/sources-catalog.md). Adding a source, a file or a categoryMap entry is MINOR; removing a source, changing its id, a file's format or the URLkit category an entry maps to is MAJOR.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "reviewed", "sources"],
+      "properties": {
+        "source": { "$ref": "#/$defs/meta/properties/source" },
+        "reviewed": { "$ref": "#/$defs/meta/properties/reviewed" },
+        "sources": { "type": "array", "items": { "$ref": "#/$defs/reputationSource" } }
+      }
+    },
+    "reputationSource": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "homepage",
+        "license",
+        "files",
+        "categoryMap",
+        "matchesIp",
+        "refreshMinutes",
+        "removal"
+      ],
+      "properties": {
+        "id": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+        "name": { "type": "string", "minLength": 1 },
+        "homepage": { "type": "string", "pattern": "^https://[^\\s]+$" },
+        "license": {
+          "description": "SPDX id. Only licences that allow commercial use (FR-031); widening the list requires reviewing FR-031.",
+          "enum": ["MIT", "CC0-1.0", "Apache-2.0", "BSD-2-Clause", "BSD-3-Clause", "CC-BY-4.0"]
+        },
+        "files": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["url", "format"],
+            "properties": {
+              "url": { "type": "string", "pattern": "^https://[^\\s]+$" },
+              "format": { "enum": ["url-lines", "domain-lines", "tweetfeed-json"] }
+            }
+          }
+        },
+        "categoryMap": {
+          "type": "object",
+          "required": ["*"],
+          "propertyNames": { "pattern": "^(\\*|[a-z0-9-]+)$" },
+          "additionalProperties": { "$ref": "#/$defs/reputationCategory" }
+        },
+        "matchesIp": { "type": "boolean" },
+        "refreshMinutes": { "type": "integer", "minimum": 15, "maximum": 1440 },
+        "removal": {
+          "oneOf": [{ "type": "string", "pattern": "^https://[^\\s]+$" }, { "type": "null" }]
+        }
+      }
+    },
+    "reputationCategory": { "enum": ["phishing", "malware", "scam", "unwanted", "other"] },
+    "reputationCriteria": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "reviewed", "staleAfterHours"],
+      "properties": {
+        "source": { "$ref": "#/$defs/meta/properties/source" },
+        "reviewed": { "$ref": "#/$defs/meta/properties/reviewed" },
+        "staleAfterHours": { "type": "integer", "minimum": 1 }
+      }
     }
   }
 }

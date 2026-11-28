@@ -6,7 +6,15 @@
 import openapi from '@urlkit/contracts/openapi.json';
 import { LANGS, type Lang } from '@urlkit/i18n';
 import Base from '../../layouts/Base.astro';
-import { API_LIMITS, BATCH_LIMITS, LIMIT_ROWS, type Windows } from '../../lib/api-limits.ts';
+import {
+  API_LIMITS,
+  BATCH_LIMITS,
+  HISTORY_LIMITS,
+  LIMIT_ROWS,
+  PAID_PLAN,
+  REPORT_LIMITS,
+  type Windows,
+} from '../../lib/api-limits.ts';
 
 export const getStaticPaths = () => LANGS.map((lang) => ({ params: { lang } }));
 const lang = Astro.params.lang as Lang;
@@ -128,6 +136,13 @@ const perWindow = ({ hour, day }: Windows) =>
         : 'The /v1/account operations are those of your account page: they use a session, obtained by signing in with the code of the mail, not a key. A session does not work on the tools or the batches, and a key does not work on /v1/account.'
     }
   </p>
+  <p>
+    {
+      es
+        ? `Tu historial también está en /v1/account/history, con la misma sesión: guardar un análisis (la entrada y la respuesta 200 de la herramienta, tal como las tiene la página), listarlo con filtros, leer una entrada, descargarlo entero y borrar. Las claves no dan acceso a él. El plan de prueba admite ${n(HISTORY_LIMITS.trial.maxEntries)} entradas de ${n(HISTORY_LIMITS.trial.maxEntryBytes / 1024)} KB como mucho y ${HISTORY_LIMITS.trial.savesPerHour} guardados por hora; el de organización, ${n(HISTORY_LIMITS.organization.maxEntries)} entradas y ${HISTORY_LIMITS.organization.savesPerHour} guardados por hora.`
+        : `Your history is in /v1/account/history too, with the same session: saving an analysis (the tool's input and 200 response, as the page has them), listing it with filters, reading one entry, downloading it whole and deleting. Keys give no access to it. The trial plan allows ${n(HISTORY_LIMITS.trial.maxEntries)} entries of ${n(HISTORY_LIMITS.trial.maxEntryBytes / 1024)} KB at most and ${HISTORY_LIMITS.trial.savesPerHour} saves per hour; the organization plan, ${n(HISTORY_LIMITS.organization.maxEntries)} entries and ${HISTORY_LIMITS.organization.savesPerHour} saves per hour.`
+    }
+  </p>
   <h2>{es ? 'Análisis por lotes' : 'Batch analysis'}</h2>
   <p>
     {
@@ -166,6 +181,48 @@ const perWindow = ({ hour, day }: Windows) =>
         es
           ? 'el almacén de lotes no responde; reintenta pasados los segundos de Retry-After. Las herramientas no se ven afectadas.'
           : 'the batch store does not answer; retry after the seconds in Retry-After. The tools are not affected.'
+      }
+    </li>
+  </ul>
+  <h2>{es ? 'Plan de pago' : 'Paid plan'}</h2>
+  <p>
+    {
+      es
+        ? `Con una cuenta, el plan ${PAID_PLAN.plan} se contrata desde la página de la cuenta por ${new Intl.NumberFormat('es', { style: 'currency', currency: PAID_PLAN.currency }).format(PAID_PLAN.monthlyPrice / 100)} al mes, más los impuestos de tu país. Se paga y se gestiona (facturas, tarjeta, cancelación) en las páginas de Stripe: URLkit no recibe datos de pago. /v1/account/billing, con la sesión, da el plan y el estado de la suscripción, y abre esas páginas (${PAID_PLAN.perHour} por hora). Al cancelar, el plan dura hasta el final del mes pagado; volver al plan de prueba no borra nada. Mientras los pagos no estén abiertos, la cuenta lo dice.`
+        : `With an account, the ${PAID_PLAN.plan} plan is bought from the account page for ${new Intl.NumberFormat('en', { style: 'currency', currency: PAID_PLAN.currency }).format(PAID_PLAN.monthlyPrice / 100)} a month, plus your country's taxes. Payment and management (invoices, card, cancellation) happen on Stripe's pages: URLkit receives no payment data. /v1/account/billing, with the session, gives the plan and the subscription state, and opens those pages (${PAID_PLAN.perHour} per hour). When cancelled, the plan lasts until the end of the paid month; going back to the trial plan deletes nothing. While payments are not open, the account says so.`
+    }
+  </p>
+  <h2>{es ? 'Informes' : 'Reports'}</h2>
+  <p>
+    {
+      es
+        ? `GET /v1/account/history/report, con la sesión y los mismos filtros que la lista del historial, y GET /v1/batches/{id}/report, con una clave, para un lote terminado o cancelado, devuelven un informe como fichero: format=html, un documento autocontenido que se imprime o guarda como PDF desde el navegador, o format=csv, una fila por análisis. lang (es o en) elige el idioma del texto; los códigos no cambian. El informe no se guarda: se genera con los resultados que ya existen, sin volver a analizar. Un informe admite hasta ${n(REPORT_LIMITS.trial.maxEntries)} entradas en el plan de prueba y ${n(REPORT_LIMITS.organization.maxEntries)} en el de organización, y se pueden pedir ${REPORT_LIMITS.trial.perHour} por hora.`
+        : `GET /v1/account/history/report, with the session and the same filters as the history list, and GET /v1/batches/{id}/report, with a key, for a completed or cancelled batch, return a report as a file: format=html, a self-contained document to print or save as PDF from the browser, or format=csv, one row per analysis. lang (es or en) picks the language of the text; the codes do not change. The report is not stored: it is built from the results that already exist, without analyzing again. A report holds up to ${n(REPORT_LIMITS.trial.maxEntries)} entries on the trial plan and ${n(REPORT_LIMITS.organization.maxEntries)} on the organization plan, and ${REPORT_LIMITS.trial.perHour} can be requested per hour.`
+    }
+  </p>
+  <p>
+    {
+      es
+        ? 'Las columnas del CSV son parte del contrato, con la versión del formato en la cabecera URLkit-Report-Format: primero las comunes (position, tool, at, url, domain, status, error_code, error_text, catalog_version), después las de cada herramienta presente, con su nombre como prefijo, y al final report_source, report_selection, report_generated_at y report_format. Las celdas que una hoja de cálculo leería como fórmula llevan un apóstrofo delante.'
+        : 'The CSV columns are part of the contract, with the format version in the URLkit-Report-Format header: first the common ones (position, tool, at, url, domain, status, error_code, error_text, catalog_version), then those of each tool present, prefixed with its name, and last report_source, report_selection, report_generated_at and report_format. Cells a spreadsheet would read as a formula get a leading apostrophe.'
+    }
+  </p>
+  <ul>
+    <li>
+      <code>409 batch.not-finished</code> — {
+        es ? 'el lote todavía está en cola o en curso.' : 'the batch is still queued or running.'
+      }
+    </li>
+    <li>
+      <code>422 report.empty</code> — {
+        es ? 'la selección no tiene ninguna entrada.' : 'the selection has no entries.'
+      }
+    </li>
+    <li>
+      <code>422 report.too-many-entries</code> — {
+        es
+          ? 'la selección supera el máximo de entradas por informe del plan; nunca se recorta.'
+          : 'the selection has more entries than one report may hold; it is never cut short.'
       }
     </li>
   </ul>

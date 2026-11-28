@@ -8,6 +8,7 @@ import type {
   PageMetadataSchema,
   TlsAnalysisSchema,
   DnsLookupSchema,
+  ReputationCheckSchema,
   SecurityReviewSchema,
   RedirectChainSchema,
   ToolErrorSchema,
@@ -41,6 +42,7 @@ export interface ServerTools {
     response: z.infer<typeof DnsLookupSchema>;
   };
   security: { request: { url: string }; response: z.infer<typeof SecurityReviewSchema> };
+  reputation: { request: { url: string }; response: z.infer<typeof ReputationCheckSchema> };
 }
 
 export type ServerTool = keyof ServerTools;

@@ -1,0 +1,59 @@
+[
+  {
+    "date": "2026-11-27 08:00:00",
+    "user": "tester",
+    "type": "url",
+    "value": "https://login.example-bank.example.com/verify",
+    "tags": ["#phishing"],
+    "tweet": "https://x.example.com/1"
+  },
+  {
+    "date": "2026-11-27 08:05:00",
+    "user": "tester",
+    "type": "url",
+    "value": "http://drop.example.net/payload.bin",
+    "tags": ["#c2", "#ransomware"],
+    "tweet": "https://x.example.com/2"
+  },
+  {
+    "date": "2026-11-27 08:10:00",
+    "user": "tester",
+    "type": "url",
+    "value": "https://gift.example.org/claim",
+    "tags": ["#scam"],
+    "tweet": "https://x.example.com/3"
+  },
+  {
+    "date": "2026-11-27 08:15:00",
+    "user": "tester",
+    "type": "url",
+    "value": "https://untagged.example.com/",
+    "tags": [],
+    "tweet": "https://x.example.com/4"
+  },
+  {
+    "date": "2026-11-27 08:20:00",
+    "user": "tester",
+    "type": "url",
+    "value": "https://login.example-bank.example.com/verify",
+    "tags": ["#malware"],
+    "tweet": "https://x.example.com/5"
+  },
+  {
+    "date": "2026-11-27 08:25:00",
+    "user": "tester",
+    "type": "domain",
+    "value": "not-a-url-entry.example.com",
+    "tags": ["#phishing"],
+    "tweet": "https://x.example.com/6"
+  },
+  {
+    "date": "2026-11-27 08:30:00",
+    "user": "tester",
+    "type": "url",
+    "value": "https://corroborated.example.com/",
+    "tags": ["#phishing"],
+    "tweet": "https://x.example.com/7",
+    "external": { "source": "abuse.ch", "note": "not CC0: must be ignored and never stored" }
+  }
+]

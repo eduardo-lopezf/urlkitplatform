@@ -17,6 +17,7 @@ import type {
   DomainRule,
   MetadataCriteria,
   ParamRule,
+  ReputationCatalog,
   RuleCatalog,
   SecurityCriteria,
   WrapperRule,
@@ -36,6 +37,9 @@ export const CRITERIA_FILES = {
   tls: 'security/tls.json',
   severities: 'security/severities.json',
   precedence: 'metadata/precedence.json',
+  // 010 research R4: reputation sources and their criteria
+  reputationSources: 'reputation/sources.json',
+  reputationCriteria: 'reputation/criteria.json',
 } as const;
 
 interface SourceRule {
@@ -173,6 +177,16 @@ export function compile(): RuleCatalog {
   };
   catalog.metadata = {
     precedence: (criteria.precedence as { precedence: MetadataCriteria['precedence'] }).precedence,
+  };
+  const sources = (criteria.reputationSources as { sources: ReputationCatalog['sources'] }).sources;
+  const ids = new Set<string>();
+  for (const { id } of sources) {
+    if (ids.has(id)) throw new Error(`reputation/sources.json: duplicate source id "${id}"`);
+    ids.add(id);
+  }
+  catalog.reputation = {
+    sources,
+    criteria: withoutMeta(criteria.reputationCriteria) as unknown as ReputationCatalog['criteria'],
   };
   return catalog;
 }

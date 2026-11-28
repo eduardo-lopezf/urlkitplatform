@@ -12,6 +12,7 @@ import {
   inspectTool,
   metadataTool,
   parseTool,
+  reputationTool,
   securityTool,
   tlsTool,
   type ToolId,
@@ -23,7 +24,13 @@ import type { QuotaBucket } from '../quota/types.ts';
 /** What a tool needs from the process that runs it: the catalog and the network adapters. */
 export type ToolDeps = Pick<
   AppDeps,
-  'catalog' | 'inspectFetcher' | 'chainFetcher' | 'tlsProber' | 'dnsQuerier' | 'securityAdapters'
+  | 'catalog'
+  | 'inspectFetcher'
+  | 'chainFetcher'
+  | 'tlsProber'
+  | 'dnsQuerier'
+  | 'securityAdapters'
+  | 'reputation'
 >;
 
 type In<T extends { run: (input: never, ctx: never) => unknown }> = Parameters<T['run']>[0];
@@ -45,6 +52,12 @@ const TOOLS = {
   dns: (input: In<typeof dnsTool>, d: ToolDeps) => dnsTool.run(input, { queryDns: d.dnsQuerier() }),
   security: (input: In<typeof securityTool>, d: ToolDeps) =>
     securityTool.run(input, { ...d.securityAdapters(), catalog: d.catalog }),
+  reputation: (input: In<typeof reputationTool>, d: ToolDeps) =>
+    reputationTool.run(input, {
+      fetchChain: d.chainFetcher(),
+      lookupReputation: d.reputation.lookup,
+      catalog: d.catalog,
+    }),
 } satisfies Record<ToolId, (input: never, deps: ToolDeps) => unknown>;
 
 type Tools = typeof TOOLS;
@@ -70,6 +83,7 @@ const BUCKETS: Record<ToolId, QuotaBucket> = {
   tls: 'tls',
   dns: 'dns',
   security: 'security',
+  reputation: 'reputation',
 };
 
 /** The quota bucket each tool's route charges, also used to count batch items (research R8). */

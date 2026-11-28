@@ -39,6 +39,7 @@ describe('package boundaries', () => {
       ['packages-never-import-apps', 'packages/rules/src/bad.ts'],
       ['sdk-is-standalone', 'packages/sdk/src/bad.ts'],
       ['account-session-only-in-account-islands', 'apps/web/src/islands/bad-tool.ts'],
+      ['history-save-only-in-save-button', 'apps/web/src/islands/bad-history.ts'],
     ];
     for (const [rule, from] of expected)
       expect(found, `${rule} from ${from}`).toContainEqual(expect.objectContaining({ rule, from }));
@@ -49,12 +50,13 @@ describe('package boundaries', () => {
       ).toBe(true);
   });
 
-  it('allows type-only imports in the core, the code list in contracts and i18n in presentation', async () => {
+  it('allows type-only imports in the core, the code list in contracts, i18n in presentation and the session in history-save', async () => {
     const offenders = (await violations()).map((v) => v.from);
     for (const allowed of [
       'packages/core/src/ok-type.ts',
       'packages/contracts/src/ok.ts',
       'apps/api/src/presentation/ok.ts',
+      'apps/web/src/lib/history-save.ts',
     ]) {
       expect(offenders).not.toContain(allowed);
     }

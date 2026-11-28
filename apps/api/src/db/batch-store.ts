@@ -186,6 +186,18 @@ export function createPgBatchStore(db: Kysely<Database>): BatchStore {
       return rows;
     },
 
+    async reportItems(organizationId, id, from, limit) {
+      if (!UUID.test(id) || !(await own(organizationId, id).executeTakeFirst())) return null;
+      return db
+        .selectFrom('batch_items')
+        .select(['position', 'status', 'result', 'input'])
+        .where('batch_id', '=', id)
+        .where('position', '>=', from)
+        .where('position', '<', from + limit)
+        .orderBy('position')
+        .execute();
+    },
+
     async claim({ now, limit }) {
       return db.transaction().execute(async (trx) => {
         // The active batch served longest ago, of an active organization with an active key (R6,

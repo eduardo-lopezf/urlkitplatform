@@ -42,7 +42,7 @@ describe('SDK and contract', () => {
 
     it('has exactly the tool operations of the contract', () => {
       expect(coverage(readContract(), createClient())).toEqual({ missing: [], extra: [] });
-      expect(Object.keys(createClient())).toHaveLength(10);
+      expect(Object.keys(createClient())).toHaveLength(11); // + checkReputation (010)
     });
 
     it('names a tool operation the client lacks', () => {

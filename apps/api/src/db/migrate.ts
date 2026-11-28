@@ -7,11 +7,15 @@ import { Migrator, type Migration } from 'kysely/migration';
 import * as init from './migrations/0001-init.ts';
 import * as batches from './migrations/0002-batches.ts';
 import * as accounts from './migrations/0003-accounts.ts';
+import * as history from './migrations/0004-history.ts';
+import * as billing from './migrations/0005-billing.ts';
 
 const MIGRATIONS: Record<string, Migration> = {
   '0001-init': init,
   '0002-batches': batches,
   '0003-accounts': accounts,
+  '0004-history': history,
+  '0005-billing': billing,
 };
 
 function migrator(db: Kysely<unknown>) {

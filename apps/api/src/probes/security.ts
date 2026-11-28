@@ -5,7 +5,7 @@
  * (`inspect.timeout`, `tls.timeout`, unavailable DNS) instead of rejecting, and the core marks it
  * incomplete. The adapters are the same ones the other tools use, only with shorter limits.
  */
-import type { FetchChain, ProbeTls, QueryDns } from '@urlkit/core';
+import type { FetchChain, LookupReputation, ProbeTls, QueryDns } from '@urlkit/core';
 import { HOP_TIMEOUT_MS } from '../inspect/fetch-hop.ts';
 import type { SafeFetch } from '../inspect/safe-fetch.ts';
 import { createFetchChain } from './chain.ts';
@@ -18,15 +18,22 @@ export interface SecurityAdapters {
   fetchChain: FetchChain;
   probeTls: ProbeTls;
   queryDns: QueryDns;
+  /**
+   * 010 (research R7): a local lookup of the chain already followed; no time budget needed.
+   * Without it the reputation part is skipped as off, as before the 010.
+   */
+  lookupReputation?: LookupReputation;
 }
 
 export function createSecurityAdapters({
   safeFetch,
+  lookupReputation,
   tls = {},
   dns = {},
   budgets = SECURITY_BUDGETS,
 }: {
   safeFetch: SafeFetch;
+  lookupReputation?: LookupReputation;
   tls?: Omit<NonNullable<Parameters<typeof createProbeTls>[0]>, 'timeoutMs'>;
   dns?: Omit<
     NonNullable<Parameters<typeof createQueryDns>[0]>,
@@ -46,5 +53,6 @@ export function createSecurityAdapters({
       totalTimeoutMs: budgets.networkMs,
       queryTimeoutMs: Math.min(QUERY_TIMEOUT_MS, budgets.networkMs),
     }),
+    ...(lookupReputation ? { lookupReputation } : {}),
   };
 }

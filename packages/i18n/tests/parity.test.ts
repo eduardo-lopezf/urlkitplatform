@@ -3,6 +3,8 @@ import { CODES } from '@urlkit/core';
 import en from '../src/en.json' with { type: 'json' };
 import es from '../src/es.json' with { type: 'json' };
 import { t } from '../src/index.ts';
+import reportEn from '../src/report.en.json' with { type: 'json' };
+import reportEs from '../src/report.es.json' with { type: 'json' };
 
 const placeholders = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
 
@@ -27,6 +29,19 @@ describe('i18n catalogs', () => {
   it('has no empty texts', () => {
     for (const [key, text] of [...Object.entries(es), ...Object.entries(en)]) {
       expect(text.trim(), key).not.toBe('');
+    }
+  });
+});
+
+describe('report catalogs (008)', () => {
+  it('es and en have the same keys, the same placeholders and no empty texts', () => {
+    expect(Object.keys(reportEs).sort()).toEqual(Object.keys(reportEn).sort());
+    for (const [key, text] of Object.entries(reportEs)) {
+      expect(placeholders(text), key).toEqual(
+        placeholders((reportEn as Record<string, string>)[key] ?? ''),
+      );
+      expect(text.trim(), key).not.toBe('');
+      expect(((reportEn as Record<string, string>)[key] ?? '').trim(), key).not.toBe('');
     }
   });
 });

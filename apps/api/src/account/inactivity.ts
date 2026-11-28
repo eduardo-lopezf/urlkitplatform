@@ -51,8 +51,13 @@ export async function runInactivity({
         ? account.deletionWarnedAt
         : null;
     if (warnedAt && now >= deletionDate(lastActive)) {
-      await service.remove(account);
-      deleted += 1;
+      // A subscription that cannot be cancelled now keeps the account until the next run (009).
+      try {
+        await service.remove(account);
+        deleted += 1;
+      } catch {
+        // Not counted: the result keeps its shape (006), and the next daily run tries again.
+      }
     } else if (!warnedAt && now >= warningDate(lastActive)) {
       // A warning that cannot be sent does not stop the deletion: it is a courtesy.
       await mailer

@@ -93,6 +93,17 @@ describe('trace attributes', () => {
     ).toEqual({ 'tls.protocol': 'TLSv1.3' });
   });
 
+  it('keep the tool of a reputation check and nothing of what the lists said (010/T017)', () => {
+    expect(
+      safeAttributes({
+        'urlkit.tool': 'reputation',
+        'url.registrable_domain': 'ejemplo.com',
+        'reputation.source': 'tweetfeed',
+        'reputation.match': 'https://ejemplo.com/secret-path',
+      }),
+    ).toEqual({ 'urlkit.tool': 'reputation', 'url.registrable_domain': 'ejemplo.com' });
+  });
+
   it('drop allowed keys whose value looks like a URL or a path', () => {
     expect(safeAttributes({ 'url.registrable_domain': 'https://ejemplo.com/secret-path' })).toEqual(
       {},
@@ -154,5 +165,70 @@ describe('accounts never reach the error service (006, FR-053)', () => {
     const scrubbed = JSON.stringify(scrubEvent(event));
     for (const needle of ['ana@example.com', session, 'abcdefghjkmn', '123456'])
       expect(scrubbed, needle).not.toContain(needle);
+  });
+});
+
+describe('history entries never reach the error service (007, FR-031)', () => {
+  it('scrubs the input and the result of a save', () => {
+    const event = {
+      event_id: 'e5',
+      level: 'error',
+      message: 'history save failed',
+      request: {
+        url: 'https://api.example/v1/account/history',
+        data: {
+          id: '00000000-0000-4000-8000-000000000000',
+          tool: 'clean',
+          input: { url: INPUT[0] },
+          result: { output: INPUT[0], removed: [{ name: 'token', value: 'abc' }] },
+        },
+      },
+      extra: { entry: { primaryUrl: INPUT[0], result: { finalUrl: INPUT[0] } } },
+    } as unknown as ErrorEvent;
+    const scrubbed = JSON.stringify(scrubEvent(event));
+    for (const needle of INPUT) expect(scrubbed).not.toContain(needle);
+  });
+});
+
+describe('reports never reach the error service (008, FR-034)', () => {
+  it('scrubs the filters of a report request', () => {
+    const event = {
+      event_id: 'e6',
+      level: 'error',
+      message: 'report failed',
+      request: {
+        url: `https://api.example/v1/account/history/report?format=csv&lang=es&domain=${encodeURIComponent(INPUT[0] ?? '')}`,
+        query_string: `format=csv&lang=es&domain=${encodeURIComponent(INPUT[0] ?? '')}`,
+      },
+      extra: { row: { url: INPUT[0], cells: { final: INPUT[0] } } },
+    } as unknown as ErrorEvent;
+    const scrubbed = JSON.stringify(scrubEvent(event));
+    for (const needle of INPUT) {
+      expect(scrubbed).not.toContain(needle);
+      expect(scrubbed).not.toContain(encodeURIComponent(needle));
+    }
+  });
+});
+
+describe('payments never reach the error service (009, FR-063)', () => {
+  it('scrubs a webhook body and the account e-mail', () => {
+    const event = {
+      event_id: 'e7',
+      level: 'error',
+      message: 'billing webhook failed',
+      request: {
+        url: 'https://api.example/v1/billing/webhook',
+        headers: { 'stripe-signature': 't=1,v1=abc' },
+        data: {
+          id: 'evt_1',
+          data: { object: { customer_email: 'pago@example.com', url: INPUT[0] } },
+        },
+      },
+      extra: { email: 'pago@example.com' },
+    } as unknown as ErrorEvent;
+    const scrubbed = JSON.stringify(scrubEvent(event));
+    expect(scrubbed).not.toContain('pago@example.com');
+    expect(scrubbed).not.toContain('v1=abc');
+    for (const needle of INPUT) expect(scrubbed).not.toContain(needle);
   });
 });

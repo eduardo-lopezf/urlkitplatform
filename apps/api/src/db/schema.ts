@@ -1,7 +1,8 @@
 /**
  * Kysely view of the schema owned by the API (003, data-model.md). It is written next to the
  * migrations, in the same service; tests/integration/db.test.ts checks that both agree.
- * Nothing here can hold a URL, a query, an IP, a secret or personal data (FR-040, FR-041).
+ * Nothing here can hold a URL, a query, an IP, a secret or personal data (FR-040, FR-041), except
+ * where a data model says so: batch_items (005), accounts.email (006) and history_entries (007).
  */
 import type { ColumnType, Generated } from 'kysely';
 
@@ -108,6 +109,53 @@ export interface SignInChallengesTable {
   expires_at: Date;
 }
 
+/**
+ * An entry of a personal history (007, data-model.md): what the person sent to a tool and the
+ * result it gave, kept until deleted. Never updated.
+ */
+export interface HistoryEntriesTable {
+  id: string;
+  account_id: string;
+  tool: string;
+  /** Registrable domain of the primary URL, or its ASCII host; null if the URL does not parse. */
+  domain: string | null;
+  /** `url`; `a` in diff; `target` in tls and dns. */
+  primary_url: string;
+  input: ColumnType<Record<string, unknown>, string, never>;
+  result: ColumnType<Record<string, unknown>, string, never>;
+  size_bytes: number;
+  saved_at: ColumnType<Date, Date | undefined, never>;
+}
+
+/** States of a subscription, as Stripe names them, plus `none` before Checkout completes (009). */
+export type SubscriptionStatus =
+  | 'none'
+  | 'incomplete'
+  | 'active'
+  | 'trialing'
+  | 'past_due'
+  | 'canceled'
+  | 'unpaid'
+  | 'incomplete_expired';
+
+/**
+ * The paid subscription of an organization (009, data-model.md). Identifiers in Stripe, state and
+ * dates only: no payment, tax, address, amount or invoice data (FR-060).
+ */
+export interface SubscriptionsTable {
+  organization_id: string;
+  customer_id: string;
+  subscription_id: string | null;
+  status: SubscriptionStatus;
+  plan_id: string;
+  current_period_end: Date | null;
+  cancel_at_period_end: Generated<boolean>;
+  next_retry_at: Date | null;
+  checkout_session_id: string | null;
+  checkout_expires_at: Date | null;
+  synced_at: Date;
+}
+
 export interface Database {
   organizations: OrganizationsTable;
   api_keys: ApiKeysTable;
@@ -117,4 +165,6 @@ export interface Database {
   accounts: AccountsTable;
   account_sessions: AccountSessionsTable;
   sign_in_challenges: SignInChallengesTable;
+  history_entries: HistoryEntriesTable;
+  subscriptions: SubscriptionsTable;
 }

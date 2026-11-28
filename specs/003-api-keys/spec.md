@@ -211,7 +211,7 @@ consulta el consumo de la organización y ve los usos por herramienta y día.
 - **FR-021**: Los planes MUST definirse de forma declarativa y versionada, revisables como el resto
   de datos del producto (Principio X), no creándolos a mano en el almacenamiento.
 - **FR-022**: Cada organización MUST tener asignado exactamente un plan, que el operador puede
-  cambiar; el cambio MUST surtir efecto en todas las instancias de la API en menos de un minuto,
+  cambiar, o su suscripción de pago (009); el cambio MUST surtir efecto en todas las instancias de la API en menos de un minuto,
   como la revocación (FR-013).
 - **FR-023**: Los límites de un plan MUST aplicarse al conjunto de la organización: todas sus claves
   suman contra los mismos contadores. En esta parte no hay límites propios por clave; el consumo

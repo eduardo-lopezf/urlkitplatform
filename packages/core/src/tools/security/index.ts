@@ -13,10 +13,37 @@ import { analyzeHeaders, type HeadersAnalysis } from '../headers/analyze.ts';
 import type { RedirectChain } from '../inspect/types.ts';
 import { decodeFragment, encodeFragment, isRecord } from '../share.ts';
 import { analyzeTls, type TlsAnalysis } from '../tls/analyze.ts';
+import type { RuleCatalog } from '../clean/catalog.ts';
+import { reputationOfChain } from '../reputation/index.ts';
+import type { LookupReputation, ReputationCheck } from '../reputation/types.ts';
 import { review, type Part, type SecurityReview } from './review.ts';
 import { reviewTargets } from './targets.ts';
 
 export * from './review.ts';
+
+/**
+ * The reputation of the chain Security Analysis already followed (010 research R7): a local lookup,
+ * with no second fetch and no use of its own quota (FR-037). It counts as checked only when a list
+ * was consulted for a hop actually reached (FR-036).
+ */
+function reputationPart(
+  url: string,
+  chain: RedirectChain,
+  lookup: LookupReputation | undefined,
+  catalog: RuleCatalog,
+): Part<ReputationCheck> {
+  if (!lookup) return { state: 'skipped', reason: { code: 'reputation.disabled' } };
+  const check = reputationOfChain(url, chain, lookup, catalog);
+  if (check === 'disabled') return { state: 'skipped', reason: { code: 'reputation.disabled' } };
+  if (check.scope.consulted.length === 0)
+    return {
+      state: 'skipped',
+      reason: check.scope.notConsulted[0]?.reason ?? { code: 'reputation.disabled' },
+    };
+  if (check.hops.length === 0)
+    return { state: 'skipped', reason: check.chain.reason ?? { code: 'inspect.blocked' } };
+  return { state: 'complete', value: check };
+}
 export * from './targets.ts';
 
 const input: Schema<{ url: string }> = {
@@ -40,7 +67,7 @@ export const securityTool: ToolDefinition<{ url: string }, SecurityReview> = {
   input,
   output,
   async run({ url }, ctx) {
-    const { catalog, fetchChain, probeTls, queryDns } = ctx;
+    const { catalog, fetchChain, probeTls, queryDns, lookupReputation } = ctx;
     if (!catalog) throw new Error('security needs the rules catalog (ctx.catalog)');
     if (!fetchChain || !probeTls || !queryDns)
       throw new Error('security needs fetchChain, probeTls and queryDns');
@@ -99,6 +126,7 @@ export const securityTool: ToolDefinition<{ url: string }, SecurityReview> = {
         : { state: 'skipped', reason: result.error.message };
     };
     const [tls, dns] = await Promise.all([tlsPart(), dnsPart()]);
+    const reputation = reputationPart(url, chain, lookupReputation, catalog);
 
     return {
       ok: true,
@@ -110,12 +138,13 @@ export const securityTool: ToolDefinition<{ url: string }, SecurityReview> = {
           headers,
           tls,
           dns,
+          reputation,
         },
         catalog,
       ),
     };
   },
-  sendTo: ['explain', 'inspect', 'headers', 'tls', 'dns'],
+  sendTo: ['explain', 'inspect', 'headers', 'tls', 'dns', 'reputation'],
   share: {
     encode: ({ url }) => encodeFragment([['u', url]]),
     decode(fragment) {

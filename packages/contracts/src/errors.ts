@@ -43,6 +43,32 @@ export const CONTRACT_CODES = [
   'account.unavailable',
   /** The mail could not be sent; retry later. Tools and open sessions are not affected (006). */
   'mail.unavailable',
+  /** The history has the most entries its plan allows; delete some first. `message.params.max` (007). */
+  'history.full',
+  /** The entry is larger than its plan allows; it is never truncated. `message.params.max` (007). */
+  'history.entry-too-large',
+  /** The entry id is already in use by another entry (007). */
+  'history.id-conflict',
+  /** No entry with that id in this account: never was, deleted, or another's (007). */
+  'history.not-found',
+  /** The plan of the organization has no history (007). */
+  'history.unavailable',
+  /** The selection of the report has no entries (008). */
+  'report.empty',
+  /** The selection has more entries than one report may hold. `message.params.max` and `count` (008). */
+  'report.too-many-entries',
+  /** The plan of the organization has no reports (008). */
+  'report.unavailable',
+  /** The batch is still queued or running; its report waits until it ends (008). */
+  'batch.not-finished',
+  /** Payments are off or the payment provider does not answer; retry later (009). */
+  'billing.unavailable',
+  /** The organization is inactive and cannot buy a plan (009). */
+  'billing.organization-inactive',
+  /** The webhook is not signed by the payment provider; nothing changed (009). */
+  'billing.signature-invalid',
+  /** The organization never started a payment (009). */
+  'billing.no-subscription',
 ] as const;
 
 export type ContractCode = (typeof CONTRACT_CODES)[number];

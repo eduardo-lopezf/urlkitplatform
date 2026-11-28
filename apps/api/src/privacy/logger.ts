@@ -21,6 +21,14 @@ const SAFE_FIELDS = new Set([
   'domain',
   'port',
   'version',
+  /** Reports (008, research R9): `history` or `batch`, `html` or `csv`, and how many entries. */
+  'source',
+  'format',
+  'entries',
+  /** Paid plans (009, FR-063): the event type and plan ids, never provider ids or amounts. */
+  'eventType',
+  'planFrom',
+  'planTo',
 ]);
 
 const URL_LIKE = /\b[a-z][a-z0-9+.-]*:\/\/\S*/gi;

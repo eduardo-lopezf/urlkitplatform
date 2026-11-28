@@ -12,6 +12,7 @@ import { MetadataRequest, PageMetadataSchema } from './v1/metadata.ts';
 import { TlsAnalysisSchema, TlsRequest } from './v1/tls.ts';
 import { DnsLookupSchema, DnsRequest } from './v1/dns.ts';
 import { SecurityRequest, SecurityReviewSchema } from './v1/security.ts';
+import { ReputationCheckSchema, ReputationRequest } from './v1/reputation.ts';
 import { InspectRequest, RedirectChainSchema } from './v1/inspect.ts';
 import { MetricsEvent } from './v1/metrics.ts';
 import { ParseRequest, ParsedUrlSchema } from './v1/parse.ts';
@@ -40,6 +41,25 @@ import {
   UsageSchema,
   VerifyRequest,
 } from './v1/account.ts';
+import {
+  HistoryDeleteAllRequest,
+  HistoryDeletedSchema,
+  HistoryEntrySchema,
+  HistoryEntrySummarySchema,
+  HistoryExportSchema,
+  HistoryIdParamSchema,
+  HistoryListQuery,
+  HistoryListSchema,
+  HistorySaveRequest,
+} from './v1/history.ts';
+import { BatchReportQuery, HistoryReportQuery } from './v1/reports.ts';
+import {
+  BillingSessionRequest,
+  BillingStateSchema,
+  CheckoutSchema,
+  PortalSchema,
+  WebhookReceivedSchema,
+} from './v1/billing.ts';
 
 const RATE_LIMIT_HEADERS = {
   'RateLimit-Limit': { schema: { type: 'string' as const } },
@@ -432,6 +452,275 @@ function account(registry: OpenAPIRegistry) {
   });
 }
 
+/** The operations of /v1/account/history (007, contracts/api-history.md). */
+function history(registry: OpenAPIRegistry) {
+  const withSession = { tags: ['account'], security: [{ accountSession: [] }] };
+  const common = { 401: sessionRequired, 429: accountLimited, 503: accountUnavailable };
+  const notFound = err(
+    'No hay ninguna entrada con ese identificador en la cuenta (history.not-found)',
+  );
+  registry.registerPath({
+    ...withSession,
+    method: 'post',
+    path: '/account/history',
+    operationId: 'saveHistoryEntry',
+    summary: 'Guardar un análisis en el historial',
+    description:
+      'Guarda la entrada y el resultado de una herramienta tal como los envía la página. No vuelve a ejecutar el análisis. Se conserva hasta que la persona lo borra o borra la cuenta. Límite propio por cuenta (`history-save`).',
+    request: { body: { required: true, content: json(HistorySaveRequest) } },
+    responses: {
+      201: { description: 'Guardada', content: json(HistoryEntrySummarySchema) },
+      200: {
+        description: 'Ese `id` ya estaba guardado en esta cuenta: no se crea otra',
+        content: json(HistoryEntrySummarySchema),
+      },
+      400: badRequest,
+      403: err(
+        'La organización está desactivada (account.organization-inactive) o su plan no tiene historial (history.unavailable)',
+      ),
+      409: err(
+        'Historial lleno (history.full, con message.params.max) o identificador en uso (history.id-conflict)',
+      ),
+      413: err(
+        'La entrada supera el tamaño máximo del plan (history.entry-too-large, con message.params.max). Nunca se recorta.',
+      ),
+      ...common,
+    },
+  });
+  registry.registerPath({
+    ...withSession,
+    method: 'get',
+    path: '/account/history',
+    operationId: 'listHistory',
+    summary: 'Historial, de lo más reciente a lo más antiguo',
+    request: { query: HistoryListQuery },
+    responses: {
+      200: { description: 'Historial', content: json(HistoryListSchema) },
+      400: badRequest,
+      ...common,
+    },
+  });
+  registry.registerPath({
+    ...withSession,
+    method: 'delete',
+    path: '/account/history',
+    operationId: 'deleteHistory',
+    summary: 'Borrar todo el historial',
+    request: { body: { required: true, content: json(HistoryDeleteAllRequest) } },
+    responses: {
+      200: { description: 'Borrado', content: json(HistoryDeletedSchema) },
+      400: err('Falta la confirmación o no es `delete-all` (account.confirm-mismatch)'),
+      ...common,
+    },
+  });
+  registry.registerPath({
+    ...withSession,
+    method: 'get',
+    path: '/account/history/export',
+    operationId: 'exportHistory',
+    summary: 'Descargar todo el historial',
+    description: 'Un documento JSON con todas las entradas, de la más antigua a la más reciente.',
+    responses: {
+      200: {
+        description: 'Historial completo',
+        headers: { 'Content-Disposition': { schema: { type: 'string' as const } } },
+        content: json(HistoryExportSchema),
+      },
+      ...common,
+    },
+  });
+  registry.registerPath({
+    ...withSession,
+    method: 'get',
+    path: '/account/history/{id}',
+    operationId: 'getHistoryEntry',
+    summary: 'Una entrada del historial',
+    request: { params: HistoryIdParamSchema },
+    responses: {
+      200: { description: 'Entrada', content: json(HistoryEntrySchema) },
+      404: notFound,
+      ...common,
+    },
+  });
+  registry.registerPath({
+    ...withSession,
+    method: 'delete',
+    path: '/account/history/{id}',
+    operationId: 'deleteHistoryEntry',
+    summary: 'Borrar una entrada',
+    request: { params: HistoryIdParamSchema },
+    responses: { 204: { description: 'Borrada' }, 404: notFound, ...common },
+  });
+}
+
+/** The two report operations (008, contracts/api-reports.md): a file in the response, never stored. */
+function reports(registry: OpenAPIRegistry) {
+  const file = {
+    description:
+      'El informe, como fichero descargable. No se guarda ninguna copia. Lleva las URLs completas analizadas.',
+    headers: {
+      'Content-Disposition': { schema: { type: 'string' as const } },
+      'Cache-Control': { schema: { type: 'string' as const } },
+      'URLkit-Report-Format': {
+        description: 'Versión del formato del informe',
+        schema: { type: 'string' as const },
+      },
+      ...RATE_LIMIT_HEADERS,
+    },
+    content: {
+      'text/html': { schema: { type: 'string' as const } },
+      'text/csv': { schema: { type: 'string' as const } },
+    },
+  };
+  const unavailable = err('El plan de la organización no tiene informes (report.unavailable)');
+  const tooMany = err(
+    'La selección supera el máximo de entradas por informe del plan (report.too-many-entries, con message.params.max y count). Nunca se recorta.',
+  );
+  registry.registerPath({
+    tags: ['account'],
+    security: [{ accountSession: [] }],
+    method: 'get',
+    path: '/account/history/report',
+    operationId: 'getHistoryReport',
+    summary: 'Informe del historial',
+    description:
+      'Genera, sin guardarlo, el informe de las entradas del historial que cumplen los filtros (los de `GET /account/history`). No vuelve a ejecutar ningún análisis. Límite propio por cuenta (`reports`).',
+    request: { query: HistoryReportQuery },
+    responses: {
+      200: file,
+      400: badRequest,
+      401: sessionRequired,
+      403: unavailable,
+      422: err(
+        'La selección no tiene entradas (report.empty) o supera el máximo de entradas por informe del plan (report.too-many-entries, con message.params.max y count). Nunca se recorta.',
+      ),
+      429: accountLimited,
+      503: accountUnavailable,
+    },
+  });
+  registry.registerPath({
+    tags: ['batches'],
+    security: [{ apiKey: [] }],
+    method: 'get',
+    path: '/batches/{id}/report',
+    operationId: 'getBatchReport',
+    summary: 'Informe de un lote',
+    description:
+      'Genera, sin guardarlo, el informe de un lote terminado o cancelado, con todas sus entradas en el orden de envío. No cambia el lote ni su plazo de borrado. Límite propio por organización (`reports`).',
+    request: { params: BatchIdParamSchema, query: BatchReportQuery },
+    responses: {
+      200: file,
+      400: badRequest,
+      401: keyRequired,
+      403: unavailable,
+      404: batchNotFound,
+      409: err('El lote todavía está en cola o en curso (batch.not-finished).'),
+      422: tooMany,
+      429: err('Límite de uso alcanzado (quota.exceeded)', {
+        headers: { ...RETRY_AFTER, ...RATE_LIMIT_HEADERS },
+      }),
+      503: batchUnavailable,
+    },
+  });
+}
+
+/** The billing operations (009, contracts/api-billing.md). Payment happens on Stripe's pages. */
+function billing(registry: OpenAPIRegistry) {
+  const withSession = { tags: ['account'], security: [{ accountSession: [] }] };
+  const unavailable = err(
+    'Los pagos no están disponibles o el proveedor de pagos no responde (billing.unavailable). Reintenta más tarde.',
+    { headers: RETRY_AFTER },
+  );
+  const session = { body: { required: true, content: json(BillingSessionRequest) } };
+  registry.registerPath({
+    ...withSession,
+    method: 'get',
+    path: '/account/billing',
+    operationId: 'getBilling',
+    summary: 'Plan, precio y estado de la suscripción',
+    description:
+      'El plan vigente de la organización, el plan de pago que puede contratar con su precio mensual y el estado de su suscripción. No consulta al proveedor de pagos.',
+    responses: {
+      200: { description: 'Estado de facturación', content: json(BillingStateSchema) },
+      401: sessionRequired,
+      429: accountLimited,
+      503: accountUnavailable,
+    },
+  });
+  registry.registerPath({
+    ...withSession,
+    method: 'post',
+    path: '/account/billing/checkout',
+    operationId: 'startCheckout',
+    summary: 'Empezar el pago del plan',
+    description:
+      'Devuelve la página del proveedor de pagos donde se paga. Si la organización ya tiene una suscripción, devuelve la de su gestión: nunca se cobra dos veces. Los datos de pago se introducen solo en esas páginas.',
+    request: session,
+    responses: {
+      200: { description: 'Página del proveedor', content: json(CheckoutSchema) },
+      400: badRequest,
+      401: sessionRequired,
+      403: err('La organización está desactivada (billing.organization-inactive)'),
+      429: accountLimited,
+      503: unavailable,
+    },
+  });
+  registry.registerPath({
+    ...withSession,
+    method: 'post',
+    path: '/account/billing/portal',
+    operationId: 'openBillingPortal',
+    summary: 'Gestionar la suscripción',
+    description:
+      'Devuelve la página de gestión del proveedor de pagos: facturas, medio de pago, datos de facturación y cancelación.',
+    request: session,
+    responses: {
+      200: { description: 'Página de gestión', content: json(PortalSchema) },
+      400: badRequest,
+      401: sessionRequired,
+      404: err('La organización nunca ha empezado un pago (billing.no-subscription)'),
+      429: accountLimited,
+      503: unavailable,
+    },
+  });
+  registry.registerPath({
+    ...withSession,
+    method: 'post',
+    path: '/account/billing/sync',
+    operationId: 'syncBilling',
+    summary: 'Poner al día el plan con el proveedor de pagos',
+    description:
+      'Lee el estado de la suscripción en el proveedor y aplica el plan que corresponde. La página de la cuenta lo llama al volver de pagar.',
+    responses: {
+      200: { description: 'Estado de facturación', content: json(BillingStateSchema) },
+      401: sessionRequired,
+      429: accountLimited,
+      503: unavailable,
+    },
+  });
+  registry.registerPath({
+    tags: ['billing'],
+    security: [],
+    method: 'post',
+    path: '/billing/webhook',
+    operationId: 'receiveBillingEvent',
+    summary: 'Avisos del proveedor de pagos',
+    description:
+      'Solo para el proveedor de pagos (Stripe). Se autentica con la firma de la cabecera `Stripe-Signature`, comprobada antes de leer el cuerpo. Un aviso solo hace que se lea el estado de la suscripción en el proveedor.',
+    responses: {
+      200: { description: 'Recibido', content: json(WebhookReceivedSchema) },
+      400: err('Sin firma o con una firma no válida (billing.signature-invalid); no cambia nada'),
+      413: err('Cuerpo de más de 256 KB (request.too-large)'),
+      429: err('Límite holgado por IP (quota.exceeded); el proveedor reintenta', {
+        headers: { ...RETRY_AFTER, ...RATE_LIMIT_HEADERS },
+      }),
+      503: err(
+        'No se pudo leer el estado en el proveedor (billing.unavailable); el proveedor reintenta',
+      ),
+    },
+  });
+}
+
 export function buildOpenApiDocument() {
   const registry = new OpenAPIRegistry();
 
@@ -554,8 +843,28 @@ export function buildOpenApiDocument() {
     },
   );
 
+  tool(
+    registry,
+    '/reputation',
+    'checkReputation',
+    'URL Reputation',
+    ReputationRequest,
+    ReputationCheckSchema,
+    'Comprobación de reputación, posiblemente con listas no consultadas. Bloqueos y cadenas interrumpidas se informan en chain, no como error HTTP.',
+    {
+      query: LangQuerySchema,
+      okDescription:
+        'Sigue las redirecciones con las reglas de Redirect Inspector y busca cada salto y su dominio en listas públicas de phishing y malware descargadas por el servidor: nada del enlace se envía a las listas. No hay veredicto: no aparecer en las listas no significa que el enlace sea seguro. Límite sin cuenta: 10 por hora y 50 por día por visitante.',
+      unavailable:
+        'La comprobación de reputación está desactivada en este servicio (reputation.disabled).',
+    },
+  );
+
   batches(registry);
   account(registry);
+  history(registry);
+  reports(registry);
+  billing(registry);
 
   registry.registerPath({
     method: 'post',
@@ -581,15 +890,21 @@ export function buildOpenApiDocument() {
     openapi: '3.1.0',
     info: {
       title: 'URLkit API',
-      version: '1.4.0',
+      version: '1.8.0',
       description:
-        'API v1 de URLkit. Anónima y gratuita con limitación de tasa por IP seudonimizada. Las URLs enviadas no se almacenan ni se registran. El esquema `apiKey` está declarado desde esta versión y es opcional. La 1.1.0 añade, de forma compatible, las herramientas de análisis técnico de la v2 del producto. La 1.2.0 activa, de forma compatible, las claves de API de organizaciones: sin clave nada cambia. La 1.3.0 añade, de forma compatible, el análisis por lotes para organizaciones con clave. La 1.4.0 añade, de forma compatible, las cuentas de la web (`/v1/account`), con su propia sesión.',
+        'API v1 de URLkit. Anónima y gratuita con limitación de tasa por IP seudonimizada. Las URLs enviadas a las herramientas no se almacenan ni se registran. El esquema `apiKey` está declarado desde esta versión y es opcional. La 1.1.0 añade, de forma compatible, las herramientas de análisis técnico de la v2 del producto. La 1.2.0 activa, de forma compatible, las claves de API de organizaciones: sin clave nada cambia. La 1.3.0 añade, de forma compatible, el análisis por lotes para organizaciones con clave. La 1.4.0 añade, de forma compatible, las cuentas de la web (`/v1/account`), con su propia sesión. La 1.5.0 añade, de forma compatible, el historial personal (`/v1/account/history`): solo se guarda lo que la persona pide guardar. La 1.6.0 añade, de forma compatible, los informes del historial y de los lotes, que se generan al pedirlos y no se guardan. La 1.7.0 añade, de forma compatible, los planes de pago por autoservicio (`/v1/account/billing`); el pago se hace en las páginas del proveedor. La 1.8.0 añade, de forma compatible, URL Reputation (`/v1/reputation`): listas públicas consultadas en el servidor, sin enviar el enlace a nadie.',
     },
     servers: [
       { url: 'https://api.urlkit.example/v1', description: 'Producción (dominio provisional)' },
     ],
     // `{}` keeps every endpoint usable without credentials; activating keys in v3 is additive.
     security: [{}, { apiKey: [] }],
-    tags: [{ name: 'tools' }, { name: 'batches' }, { name: 'account' }, { name: 'metrics' }],
+    tags: [
+      { name: 'tools' },
+      { name: 'batches' },
+      { name: 'account' },
+      { name: 'billing' },
+      { name: 'metrics' },
+    ],
   });
 }

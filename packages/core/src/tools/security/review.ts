@@ -11,9 +11,10 @@ import type { DnsLookup } from '../dns/analyze.ts';
 import type { Explanation } from '../explain/index.ts';
 import type { HeadersAnalysis } from '../headers/analyze.ts';
 import type { RedirectChain } from '../inspect/types.ts';
+import type { ReputationCheck } from '../reputation/types.ts';
 import type { TlsAnalysis } from '../tls/analyze.ts';
 
-export type FindingTool = 'explain' | 'inspect' | 'headers' | 'tls' | 'dns';
+export type FindingTool = 'explain' | 'inspect' | 'headers' | 'tls' | 'dns' | 'reputation';
 
 export interface Finding {
   code: MessageCode;
@@ -38,9 +39,11 @@ export interface ReviewParts {
   headers: Part<HeadersAnalysis>;
   tls: Part<TlsAnalysis>;
   dns: Part<DnsLookup>;
+  /** 010 (research R7). Absent means the reputation check is off, as before the 010. */
+  reputation?: Part<ReputationCheck>;
 }
 
-export type PartName = 'explain' | 'redirects' | 'headers' | 'tls' | 'dns';
+export type PartName = 'explain' | 'redirects' | 'headers' | 'tls' | 'dns' | 'reputation';
 
 export interface SecurityReview {
   input: string;
@@ -52,13 +55,14 @@ export interface SecurityReview {
 }
 
 const SEVERITY_ORDER: Severity[] = ['high', 'medium', 'low', 'info'];
-const TOOL_ORDER: FindingTool[] = ['explain', 'inspect', 'headers', 'tls', 'dns'];
+const TOOL_ORDER: FindingTool[] = ['explain', 'inspect', 'headers', 'tls', 'dns', 'reputation'];
 const PART_TOOL: Record<PartName, FindingTool> = {
   explain: 'explain',
   redirects: 'inspect',
   headers: 'headers',
   tls: 'tls',
   dns: 'dns',
+  reputation: 'reputation',
 };
 
 const hostOf = (url: string) => {
@@ -108,6 +112,13 @@ function refs(
     for (const p of parts.tls.value.problems) out.push({ tool: 'tls', ref: p });
   if (parts.dns.state === 'complete')
     for (const w of parts.dns.value.warnings) out.push({ tool: 'dns', ref: w });
+  if (parts.reputation?.state === 'complete')
+    for (const f of parts.reputation.value.findings)
+      out.push({
+        tool: 'reputation',
+        ref: { code: f.code, ...(f.params ? { params: f.params } : {}) },
+        fallback: f.severity,
+      });
   return out;
 }
 
@@ -131,9 +142,13 @@ export function review(parts: ReviewParts, catalog: RuleCatalog): SecurityReview
     )
     .map((x) => x.finding);
 
-  const names: PartName[] = ['explain', 'redirects', 'headers', 'tls', 'dns'];
+  const names: PartName[] = ['explain', 'redirects', 'headers', 'tls', 'dns', 'reputation'];
+  const all: Record<PartName, Part<unknown>> = {
+    ...parts,
+    reputation: parts.reputation ?? { state: 'skipped', reason: { code: 'reputation.disabled' } },
+  };
   const state = (name: PartName) => {
-    const part = parts[name];
+    const part = all[name];
     return part.state === 'complete'
       ? { state: part.state }
       : { state: part.state, reason: part.reason };
@@ -145,8 +160,10 @@ export function review(parts: ReviewParts, catalog: RuleCatalog): SecurityReview
     findings,
     parts: Object.fromEntries(names.map((n) => [n, state(n)])) as SecurityReview['parts'],
     scope: {
-      checked: names.filter((n) => parts[n].state === 'complete').map((n) => PART_TOOL[n]),
-      notChecked: ['reputation', 'content'],
+      checked: names.filter((n) => all[n].state === 'complete').map((n) => PART_TOOL[n]),
+      // Reputation leaves «not checked» only when a list was consulted (FR-036); the code
+      // security.not-checked.reputation keeps its meaning.
+      notChecked: all.reputation.state === 'complete' ? ['content'] : ['reputation', 'content'],
     },
     catalogVersion: catalog.version,
   };

@@ -139,6 +139,20 @@ export const CODES = [
   'security.hop.domain-change',
   'security.not-checked.reputation',
   'security.not-checked.content',
+
+  // URL Reputation (010): what the lists say, never a verdict (FR-004)
+  'reputation.listed.url',
+  'reputation.listed.domain',
+  'reputation.not-listed',
+  'reputation.stale',
+  'reputation.source.not-loaded',
+  'reputation.ip-not-supported',
+  'reputation.disabled',
+  'reputation.category.phishing',
+  'reputation.category.malware',
+  'reputation.category.scam',
+  'reputation.category.unwanted',
+  'reputation.category.other',
 ] as const;
 
 Object.freeze(CODES);
@@ -154,6 +168,7 @@ export const ERROR_CODES = [
   'dns.ip-literal',
   'dns.special-use',
   'dns.unavailable',
+  'reputation.disabled',
 ] as const;
 export type CoreErrorCode = (typeof ERROR_CODES)[number];
 

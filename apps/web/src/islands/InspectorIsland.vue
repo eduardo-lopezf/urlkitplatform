@@ -8,16 +8,20 @@ import CopyButton from '@urlkit/ui/components/CopyButton.vue';
 import ErrorMessage from '@urlkit/ui/components/ErrorMessage.vue';
 import SendTo from '@urlkit/ui/components/SendTo.vue';
 import UrlInput from '@urlkit/ui/components/UrlInput.vue';
+import InspectResult from '../results/InspectResult.vue';
+import SaveToHistory from '../components/SaveToHistory.vue';
 import { inspect, type InspectOutcome } from '../lib/api.ts';
 import { useText, type Lang } from '../lib/i18n.ts';
 import { track } from '../lib/metrics.ts';
-import { readFragment, sendTargets, shareLink, shareWarning, toolHref } from '../lib/share.ts';
+import { readFragment, sendTargets, shareLink, shareWarning } from '../lib/share.ts';
 
 const props = defineProps<{ lang: Lang }>();
 const { text, part } = useText(props.lang);
 
 const url = ref('');
 const loading = ref(false);
+/** The input the shown result came from, which the history saves (007). */
+const ran = ref<{ url: string } | null>(null);
 const outcome = ref<InspectOutcome | null>(null);
 
 onMounted(() => {
@@ -29,7 +33,8 @@ async function run() {
   if (!url.value.trim() || loading.value) return;
   loading.value = true;
   outcome.value = null;
-  outcome.value = await inspect(url.value.trim());
+  ran.value = { url: url.value.trim() };
+  outcome.value = await inspect(ran.value.url);
   loading.value = false;
 }
 
@@ -90,54 +95,9 @@ const targets = computed(() =>
     <ErrorMessage v-else-if="outcome?.kind === 'network'" :message="text('ui.inspect.network')" />
 
     <template v-if="chain">
-      <section aria-labelledby="inspect-chain" class="uk-stack">
-        <h2 id="inspect-chain" class="uk-label">{{ text('ui.inspect.chain') }}</h2>
-        <p role="status">
-          {{ text(`ui.inspect.stop.${chain.stopReason}`) }}
-          <span class="uk-muted">{{
-            text('ui.inspect.total', { count: chain.hops.length, ms: chain.totalMs })
-          }}</span>
-        </p>
-        <ol class="hops">
-          <li v-for="hop in chain.hops" :key="hop.index" class="uk-card" :data-type="hop.type">
-            <div class="uk-row head">
-              <strong>{{ text('ui.inspect.step', { n: hop.index + 1 }) }}</strong>
-              <span v-if="hop.status !== null" class="tag">{{
-                text('ui.inspect.status', { status: hop.status })
-              }}</span>
-              <span class="uk-muted"
-                >{{ text(`ui.inspect.type.${hop.type}`) }} ·
-                {{ text('ui.inspect.duration', { ms: hop.durationMs }) }}</span
-              >
-            </div>
-            <p class="mono url">{{ hop.url }}</p>
-            <ul v-if="hop.flags.length" class="flags">
-              <li v-for="flag in hop.flags" :key="flag">{{ text(`ui.inspect.flag.${flag}`) }}</li>
-            </ul>
-            <p v-if="hop.error" class="error">{{ text(hop.error) }}</p>
-          </li>
-        </ol>
-      </section>
+      <InspectResult :result="chain" :lang="lang" @track="(outcome) => track('inspect', outcome)" />
+      <SaveToHistory v-if="ran" tool="inspect" :input="ran" :result="chain" :lang="lang" />
 
-      <section v-if="finalUrl" class="uk-card" aria-labelledby="inspect-final">
-        <h2 id="inspect-final" class="uk-label">{{ text('ui.inspect.final') }}</h2>
-        <p class="mono url">{{ finalUrl }}</p>
-        <div class="uk-row">
-          <CopyButton
-            :value="finalUrl"
-            :label="text('ui.copy')"
-            :copied-label="text('ui.copied')"
-            variant="primary"
-            @copied="track('inspect', 'copied')"
-          />
-          <a
-            class="uk-button"
-            :href="toolHref(lang, 'clean', { url: finalUrl })"
-            @click="track('inspect', 'sent-to')"
-            >{{ text('ui.inspect.cleanFinal') }}</a
-          >
-        </div>
-      </section>
       <p v-if="remaining !== null" class="uk-muted">
         {{ text('ui.inspect.remaining', { remaining }) }}
       </p>
@@ -162,41 +122,6 @@ const targets = computed(() =>
 </template>
 
 <style scoped>
-.hops {
-  display: grid;
-  gap: var(--space-2);
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-.hops li[data-type='final'] {
-  border-color: var(--color-accent);
-}
-.head {
-  justify-content: flex-start;
-}
-.tag {
-  padding: 0 var(--space-2);
-  border-radius: var(--radius-sm);
-  background: var(--color-accent-soft);
-  font-size: var(--text-xs);
-  font-weight: 600;
-}
-.url {
-  margin: var(--space-2) 0 0;
-  word-break: break-all;
-}
-.flags {
-  margin: var(--space-2) 0 0;
-  padding-left: var(--space-5);
-  color: var(--color-caution);
-  font-size: var(--text-sm);
-}
-.error {
-  margin: var(--space-2) 0 0;
-  color: var(--color-danger);
-  font-size: var(--text-sm);
-}
 .notice {
   padding: var(--space-3) var(--space-4);
   border-left: 4px solid var(--color-caution);

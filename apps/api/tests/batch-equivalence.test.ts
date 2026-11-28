@@ -34,10 +34,11 @@ const CASES: Record<
   tls: { items: [{ target: 'shop.example' }] },
   dns: { options: { scope: 'registrable' }, items: [{ target: 'www.shop.example' }] },
   security: { items: [{ url: URL_IN }] },
+  reputation: { items: [{ url: URL_IN }] },
 };
 
 describe('a batch item equals its endpoint (SC-002)', () => {
-  it('covers the ten tools', () => {
+  it('covers the eleven tools', () => {
     expect(Object.keys(CASES).sort()).toEqual([...TOOL_IDS].sort());
   });
 

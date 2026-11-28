@@ -27,6 +27,7 @@ const REVIEW = {
     headers: { state: 'complete' },
     tls: { state: 'complete' },
     dns: { state: 'incomplete', reason: { code: 'dns.unavailable' } },
+    reputation: { state: 'skipped', reason: { code: 'reputation.disabled' } },
   },
   scope: {
     checked: ['explain', 'inspect', 'headers', 'tls'],
@@ -94,6 +95,52 @@ test('groups findings by severity, links each to its tool and never gives a verd
   for (const word of ['puntuación', 'nota:', 'veredicto', 'es seguro', 'seguro.', 'score', 'grade'])
     expect(text).not.toContain(word);
   expect(calls).toBe(1);
+  await expectAccessible(page);
+});
+
+test('a listed link: the reputation finding links to URL Reputation, and reputation is checked (010/T033)', async ({
+  page,
+}) => {
+  const withReputation = {
+    ...REVIEW,
+    findings: [
+      {
+        code: 'reputation.listed.url',
+        severity: 'high',
+        tool: 'reputation',
+        params: {
+          source: 'tweetfeed',
+          sourceName: 'TweetFeed',
+          category: 'phishing',
+          originalCategory: 'phishing',
+          hop: 1,
+        },
+      },
+      ...REVIEW.findings,
+    ],
+    parts: { ...REVIEW.parts, reputation: { state: 'complete' } },
+    scope: { checked: [...REVIEW.scope.checked, 'reputation'], notChecked: ['content'] },
+  };
+  await page.route('**/v1/security', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      headers: CORS,
+      body: JSON.stringify(withReputation),
+    }),
+  );
+  await page.goto('/es/security');
+  await fill(page, 'URL', URL_IN);
+  await page.getByRole('button', { name: 'Analizar' }).click();
+  await expect(page.getByText('Esta URL aparece en la lista TweetFeed.')).toBeVisible();
+  await expect(page.getByRole('link', { name: /Ver detalle en URL Reputation/ })).toHaveAttribute(
+    'href',
+    /\/es\/reputation#u=/,
+  );
+  const notChecked = page.locator('section[aria-labelledby="security-not-checked"]');
+  await expect(notChecked).not.toContainText('reputación');
+  await expect(page.locator('.not-checked-summary')).not.toContainText('reputación');
+  await expect(page.getByText('Reputación (listas públicas)')).toBeVisible();
   await expectAccessible(page);
 });
 

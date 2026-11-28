@@ -149,18 +149,22 @@ const deleteRoute = createRoute({
   },
 });
 
-const body = <C extends string>(code: C, params?: Record<string, number>) => ({
+export const body = <C extends string>(code: C, params?: Record<string, number>) => ({
   code,
   message: { code, ...(params ? { params } : {}) },
 });
 
 /** The organization of an account, as the quota subject of its own requests (research R9). */
-const subjectOf = (account: Account): Subject => ({
+export const subjectOf = (account: Account): Subject => ({
   type: 'organization',
   organizationId: account.organizationId,
 });
 
-export function registerAccount(app: OpenAPIHono, deps: AppDeps): void {
+/**
+ * What every operation with a session needs (006, research R5): the account service, the 503
+ * answers, spending a bucket, and identifying the session. The history routes (007) use it too.
+ */
+export function accountAccess(deps: AppDeps) {
   const mailer = deps.mailer;
   const service = mailer
     ? createAccountService({
@@ -171,6 +175,7 @@ export function registerAccount(app: OpenAPIHono, deps: AppDeps): void {
         usage: deps.usageStore,
         now: deps.now,
         webOrigin: deps.webOrigin,
+        billing: deps.billing?.service ?? null,
       })
     : undefined;
 
@@ -208,6 +213,12 @@ export function registerAccount(app: OpenAPIHono, deps: AppDeps): void {
     const refused = await limit(c, subjectOf(who.account), 'account');
     return refused ?? who;
   }
+
+  return { service, unavailable, limit, identifyAccount };
+}
+
+export function registerAccount(app: OpenAPIHono, deps: AppDeps): void {
+  const { service, unavailable, limit, identifyAccount } = accountAccess(deps);
 
   app.openapi(signInRoute, async (c) => {
     const { email, lang } = c.req.valid('json'); // 1. validate
@@ -392,6 +403,11 @@ export function registerAccount(app: OpenAPIHono, deps: AppDeps): void {
       return unavailable(c, 'account.unavailable');
     }
     if (outcome.kind === 'confirm-mismatch') return c.json(body('account.confirm-mismatch'), 400);
+    if (outcome.kind === 'billing-unavailable') {
+      deps.logger.warn('account.delete-failed', { code: 'billing.unavailable' });
+      c.header('Retry-After', '60');
+      return c.json(body('billing.unavailable'), 503);
+    }
     deps.logger.info('account.deleted', { outcome: 'deleted' });
     return c.body(null, 204);
   });

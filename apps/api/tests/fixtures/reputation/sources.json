@@ -1,0 +1,81 @@
+{
+  "$comment": "Fixture sources for REPUTATION_SNAPSHOT_DIR (010, research R8). Same schema as packages/rules/data/reputation/sources.json. In this mode each file is read from this directory by the last segment of its URL; nothing is downloaded. Not real data.",
+  "sources": [
+    {
+      "id": "fixture-urls",
+      "name": "Fixture URLs",
+      "homepage": "https://fixtures.urlkit.invalid/",
+      "license": "CC0-1.0",
+      "files": [
+        { "url": "https://fixtures.urlkit.invalid/fixture-urls.txt", "format": "url-lines" }
+      ],
+      "categoryMap": { "*": "phishing" },
+      "matchesIp": false,
+      "refreshMinutes": 15,
+      "removal": "https://fixtures.urlkit.invalid/removal"
+    },
+    {
+      "id": "fixture-domains",
+      "name": "Fixture domains",
+      "homepage": "https://fixtures.urlkit.invalid/",
+      "license": "MIT",
+      "files": [
+        { "url": "https://fixtures.urlkit.invalid/fixture-domains.txt", "format": "domain-lines" }
+      ],
+      "categoryMap": { "*": "scam" },
+      "matchesIp": true,
+      "refreshMinutes": 15,
+      "removal": null
+    },
+    {
+      "id": "fixture-broken",
+      "name": "Fixture broken",
+      "homepage": "https://fixtures.urlkit.invalid/",
+      "license": "CC0-1.0",
+      "files": [
+        { "url": "https://fixtures.urlkit.invalid/fixture-broken.txt", "format": "url-lines" }
+      ],
+      "categoryMap": { "*": "other" },
+      "matchesIp": false,
+      "refreshMinutes": 15,
+      "removal": null
+    },
+    {
+      "id": "fixture-empty",
+      "name": "Fixture empty",
+      "homepage": "https://fixtures.urlkit.invalid/",
+      "license": "CC0-1.0",
+      "files": [
+        { "url": "https://fixtures.urlkit.invalid/fixture-empty.txt", "format": "url-lines" }
+      ],
+      "categoryMap": { "*": "other" },
+      "matchesIp": false,
+      "refreshMinutes": 15,
+      "removal": null
+    },
+    {
+      "id": "fixture-tweetfeed",
+      "name": "Fixture TweetFeed",
+      "homepage": "https://fixtures.urlkit.invalid/",
+      "license": "CC0-1.0",
+      "files": [
+        {
+          "url": "https://fixtures.urlkit.invalid/fixture-tweetfeed.json",
+          "format": "tweetfeed-json"
+        }
+      ],
+      "categoryMap": {
+        "phishing": "phishing",
+        "malware": "malware",
+        "ransomware": "malware",
+        "c2": "malware",
+        "cobaltstrike": "malware",
+        "scam": "scam",
+        "*": "other"
+      },
+      "matchesIp": false,
+      "refreshMinutes": 15,
+      "removal": "https://fixtures.urlkit.invalid/removal"
+    }
+  ]
+}

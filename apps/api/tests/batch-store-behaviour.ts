@@ -291,4 +291,21 @@ export function batchStoreBehaviour(make: () => Promise<BatchFixture>) {
     expect((await f.store.summaries(f.a.org)).map((b) => b.id)).toEqual([mine.id]);
     expect(JSON.stringify(await f.store.summaries())).not.toContain('site0.example');
   });
+
+  it('reads the items of a report with their input, without changing anything (008)', async () => {
+    const f = await make();
+    const batch = await created(f, [...items(2), invalid]);
+    const before = await f.store.items(f.a.org, batch.id, 0, 10);
+    const report = await f.store.reportItems(f.a.org, batch.id, 0, 10);
+    expect(report?.map((i) => i.input)).toEqual([
+      { url: 'https://site0.example/' },
+      { url: 'https://site1.example/' },
+      null,
+    ]);
+    expect(report?.map(({ input: _input, ...rest }) => rest)).toEqual(before);
+    expect(await f.store.reportItems(f.a.org, batch.id, 1, 1)).toHaveLength(1);
+    expect(await f.store.reportItems(f.b.org, batch.id, 0, 10)).toBeNull();
+    expect(await f.store.items(f.a.org, batch.id, 0, 10)).toEqual(before);
+    expect((await f.store.get(f.a.org, batch.id))?.expiresAt).toEqual(batch.expiresAt);
+  });
 }

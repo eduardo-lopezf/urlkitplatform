@@ -8,7 +8,8 @@ import {
   z,
 } from './common.ts';
 
-const TOOLS = ['explain', 'inspect', 'headers', 'tls', 'dns'] as const;
+/** `reputation` (010): its findings share this schema; Security Analysis gains them in 010/T034. */
+const TOOLS = ['explain', 'inspect', 'headers', 'tls', 'dns', 'reputation'] as const;
 
 export const FindingSchema = z
   .object({
@@ -40,6 +41,8 @@ export const SecurityReviewSchema = z
       headers: PartStateSchema,
       tls: PartStateSchema,
       dns: PartStateSchema,
+      // 010 (research R7): skipped with its reason when reputation is off or no list was consulted.
+      reputation: PartStateSchema,
     }),
     scope: z.object({
       checked: z.array(z.enum(TOOLS)),

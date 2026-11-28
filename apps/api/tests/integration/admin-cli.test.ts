@@ -2,8 +2,10 @@
  * Admin CLI against a real PostgreSQL (003, contracts/admin-cli.md). Runs only with DATABASE_URL.
  * The CLI is driven through `runCli`, the same function `node src/admin/cli.ts` calls.
  */
+import { randomUUID } from 'node:crypto';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { runCli } from '../../src/admin/cli.ts';
+import { createPgHistoryStore } from '../../src/db/history-store.ts';
 import { createKeyVerifier } from '../../src/auth/verify.ts';
 import { createDb, type Db } from '../../src/db/client.ts';
 import { createPgKeyStore } from '../../src/db/key-store.ts';
@@ -12,6 +14,9 @@ import { createPgUsageStore } from '../../src/db/usage-store.ts';
 import { createPgBatchStore } from '../../src/db/batch-store.ts';
 import { createPgAccountStore } from '../../src/db/account-store.ts';
 import { PLAN_LIST } from '../../src/quota/plans.ts';
+import { MemoryBillingProvider } from '../../src/billing/provider.ts';
+import { createBillingService } from '../../src/billing/service.ts';
+import { createPgSubscriptionStore } from '../../src/db/subscription-store.ts';
 import { DATABASE_URL, freshDatabase, type TestDatabase } from '../db.ts';
 import { skipUnless } from '../requires.ts';
 
@@ -38,6 +43,7 @@ describe.skipIf(skipUnless(Boolean(DATABASE_URL), 'DATABASE_URL'))('admin CLI (0
       usage: createPgUsageStore(db.kysely),
       batches: createPgBatchStore(db.kysely),
       accounts: createPgAccountStore(db.kysely),
+      history: createPgHistoryStore(db.kysely),
       plans: PLAN_LIST,
       out: (line) => out.push(line),
       err: (line) => err.push(line),
@@ -261,10 +267,34 @@ describe.skipIf(skipUnless(Boolean(DATABASE_URL), 'DATABASE_URL'))('admin CLI (0
         (await cli('account', 'create', '--email', 'not-an-address', '--org', 'Other')).code,
       ).toBe(1);
 
+      // Two saved entries (007, FR-030): the CLI shows how many, never what.
+      const linked = await accounts.findAccountByEmail('dev@example.com');
+      for (const n of [1, 2])
+        await createPgHistoryStore(db.kysely).insertWithin(
+          {
+            id: randomUUID(),
+            accountId: linked?.id ?? '',
+            tool: 'clean',
+            domain: 'secret.example',
+            primaryUrl: `https://secret.example/history-${n}?token=abc`,
+            input: { url: `https://secret.example/history-${n}?token=abc` },
+            result: { output: 'https://secret.example/' },
+            sizeBytes: 80,
+            savedAt: new Date(),
+          },
+          1000,
+        );
       const listed = (await json('account', 'list')) as {
         accounts: Array<Record<string, unknown>>;
       };
-      expect(listed.accounts).toEqual([expect.objectContaining({ organization: 'Linked' })]);
+      expect(listed.accounts).toEqual([
+        expect.objectContaining({ organization: 'Linked', history: 2 }),
+      ]);
+      const text = (await cli('account', 'list')).out;
+      expect(text).toContain('historial 2');
+      for (const output of [text, JSON.stringify(listed)])
+        for (const needle of ['secret.example', 'history-1', 'token=abc'])
+          expect(output).not.toContain(needle);
       expect(JSON.stringify(listed)).not.toContain('dev@example.com');
       const shown = (await json('account', 'list', '--show-email')) as {
         accounts: Array<Record<string, unknown>>;
@@ -277,6 +307,90 @@ describe.skipIf(skipUnless(Boolean(DATABASE_URL), 'DATABASE_URL'))('admin CLI (0
       expect((await createPgKeyStore(db.kysely).findOrganization('Linked'))?.status).toBe(
         'inactive',
       );
+    });
+  });
+
+  describe('009: paid subscriptions (FR-050, FR-051)', () => {
+    async function paying(name: string) {
+      const keys = createPgKeyStore(db.kysely);
+      const store = createPgSubscriptionStore(db.kysely);
+      const provider = new MemoryBillingProvider();
+      const billing = createBillingService({
+        store,
+        provider,
+        keys,
+        now: Date.now,
+        webOrigin: 'http://localhost:4321',
+        logger: { info() {}, warn() {}, error() {} },
+      });
+      const org = await keys.createOrganization({ name, planId: 'trial' });
+      const accounts = createPgAccountStore(db.kysely);
+      const account = await accounts.createAccount({
+        email: `${name.toLowerCase()}@example.com`,
+        organizationId: org.id,
+        now: new Date(),
+      });
+      await billing.checkout(account, 'es');
+      const sub = provider.completeCheckout([...provider.sessions.keys()][0] ?? '');
+      await billing.syncOrganization(org.id);
+      const run = async (...argv: string[]) => {
+        const out: string[] = [];
+        const err: string[] = [];
+        const code = await runCli(argv, {
+          store: keys,
+          usage: createPgUsageStore(db.kysely),
+          batches: createPgBatchStore(db.kysely),
+          accounts,
+          history: createPgHistoryStore(db.kysely),
+          billing,
+          plans: PLAN_LIST,
+          out: (line) => out.push(line),
+          err: (line) => err.push(line),
+        });
+        return { code, out: out.join('\n'), err: err.join('\n') };
+      };
+      return { org, sub, provider, run, account };
+    }
+
+    it('shows whether each organization pays, without provider ids', async () => {
+      const t = await paying('Paga1');
+      const listed = await t.run('org', 'list', '--json');
+      const row = (
+        JSON.parse(listed.out) as { organizations: Array<Record<string, unknown>> }
+      ).organizations.find((o) => o.name === 'Paga1');
+      expect(row).toMatchObject({ plan: 'organization', billing: 'active' });
+      const text = await t.run('org', 'list');
+      expect(text.out).toMatch(/Paga1 .*pago: active/);
+      expect(text.out + listed.out).not.toMatch(/cus_|sub_|cs_test/);
+    });
+
+    it('asks for --force before changing the plan of a paying organization', async () => {
+      const t = await paying('Paga2');
+      const refused = await t.run('org', 'set-plan', 'Paga2', '--plan', 'trial');
+      expect(refused.code).toBe(1);
+      expect(refused.err).toContain('--force');
+      const forced = await t.run('org', 'set-plan', 'Paga2', '--plan', 'trial', '--force');
+      expect(forced.code).toBe(0);
+      expect(t.provider.subscriptions.get(t.sub)?.status).toBe('active');
+    });
+
+    it('schedules the cancellation at period end when deactivating a paying organization', async () => {
+      const t = await paying('Paga3');
+      const res = await t.run('org', 'deactivate', 'Paga3');
+      expect(res.code).toBe(0);
+      expect(res.out).toContain('al final del periodo pagado');
+      expect(t.provider.subscriptions.get(t.sub)?.cancelAtPeriodEnd).toBe(true);
+    });
+
+    it('cancels at once before deleting an account, and keeps it if the provider fails', async () => {
+      const t = await paying('Paga4');
+      t.provider.failing.add('cancelNow');
+      const failed = await t.run('account', 'delete', t.account.id);
+      expect(failed.code).toBe(2);
+      t.provider.failing.clear();
+      const done = await t.run('account', 'delete', t.account.id);
+      expect(done.code).toBe(0);
+      expect(t.provider.subscriptions.get(t.sub)?.status).toBe('canceled');
     });
   });
 });

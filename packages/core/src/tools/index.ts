@@ -13,6 +13,7 @@ import { metadataTool } from './metadata/index.ts';
 import { tlsTool } from './tls/index.ts';
 import { dnsTool } from './dns/index.ts';
 import { securityTool } from './security/index.ts';
+import { reputationTool } from './reputation/index.ts';
 
 export const registry = createRegistry();
 registry.registerTool(cleanTool as ToolDefinition);
@@ -25,6 +26,7 @@ registry.registerTool(metadataTool as ToolDefinition);
 registry.registerTool(tlsTool as ToolDefinition);
 registry.registerTool(dnsTool as ToolDefinition);
 registry.registerTool(securityTool as ToolDefinition);
+registry.registerTool(reputationTool as ToolDefinition);
 
 export const getTool = registry.getTool;
 export const listTools = registry.listTools;
@@ -40,4 +42,5 @@ export {
   tlsTool,
   dnsTool,
   securityTool,
+  reputationTool,
 };

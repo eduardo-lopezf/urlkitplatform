@@ -7,6 +7,7 @@ import type { QueryDns } from './tools/dns/types.ts';
 import type { FetchChain } from './tools/headers/types.ts';
 import type { ParseHtml } from './tools/metadata/types.ts';
 import type { FetchHop } from './tools/inspect/types.ts';
+import type { LookupReputation } from './tools/reputation/types.ts';
 import type { ProbeTls } from './tools/tls/types.ts';
 import type { Result } from './types.ts';
 
@@ -21,7 +22,9 @@ export type ToolId =
   | 'metadata'
   | 'tls'
   | 'dns'
-  | 'security';
+  | 'security'
+  // 010: `runsOn: 'server'` (010 contracts/tool-registry.md)
+  | 'reputation';
 
 export const TOOL_IDS: readonly ToolId[] = [
   'clean',
@@ -34,6 +37,7 @@ export const TOOL_IDS: readonly ToolId[] = [
   'tls',
   'dns',
   'security',
+  'reputation',
 ];
 
 /**
@@ -55,6 +59,8 @@ export interface ToolContext {
   queryDns?: QueryDns;
   /** HTML parser of Metadata, injected from `@urlkit/core/html` so the web never bundles it. */
   parseHtml?: ParseHtml;
+  /** 010: what each active reputation source holds for some keys. Never fetches. */
+  lookupReputation?: LookupReputation;
 }
 
 export interface ToolDefinition<I = unknown, O = unknown> {

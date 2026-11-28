@@ -1,0 +1,4 @@
+# URLkit test list (domain-lines). Not real data: reserved domains and a documentation address.
+bad.example.org
+scam.example.net
+203.0.113.7

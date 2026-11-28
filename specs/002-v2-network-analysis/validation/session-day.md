@@ -1,6 +1,6 @@
 # Día de pruebas con personas: guion, preparación y hoja de resultados
 
-Reúne en un solo día las cinco pruebas de usabilidad que quedan. No sustituye a sus protocolos:
+Reúne en un solo día las ocho pruebas de usabilidad que quedan. No sustituye a sus protocolos:
 los criterios, las URLs esperadas y los ensayos siguen en cada uno, y los resultados se pasan
 después a sus tablas.
 
@@ -8,9 +8,13 @@ después a sus tablas.
 | --- | --- | --- | --- | --- |
 | Explain URL (001/T103, SC-007) | [`001 validation/usability.md`](../../001-mvp-url-toolkit/validation/usability.md) | Grupo A | ~10 min | ≥ 9 de 10 aciertan las URLs 1 a 4 |
 | Security Analysis (002/T098b, SC-007) | [`usability.md`](./usability.md) | Grupo A, la misma sesión | ~15 min | ≥ 9 de 10 aciertan las dos preguntas en cada enlace |
+| Saber si un enlace está en una lista (010, SC-007) | [`010 validation/usability.md`](../../010-url-reputation/validation/usability.md) | Grupo A, justo después de Security Analysis | ~4 min | ≥ 9 de 10 aciertan R1 y R2 |
+| Encontrar un análisis guardado (007, SC-007) | [`007 validation/usability.md`](../../007-analysis-history/validation/usability.md) | Grupo A, al final de la misma sesión | ~5 min | ≥ 9 de 10 lo abren en menos de 1 min |
+| Leer un informe (008, SC-007) | [`008 validation/usability.md`](../../008-analysis-reports/validation/usability.md) | Grupo A, después del historial | ~3 min | ≥ 9 de 10 responden bien en menos de 1 min |
 | Primera llamada con clave propia (006, SC-001) | [`006 validation/usability.md`](../../006-user-accounts/validation/usability.md) | Grupo B, la primera | ~10 min | cada una lo consigue en menos de 5 min |
 | Primera llamada con el SDK (004, SC-001) | [`004 validation/usability.md`](../../004-typescript-sdk/validation/usability.md) | Grupo B, después de las cuentas | ~10 min | cada una lo consigue en menos de 5 min |
 | Primer lote con la API (005, SC-007) | [`005 validation/usability.md`](../../005-batch-analysis/validation/usability.md) | Grupo B, después del SDK | ~15 min | cada una lo consigue en menos de 10 min |
+| Contratar el plan de pago (009, SC-007) | [`009 validation/usability.md`](../../009-paid-plans/validation/usability.md) | Grupo B, después de los lotes | ~8 min | ≥ 9 de 10 sin ayuda; con 1–3 personas, todas |
 
 - **Grupo A**: 10 personas sin perfil técnico (no trabajan en desarrollo, sistemas ni
   seguridad), 5 en español y 5 en inglés.
@@ -27,11 +31,14 @@ Antes de la sesión real se hizo una simulación con diez personas ficticias, co
 
 ## Calendario
 
-- **Grupo A**: bloques de 35 minutos (30 de sesión y 5 para anotar y reiniciar la API). Diez
-  personas son unas 6 horas: mejor dos medias jornadas de cinco.
+- **Grupo A**: bloques de 45 minutos (42 de sesión, con los 4 de URL Reputation de la 010, los 5 del
+  historial de la 007 y los 3 del informe de la 008, y 7 para anotar, reiniciar la API y sembrar el historial siguiente). Diez
+  personas son unas 7 horas y media: mejor dos medias jornadas de cinco. El informe de la 008 se
+  genera una vez antes del día, no por participante.
 - **Dispositivo**: alterna. Participantes impares en el móvil, pares en el portátil, de modo que
   cada idioma tenga los dos dispositivos. Cada participante usa uno solo.
-- **Grupo B**: bloques de 35 minutos (cuentas, SDK y lotes, en ese orden), en cualquier hueco.
+- **Grupo B**: bloques de 45 minutos (cuentas, SDK, lotes y plan de pago, en ese orden), en
+  cualquier hueco. El plan de pago necesita Stripe en modo de prueba en la API de la sesión.
   Usa la API del perfil `selfhosted` en el 8787, no la de la sesión del grupo A, y la web de
   `pnpm --filter @urlkit/web dev` en el 4321 para la prueba de las cuentas.
 
@@ -76,7 +83,7 @@ Dos terminales, desde la raíz del repositorio.
 **Terminal 1: la API de la sesión**, en el 8788, con los contadores de cuota en memoria:
 
 ```bash
-cd apps/api && PORT=8788 WEB_ORIGIN=http://<IP>:4323 node src/server.ts
+cd apps/api && PORT=8788 WEB_ORIGIN=http://<IP>:4323 REPUTATION_SOURCES=fixture-urls,fixture-domains,fixture-tweetfeed REPUTATION_SNAPSHOT_DIR=tests/fixtures/reputation node src/server.ts
 ```
 
 **Terminal 2: la web compilada**, en el 4323:
@@ -122,9 +129,17 @@ Antepón `http://<IP>:4323`. En inglés, cambia `/es/` por `/en/`.
 | S3 | `/es/security#u=https%3A%2F%2Fself-signed.badssl.com%2F` |
 | S4 | `/es/security#u=https%3A%2F%2Fwrong.host.badssl.com%2F` |
 
+**URL Reputation** (resultado esperado en
+[`010 validation/usability.md`](../../010-url-reputation/validation/usability.md)):
+
+| # | Enlace |
+| --- | --- |
+| R1 | `/es/reputation#u=https%3A%2F%2Fphish.example.com%2Flogin%3Fsession%3D1` |
+| R2 | `/es/reputation#u=https%3A%2F%2Fwww.example.com%2F` |
+
 Cómo hacer llegar los enlaces al participante: ábrelos tú en el dispositivo antes de pasárselo.
 Escribirlos no forma parte de la prueba. En el móvil, lo más cómodo es una nota compartida o un
-mensaje a ti mismo con los nueve enlaces.
+mensaje a ti mismo con los once enlaces.
 
 **Abre cada enlace en una pestaña nueva** (o recarga la página después de abrirlo). Si en la misma
 pestaña solo cambia lo que va tras `#`, la página no se recarga y sigue mostrando el enlace
@@ -173,6 +188,10 @@ Anota el acierto de cada pregunta, el tiempo y si tuvo que desplazarse para resp
   No cuenta como ayuda.
 - **Si aparece «Has alcanzado el límite gratuito de revisiones»** ("You have reached the free
   limit of reviews"), has olvidado reiniciar la API: reiníciala, repite el enlace y anótalo.
+
+**URL Reputation (4 min)**: los enlaces R1 y R2, con el protocolo de
+[`010 validation/usability.md`](../../010-url-reputation/validation/usability.md); sus respuestas van
+en la hoja de ese documento.
 
 **Para terminar (5 min)**:
 

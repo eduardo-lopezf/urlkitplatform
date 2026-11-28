@@ -1,0 +1,6 @@
+# URLkit test list (url-lines). Not real data: every host is under a domain reserved by RFC 2606.
+
+https://phish.example.com/login?session=1
+https://bücher.example.org/verify
+http://pay.example.net:8443/confirm#step
+HTTPS://Upper.Example.COM/Path

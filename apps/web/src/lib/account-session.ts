@@ -65,3 +65,33 @@ export async function accountFetch<T>(
     retryAfter: Number(res.headers.get('Retry-After') ?? 60),
   };
 }
+
+/**
+ * A file from /v1/account (008: the history report), with the session. Errors keep the JSON body
+ * of every account response; the file itself is never parsed.
+ */
+export async function accountFile(
+  path: string,
+): Promise<{ kind: 'ok'; blob: Blob } | Exclude<AccountResponse<never>, { kind: 'ok' }>> {
+  const token = sessionToken();
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}/v1/account${path}`, {
+      headers: token ? { authorization: `Bearer ${token}` } : {},
+      referrerPolicy: 'no-referrer',
+      credentials: 'omit',
+    });
+  } catch {
+    return { kind: 'network' };
+  }
+  if (res.ok) return { kind: 'ok', blob: await res.blob() };
+  const value = (await res.json().catch(() => undefined)) as
+    { code?: string; message?: { params?: Record<string, number> } } | undefined;
+  return {
+    kind: 'error',
+    status: res.status,
+    code: value?.code ?? 'internal.error',
+    params: value?.message?.params ?? {},
+    retryAfter: Number(res.headers.get('Retry-After') ?? 60),
+  };
+}

@@ -116,6 +116,8 @@ Así se despliega el MVP (research R12): la web en Cloudflare Pages y la API en 
 git clone -b production <repositorio> urlkit && cd urlkit
 cp .env.example .env        # rellenar QUOTA_SECRET (openssl rand -hex 32), POSTGRES_PASSWORD
                             # (openssl rand -hex 24), API_DOMAIN, WEB_ORIGIN, SMTP_URL y MAIL_FROM
+                            # (y las tres STRIPE_*, solo al abrir los pagos;
+                            # REPUTATION_SOURCES, solo al activar las listas)
 docker compose --profile selfhosted up -d --build
 ```
 
@@ -226,7 +228,7 @@ enviarlos: su bandeja está en `http://localhost:8025` y la API local usa
 `SMTP_URL=smtp://localhost:1025`. Los códigos se leen ahí; nunca se escriben en un registro.
 
 ```bash
-docker compose exec api node apps/api/src/admin/cli.ts account list                 # sin direcciones
+docker compose exec api node apps/api/src/admin/cli.ts account list                 # sin direcciones; con el número de entradas del historial
 docker compose exec api node apps/api/src/admin/cli.ts account list --show-email
 docker compose exec api node apps/api/src/admin/cli.ts account create --email ana@ejemplo.com --org Acme
 docker compose exec api node apps/api/src/admin/cli.ts account delete ana@ejemplo.com
@@ -235,13 +237,82 @@ docker compose exec api node apps/api/src/admin/cli.ts account delete ana@ejempl
 `account create` vincula una organización que ya existe a la dirección de una persona, que después
 entra pidiendo acceso con ella. No envía nada.
 
+### Pagos (Stripe)
+
+Los planes de pago (009) usan Stripe por su API REST
+([research R1–R7](../specs/009-paid-plans/research.md)). **Sin las tres variables, los pagos están
+desactivados, también en producción**: la cuenta dice que aún no están disponibles y nada se comparte
+con Stripe. En `.env`:
+
+- `STRIPE_SECRET_KEY`: la clave secreta (`sk_live_…` en producción; `sk_test_…` en desarrollo).
+- `STRIPE_PRICE_ORGANIZATION`: el precio mensual del plan `organization` (`price_…`). Su importe y su
+  moneda **deben coincidir** con `selfService` de `apps/api/src/quota/plans.json`; si no, la API deja
+  los pagos desactivados y registra `billing.price-mismatch`. Para cambiar el precio, se cambian los
+  dos a la vez.
+- `STRIPE_WEBHOOK_SECRET`: el secreto del endpoint de avisos (`whsec_…`).
+
+En el panel de Stripe (no en el código):
+
+1. Un producto con un precio **mensual recurrente**, con el importe de `plans.json`.
+2. **Stripe Tax** activado, con el registro fiscal de quien vende.
+3. El **Customer Portal** con facturas, medio de pago, datos de facturación y cancelación **al final
+   del periodo**; sin cambio de plan (solo hay uno).
+4. En «Reintentos» (Billing → Revenue recovery): reintentos inteligentes y, al agotarse, **cancelar
+   la suscripción**. Así una suscripción sin cobrar vuelve sola al plan de prueba.
+5. Un endpoint de avisos en `https://<API_DOMAIN>/v1/billing/webhook` con estos seis tipos:
+   `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`,
+   `customer.subscription.deleted`, `invoice.paid` e `invoice.payment_failed`.
+
+La API llama a `api.stripe.com` por HTTPS: las reglas de salida lo permiten (es una dirección
+pública). El aviso solo hace que la API lea la suscripción en Stripe; además, cada hora repasa las que
+no han terminado. Stripe necesita su fila en `docs/privacidad.md` confirmada **antes de abrir los
+pagos al público**, igual que el precio definitivo y las condiciones del servicio.
+
+En desarrollo, con una cuenta de Stripe en modo de prueba, los avisos se reenvían a la API local con
+la CLI de Stripe, que imprime el `whsec_…` que va en `.env`:
+
+```bash
+stripe listen --forward-to localhost:8787/v1/billing/webhook
+```
+
+En la CLI del operador, `org list` muestra si cada organización paga; `org set-plan` sobre una que
+paga pide `--force` (el cambio dura hasta el siguiente aviso y no cancela la suscripción); y
+`org deactivate` programa la cancelación al final del periodo. Los reembolsos se hacen en el panel de
+Stripe.
+
+### Listas de URL Reputation
+
+URL Reputation (010) consulta listas públicas de phishing y malware que la API y `batch-worker`
+descargan y guardan en su propia memoria
+([research R1–R9](../specs/010-url-reputation/research.md)). **Sin `REPUTATION_SOURCES`, la
+reputación está desactivada, también en producción**: la herramienta responde `503
+reputation.disabled`, Security Analysis la da por no comprobada y no se descarga nada.
+
+- `REPUTATION_SOURCES`: los `id` de las fuentes del catálogo que se activan, separados por comas. Hoy
+  solo `tweetfeed`, la única que pasó la comprobación de licencia y procedencia
+  (`specs/010-url-reputation/validation/sources.md`). Un `id` desconocido impide arrancar.
+- `REPUTATION_SNAPSHOT_DIR` es solo para desarrollo y pruebas: con `NODE_ENV=production` la API no
+  arranca, y por eso no se pasa a los contenedores.
+
+Cada proceso descarga cada lista al arrancar y luego cada `refreshMinutes` (±20 %), con `If-None-Match`.
+Una descarga sin `Last-Modified`, vacía, con menos del 10 % de las entradas de la anterior o con más de
+la mitad de las líneas ilegibles se rechaza, y se sigue con la anterior. Las descargas van a hosts
+públicos por el 443, que las reglas de salida permiten. **Presupuesto de memoria: 64 MiB por proceso**
+(`api` y `batch-worker`); con TweetFeed son unos kilobytes. Los registros solo dicen
+`reputation.refresh` con la fuente, el resultado, el número de entradas y la duración, nunca una URL.
+
+Antes de activar una fuente nueva: comprobar su licencia y su procedencia en `validation/sources.md`,
+añadirla al catálogo (versión MINOR) y añadir su fila en `docs/privacidad.md`.
+
 ### Copias de seguridad
 
-PostgreSQL guarda las organizaciones, los resúmenes de las claves y los recuentos de uso. Si se
-pierde, todas las claves dejan de funcionar. Una copia diaria basta. La copia **no incluye los
+PostgreSQL guarda las organizaciones, los resúmenes de las claves, los recuentos de uso, las
+cuentas y el historial de cada cuenta. Si se pierde, todas las claves dejan de funcionar y cada
+persona pierde lo que guardó. Una copia diaria basta. La copia **no incluye los
 datos de los lotes**: tienen URLs y se borran a las 24 horas, y una copia que se guarda más tiempo
 las conservaría (`docs/privacidad.md`). Tras una restauración, los lotes que había se pierden y
-sus organizaciones tienen que volver a crearlos.
+sus organizaciones tienen que volver a crearlos. El historial **sí** va en la copia: es lo que cada
+persona pidió conservar (007, research R8).
 
 ```bash
 docker compose exec -T postgres pg_dump -U urlkit --format=custom \
@@ -256,12 +327,13 @@ docker compose exec -T postgres pg_restore -U urlkit -d urlkit --clean --if-exis
 docker compose --profile selfhosted up -d
 ```
 
-Las claves activas siguen funcionando y las revocadas siguen revocadas, y ningún lote viaja en la
-copia; lo comprueba `apps/api/tests/integration/backup.test.ts`. Guarda las copias fuera del
-servidor: contienen los nombres de las organizaciones y **las direcciones de las cuentas** (006),
-pero ninguna clave, contraseña ni URL. Conserva cada copia **30 días como mucho**: así, la dirección
-de una cuenta borrada desaparece también de las copias en ese plazo, como dice
-`docs/privacidad.md`.
+Las claves activas siguen funcionando y las revocadas siguen revocadas, el historial vuelve entero y
+ningún lote viaja en la copia; lo comprueba `apps/api/tests/integration/backup.test.ts`. Guarda las
+copias fuera del servidor: contienen los nombres de las organizaciones, **las direcciones de las
+cuentas** (006) y **las URLs y los resultados del historial** (007), aunque ninguna clave ni
+contraseña. Cífralas antes de sacarlas del servidor, con la herramienta que prefieras. Conserva
+cada copia **30 días como mucho**: así, la dirección de una cuenta borrada y lo que alguien borra
+de su historial desaparecen también de las copias en ese plazo, como dice `docs/privacidad.md`.
 
 ### Poner o cambiar el dominio, o el proveedor de DNS
 

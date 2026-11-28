@@ -24,6 +24,9 @@ import {
   type AccountStore,
 } from '../account/store.ts';
 import { normalizeEmail } from '../account/service.ts';
+import type { HistoryStore } from '../history/store.ts';
+import type { BillingService } from '../billing/service.ts';
+import { ProviderError } from '../billing/provider.ts';
 
 export interface CliDeps {
   store: KeyStore;
@@ -32,6 +35,13 @@ export interface CliDeps {
   batches: BatchStore;
   /** 006: accounts; the CLI never shows an address unless asked with --show-email. */
   accounts: AccountStore;
+  /** 007: only for `account list`, which shows how many entries, never their content (FR-030). */
+  history: Pick<HistoryStore, 'count'>;
+  /**
+   * 009: paid subscriptions. `org list` shows their state (never provider ids); `set-plan` and
+   * `deactivate` take them into account; `account delete` cancels first (FR-050, FR-051).
+   */
+  billing?: Pick<BillingService, 'statusOf' | 'cancelAtPeriodEnd' | 'cancelForDeletion'>;
   plans: readonly Plan[];
   out(line: string): void;
   err(line: string): void;
@@ -51,6 +61,7 @@ const OPTIONS = {
   org: { type: 'string' },
   email: { type: 'string' },
   'show-email': { type: 'boolean' },
+  force: { type: 'boolean' },
 } as const;
 
 const DAY = /^\d{4}-\d{2}-\d{2}$/;
@@ -59,7 +70,7 @@ const USAGE = [
   'Uso: cli.ts <orden> [argumentos] [--json]',
   '  plans list',
   '  org create --name <nombre> --plan <plan> [--note <nota>]',
-  '  org set-plan <org> --plan <plan>',
+  '  org set-plan <org> --plan <plan> [--force]',
   '  org list [--all]',
   '  org deactivate <org>',
   '  org activate <org>',
@@ -73,6 +84,9 @@ const USAGE = [
   '  account list [--show-email]',
   '  account delete <id|dirección>',
 ].join('\n');
+
+/** Subscription states that mean the organization pays (009). */
+const PAYING = ['active', 'trialing', 'past_due', 'canceling'];
 
 const iso = (date: Date | null) => (date ? date.toISOString() : null);
 
@@ -126,6 +140,11 @@ export async function runCli(argv: string[], deps: CliDeps): Promise<number> {
       case 'org set-plan': {
         const org = await organization(target);
         const next = plan(values.plan);
+        const paying = await deps.billing?.statusOf(org.id);
+        if (paying && PAYING.includes(paying) && values.force !== true)
+          throw new UsageError(
+            `${org.name} paga una suscripción (${paying}). El cambio a mano dura hasta el siguiente aviso del proveedor y no la cancela; para quitarle el plan de pago, cancela la suscripción. Repite con --force para cambiarlo igualmente.`,
+          );
         await deps.store.setPlan(org.id, next);
         print({ id: org.id, name: org.name, previous: org.planId, plan: next }, [
           `${org.name}: plan ${org.planId} → ${next}. Se aplica en menos de un minuto.`,
@@ -146,19 +165,25 @@ export async function runCli(argv: string[], deps: CliDeps): Promise<number> {
       }
       case 'org list': {
         const orgs = await deps.store.listOrganizations({ all: values.all === true });
+        const billing = deps.billing;
+        const states = billing
+          ? await Promise.all(orgs.map((o) => billing.statusOf(o.id)))
+          : orgs.map(() => undefined);
         print(
           {
-            organizations: orgs.map((o) => ({
+            organizations: orgs.map((o, i) => ({
               id: o.id,
               name: o.name,
               plan: o.planId,
               status: o.status,
               activeKeys: o.activeKeys,
+              ...(billing ? { billing: states[i] ?? null } : {}),
             })),
           },
           orgs.length
             ? orgs.map(
-                (o) => `${o.name}  plan ${o.planId}  ${o.status}  claves activas: ${o.activeKeys}`,
+                (o, i) =>
+                  `${o.name}  plan ${o.planId}  ${o.status}  claves activas: ${o.activeKeys}${billing ? `  pago: ${states[i] ?? '—'}` : ''}`,
               )
             : ['No hay organizaciones.'],
         );
@@ -200,9 +225,27 @@ export async function runCli(argv: string[], deps: CliDeps): Promise<number> {
         const org = await organization(target);
         const status = action === 'deactivate' ? 'inactive' : 'active';
         await deps.store.setStatus(org.id, status);
-        print({ id: org.id, name: org.name, status }, [
-          `${org.name}: ${status === 'inactive' ? 'desactivada; sus claves dejan de funcionar' : 'reactivada'} en menos de un minuto.`,
-        ]);
+        // A paying organization stops paying at the end of the period it already paid (FR-051).
+        const canceled =
+          status === 'inactive' && deps.billing
+            ? await deps.billing.cancelAtPeriodEnd(org.id)
+            : false;
+        print(
+          {
+            id: org.id,
+            name: org.name,
+            status,
+            ...(canceled ? { subscription: 'canceling' } : {}),
+          },
+          [
+            `${org.name}: ${status === 'inactive' ? 'desactivada; sus claves dejan de funcionar' : 'reactivada'} en menos de un minuto.`,
+            ...(canceled
+              ? [
+                  'Su suscripción de pago se cancela al final del periodo pagado. Los reembolsos, si proceden, se hacen en el panel del proveedor.',
+                ]
+              : []),
+          ],
+        );
         return 0;
       }
       case 'key revoke': {
@@ -261,17 +304,20 @@ export async function runCli(argv: string[], deps: CliDeps): Promise<number> {
         const orgs = new Map(
           (await deps.store.listOrganizations({ all: true })).map((o) => [o.id, o.name]),
         );
-        const rows = all.map((a) => ({
-          id: a.id,
-          organization: orgs.get(a.organizationId) ?? a.organizationId,
-          createdAt: iso(a.createdAt),
-          lastActiveAt: iso(a.lastActiveAt),
-          ...(values['show-email'] ? { email: a.email } : {}),
-        }));
+        const rows = await Promise.all(
+          all.map(async (a) => ({
+            id: a.id,
+            organization: orgs.get(a.organizationId) ?? a.organizationId,
+            createdAt: iso(a.createdAt),
+            lastActiveAt: iso(a.lastActiveAt),
+            history: await deps.history.count(a.id),
+            ...(values['show-email'] ? { email: a.email } : {}),
+          })),
+        );
         print({ accounts: rows }, [
           ...rows.map(
             (r) =>
-              `${r.id}  ${r.organization}  alta ${r.createdAt}  última actividad ${r.lastActiveAt}${'email' in r ? `  ${r.email}` : ''}`,
+              `${r.id}  ${r.organization}  alta ${r.createdAt}  última actividad ${r.lastActiveAt}  historial ${r.history}${'email' in r ? `  ${r.email}` : ''}`,
           ),
           `Cuentas: ${rows.length}`,
         ]);
@@ -283,6 +329,16 @@ export async function runCli(argv: string[], deps: CliDeps): Promise<number> {
           (await deps.accounts.getAccount(target)) ??
           (await deps.accounts.findAccountByEmail(normalizeEmail(target)));
         if (!account) throw new UsageError('No existe esa cuenta.');
+        // Nobody is left paying without an account (009, FR-024).
+        try {
+          await deps.billing?.cancelForDeletion(account.organizationId);
+        } catch (error) {
+          if (!(error instanceof ProviderError)) throw error;
+          deps.err(
+            'No se pudo cancelar su suscripción de pago; la cuenta no se ha borrado. Reintenta más tarde.',
+          );
+          return 2;
+        }
         const organizationId = await deps.accounts.deleteAccount(account.id);
         if (organizationId) await deps.store.setStatus(organizationId, 'inactive');
         print({ id: account.id, deleted: true }, [
@@ -344,6 +400,11 @@ async function main() {
     { PLAN_LIST },
     { createPgBatchStore },
     { createPgAccountStore },
+    { createPgHistoryStore },
+    { createPgSubscriptionStore },
+    { createBillingService },
+    { createStripeProvider },
+    { createLogger },
   ] = await Promise.all([
     import('../db/client.ts'),
     import('../db/key-store.ts'),
@@ -351,14 +412,39 @@ async function main() {
     import('../quota/plans.ts'),
     import('../db/batch-store.ts'),
     import('../db/account-store.ts'),
+    import('../db/history-store.ts'),
+    import('../db/subscription-store.ts'),
+    import('../billing/service.ts'),
+    import('../billing/stripe.ts'),
+    import('../privacy/logger.ts'),
   ]);
   const db = createDb(url);
+  const env = process.env;
+  const keyStore = createPgKeyStore(db.kysely);
+  // The same configuration as the API (research R7): without it, payments are off here too.
+  const stripe =
+    env.STRIPE_SECRET_KEY && env.STRIPE_WEBHOOK_SECRET && env.STRIPE_PRICE_ORGANIZATION
+      ? createStripeProvider({
+          secretKey: env.STRIPE_SECRET_KEY,
+          priceId: env.STRIPE_PRICE_ORGANIZATION,
+        })
+      : null;
+  const billing = createBillingService({
+    store: createPgSubscriptionStore(db.kysely),
+    provider: stripe,
+    keys: keyStore,
+    now: Date.now,
+    webOrigin: env.WEB_ORIGIN ?? 'http://localhost:4321',
+    logger: createLogger((line) => process.stderr.write(`${line}\n`)),
+  });
   try {
     process.exitCode = await runCli(process.argv.slice(2), {
-      store: createPgKeyStore(db.kysely),
+      store: keyStore,
       usage: createPgUsageStore(db.kysely),
       batches: createPgBatchStore(db.kysely),
       accounts: createPgAccountStore(db.kysely),
+      history: createPgHistoryStore(db.kysely),
+      billing,
       plans: PLAN_LIST,
       out: (line) => process.stdout.write(`${line}\n`),
       err: (line) => console.error(line),

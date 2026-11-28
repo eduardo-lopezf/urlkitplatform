@@ -191,6 +191,7 @@ async function main() {
     doh,
     tls,
     sec,
+    rep,
     tracing,
     errors,
   ] = await Promise.all([
@@ -206,6 +207,7 @@ async function main() {
     import('../probes/dns/doh.ts'),
     import('../probes/tls/connect.ts'),
     import('../probes/security.ts'),
+    import('../probes/reputation/index.ts'),
     import('../observability/tracing.ts'),
     import('../observability/errors.ts'),
   ]);
@@ -214,6 +216,13 @@ async function main() {
   const database = db.createDb(env.DATABASE_URL);
   await migrate.migrateToLatest(database.kysely);
   const safeFetch = safe.createSafeFetch();
+  // Each process keeps its own copy of the reputation lists (010, research R2).
+  const reputation = rep.reputationFromEnv(env, { catalog, safeFetch, logger });
+  if (!reputation.ok) {
+    logger.error('config.invalid', { code: reputation.reason });
+    process.exit(1);
+  }
+  reputation.adapter.start();
   const worker = createWorker({
     store: batches.createPgBatchStore(database.kysely),
     tools: {
@@ -222,7 +231,9 @@ async function main() {
       chainFetcher: () => chain.createFetchChain({ safeFetch }),
       tlsProber: () => tls.createProbeTls(),
       dnsQuerier: () => doh.createQueryDns(),
-      securityAdapters: () => sec.createSecurityAdapters({ safeFetch }),
+      securityAdapters: () =>
+        sec.createSecurityAdapters({ safeFetch, lookupReputation: reputation.adapter.lookup }),
+      reputation: reputation.adapter,
     },
     usage: usageRec.createUsageRecorder({
       store: usageDb.createPgUsageStore(database.kysely),

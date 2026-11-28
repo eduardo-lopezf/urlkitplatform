@@ -38,6 +38,8 @@ describe('authentication is declared and optional (Principio IV)', () => {
           expect(op.security, `${method} ${path}`).toEqual([]);
         else if (path.startsWith('/account'))
           expect(op.security, `${method} ${path}`).toEqual([{ accountSession: [] }]);
+        // The payment provider's webhook: its credential is the Stripe-Signature header (009).
+        else if (path === '/billing/webhook') expect(op.security, `${method} ${path}`).toEqual([]);
         // Any other operation-level override must keep the anonymous option too.
         else if (op.security) expect(op.security, `${method} ${path}`).toContainEqual({});
       }
@@ -47,11 +49,11 @@ describe('authentication is declared and optional (Principio IV)', () => {
 
 describe('API key responses (003, contracts/api-auth.md)', () => {
   const tools = Object.entries(doc.paths).filter(
-    ([path]) => !/^\/(metrics|openapi|batches|account)/.test(path),
+    ([path]) => !/^\/(metrics|openapi|batches|account|billing)/.test(path),
   );
 
   it('every tool endpoint declares 401 auth.invalid and 503 auth.unavailable', () => {
-    expect(tools.length).toBe(10);
+    expect(tools.length).toBe(11); // the ten tools of 001–002 and URL Reputation (010)
     for (const [path, ops] of tools) {
       const responses = (ops.post as unknown as { responses: Record<string, unknown> }).responses;
       expect(responses, path).toHaveProperty('401');

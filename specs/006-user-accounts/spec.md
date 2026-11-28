@@ -60,6 +60,15 @@ gestionar las claves propias; por último, ver el consumo y borrar la cuenta.
 - Q: ¿Puede una organización con el plan de prueba crear lotes? → A: Sí, con límites pequeños: lotes
   de hasta 50 entradas, 200 entradas al día y un lote a la vez.
 
+### Session 2026-11-24
+
+- FR-052 y SC-003 precisados por la 007 (historial personal): la petición de guardar en el
+  historial que la persona confirma es la única de una página de herramienta que lleva la sesión.
+
+### Session 2026-11-27
+
+- FR-011, FR-040 y FR-042 precisados por la 009 (planes de pago).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Crear una cuenta y entrar (Priority: P1)
@@ -210,7 +219,8 @@ ya no está en la plataforma.
   como el resto de planes en datos versionados. El plan de prueba MUST admitir lotes con límites
   pequeños: como mucho 50 entradas por lote, 200 entradas al día y un lote a la vez (005, FR-031). El
   operador MUST poder cambiarles el plan como a cualquier organización (003, FR-022). El cliente MUST
-  NOT poder cambiar de plan en esta parte.
+  NOT poder cambiar de plan en esta parte. Hasta la 009, que añade el cambio al plan de pago por
+  autoservicio.
 - **FR-012**: El operador MUST poder vincular una organización existente (creada con la herramienta
   de administración) a una cuenta, y desactivar o reactivar las organizaciones con cuenta como
   cualquier otra (003, FR-001).
@@ -239,13 +249,15 @@ ya no está en la plataforma.
 
 - **FR-040**: La persona MUST poder borrar su cuenta desde la propia cuenta, con una confirmación
   explícita. Al borrarla, su dirección de correo y sus sesiones MUST desaparecer, su organización
-  MUST quedar desactivada y sus claves MUST dejar de funcionar en menos de un minuto.
+  MUST quedar desactivada y sus claves MUST dejar de funcionar en menos de un minuto. Si la
+  organización tiene una suscripción de pago activa, se cancela antes al momento (009, FR-024).
 - **FR-041**: Los recuentos de consumo de una organización con la cuenta borrada MUST conservarse solo
   como números sin vínculo con ninguna persona, y borrarse a los 13 meses como el resto (003,
   FR-033).
 - **FR-042**: Una cuenta que pase 24 meses sin que nadie entre en ella ni use ninguna de sus claves
   MUST borrarse sola, igual que en FR-040. Treinta días antes, la plataforma MUST avisar por correo
   a su dirección; entrar en la cuenta o usar una de sus claves antes de esa fecha cancela el borrado.
+  Si la organización tiene una suscripción de pago activa, se cancela antes al momento (009, FR-024).
 
 **Privacidad y separación**
 
@@ -256,7 +268,8 @@ ya no está en la plataforma.
 - **FR-051**: Tener cuenta MUST NOT cambiar lo que se guarda al usar las herramientas: las
   herramientas MUST NOT asociar ningún uso a una cuenta salvo a través de las claves de API, como hoy.
 - **FR-052**: Las páginas de las herramientas MUST NOT enviar ni recibir cookies ni identificadores,
-  con sesión o sin ella. Solo las páginas de la cuenta MAY usar el mínimo necesario para mantener la
+  con sesión o sin ella, salvo la petición de guardar en el historial que la persona acaba de
+  confirmar (007, FR-002), que lleva la sesión solo a la cuenta. Solo las páginas de la cuenta MAY usar el mínimo necesario para mantener la
   sesión, sin seguimiento ni terceros.
 - **FR-053**: Las direcciones de correo, los códigos o enlaces de verificación y los datos de sesión
   MUST NOT aparecer en logs, trazas, métricas ni informes de error.
@@ -301,7 +314,7 @@ ya no está en la plataforma.
 - **SC-002**: El 100 % de las pruebas de contrato, de extremo a extremo y de privacidad existentes de
   las herramientas pasan sin cambios después de activar las cuentas.
 - **SC-003**: Cero cookies e identificadores en las páginas de las herramientas, con sesión o sin
-  ella, verificado por pruebas automáticas.
+  ella, salvo la petición de guardar en el historial confirmada (FR-052), verificado por pruebas automáticas.
 - **SC-004**: Una clave revocada desde la cuenta, o de una cuenta borrada, se rechaza en el 100 % de
   las peticiones hechas un minuto después.
 - **SC-005**: El consumo que ve la persona coincide con el que ve el operador en el 100 % de los casos

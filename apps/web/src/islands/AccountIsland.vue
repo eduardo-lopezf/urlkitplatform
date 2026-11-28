@@ -7,7 +7,13 @@
 import { onBeforeUnmount, onMounted, ref } from 'vue';
 import CopyButton from '@urlkit/ui/components/CopyButton.vue';
 import ErrorMessage from '@urlkit/ui/components/ErrorMessage.vue';
-import type { AccountKeySchema, AccountSchema, CreatedKeySchema, z } from '@urlkit/contracts';
+import type {
+  AccountKeySchema,
+  AccountSchema,
+  BillingStateSchema,
+  CreatedKeySchema,
+  z,
+} from '@urlkit/contracts';
 import {
   accountFetch,
   forgetSession,
@@ -21,6 +27,7 @@ import { useText, type Lang } from '../lib/i18n.ts';
 import type { TextKey } from '@urlkit/i18n';
 
 type Account = z.infer<typeof AccountSchema>;
+type Billing = z.infer<typeof BillingStateSchema>;
 type AccountKey = z.infer<typeof AccountKeySchema>;
 type CreatedKey = z.infer<typeof CreatedKeySchema>;
 
@@ -40,6 +47,15 @@ const fresh = ref<CreatedKey | null>(null);
 const example = (key: string) =>
   `curl -X POST ${API_URL}/v1/clean \\\n  -H 'content-type: application/json' \\\n  -H 'authorization: Bearer ${key}' \\\n  -d '{"url":"https://ejemplo.com/?utm_source=x&id=1"}'`;
 
+/** The «Plan» section (009): the plan, the offer or the subscription, and why a step failed. */
+const billing = ref<Billing | null>(null);
+const billingNotice = ref<TextKey | null>(null);
+const billingProblem = ref<TextKey | null>(null);
+const shortDate = (iso: string | undefined) =>
+  iso ? new Date(iso).toLocaleDateString(props.lang, { dateStyle: 'medium' }) : '';
+const price = (cents: number, currency: string) =>
+  new Intl.NumberFormat(props.lang, { style: 'currency', currency }).format(cents / 100);
+
 const keyProblem = ref<TextKey | null>(null);
 const confirming = ref<string | null>(null);
 
@@ -51,6 +67,9 @@ const emailChallenge = ref('');
 const emailCode = ref('');
 const emailProblem = ref<{ key: TextKey; params?: Record<string, number> } | null>(null);
 const emailDone = ref(false);
+
+/** How full the history is (007), for the link to it; null until known. */
+const history = ref<{ total: number; max: number } | null>(null);
 
 const deleteConfirm = ref('');
 const deleteProblem = ref<TextKey | null>(null);
@@ -73,11 +92,13 @@ const day = (iso: string) => new Date(iso).toLocaleDateString(props.lang);
 const signInHref = `/${props.lang}/account/sign-in`;
 const toSignIn = () => window.location.assign(signInHref);
 
-/** The tools of a bucket, as the API page names them; the batch operations have their own text. */
+/** The tools of a bucket, as the API page names them; batches and reports (008) have their own text. */
 const toolsOf = (bucket: string) =>
   bucket === 'batches'
     ? text('ui.account.limits.batches')
-    : (LIMIT_ROWS.find((row) => row.bucket === bucket)?.tools ?? bucket);
+    : bucket === 'reports'
+      ? text('ui.account.limits.reports')
+      : (LIMIT_ROWS.find((row) => row.bucket === bucket)?.tools ?? bucket);
 
 const windowOf = (row: Account['limits'][number]) =>
   [
@@ -92,7 +113,7 @@ async function load() {
   const res = await accountFetch<Account>('');
   if (res.kind === 'ok') {
     account.value = res.value;
-    await Promise.all([loadKeys(), loadUsage()]);
+    await Promise.all([loadKeys(), loadUsage(), loadHistory(), loadBilling()]);
   } else if (res.kind === 'error' && res.status === 401) {
     forgetSession();
     toSignIn();
@@ -132,6 +153,52 @@ async function revoke(id: string) {
   confirming.value = null;
   if (fresh.value?.id === id) fresh.value = null;
   await loadKeys();
+}
+
+async function loadHistory() {
+  const res = await accountFetch<{ total: number; max: number }>('/history?limit=1');
+  if (res.kind === 'ok') history.value = { total: res.value.total, max: res.value.max };
+}
+
+/**
+ * The plan and the subscription (009). Coming back from the provider's page (`?billing=done`), it
+ * first asks the API to read the subscription there, so the paid plan shows even if the provider's
+ * notice has not arrived; then it drops the parameter from the address.
+ */
+async function loadBilling() {
+  const back = new URLSearchParams(window.location.search).get('billing');
+  const res =
+    back === 'done'
+      ? await accountFetch<Billing>('/billing/sync', { method: 'POST' })
+      : await accountFetch<Billing>('/billing');
+  if (res.kind !== 'ok') return; // the rest of the account works without this section
+  billing.value = res.value;
+  if (back === 'done')
+    billingNotice.value =
+      res.value.plan === res.value.offer?.plan || res.value.subscription
+        ? 'ui.account.billing.done'
+        : 'ui.account.billing.pending';
+  if (back === 'cancelled') billingNotice.value = 'ui.account.billing.cancelled';
+  if (back) window.history.replaceState(null, '', window.location.pathname);
+}
+
+/** Checkout or the portal: the API answers the provider's page, and the browser goes there. */
+async function toProvider(path: '/billing/checkout' | '/billing/portal') {
+  if (busy.value) return;
+  busy.value = true;
+  billingProblem.value = null;
+  const res = await accountFetch<{ url: string }>(path, {
+    method: 'POST',
+    body: { lang: props.lang },
+  });
+  if (res.kind === 'ok') return window.location.assign(res.value.url);
+  busy.value = false;
+  billingProblem.value =
+    res.kind === 'error' && res.code === 'billing.organization-inactive'
+      ? 'ui.account.billing.inactive'
+      : res.kind === 'error' && res.code === 'quota.exceeded'
+        ? 'ui.account.billing.limit'
+        : 'ui.account.billing.error';
 }
 
 async function loadUsage() {
@@ -188,6 +255,8 @@ async function deleteAccount() {
     toSignIn();
   } else if (res.kind === 'error' && res.code === 'account.confirm-mismatch')
     deleteProblem.value = 'ui.account.delete.mismatch';
+  else if (res.kind === 'error' && res.code === 'billing.unavailable')
+    deleteProblem.value = 'ui.account.billing.deleteFailed';
   else
     deleteProblem.value =
       res.kind === 'network' ? 'ui.account.error.network' : 'ui.account.error.unavailable';
@@ -239,6 +308,86 @@ onBeforeUnmount(() => stop?.());
             {{ text('ui.account.signoutAll') }}
           </button>
         </div>
+      </section>
+
+      <section v-if="billing" class="uk-card uk-stack" aria-labelledby="account-billing">
+        <h2 id="account-billing" class="uk-label">{{ text('ui.account.billing.title') }}</h2>
+        <p>{{ text('ui.account.billing.current', { plan: billing.plan }) }}</p>
+        <p v-if="billingNotice" role="status" class="notice">{{ text(billingNotice) }}</p>
+        <template v-if="billing.subscription">
+          <p v-if="billing.subscription.status === 'active'">
+            {{
+              text('ui.account.billing.active', {
+                date: shortDate(billing.subscription.currentPeriodEnd),
+              })
+            }}
+          </p>
+          <p v-else-if="billing.subscription.status === 'canceling'">
+            {{
+              text('ui.account.billing.canceling', {
+                date: shortDate(billing.subscription.currentPeriodEnd),
+              })
+            }}
+          </p>
+          <p v-else-if="billing.subscription.status === 'past_due'" class="notice" role="status">
+            {{
+              billing.subscription.nextRetryAt
+                ? text('ui.account.billing.pastDue', {
+                    date: shortDate(billing.subscription.nextRetryAt),
+                  })
+                : text('ui.account.billing.pastDueSoon')
+            }}
+          </p>
+          <p v-else>{{ text('ui.account.billing.incomplete') }}</p>
+          <p class="uk-muted">{{ text('ui.account.billing.manageNote') }}</p>
+          <p>
+            <button
+              type="button"
+              class="uk-button"
+              :disabled="busy"
+              @click="toProvider('/billing/portal')"
+            >
+              {{ text('ui.account.billing.manage') }}
+            </button>
+          </p>
+        </template>
+        <template v-else-if="billing.offer">
+          <p v-if="billing.endedAt" class="notice" role="status">
+            {{ text('ui.account.billing.ended', { date: shortDate(billing.endedAt) }) }}
+          </p>
+          <p>
+            {{
+              text('ui.account.billing.offer', {
+                plan: billing.offer.plan,
+                price: price(billing.offer.monthlyPrice, billing.offer.currency),
+              })
+            }}
+          </p>
+          <p class="uk-muted">{{ text('ui.account.billing.buyNote') }}</p>
+          <p v-if="!billing.organizationActive">{{ text('ui.account.billing.inactive') }}</p>
+          <p v-else>
+            <button
+              type="button"
+              class="uk-button"
+              data-variant="primary"
+              :disabled="busy"
+              @click="toProvider('/billing/checkout')"
+            >
+              {{ text('ui.account.billing.buy') }}
+            </button>
+          </p>
+        </template>
+        <p v-else-if="!billing.available" class="uk-muted">{{ text('ui.account.billing.off') }}</p>
+        <ErrorMessage v-if="billingProblem" :message="text(billingProblem)" />
+      </section>
+
+      <section class="uk-card uk-stack" aria-labelledby="account-history">
+        <h2 id="account-history" class="uk-label">{{ text('ui.history.link') }}</h2>
+        <p>
+          <a :href="`/${lang}/account/history`">{{
+            history ? text('ui.history.link.count', history) : text('ui.history.title')
+          }}</a>
+        </p>
       </section>
 
       <section class="uk-card uk-stack" aria-labelledby="account-keys">
@@ -419,6 +568,9 @@ onBeforeUnmount(() => stop?.());
       <section class="uk-card uk-stack" aria-labelledby="account-delete">
         <h2 id="account-delete" class="uk-label">{{ text('ui.account.delete') }}</h2>
         <p>{{ text('ui.account.delete.what') }}</p>
+        <p v-if="billing?.subscription">
+          {{ text('ui.account.delete.billing') }}
+        </p>
         <form class="uk-stack" @submit.prevent="deleteAccount">
           <div class="field">
             <label for="account-delete-confirm">{{ text('ui.account.delete.type') }}</label>

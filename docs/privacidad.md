@@ -1,6 +1,6 @@
 # Privacidad: qué se guarda, qué no y por qué
 
-**Estado**: vigente | **Fecha**: 2026-11-19
+**Estado**: vigente | **Fecha**: 2026-11-28
 
 Este documento describe los compromisos de privacidad del producto y cómo se materializan. No es
 un texto legal: es la descripción técnica que cualquier persona puede verificar y que el equipo
@@ -9,7 +9,8 @@ está obligado a cumplir (Principio V de la [constitución](../.specify/memory/c
 ## El compromiso, en una frase
 
 Las URLs que escribes no se almacenan en ningún sitio, y en las cuatro herramientas locales no
-llegan siquiera a salir de tu navegador.
+llegan siquiera a salir de tu navegador. Solo se guarda lo que tú pides guardar: un análisis en tu
+historial, o un lote de tu organización mientras se analiza.
 
 ## Dónde se procesa cada herramienta
 
@@ -57,14 +58,34 @@ concreto:
 Ninguna de ellas guarda el resultado: ni en una base de datos, ni en una caché, ni en los
 registros.
 
+### URL Reputation: listas consultadas sin enviar tu enlace
+
+URL Reputation sigue el enlace desde nuestro servidor, igual que Redirect Inspector, y busca cada
+salto en listas públicas de phishing y malware. **Tu enlace no se envía a esas listas ni a nadie**:
+
+- Nuestro servidor **descarga las listas enteras** cada cierto tiempo (hoy, TweetFeed cada 30 minutos)
+  y las consulta **en su propia memoria**. Buscar un enlace no hace ninguna petición a la lista.
+- **Cuándo y qué se descarga no depende de lo que compruebas**: cada descarga es el fichero completo,
+  a la misma dirección, en un calendario fijo. Lo único que ve la lista es que una IP de nuestro
+  servidor descarga su fichero, como haría cualquiera.
+- De cada lista solo se guarda en memoria una **huella corta de cada entrada**, no el texto, y nada
+  de lo que comprueban las personas.
+- **Security Analysis** usa las mismas listas, con la misma consulta local, sobre la cadena que ya ha
+  seguido.
+- Que un enlace no aparezca en las listas **no significa que sea seguro**, y la herramienta lo dice
+  siempre junto al resultado.
+- Mientras no se active ninguna lista (`REPUTATION_SOURCES`), la herramienta está desactivada y no se
+  descarga nada.
+
 ## Qué no se guarda nunca
 
 - **Las URLs enviadas a las herramientas.** La base de datos guarda organizaciones con clave de API
   y sus recuentos de uso (ver "Claves de API para organizaciones"), sin ninguna columna en la que
   quepa una URL. La única excepción son los lotes, que una organización crea a propósito para que
   se analicen después: sus URLs se guardan como mucho 24 horas desde que el lote termina (ver
-  "Análisis por lotes"). Cuando llegue el historial (v3), guardar algo también requerirá que lo
-  pidas explícitamente.
+  "Análisis por lotes"). La otra es tu historial, si tienes cuenta: un análisis se guarda solo
+  cuando pulsas «Guardar en el historial» y lo confirmas, y se queda hasta que lo borres (ver
+  "Historial").
 - **Las URLs en los registros.** Los registros estructurados del servidor excluyen por
   construcción los campos de URL, consulta y dirección IP. No es una política: es un filtro en el
   propio registrador, con una prueba que lo verifica.
@@ -72,6 +93,9 @@ registros.
   del destino, nunca la ruta, la consulta ni el fragmento.
 - **Nada en el servicio de errores.** Una prueba comprueba que ningún campo de entrada llega al
   servicio de errores.
+- **Tus datos de pago.** Si pagas un plan, la tarjeta, el NIF, la dirección y las facturas los
+  recoge y guarda Stripe en sus propias páginas. URLkit no los recibe nunca, y una prueba comprueba
+  que ninguna columna de la base de datos podría guardarlos (ver "Pagos").
 
 ## Cookies e identificadores
 
@@ -86,12 +110,17 @@ En tu navegador se guardan, en `localStorage`, como mucho dos cosas:
 
 - La preferencia de "limpieza máxima", para que no tengas que volver a activarla. No se envía a
   ningún sitio.
-- **Solo si entras en una cuenta**, el token de tu sesión. Lo usan únicamente las páginas de la
-  cuenta (`/es/account`), y solo para hablar con la API de la cuenta. Las páginas de las
-  herramientas no lo leen ni lo envían: una prueba automática lo comprueba en cada cambio. Al salir,
-  se borra.
+- **Solo si entras en una cuenta**, el token de tu sesión. Lo usan las páginas de la cuenta y del
+  historial (`/es/account`), y solo para hablar con la API de la cuenta. Las páginas de las
+  herramientas no lo leen ni lo envían, con una sola excepción: cuando confirmas «Guardar en el
+  historial», esa petición, y solo esa, lo lleva a la cuenta. Hasta que confirmas, la página ni
+  siquiera carga el código que lo lee. Unas pruebas automáticas lo comprueban en cada cambio. Al
+  salir, se borra.
 
-Las dos viven solo en tu dispositivo, y el producto funciona igual si las bloqueas (sin la segunda,
+En la página del historial, los filtros que escribes se guardan en `sessionStorage` para que sigan
+ahí al volver de una entrada, y desaparecen al cerrar la pestaña. No salen de tu navegador.
+
+Todo eso vive solo en tu dispositivo, y el producto funciona igual si lo bloqueas (sin la sesión,
 simplemente no puedes entrar en una cuenta).
 
 ## Los límites de uso y la seudonimización
@@ -172,14 +201,49 @@ errores.
   hacerlas, y se guardan **30 días** como mucho: la dirección de una cuenta borrada desaparece
   también de ellas en ese plazo.
 
+## Historial
+
+Con una cuenta puedes guardar en tu historial el resultado de cualquiera de las diez herramientas,
+para volver a consultarlo. **No se guarda nada que no pidas**: bajo cada resultado hay un botón
+«Guardar en el historial», y solo al confirmarlo se envía. En las cuatro herramientas locales es la
+única vez que su URL sale de tu navegador, y el aviso te lo dice antes de confirmar.
+
+De cada análisis guardado se guarda **solo** esto:
+
+| Dato | Para qué | Cuánto tiempo |
+|---|---|---|
+| La herramienta, la URL completa y las opciones que usaste | Mostrarlo y poder volver a analizarlo | Hasta que lo borres, borres tu historial o tu cuenta |
+| El resultado que viste, con las versiones de reglas y comprobaciones aplicadas | Mostrarlo como era el día que lo guardaste, sin volver a analizar | Lo mismo |
+| El dominio registrable de la URL y la fecha | Buscar en tu historial | Lo mismo |
+
+No se guarda tu dirección IP, tu navegador ni nada de la petición con la que guardas. La URL se
+guarda **entera**: si llevaba un token o un dato personal, también. Por eso el aviso lo recuerda
+antes de confirmar.
+
+- **Quién lo ve**: solo tú, desde tu cuenta. El equipo de URLkit no puede ver el contenido con la
+  herramienta de administración, que solo muestra cuántas entradas tiene cada cuenta. Quien
+  administra el servidor tiene, técnicamente, acceso a la base de datos, como con los lotes.
+- **Cuánto tiempo**: no caduca solo. Se queda hasta que lo borras, borras la cuenta o la cuenta se
+  borra por **24 meses** sin uso. Cada plan tiene un máximo de entradas (1 000 en el de prueba);
+  al llegar a él se te pide que borres alguna, y nunca se borra nada por ti.
+- **Descargarlo**: desde la página del historial, en un fichero JSON con todas tus entradas, cada
+  una con su resultado y sus versiones. También puedes descargar un **informe** de lo que muestran
+  los filtros (ver "Informes").
+- **Borrarlo**: una entrada, o todo el historial, desde la página del historial. Desaparece al
+  momento de la base de datos.
+- **Lo que no cambia**: las URLs del historial no aparecen en los registros, las trazas ni el
+  servicio de errores, igual que el resto.
+- **Las copias de seguridad** sí incluyen el historial, porque es lo que pediste conservar, y se
+  guardan **30 días** como mucho: lo que borras desaparece también de ellas en ese plazo.
+
 ## Análisis por lotes
 
 Una organización con clave puede enviar a la API una lista de URLs para analizarlas con una
 herramienta en segundo plano y recoger los resultados después (`/v1/batches`). La web no ofrece
 lotes, y sin clave no se pueden crear.
 
-Es el único caso en que se guardan URLs, y ocurre porque quien crea el lote lo pide: para
-analizarlas más tarde hay que tenerlas. Se guarda **solo** esto:
+Es, con el historial, uno de los dos casos en que se guardan URLs, y ocurre porque quien crea el
+lote lo pide: para analizarlas más tarde hay que tenerlas. Se guarda **solo** esto:
 
 | Dato | Para qué | Cuánto tiempo |
 |---|---|---|
@@ -199,6 +263,56 @@ analizarlas más tarde hay que tenerlas. Se guarda **solo** esto:
   servicio de errores, igual que el resto de URLs. Cada entrada se analiza con la misma protección
   que su herramienta, desde nuestro servidor; el sitio analizado ve nuestra petición, no la de la
   organización.
+- **Informe del lote**: mientras el lote existe, la organización puede descargar su informe (ver
+  "Informes"). Generarlo no alarga el plazo del lote.
+
+## Informes
+
+Desde la página del historial puedes descargar un informe de las entradas que muestran los filtros,
+y una organización puede pedir por la API el informe de un lote terminado (`/v1/account/history/report`
+y `/v1/batches/{id}/report`). Hay dos formatos: un documento que se lee en el navegador y se
+imprime o guarda como PDF desde él, y un CSV para una hoja de cálculo.
+
+- **No se guarda**: el informe se genera en la misma petición que lo pide, con los resultados que
+  ya están en tu historial o en el lote, y se entrega como fichero. No queda ninguna copia en la
+  base de datos, en la caché ni en el disco, y no hay enlaces para verlo: compartirlo es enviar tú
+  el fichero. Tampoco vuelve a analizar nada.
+- **Qué contiene**: la fuente y los filtros, la fecha, un resumen y una fila por análisis, con la
+  **URL completa**, la fecha, el resultado resumido y las versiones aplicadas. Nada más: ni tu
+  dirección, ni tu IP, ni nada de la petición. Antes de descargarlo, la página te recuerda que quien
+  reciba el fichero verá esas URLs.
+- **Quién puede pedirlo**: el del historial, solo tu cuenta, con tu sesión; el de un lote, solo la
+  organización, con una de sus claves.
+- **Una vez descargado**, el fichero es tuyo y queda fuera de nuestro control: lo que pase con él
+  depende de dónde lo guardes y a quién lo envíes.
+- **Lo que no cambia**: el contenido de un informe no aparece en los registros, las trazas ni el
+  servicio de errores. El registro solo anota que se generó un informe, de qué fuente, en qué
+  formato y con cuántas entradas. El documento no ejecuta scripts ni carga nada de fuera al
+  abrirlo.
+
+## Pagos
+
+Quien tiene cuenta puede pasar su organización al plan de pago desde la página de su cuenta. **Se
+paga en las páginas de Stripe**, el proveedor de pagos: la página de pago y la de gestión de la
+suscripción (facturas, tarjeta, datos de facturación y cancelación) son de Stripe, y la web de URLkit
+no carga ningún script suyo. Solo navega a ellas cuando pulsas el botón.
+
+| Qué | Quién lo tiene | Para qué |
+|---|---|---|
+| Tu dirección de correo y el identificador de tu organización | URLkit los envía a Stripe al empezar el pago | Que Stripe sepa a quién cobra y a qué organización aplicar el plan |
+| Tarjeta, nombre, dirección, NIF, facturas e importes | **Solo Stripe**, que los recoge en sus páginas | Cobrar, calcular los impuestos de tu país y emitir las facturas |
+| El identificador de cliente y de suscripción en Stripe, su estado (activa, cancelada, cobro fallido…), el plan y las fechas del periodo | URLkit, en la base de datos | Aplicar los límites del plan y mostrarte el estado en tu cuenta |
+
+- **Nada más va a Stripe**: ni URLs, ni tu historial, ni tus lotes, ni tu consumo.
+- **Cuánto tiempo**: los datos de la suscripción en URLkit se borran con tu cuenta. Borrar la cuenta
+  cancela antes la suscripción, al momento y sin más cobros. Lo que la ley obliga a conservar de las
+  facturas lo guarda Stripe, no URLkit.
+- **Cancelar**: desde «Gestionar la suscripción». Conservas el plan hasta el final del mes pagado y
+  después vuelves al plan de prueba; no se borra nada de lo tuyo.
+- **Lo que no cambia**: las herramientas siguen siendo gratuitas y sin cuenta. Los identificadores de
+  Stripe, los importes y el contenido de sus avisos no aparecen en los registros, que solo anotan el
+  tipo de aviso y el cambio de plan.
+- **Mientras no se configure Stripe**, los pagos están desactivados y no se comparte nada.
 
 ## Qué se mide
 
@@ -253,6 +367,8 @@ copiarlo.
 | DNS de la API | _Por elegir_. Si es Cloudflare, en modo «solo DNS» | Las consultas por el nombre de la API, que normalmente hace tu resolvedor y no tu dispositivo | Si es Cloudflare: no publica cuánto tiempo guarda las consultas a su DNS autoritativo. _Por confirmar_ |
 | Resolutores de la herramienta DNS | Cloudflare (`1.1.1.1`) y Quad9 (`9.9.9.9`), por DNS sobre HTTPS | El nombre que consultas, desde la IP de nuestro servidor. Nunca tu IP ni la URL completa | Cloudflare se compromete a borrar los registros de `1.1.1.1` en 25 horas y a no guardar la IP de origen salvo en un muestreo de paquetes para diagnóstico; esa IP es la de nuestro servidor. Quad9: lo que establezca su política de privacidad |
 | Certificado TLS | La autoridad que usa Caddy (Let's Encrypt por defecto) | Nada de tus visitas: solo el nombre de la API al emitir el certificado | — |
+| Pagos (si contratas el plan de pago) | Stripe _por confirmar_ (cuenta, región y contrato) | Tu correo y el identificador de tu organización, de nuestro servidor; en sus propias páginas, tu tarjeta, nombre, dirección y NIF, y tu IP y tu navegador mientras las usas | Lo que establezcan su política de privacidad y su acuerdo de tratamiento de datos; _por confirmar_ al abrir los pagos. Sin pagar, nada |
+| Listas de URL Reputation | TweetFeed (`api.tweetfeed.live`, servido por Cloudflare), con licencia CC0 | Nada de tus visitas: nuestro servidor descarga la lista entera cada 30 minutos, con su `User-Agent` y el `ETag` de la descarga anterior. Nunca tu enlace, tu IP ni nada que dependa de lo que compruebas | Sus condiciones (§5) dicen que el tráfico pasa por un Cloudflare Worker y que el abusivo se puede limitar. No publica qué registra de las descargas ni durante cuánto tiempo. _Por confirmar_; lo que vea es la IP de nuestro servidor |
 | Envío de correo de las cuentas | Proveedor de correo _por elegir_ | Si tienes cuenta: tu dirección y el contenido de cada correo (el código o el aviso) | Lo que establezca su política; _por confirmar_ al elegirlo. Sin cuenta, nada |
 
 El repositorio y el build de la web están en GitHub y Cloudflare; ninguno de los dos recibe datos
@@ -273,6 +389,9 @@ Consultadas el 2026-11-12:
 - Cloudflare, analítica: [30 días de analítica en todos los planes](https://developers.cloudflare.com/changelog/post/2026-10-02-30-days-analytics-on-every-plan/)
   y [Security Analytics](https://developers.cloudflare.com/waf/analytics/security-analytics/).
 - Cloudflare, `1.1.1.1`: [compromisos de privacidad del resolutor](https://developers.cloudflare.com/1.1.1.1/privacy/public-dns-resolver/).
+- TweetFeed: [condiciones de uso](https://tweetfeed.live/tos/) y
+  [README del repositorio](https://github.com/0xDanielLopez/TweetFeed) (licencia CC0 y forma de
+  descarga), consultados el 2026-11-27 (`specs/010-url-reputation/validation/sources.md`).
 - Hetzner: [protección de datos en Hetzner](https://docs.hetzner.com/general/company-and-policy/data-protection-at-hetzner/)
   (DPA, ubicación de los datos) y [política de privacidad](https://www.hetzner.com/legal/privacy-policy/).
   Ninguna de las dos trata el tráfico de red de los servidores cloud.
@@ -296,9 +415,11 @@ Cloudflare, o declarar en la tabla que no lo publica, como ya se hace.
 - Abre las herramientas de red de tu navegador y usa el limpiador, el analizador, el comparador o
   la explicación: **no verás ninguna petición** con tu URL.
 - Usa una herramienta de análisis técnico: verás **una sola petición**, un `POST` a la API con la
-  URL en el cuerpo. Ninguna va a terceros, tampoco a la imagen de vista previa.
+  URL en el cuerpo. Ninguna va a terceros, tampoco a la imagen de vista previa. URL Reputation
+  tampoco: las listas se consultan en nuestro servidor, que las descargó antes.
 - Revisa el almacenamiento: no hay cookies. Con una sesión abierta, en las páginas de las
-  herramientas no verás ninguna cabecera `Authorization`.
+  herramientas no verás ninguna cabecera `Authorization`, salvo al confirmar «Guardar en el
+  historial», y entonces solo en esa petición, hacia `/v1/account/history`.
 - El código es el que está en este repositorio, y las garantías anteriores tienen pruebas
   automáticas que bloquean la integración si fallan.
 
@@ -312,7 +433,15 @@ Cloudflare, o declarar en la tabla que no lo publica, como ya se hace.
   guarda y cuánto tiempo está arriba, en "Análisis por lotes".
 - **v3, cuarta parte** (cuentas): ya disponible. Qué se guarda y cuánto tiempo está arriba, en
   "Cuentas".
-- **v3, siguientes partes** (historial, informes): guardar algo será **opcional y
+- **v3, quinta parte** (historial): ya disponible para cuentas. Qué se guarda y cuánto tiempo está
+  arriba, en "Historial".
+- **v3, sexta parte** (informes): ya disponible para cuentas y organizaciones con clave. Qué
+  contienen y por qué no se guardan está arriba, en "Informes".
+- **v3, séptima parte** (planes de pago): implementada, con los pagos desactivados hasta configurar
+  Stripe. Qué se comparte y qué se guarda está arriba, en "Pagos".
+- **v3, octava parte** (URL Reputation): implementada, desactivada hasta configurar sus listas. Qué
+  sale de nuestro servidor y qué ve cada lista está arriba, en "URL Reputation".
+- **v3, siguientes partes**: guardar algo seguirá siendo **opcional y
   explícito**. Tener cuenta no cambiará el funcionamiento de las herramientas gratuitas, y seguirán
   usándose sin cuenta.
 

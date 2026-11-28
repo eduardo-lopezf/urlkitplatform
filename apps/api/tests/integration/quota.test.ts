@@ -35,12 +35,22 @@ describe('quota limiter', () => {
         tls: { hour: 10, day: 50 },
         dns: { hour: 10, day: 50 },
         security: { hour: 10, day: 50 },
+        // 010: URL Reputation (research R10)
+        reputation: { hour: 10, day: 50 },
         // 005: requests to /v1/batches other than creating one.
         batches: { hour: 60 },
         // 006: asking for access to an account, and the account's own requests.
         account: { hour: 600 },
         'account-sign-in': { hour: 10, day: 30 },
         'account-sign-in-email': { hour: 5 },
+        // 007: saving to the history; anonymous has no history, this is only the fallback.
+        'history-save': { hour: 60 },
+        // 008: generating reports; anonymous has none, this is only the fallback.
+        reports: { hour: 30 },
+        // 009: opening Checkout or the Customer Portal; anonymous has none, only the fallback.
+        billing: { hour: 20 },
+        // 009: the payment provider's webhook, per IP.
+        'billing-webhook': { hour: 600 },
       },
     });
   });
@@ -62,7 +72,7 @@ describe('quota limiter', () => {
     for (let i = 1; i <= 10; i++)
       expect(await limiter.consume(anon, 'headers')).toMatchObject({ allowed: true });
     expect(await limiter.consume(anon, 'headers')).toMatchObject({ allowed: false });
-    for (const bucket of ['inspect', 'metadata', 'tls', 'dns', 'security'] as const) {
+    for (const bucket of ['inspect', 'metadata', 'tls', 'dns', 'security', 'reputation'] as const) {
       const decision = await limiter.consume(anon, bucket);
       expect(decision).toMatchObject({ allowed: true, limit: 10, remaining: 9 });
       expect(Object.keys(decision).sort()).toEqual([

@@ -5,16 +5,35 @@
  */
 import plansFile from './plans.json' with { type: 'json' };
 import type { Logger } from '../privacy/logger.ts';
-import type { BatchLimits, LimitBucket, Plan, QuotaWindow, Subject } from './types.ts';
+import type {
+  BatchLimits,
+  HistoryLimits,
+  LimitBucket,
+  Plan,
+  QuotaWindow,
+  ReportLimits,
+  SelfServiceOffer,
+  Subject,
+} from './types.ts';
 
 type Limits = Plan['limits'];
 type Declared = Partial<Record<LimitBucket, Partial<Record<QuotaWindow, number>>>> & {
   batch?: BatchLimits;
   maxActiveKeys?: number;
+  history?: HistoryLimits;
+  report?: ReportLimits;
+  selfService?: SelfServiceOffer;
 };
 const DECLARED = plansFile.plans as Record<string, Declared>;
 
-const limitsOf = ({ batch: _batch, maxActiveKeys: _keys, ...limits }: Declared) => limits;
+const limitsOf = ({
+  batch: _batch,
+  maxActiveKeys: _keys,
+  history: _history,
+  report: _report,
+  selfService: _selfService,
+  ...limits
+}: Declared) => limits;
 
 /** The plan of anonymous visitors, unchanged since the MVP. */
 export const ANONYMOUS_PLAN: Plan = {
@@ -58,4 +77,27 @@ export function batchLimitsFor(planId: string | undefined): BatchLimits | undefi
 /** Active keys an organization on this plan may have at once (006, FR-022); none without it. */
 export function maxActiveKeysFor(planId: string | undefined): number | undefined {
   return planId === undefined ? undefined : DECLARED[planId]?.maxActiveKeys;
+}
+
+/**
+ * The history limits of a plan (007, research R5), or null if it has no history. No fallback to
+ * `anonymous`, which has none.
+ */
+export function historyLimitsFor(planId: string | undefined): HistoryLimits | null {
+  return planId === undefined ? null : (DECLARED[planId]?.history ?? null);
+}
+
+/**
+ * The report limits of a plan (008, research R7), or null if it has no reports. No fallback to
+ * `anonymous`, which has none.
+ */
+export function reportLimitsFor(planId: string | undefined): ReportLimits | null {
+  return planId === undefined ? null : (DECLARED[planId]?.report ?? null);
+}
+
+/**
+ * The self-service offer of a plan (009, research R6), or null if it cannot be bought. No fallback.
+ */
+export function selfServiceFor(planId: string | undefined): SelfServiceOffer | null {
+  return planId === undefined ? null : (DECLARED[planId]?.selfService ?? null);
 }

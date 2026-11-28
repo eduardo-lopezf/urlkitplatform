@@ -28,12 +28,20 @@
             "tls",
             "dns",
             "security",
+            "reputation",
             "batches",
             "batch",
             "account",
             "account-sign-in",
             "account-sign-in-email",
-            "maxActiveKeys"
+            "maxActiveKeys",
+            "history-save",
+            "history",
+            "reports",
+            "report",
+            "billing",
+            "billing-webhook",
+            "selfService"
           ]
         },
         "additionalProperties": {
@@ -76,6 +84,51 @@
             "type": "integer",
             "minimum": 1,
             "description": "Active API keys an organization may have at once (006). Without it the plan allows no keys."
+          },
+          "history": {
+            "type": "object",
+            "description": "Personal history of the account that owns the organization (007, research R5). Without it the plan has no history.",
+            "required": ["maxEntries", "maxEntryBytes"],
+            "additionalProperties": false,
+            "properties": {
+              "maxEntries": {
+                "type": "integer",
+                "minimum": 1
+              },
+              "maxEntryBytes": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
+          },
+          "selfService": {
+            "type": "object",
+            "description": "Offered by self-service with a monthly subscription (009, research R6). Without it the plan cannot be bought.",
+            "required": ["monthlyPrice", "currency"],
+            "additionalProperties": false,
+            "properties": {
+              "monthlyPrice": {
+                "type": "integer",
+                "minimum": 1,
+                "description": "Minor units (cents)."
+              },
+              "currency": {
+                "type": "string",
+                "pattern": "^[a-z]{3}$"
+              }
+            }
+          },
+          "report": {
+            "type": "object",
+            "description": "Reports of the history and of batches (008, research R7). Without it the plan has no reports.",
+            "required": ["maxEntries"],
+            "additionalProperties": false,
+            "properties": {
+              "maxEntries": {
+                "type": "integer",
+                "minimum": 1
+              }
+            }
           }
         }
       }

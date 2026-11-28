@@ -112,3 +112,14 @@ export {
   type ReviewTargets,
   type SecurityReview,
 } from './tools/security/index.ts';
+export type * from './tools/reputation/types.ts';
+export { REPUTATION_CATEGORIES } from './tools/reputation/types.ts';
+export {
+  checkReputation,
+  listEntryKey,
+  reputationKeys,
+  reputationTool,
+  MAX_ENTRY_LENGTH,
+  type CheckInput,
+  type ListEntry,
+} from './tools/reputation/index.ts';

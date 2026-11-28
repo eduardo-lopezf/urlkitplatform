@@ -7,6 +7,14 @@ import type { ToolId } from '@urlkit/core';
 export const MVP_TOOLS: readonly ToolId[] = ['clean', 'parse', 'inspect', 'diff', 'explain'];
 
 /** "Análisis técnico": server-side tools added in v2. */
-export const ANALYSIS_TOOLS: readonly ToolId[] = ['headers', 'metadata', 'tls', 'dns', 'security'];
+export const ANALYSIS_TOOLS: readonly ToolId[] = [
+  'headers',
+  'metadata',
+  'tls',
+  'dns',
+  'security',
+  // 010: URL Reputation
+  'reputation',
+];
 
 export const PUBLISHED_TOOLS: readonly ToolId[] = [...MVP_TOOLS, ...ANALYSIS_TOOLS];

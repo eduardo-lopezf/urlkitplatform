@@ -94,6 +94,59 @@ test('tool pages never send Authorization nor read the session, with one stored 
   expect(await page.context().cookies()).toEqual([]);
 });
 
+test('a tool page sends the session only with a confirmed save, only to /v1/account/history (007, SC-002)', async ({
+  page,
+  requests,
+}) => {
+  await page.route('**/v1/account/history', (route) =>
+    route.fulfill({
+      status: 201,
+      json: {
+        id: '00000000-0000-4000-8000-000000000001',
+        tool: 'clean',
+        domain: 'ejemplo.com',
+        primaryUrl: 'https://ejemplo.com/',
+        savedAt: '2026-11-26T10:00:00.000Z',
+      },
+    }),
+  );
+  await page.addInitScript(() => {
+    localStorage.setItem('urlkit.account.session', `uks_abcdefghjkmn_${'s'.repeat(43)}`);
+    const read = Storage.prototype.getItem;
+    (window as unknown as { readKeys: string[] }).readKeys = [];
+    Storage.prototype.getItem = function (key: string) {
+      (window as unknown as { readKeys: string[] }).readKeys.push(key);
+      return read.call(this, key);
+    };
+  });
+  const readKeys = () =>
+    page.evaluate(() => (window as unknown as { readKeys: string[] }).readKeys);
+  const scripts: string[] = [];
+  page.on('request', (r) => {
+    if (r.resourceType() === 'script') scripts.push(r.url());
+  });
+  await page.goto('/es/clean');
+  await fill(page, 'URL', 'https://ejemplo.com/a?utm_source=x');
+  // Opening the notice and cancelling it reads and sends nothing.
+  await page.getByRole('button', { name: 'Guardar en el historial' }).click();
+  await page.getByRole('button', { name: 'Cancelar' }).click();
+  await page.getByRole('button', { name: 'Guardar en el historial' }).click();
+  await page.waitForTimeout(200);
+  expect(await readKeys()).not.toContain('urlkit.account.session');
+  expect(scripts.some((url) => /history-save/.test(url))).toBe(false);
+  for (const r of requests) expect(await r.headerValue('authorization'), r.url()).toBeNull();
+
+  await page.getByRole('button', { name: 'Confirmar' }).click();
+  await expect(page.getByText('Guardado en tu historial.')).toBeVisible();
+  expect(await readKeys()).toContain('urlkit.account.session');
+  const sent = [];
+  for (const r of requests)
+    if (await r.headerValue('authorization'))
+      sent.push(`${r.method()} ${new URL(r.url()).pathname}`);
+  expect(sent).toEqual(['POST /v1/account/history']);
+  expect(await page.context().cookies()).toEqual([]);
+});
+
 test('the account pages send Authorization only to /v1/account, and set no cookie (006, FR-052)', async ({
   page,
   requests,

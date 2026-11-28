@@ -38,6 +38,11 @@ export interface ItemRecord {
   result: Record<string, unknown> | null;
 }
 
+/** An item with its effective input, for a report (008); null for an input that failed validation. */
+export interface ReportItemRecord extends ItemRecord {
+  input: Record<string, unknown> | null;
+}
+
 /** An item handed to a worker, with its lease (research R5). */
 export interface ClaimedItem {
   batchId: string;
@@ -94,6 +99,13 @@ export interface BatchStore {
     from: number,
     limit: number,
   ): Promise<ItemRecord[] | null>;
+  /** As `items()`, with each item's `input` (008, data-model.md). Never writes. */
+  reportItems(
+    organizationId: string,
+    id: string,
+    from: number,
+    limit: number,
+  ): Promise<ReportItemRecord[] | null>;
   /**
    * Hands out up to `limit` items of one batch: the active batch served longest ago, of an active
    * organization with an active key (research R6, FR-026). Items whose lease expired are handed
@@ -213,6 +225,17 @@ export class MemoryBatchStore implements BatchStore {
     return batch.items
       .slice(from, from + limit)
       .map((item, i) => ({ position: from + i, status: item.status, result: item.result }));
+  }
+
+  async reportItems(organizationId: string, id: string, from: number, limit: number) {
+    const batch = this.own(organizationId, id);
+    if (!batch) return null;
+    return batch.items.slice(from, from + limit).map((item, i) => ({
+      position: from + i,
+      status: item.status,
+      result: item.result,
+      input: item.input === null ? null : structuredClone(item.input),
+    }));
   }
 
   async claim({ now, limit }: { now: Date; limit: number }) {
