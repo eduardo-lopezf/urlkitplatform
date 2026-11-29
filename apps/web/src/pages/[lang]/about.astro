@@ -1,5 +1,5 @@
 ---
-/** Privacy page (T100): no ads, no account, no cookies, and exactly which counters exist. */
+/** Privacy page (T100): what is stored, where each tool runs and which counters exist. */
 import { LANGS, type Lang } from '@urlkit/i18n';
 import Base from '../../layouts/Base.astro';
 
@@ -18,40 +18,74 @@ const es = lang === 'es';
     es ? (
       <article class="prose">
         <h1>Privacidad</h1>
-        <p class="lede">Las URLs que escribes no se guardan en ningún sitio, y en cuatro de las cinco herramientas no salen siquiera de tu navegador.</p>
-        <h2>Sin publicidad, sin cuenta, sin cookies</h2>
-        <p>URLkit no muestra anuncios, no pide registrarse y no usa cookies de ningún tipo. Por eso no hay banner de consentimiento: no hay nada que consentir.</p>
+        <p class="lede">De las URLs que escribes solo se guardan las que tú pides guardar. En cuatro de las once herramientas, la URL que escribes no sale de tu navegador salvo que la guardes en tu historial.</p>
+        <h2>Sin publicidad, sin cookies y sin cuenta obligatoria</h2>
+        <p>URLkit no muestra anuncios y no usa cookies de ningún tipo. Por eso no hay banner de consentimiento: no hay nada que consentir. Las once herramientas funcionan sin registrarse; la cuenta es opcional.</p>
         <h2>Dónde se procesa cada herramienta</h2>
         <ul>
-          <li><strong>Smart Cleaner, URL Parser, URL Diff y Explain URL</strong>: en tu navegador. La URL no se envía a ningún servidor.</li>
-          <li><strong>Redirect Inspector</strong>: en nuestro servidor, porque alguien tiene que seguir los saltos. El destino ve nuestra petición, no tu IP ni tus cookies. La URL no se guarda ni se registra.</li>
+          <li><strong>Smart Cleaner, URL Parser, URL Diff y Explain URL</strong>: en tu navegador. Usarlas no envía la URL a ningún servidor.</li>
+          <li><strong>Redirect Inspector, HTTP Headers, Metadata, TLS, DNS, URL Reputation y Security Analysis</strong>: en nuestro servidor, porque hay que conectarse al destino o preguntar por él. El destino ve nuestra petición, no tu IP ni tus cookies. La URL no se guarda ni se registra.</li>
+          <li><strong>DNS</strong> y Security Analysis preguntan por el nombre del sitio a un resolutor público (Cloudflare o, si no responde, Quad9), desde nuestra IP y no desde la tuya.</li>
+          <li><strong>URL Reputation</strong> y Security Analysis buscan el enlace en listas públicas que nuestro servidor descarga enteras. Tu enlace no se envía a esas listas.</li>
         </ul>
-        <h2>Lo único que se cuenta</h2>
+        <h2>Si tienes una cuenta</h2>
+        <p>De ti se guarda tu dirección de correo, sin contraseña ni nombre. Con ella se guardan las fechas de alta y de última actividad, un resumen de cada sesión abierta y de cada código pedido, tu organización, un resumen de cada una de sus claves de API y cuántas veces se usan. Los correos son solo los imprescindibles.</p>
+        <p>Puedes borrar la cuenta cuando quieras, y se borra sola a los 24 meses sin uso, con aviso previo. Se borran tu dirección y tu historial, y tus claves dejan de funcionar. Los recuentos de uso, ya sin relación contigo, duran 13 meses.</p>
+        <h2>Los dos casos en que se guardan URLs</h2>
+        <ul>
+          <li><strong>Tu historial</strong>: solo si pulsas «Guardar en el historial» y lo confirmas. Se guardan la URL completa, las opciones y el resultado, hasta que los borres o se borre tu cuenta. Es la única vez que una herramienta local envía su URL.</li>
+          <li><strong>Los lotes de la API</strong>: las URLs que una organización envía para analizarlas después, y sus resultados. Se borran 24 horas después de terminar el lote, y nunca más de 48 desde que se creó.</li>
+        </ul>
+        <p>Los informes no se guardan: se generan al pedirlos. Las copias de seguridad incluyen las cuentas y el historial, pero no los lotes, y se guardan 30 días como mucho.</p>
+        <h2>Si contratas el plan de pago</h2>
+        <p>Se paga en las páginas de Stripe, que recibe tu correo y el identificador de tu organización. La tarjeta y los datos de facturación los recoge Stripe y URLkit no los recibe; aquí solo se guardan los identificadores, el estado y las fechas de la suscripción.</p>
+        <h2>Qué se mide</h2>
         <p>Contadores agregados y anónimos: cuántas veces se usa cada herramienta, cuántas fallan y cuánto tardan las inspecciones. Tu navegador envía solo el nombre de la herramienta y el resultado (por ejemplo, «clean, copied»), sin la URL ni ningún identificador.</p>
-        <h2>El límite de Redirect Inspector</h2>
-        <p>Para aplicar el límite gratuito (10 por hora y 50 al día) se usa un seudónimo de tu IP: un hash con una clave que cambia cada día. La IP no se guarda, el seudónimo desaparece al terminar la ventana del contador y nunca se asocia a las URLs que inspeccionas.</p>
+        <h2>Los límites de uso</h2>
+        <p>Para aplicar el límite gratuito de cada herramienta de servidor (10 por hora y 50 al día) se usa un seudónimo de tu IP: un hash con una clave que cambia cada día. La IP no se guarda, el seudónimo desaparece al terminar la ventana del contador y nunca se asocia a las URLs que analizas.</p>
         <h2>Lo que queda en tu navegador</h2>
-        <p>Solo la preferencia de «limpieza máxima», en el almacenamiento local de tu navegador. No se envía a ningún sitio.</p>
+        <ul>
+          <li>La preferencia de «limpieza máxima». No se envía a ningún sitio.</li>
+          <li>Si entras en tu cuenta, el token de tu sesión, hasta que salgas. Solo se envía a nuestra API, desde las páginas de la cuenta o al confirmar un guardado en el historial.</li>
+          <li>Los filtros del historial, hasta que cierres la pestaña. No se guardan en el servidor.</li>
+        </ul>
         <h2>Enlaces compartibles</h2>
         <p>Cuando copias el enlace de una herramienta, la URL viaja en la parte del enlace que va tras <code>#</code>, que el navegador nunca envía al servidor. Quien reciba el enlace sí verá la URL.</p>
       </article>
     ) : (
       <article class="prose">
         <h1>Privacy</h1>
-        <p class="lede">The URLs you enter are not stored anywhere, and in four of the five tools they never even leave your browser.</p>
-        <h2>No ads, no account, no cookies</h2>
-        <p>URLkit shows no ads, asks for no sign-up and uses no cookies of any kind. That is why there is no consent banner: there is nothing to consent to.</p>
+        <p class="lede">Of the URLs you enter, only the ones you ask to save are stored. In four of the eleven tools, the URL you enter does not leave your browser unless you save it to your history.</p>
+        <h2>No ads, no cookies, no account required</h2>
+        <p>URLkit shows no ads and uses no cookies of any kind. That is why there is no consent banner: there is nothing to consent to. All eleven tools work without signing up; the account is optional.</p>
         <h2>Where each tool runs</h2>
         <ul>
-          <li><strong>Smart Cleaner, URL Parser, URL Diff and Explain URL</strong>: in your browser. The URL is not sent to any server.</li>
-          <li><strong>Redirect Inspector</strong>: on our server, because someone has to follow the hops. The destination sees our request, not your IP or cookies. The URL is neither stored nor logged.</li>
+          <li><strong>Smart Cleaner, URL Parser, URL Diff and Explain URL</strong>: in your browser. Using them sends the URL to no server.</li>
+          <li><strong>Redirect Inspector, HTTP Headers, Metadata, TLS, DNS, URL Reputation and Security Analysis</strong>: on our server, because someone has to connect to the destination or ask about it. The destination sees our request, not your IP or cookies. The URL is neither stored nor logged.</li>
+          <li><strong>DNS</strong> and Security Analysis ask a public resolver (Cloudflare or, if it does not answer, Quad9) about the site's name, from our IP and not from yours.</li>
+          <li><strong>URL Reputation</strong> and Security Analysis look the link up in public lists that our server downloads whole. Your link is not sent to those lists.</li>
         </ul>
-        <h2>The only thing that is counted</h2>
+        <h2>If you have an account</h2>
+        <p>About you, your e-mail address is stored, with no password or name. With it go the sign-up and last activity dates, a digest of each open session and of each code requested, your organization, a digest of each of its API keys and how often they are used. The e-mails are only the essential ones.</p>
+        <p>You can delete the account whenever you want, and it is deleted by itself after 24 months without use, with prior notice. Your address and your history are deleted, and your keys stop working. The usage counts, no longer related to you, last 13 months.</p>
+        <h2>The two cases in which URLs are stored</h2>
+        <ul>
+          <li><strong>Your history</strong>: only if you press “Save to history” and confirm it. The full URL, the options and the result are stored until you delete them or your account is deleted. It is the only time a local tool sends its URL.</li>
+          <li><strong>API batches</strong>: the URLs an organization sends to be analyzed later, and their results. They are deleted 24 hours after the batch ends, and never more than 48 after it was created.</li>
+        </ul>
+        <p>Reports are not stored: they are generated on request. Backups include the accounts and the history, but not the batches, and are kept for 30 days at most.</p>
+        <h2>If you take the paid plan</h2>
+        <p>You pay on Stripe's pages, and Stripe receives your e-mail address and your organization's identifier. Stripe collects the card and the billing details and URLkit does not receive them; only the subscription's identifiers, status and dates are stored here.</p>
+        <h2>What is measured</h2>
         <p>Aggregated, anonymous counters: how often each tool is used, how often it fails and how long inspections take. Your browser sends only the tool name and the outcome (for example "clean, copied"), never the URL or any identifier.</p>
-        <h2>The Redirect Inspector limit</h2>
-        <p>To apply the free limit (10 per hour and 50 per day) a pseudonym of your IP is used: a hash with a key that changes every day. The IP is not stored, the pseudonym disappears when the counter window ends and it is never linked to the URLs you inspect.</p>
+        <h2>The usage limits</h2>
+        <p>To apply the free limit of each server tool (10 per hour and 50 per day) a pseudonym of your IP is used: a hash with a key that changes every day. The IP is not stored, the pseudonym disappears when the counter window ends and it is never linked to the URLs you analyze.</p>
         <h2>What stays in your browser</h2>
-        <p>Only the "maximum cleaning" preference, in your browser's local storage. It is not sent anywhere.</p>
+        <ul>
+          <li>The "maximum cleaning" preference. It is not sent anywhere.</li>
+          <li>If you sign in to your account, your session token, until you sign out. It is only sent to our API, from the account pages or when you confirm a save to the history.</li>
+          <li>The history filters, until you close the tab. They are not stored on the server.</li>
+        </ul>
         <h2>Shareable links</h2>
         <p>When you copy a tool's link, the URL travels in the part after <code>#</code>, which browsers never send to the server. Whoever receives the link will see the URL.</p>
       </article>
