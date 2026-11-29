@@ -27,8 +27,8 @@ pide) y facturas e impuestos quedan fuera del producto (Clarifications).
 **Decisión**: `apps/api/src/billing/stripe.ts` llama a la API REST de Stripe con `fetch` (cuerpo
 `application/x-www-form-urlencoded`, `Authorization: Bearer <clave secreta>`, cabecera
 `Stripe-Version` fijada en una constante, `2025-03-31.basil`, y `Idempotency-Key` en las creaciones).
-Solo usa estas operaciones: crear cliente, crear y leer una sesión de Checkout (para reutilizar la
-abierta), crear sesión del Portal, leer y cancelar una suscripción, y leer un precio para la
+Solo usa estas operaciones: crear cliente, crear, leer y cerrar una sesión de Checkout (para reutilizar la
+abierta, o cerrarla al borrar la cuenta), crear sesión del Portal, leer y cancelar una suscripción, y leer un precio para la
 comprobación de R6. La firma de los avisos (R4) se verifica con
 `node:crypto`.
 
@@ -47,6 +47,9 @@ los tipos que nos importan (`checkout.session.completed`, `customer.subscription
 `.updated`, `.deleted`, `invoice.payment_failed`, `invoice.paid`), el servicio **lee la suscripción
 actual en Stripe** y aplica ese estado. La misma función, `syncSubscription`, la usan el aviso, la
 vuelta de la persona a su cuenta tras pagar y el repaso periódico (R5).
+
+La «actual» es la conocida mientras mantiene el plan; si ha terminado o no llegó a empezar, la más
+reciente del cliente, porque recontratar crea otra (T047, hallazgo 1).
 
 | Estado de Stripe | Plan de la organización | Lo que dice la cuenta |
 |---|---|---|
@@ -86,7 +89,8 @@ leer convierte los reintentos de Stripe en nuestra cola, sin una propia.
   `POST /v1/account/billing/sync`, que hace `syncSubscription` para su organización. Así, aunque el
   aviso no haya llegado, quien paga ve su plan al volver (SC-002, FR-042).
 - Cada hora, el proceso de la API repasa las suscripciones que no están en un estado final y las
-  sincroniza (como el barrido de inactividad de la 006, con `setInterval`).
+  sincroniza (como el barrido de inactividad de la 006, con `setInterval`). También las terminadas con un
+  Checkout posterior que haya podido pagarse.
 
 **Razón**: cubre los avisos perdidos sin depender de ellos.
 
@@ -110,7 +114,7 @@ cambiar los dos a la vez.
 (o sin `DATABASE_URL`), los pagos están **desactivados, también en producción** (spec, Assumptions):
 `GET /v1/account/billing` responde con `available: false` y las operaciones de pago con
 `503 billing.unavailable`. Desarrollo y producción solo difieren en el `.env`. En desarrollo se usa el
-modo de prueba de Stripe y, para los avisos, `stripe listen --forward-to localhost:8787/v1/billing/webhook`
+modo de prueba de Stripe y, para los avisos, `stripe listen --events … --forward-to localhost:8787/v1/billing/webhook`
 (herramienta de quien desarrolla, no dependencia del producto).
 
 ## R8. Lo que se guarda
@@ -129,7 +133,8 @@ R5.
 **Decisión**:
 
 - `account.remove()` (la usan el borrado a petición, la CLI y el barrido de inactividad) cancela antes
-  la suscripción **al momento** en Stripe. Si Stripe no responde, la cuenta no se borra y el borrado
+  la suscripción **al momento** en Stripe, leyéndola antes allí, porque el aviso de un pago reciente puede
+  no haber llegado, y después de cerrar la sesión de pago que siguiera abierta (T047, hallazgo 6). Si Stripe no responde, la cuenta no se borra y el borrado
   responde `503 billing.unavailable` (FR-024): nunca queda alguien cobrado sin cuenta. El barrido de
   inactividad lo reintenta al día siguiente. La confirmación del borrado en la web avisa de la
   cancelación.

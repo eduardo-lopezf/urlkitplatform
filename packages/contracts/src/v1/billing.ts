@@ -32,6 +32,10 @@ export const BillingStateSchema = z
       description:
         'Si la organización tuvo una suscripción que terminó (cancelada o sin cobrar), cuándo: la cuenta explica que volvió al plan de prueba sin perder nada.',
     }),
+    endedReason: z.enum(['payment-failed']).optional().openapi({
+      description:
+        'Por qué terminó, si fue porque el cobro falló y el proveedor la dio por perdida. Sin este campo, se canceló.',
+    }),
     organizationActive: z.boolean(),
   })
   .openapi('BillingState');

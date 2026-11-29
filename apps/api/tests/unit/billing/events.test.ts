@@ -10,9 +10,9 @@ import { billingSetup } from './harness.ts';
 const SECRET = 'whsec_test_eventos';
 const NOW = Date.parse('2026-11-27T10:00:00Z');
 
-function signed(event: object) {
+function signed(event: object, now = NOW) {
   const body = JSON.stringify(event);
-  const t = Math.floor(NOW / 1000);
+  const t = Math.floor(now / 1000);
   const v1 = createHmac('sha256', SECRET).update(`${t}.${body}`).digest('hex');
   return { body, signature: `t=${t},v1=${v1}` };
 }
@@ -31,8 +31,8 @@ const subEvent = (type: string, sub: { id: string; customerId: string }, orgId: 
 
 async function setup() {
   const t = await billingSetup();
-  const handle = (event: object) => {
-    const { body, signature } = signed(event);
+  const handle = (event: object, now = NOW) => {
+    const { body, signature } = signed(event, now);
     return t.service.handleEvent(body, signature, SECRET);
   };
   return { ...t, handle };
@@ -101,6 +101,27 @@ describe('billing webhook events (009)', () => {
     expect(await t.service.handleEvent(body, undefined, SECRET)).toEqual({ kind: 'invalid' });
     expect(await t.service.handleEvent(body, 't=1,v1=00', SECRET)).toEqual({ kind: 'invalid' });
     expect(await t.planOf()).toBe('organization');
+  });
+
+  it('follows the new subscription of whoever subscribes again, not the late events of the old one', async () => {
+    const t = await setup();
+    const old = await t.subscribe();
+    const customerId = t.provider.subscriptions.get(old)?.customerId ?? '';
+    t.provider.setSubscription(old, { status: 'canceled' });
+    await t.handle(subEvent('customer.subscription.deleted', { id: old, customerId }, t.org.id));
+    expect(await t.planOf()).toBe('trial');
+    const later = t.tick(60 * 60_000);
+    await t.service.checkout(t.account, 'es');
+    const id = t.provider.completeCheckout([...t.provider.sessions.keys()].at(-1) ?? '');
+    const event = (type: string, sub: string) =>
+      t.handle(subEvent(type, { id: sub, customerId }, t.org.id), later);
+    expect(await event('customer.subscription.created', id)).toEqual({ kind: 'processed' });
+    expect(await t.planOf()).toBe('organization');
+    await event('customer.subscription.deleted', old);
+    expect(await t.planOf()).toBe('organization');
+    t.provider.setSubscription(id, { status: 'canceled' });
+    await event('customer.subscription.deleted', id);
+    expect(await t.planOf()).toBe('trial');
   });
 
   it('answers unavailable when the provider does not answer, so the provider retries', async () => {

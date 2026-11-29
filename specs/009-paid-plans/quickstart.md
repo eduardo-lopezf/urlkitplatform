@@ -13,8 +13,13 @@ detalles de cada operación están en [contracts/api-billing.md](./contracts/api
   Customer Portal configurados como dice `contracts/stripe.md`.
 - En `.env`: `STRIPE_SECRET_KEY` (`sk_test_…`), `STRIPE_PRICE_ORGANIZATION` y, tras el paso de abajo,
   `STRIPE_WEBHOOK_SECRET`.
-- La CLI de Stripe en la máquina de desarrollo, para reenviar los avisos:
-  `stripe listen --forward-to localhost:8787/v1/billing/webhook` (imprime el `whsec_…`).
+- La CLI de Stripe en la máquina de desarrollo. `stripe listen --print-secret` imprime el `whsec_…`, y
+  este comando reenvía los avisos (la CLI exige indicar los eventos):
+
+  ```bash
+  stripe listen --events checkout.session.completed,customer.subscription.created,customer.subscription.updated,customer.subscription.deleted,invoice.paid,invoice.payment_failed --forward-to localhost:8787/v1/billing/webhook
+  ```
+
 - `pnpm dev` (web en el 4321, API en el 8787).
 
 Sin cuenta de Stripe, las pruebas automáticas cubren todo con el proveedor en memoria; esta guía es la
@@ -36,7 +41,7 @@ comprobación contra el Stripe real.
 | 10 | Cancelar en el Portal | La cuenta dice «se cancela el …» y conserva el plan |
 | 11 | Avanzar el reloj de prueba de Stripe (test clock) hasta el fin del periodo | La organización vuelve a `trial`; claves e historial intactos |
 | 12 | Con más claves que las del plan de prueba, volver a prueba | Las claves siguen funcionando; crear una nueva se rechaza con su explicación |
-| 13 | Suscribirse con `4000 0000 0000 0341` y avanzar a la renovación | Cobro fallido: la cuenta lo dice con el reintento; el plan sigue |
+| 13 | Suscribirse con `4242…`, cambiar la tarjeta de la suscripción por `pm_card_chargeCustomerFail` (la `…0341` se rechaza ya en Checkout) y avanzar a la renovación | Cobro fallido: la cuenta lo dice con el reintento; el plan sigue |
 | 14 | Agotar los reintentos (test clock) | Vuelve a `trial` y la cuenta lo explica |
 | 15 | Enviar un aviso sin firma o con otra firma | `400 billing.signature-invalid`; ningún plan cambia |
 | 16 | Parar `stripe listen`, pagar y volver | El plan llega igual al volver (sync) |

@@ -40,7 +40,11 @@ async function fakeApi(page: Page, states: unknown[]) {
     const json = (status: number, value: unknown) => route.fulfill({ status, json: value });
     if ((await request.headerValue('authorization')) !== `Bearer ${TOKEN}`)
       return json(401, { code: 'auth.invalid', message: { code: 'auth.invalid' } });
-    if (path === '/') return json(200, ACCOUNT);
+    if (path === '/') {
+      // The plan of the account follows the billing state, as in the API.
+      const { plan } = states[Math.min(state, states.length - 1)] as { plan: string };
+      return json(200, { ...ACCOUNT, organization: { ...ACCOUNT.organization, plan } });
+    }
     if (path === '/billing') return json(200, states[Math.min(state, states.length - 1)]);
     if (path === '/billing/sync') {
       state += 1;
@@ -108,6 +112,10 @@ test('coming back from paying syncs and shows the paid plan', async ({ page }) =
   await expect(plan(page)).toContainText('Pago recibido');
   await expect(plan(page)).toContainText('27 dic 2026');
   expect(calls.some((c) => c.path === '/billing/sync' && c.method === 'POST')).toBe(true);
+  // The account card follows too, not only this section (T047, finding 4).
+  const card = page.locator('section[aria-labelledby="account-who"]');
+  await expect(card).toContainText('organization');
+  await expect(card).not.toContainText('trial');
   await expect(page).toHaveURL(/\/es\/account$/);
 });
 
@@ -163,7 +171,20 @@ test('an ended subscription explains the way back to trial', async ({ page }) =>
   await withSession(page);
   await page.goto('/es/account');
   await expect(plan(page)).toContainText('Tu suscripción terminó');
+  await expect(plan(page)).not.toContainText('No se pudo cobrar');
   await expect(plan(page).getByRole('button', { name: 'Pasar al plan de pago' })).toBeVisible();
+});
+
+test('a subscription lost for lack of payment says so (FR-031)', async ({ page }) => {
+  await fakeApi(page, [
+    { ...OFFER, endedAt: '2026-11-25T10:00:00.000Z', endedReason: 'payment-failed' },
+  ]);
+  await withSession(page);
+  await page.goto('/es/account');
+  await expect(plan(page)).toContainText('No se pudo cobrar');
+  await expect(plan(page)).toContainText('25 nov 2026');
+  await expect(plan(page).getByRole('button', { name: 'Pasar al plan de pago' })).toBeVisible();
+  await expectAccessible(page);
 });
 
 test('no tool page mentions the paid plan (FR-071)', async ({ page }) => {

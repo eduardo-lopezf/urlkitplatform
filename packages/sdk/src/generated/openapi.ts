@@ -2,7 +2,7 @@
 // run `pnpm --filter @urlkit/sdk generate` after changing the contract.
 
 /** Version of the /v1 contract this SDK was generated from. */
-export const CONTRACT_VERSION = "1.8.0";
+export const CONTRACT_VERSION = "1.9.0";
 /** Production base URL declared by the contract. */
 export const DEFAULT_BASE_URL = "https://api.urlkit.example/v1";
 /** Every tool operation of the contract: path and whether it accepts `?lang`. */
@@ -1761,6 +1761,11 @@ export interface components {
              * @description Si la organización tuvo una suscripción que terminó (cancelada o sin cobrar), cuándo: la cuenta explica que volvió al plan de prueba sin perder nada.
              */
             endedAt?: string;
+            /**
+             * @description Por qué terminó, si fue porque el cobro falló y el proveedor la dio por perdida. Sin este campo, se canceló.
+             * @enum {string}
+             */
+            endedReason?: "payment-failed";
             organizationActive: boolean;
         };
         Checkout: {

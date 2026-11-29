@@ -186,6 +186,31 @@ describe('billing service: managing (009, US2)', () => {
     expect(u.provider.calls.filter((c) => c.op !== 'getPrice')).toEqual([]);
   });
 
+  it('closes an open Checkout before an account is deleted, or keeps the account (T047, finding 6)', async () => {
+    const t = await billingSetup();
+    await t.service.checkout(t.account, 'es');
+    const [session] = [...t.provider.sessions.values()];
+    t.provider.failing.add('expireCheckout');
+    await expect(t.service.cancelForDeletion(t.org.id)).rejects.toThrow();
+    expect(await t.store.get(t.org.id)).not.toBeNull();
+    t.provider.failing.clear();
+    await t.service.cancelForDeletion(t.org.id);
+    expect(session?.open).toBe(false);
+    expect(await t.store.get(t.org.id)).toBeNull();
+    // Closed first and the subscription read after: a payment in between is not missed.
+    const ops = t.provider.calls.map((c) => c.op);
+    expect(ops.lastIndexOf('latestSubscriptionOf')).toBeGreaterThan(
+      ops.lastIndexOf('expireCheckout'),
+    );
+    // One already paid is not closed, its subscription is canceled.
+    const u = await billingSetup();
+    await u.service.checkout(u.account, 'es');
+    const sub = u.provider.completeCheckout([...u.provider.sessions.keys()][0] ?? '');
+    await u.service.cancelForDeletion(u.org.id);
+    expect(u.provider.calls.some((c) => c.op === 'expireCheckout')).toBe(false);
+    expect(u.provider.subscriptions.get(sub)?.status).toBe('canceled');
+  });
+
   it('schedules the cancellation at period end when the operator deactivates', async () => {
     const t = await billingSetup();
     const sub = await t.subscribe();
@@ -220,5 +245,144 @@ describe('billing service: failed charges (009, US3)', () => {
       offer: { plan: 'organization' },
       endedAt: expect.any(String),
     });
+  });
+});
+
+/** T047, finding 1: whoever subscribes again after a subscription ended. */
+describe('billing service: subscribing again (009, FR-013, FR-024, FR-031)', () => {
+  const ENDED = ['canceled', 'unpaid', 'incomplete_expired'] as const;
+
+  /** A subscription that ended, and a second Checkout open for the same organization. */
+  async function again(ended: (typeof ENDED)[number] | 'incomplete' = 'canceled') {
+    const t = await billingSetup();
+    const first = await t.subscribe(ended === 'incomplete' ? 'incomplete' : 'active');
+    t.provider.setSubscription(first, { status: ended });
+    await t.service.syncOrganization(t.org.id);
+    expect(await t.planOf()).toBe('trial');
+    t.tick(60 * 60_000);
+    const started = await t.service.checkout(t.account, 'es');
+    expect(started.kind).toBe('checkout');
+    const pay = () => t.provider.completeCheckout([...t.provider.sessions.keys()].at(-1) ?? '');
+    return { ...t, first, pay };
+  }
+
+  it('applies the new subscription after any ended one, and after one never completed', async () => {
+    for (const status of [...ENDED, 'incomplete'] as const) {
+      const t = await again(status);
+      const second = t.pay();
+      await t.service.syncOrganization(t.org.id);
+      expect(await t.planOf(), status).toBe('organization');
+      expect((await t.store.get(t.org.id))?.subscriptionId, status).toBe(second);
+      const state = await t.service.state(t.account);
+      expect(state.subscription?.status, status).toBe('active');
+      expect(state.endedAt, status).toBeUndefined();
+    }
+  });
+
+  it('never sends anyone to a session already paid or expired, even within minutes (T047, finding 2)', async () => {
+    const t = await billingSetup();
+    const sub = await t.subscribe();
+    const paid = [...t.provider.sessions.keys()];
+    t.provider.setSubscription(sub, { status: 'canceled' });
+    await t.service.syncOrganization(t.org.id);
+    const again = await t.service.checkout(t.account, 'es');
+    expect(again.kind).toBe('checkout');
+    const second = [...t.provider.sessions.keys()].at(-1) ?? '';
+    expect(paid).not.toContain(second);
+    expect((again as { url: string }).url).toContain(second);
+    // Closed without paying: the next one is new too.
+    const session = t.provider.sessions.get(second);
+    if (session) session.open = false;
+    const third = await t.service.checkout(t.account, 'es');
+    expect((third as { url: string }).url).not.toContain(second);
+    expect(t.provider.sessions.size).toBe(3);
+  });
+
+  it('says when a subscription ended for lack of payment, and only then (T047, finding 3)', async () => {
+    for (const [status, reason] of [
+      ['unpaid', 'payment-failed'],
+      ['canceled', undefined],
+    ] as const) {
+      const t = await billingSetup();
+      const sub = await t.subscribe();
+      const at = new Date(T0 + 3600_000);
+      t.provider.setSubscription(sub, { status, currentPeriodEnd: at });
+      await t.service.syncOrganization(t.org.id);
+      const state = await t.service.state(t.account);
+      expect(state.endedAt, status).toBe(at.toISOString());
+      expect(state.endedReason, status).toBe(reason);
+    }
+  });
+
+  it('keeps the new subscription when the old one is read late', async () => {
+    const t = await again();
+    const second = t.pay();
+    await t.service.syncOrganization(t.org.id);
+    t.provider.setSubscription(t.first, { cancelAtPeriodEnd: true });
+    await t.service.syncOrganization(t.org.id);
+    expect((await t.store.get(t.org.id))?.subscriptionId).toBe(second);
+    expect(await t.planOf()).toBe('organization');
+  });
+
+  it('reads the new one when the end of the old one never reached us', async () => {
+    const t = await billingSetup();
+    const first = await t.subscribe();
+    const customerId = t.provider.subscriptions.get(first)?.customerId ?? '';
+    t.provider.setSubscription(first, { status: 'canceled' });
+    t.provider.subscriptions.set('sub_new', {
+      id: 'sub_new',
+      customerId,
+      status: 'active',
+      cancelAtPeriodEnd: false,
+      currentPeriodEnd: new Date(T0 + 24 * 3600_000),
+      nextRetryAt: null,
+      organizationId: t.org.id,
+    });
+    await t.service.syncOrganization(t.org.id);
+    expect((await t.store.get(t.org.id))?.subscriptionId).toBe('sub_new');
+    expect(await t.planOf()).toBe('organization');
+  });
+
+  it('never offers another payment to whoever has paid, even before any event', async () => {
+    const first = await billingSetup();
+    await first.service.checkout(first.account, 'es');
+    first.provider.completeCheckout([...first.provider.sessions.keys()][0] ?? '');
+    first.tick(60 * 60_000);
+    const t = await again();
+    t.pay();
+    for (const u of [first, t]) {
+      const before = u.provider.sessions.size;
+      u.tick(25 * 3600_000); // also once the session has expired
+      expect(await u.service.checkout(u.account, 'es')).toMatchObject({ kind: 'portal' });
+      expect(u.provider.sessions.size).toBe(before);
+      expect(await u.planOf()).toBe('organization');
+    }
+  });
+
+  it('sweeps an ended subscription while a later Checkout may have been paid', async () => {
+    const t = await again();
+    t.pay();
+    expect(await t.service.sweep()).toEqual({ synced: 1, failed: 0 });
+    expect(await t.planOf()).toBe('organization');
+    const u = await again(); // opened and never paid
+    expect(await u.service.sweep()).toEqual({ synced: 1, failed: 0 });
+    u.tick(27 * 3600_000);
+    expect(await u.service.sweep()).toEqual({ synced: 0, failed: 0 });
+  });
+
+  it('cancels the new subscription before the account is deleted, even before any event', async () => {
+    for (const synced of [true, false]) {
+      const t = await again();
+      const second = t.pay();
+      if (synced) await t.service.syncOrganization(t.org.id);
+      await t.service.cancelForDeletion(t.org.id);
+      expect(t.provider.subscriptions.get(second)?.status).toBe('canceled');
+      expect(await t.store.get(t.org.id)).toBeNull();
+    }
+    const u = await again();
+    u.pay();
+    u.provider.failing.add('latestSubscriptionOf');
+    await expect(u.service.cancelForDeletion(u.org.id)).rejects.toThrow();
+    expect(await u.store.get(u.org.id)).not.toBeNull();
   });
 });

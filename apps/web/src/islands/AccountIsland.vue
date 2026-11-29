@@ -173,6 +173,11 @@ async function loadBilling() {
       : await accountFetch<Billing>('/billing');
   if (res.kind !== 'ok') return; // the rest of the account works without this section
   billing.value = res.value;
+  if (res.value.plan !== account.value?.organization.plan) {
+    // The plan changed just now: the account and its limits were read before.
+    const again = await accountFetch<Account>('');
+    if (again.kind === 'ok') account.value = again.value;
+  }
   if (back === 'done')
     billingNotice.value =
       res.value.plan === res.value.offer?.plan || res.value.subscription
@@ -353,7 +358,14 @@ onBeforeUnmount(() => stop?.());
         </template>
         <template v-else-if="billing.offer">
           <p v-if="billing.endedAt" class="notice" role="status">
-            {{ text('ui.account.billing.ended', { date: shortDate(billing.endedAt) }) }}
+            {{
+              text(
+                billing.endedReason === 'payment-failed'
+                  ? 'ui.account.billing.endedUnpaid'
+                  : 'ui.account.billing.ended',
+                { date: shortDate(billing.endedAt) },
+              )
+            }}
           </p>
           <p>
             {{

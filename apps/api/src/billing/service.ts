@@ -33,6 +33,8 @@ const EVENTS = new Set([
 ]);
 /** How long a price check holds before it is repeated (research R6). */
 const PRICE_CHECK_MS = 10 * 60 * 1000;
+/** How long after its Checkout expired an ended subscription is still swept: two sweeps. */
+const PENDING_CHECKOUT_MS = 2 * 60 * 60 * 1000;
 /** Concurrent Checkout requests of one organization within this window share one session. */
 const CHECKOUT_WINDOW_MS = 10 * 60 * 1000;
 
@@ -48,6 +50,7 @@ export interface BillingState {
     nextRetryAt?: string;
   };
   endedAt?: string;
+  endedReason?: 'payment-failed';
   organizationActive: boolean;
 }
 
@@ -136,6 +139,8 @@ export function createBillingService({
       currentPeriodEnd: sub ? sub.currentPeriodEnd : row.currentPeriodEnd,
       cancelAtPeriodEnd: sub ? sub.cancelAtPeriodEnd : row.cancelAtPeriodEnd,
       nextRetryAt: sub ? sub.nextRetryAt : row.nextRetryAt,
+      // Paid: what stays in these two is a Checkout opened after the subscription ended.
+      ...(KEEPS.includes(status) ? { checkoutSessionId: null, checkoutExpiresAt: null } : {}),
       syncedAt: new Date(now()),
     };
     await store.upsert(next);
@@ -149,15 +154,24 @@ export function createBillingService({
     }
   }
 
+  /**
+   * The subscription that counts now. The known one while it keeps the plan; otherwise the customer's
+   * newest, because whoever subscribes again gets a new one (T047, finding 1).
+   */
+  async function currentSubscription(from: BillingProvider, row: SubscriptionRecord) {
+    if (row.subscriptionId && KEEPS.includes(row.status)) {
+      const known = await from.getSubscription(row.subscriptionId);
+      if (known && !ENDS.includes(known.status)) return known;
+    }
+    return from.latestSubscriptionOf(row.customerId);
+  }
+
   /** Reads the subscription of an organization in the provider and applies it (research R3). */
   async function syncOrganization(organizationId: string): Promise<void> {
     if (!provider) return;
     const row = await store.get(organizationId);
     if (!row) return;
-    const sub = row.subscriptionId
-      ? await provider.getSubscription(row.subscriptionId)
-      : await provider.latestSubscriptionOf(row.customerId);
-    await apply(row, sub);
+    await apply(row, await currentSubscription(provider, row));
   }
 
   async function startCheckout(account: Account, lang: Lang): Promise<CheckoutOutcome> {
@@ -165,6 +179,14 @@ export function createBillingService({
     if (!org || org.status !== 'active') return { kind: 'organization-inactive' };
     if (!provider || !(await available())) return { kind: 'unavailable' };
     let row = await store.get(org.id);
+    if (row?.checkoutSessionId) {
+      const unexpired = row.checkoutExpiresAt && row.checkoutExpiresAt.getTime() > now();
+      const open = unexpired ? await provider.getCheckout(row.checkoutSessionId) : null;
+      if (open) return { kind: 'checkout', url: open.url };
+      // No longer open: it may have been paid, and its event not arrived yet (FR-013).
+      await syncOrganization(org.id);
+      row = await store.get(org.id);
+    }
     if (row && KEEPS.includes(row.status)) {
       const portal = await provider.createPortal({
         customerId: row.customerId,
@@ -193,10 +215,6 @@ export function createBillingService({
       };
       await store.upsert(row);
     }
-    if (row.checkoutSessionId && row.checkoutExpiresAt && row.checkoutExpiresAt.getTime() > now()) {
-      const open = await provider.getCheckout(row.checkoutSessionId);
-      if (open) return { kind: 'checkout', url: open.url };
-    }
     const session = await provider.createCheckout(
       {
         customerId: row.customerId,
@@ -205,7 +223,8 @@ export function createBillingService({
         cancelUrl: `${webOrigin}/${lang}/account?billing=cancelled`,
         locale: lang,
       },
-      `checkout-${org.id}-${lang}-${Math.floor(now() / CHECKOUT_WINDOW_MS)}`,
+      // With what came before: the same key would get back a session already paid or closed.
+      `checkout-${org.id}-${lang}-${Math.floor(now() / CHECKOUT_WINDOW_MS)}-${row.subscriptionId}-${row.checkoutSessionId}`,
     );
     await store.saveCheckout(org.id, session.id, session.expiresAt);
     return { kind: 'checkout', url: session.url };
@@ -231,6 +250,7 @@ export function createBillingService({
           : {}),
         ...(subscription ? { subscription } : {}),
         ...(ended ? { endedAt: ended } : {}),
+        ...(row?.status === 'unpaid' ? { endedReason: 'payment-failed' as const } : {}),
         organizationActive: org?.status === 'active',
       };
     },
@@ -283,24 +303,14 @@ export function createBillingService({
       if (!EVENTS.has(type)) return { kind: 'ignored' };
       const object: Json = event.data?.object ?? {};
       const customerId = typeof object.customer === 'string' ? object.customer : null;
-      const subscriptionId =
-        object.object === 'subscription'
-          ? String(object.id)
-          : typeof object.subscription === 'string'
-            ? object.subscription
-            : (object.parent?.subscription_details?.subscription ?? null);
       const row = customerId ? await store.byCustomer(customerId) : null;
       if (!row) {
         logger.info('billing.event-ignored', { eventType: type });
         return { kind: 'ignored' };
       }
       try {
-        const known = subscriptionId && !row.subscriptionId ? { ...row, subscriptionId } : row;
-        if (known !== row) await store.upsert(known);
         if (!provider) return { kind: 'unavailable' };
-        if (known.subscriptionId)
-          await apply(known, await provider.getSubscription(known.subscriptionId));
-        else await syncOrganization(known.organizationId);
+        await apply(row, await currentSubscription(provider, row));
         logger.info('billing.event-processed', { eventType: type, outcome: 'processed' });
         return { kind: 'processed' };
       } catch (error) {
@@ -311,14 +321,21 @@ export function createBillingService({
 
     /**
      * Before an account is deleted (FR-024, research R9): cancels an active subscription at once and
-     * deletes the row. Throws if the provider does not answer, so the account is not deleted.
+     * deletes the row. It is read in the provider, since a payment's event may not have arrived, after
+     * closing the open Checkout, so that it cannot be paid once there is no account.
+     * Throws if the provider does not answer, so the account is not deleted.
      */
     async cancelForDeletion(organizationId: string): Promise<void> {
       const row = await store.get(organizationId);
       if (!row) return;
-      if (row.subscriptionId && !ENDS.includes(row.status)) {
-        if (!provider) throw new ProviderError('network', 'payments are off');
-        await provider.cancelNow(row.subscriptionId);
+      const ended = ENDS.includes(row.status);
+      if (provider && (!ended || row.checkoutSessionId)) {
+        if (row.checkoutSessionId && (await provider.getCheckout(row.checkoutSessionId)))
+          await provider.expireCheckout(row.checkoutSessionId);
+        const sub = await currentSubscription(provider, row);
+        if (sub && !ENDS.includes(sub.status)) await provider.cancelNow(sub.id);
+      } else if (!provider && row.subscriptionId && !ended) {
+        throw new ProviderError('network', 'payments are off');
       }
       await store.delete(organizationId);
     },
@@ -339,11 +356,11 @@ export function createBillingService({
       return row.status === 'active' && row.cancelAtPeriodEnd ? 'canceling' : row.status;
     },
 
-    /** Hourly sweep (research R5): every subscription not in a final state. */
+    /** Hourly sweep (research R5): not in a final state, or with a later Checkout pending. */
     async sweep() {
       let synced = 0;
       let failed = 0;
-      for (const row of await store.nonFinal()) {
+      for (const row of await store.sweepable(new Date(now() - PENDING_CHECKOUT_MS))) {
         if (!row.subscriptionId && row.status === 'none' && !row.checkoutSessionId) continue;
         try {
           await syncOrganization(row.organizationId);

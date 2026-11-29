@@ -222,7 +222,7 @@ designed.paths['/account/billing/sync'] = { post: { responses: r(200, 401, 429, 
 designed.paths['/billing/webhook'] = { post: { responses: r(200, 400, 413, 429, 503) } };
 Object.assign(designed.components.schemas, {
   BillingState: props(
-    ['available', 'plan', 'offer', 'subscription', 'endedAt', 'organizationActive'],
+    ['available', 'plan', 'offer', 'subscription', 'endedAt', 'endedReason', 'organizationActive'],
     ['available', 'plan', 'organizationActive'],
   ),
   BillingSessionRequest: props(['lang']),

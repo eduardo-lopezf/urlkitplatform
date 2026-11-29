@@ -15,7 +15,7 @@ Operaciones nuevas de la API pública, declaradas en `packages/contracts/src/v1/
 
 | Estado | Cuerpo |
 |---|---|
-| 200 | `BillingState` (data-model.md), con `endedAt` si una suscripción terminó. No llama a Stripe salvo para la comprobación del precio, cada 10 minutos como mucho (research R6) |
+| 200 | `BillingState` (data-model.md), con `endedAt` si una suscripción terminó y `endedReason` si fue por impago. No llama a Stripe salvo para la comprobación del precio, cada 10 minutos como mucho (research R6) |
 
 ## `POST /v1/account/billing/checkout`
 

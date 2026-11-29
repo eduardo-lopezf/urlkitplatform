@@ -508,6 +508,7 @@
   "ui.account.billing.pastDueSoon": "The last payment failed. It will be retried in a few days; meanwhile you keep the plan. You can change the card under «Manage the subscription».",
   "ui.account.billing.incomplete": "The payment is waiting to be confirmed.",
   "ui.account.billing.ended": "Your subscription ended on {date} and you are back on the trial plan, losing nothing. If you have more keys or entries than it allows, they keep working, but you cannot create more.",
+  "ui.account.billing.endedUnpaid": "The charge failed and your subscription ended on {date}: you are back on the trial plan, losing nothing. If you have more keys or entries than it allows, they keep working, but you cannot create more.",
   "ui.account.billing.done": "Payment received: your plan is active.",
   "ui.account.billing.pending": "We are confirming the payment. Reload the page in a moment.",
   "ui.account.billing.cancelled": "Nothing was charged.",

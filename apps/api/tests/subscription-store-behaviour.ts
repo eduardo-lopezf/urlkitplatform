@@ -86,8 +86,23 @@ export function subscriptionStoreBehaviour(setup: () => Promise<SubscriptionFixt
       orgs.push(org);
       await store.upsert(record(org, { status }));
     }
-    const open = (await store.nonFinal()).map((r) => r.status).sort();
+    const since = new Date('2026-11-27T10:00:00Z');
+    const open = (await store.sweepable(since)).map((r) => r.status).sort();
     expect(open).toEqual(['active', 'incomplete', 'none', 'past_due']);
+  });
+
+  it('also lists an ended one whose later Checkout may have been paid', async () => {
+    const { store, organization } = await setup();
+    const since = new Date('2026-11-27T10:00:00Z');
+    const recent = await organization();
+    await store.upsert(record(recent, { status: 'canceled' }));
+    await store.saveCheckout(recent, `cs_${recent}`, new Date('2026-11-27T11:00:00Z'));
+    const old = await organization();
+    await store.upsert(record(old, { status: 'canceled' }));
+    await store.saveCheckout(old, `cs_${old}`, new Date('2026-11-27T09:00:00Z'));
+    const listed = (await store.sweepable(since)).map((r) => r.organizationId);
+    expect(listed).toContain(recent);
+    expect(listed).not.toContain(old);
   });
 
   it('deletes the row of an organization', async () => {

@@ -1,7 +1,7 @@
 # Contratar el plan de pago y encontrar una factura (009, SC-007)
 
-**Estado**: protocolo preparado. **Sin ensayar**: necesita una cuenta de Stripe en modo de prueba, que
-solo puede crear la persona responsable (T047). Pendiente de ejecutar con personas.
+**Estado**: protocolo preparado. Su material se comprobó contra Stripe en modo de prueba en T047
+(2026-11-28); el protocolo completo, sin ensayar (ver «Ensayo previo»). Pendiente de ejecutar con personas.
 
 **Criterio** (spec, SC-007): al menos 9 de cada 10 participantes con perfil de desarrollo encuentran
 el precio, pasan al plan de pago en modo de prueba y localizan después una factura, sin ayuda. Con el
@@ -39,7 +39,7 @@ La API de la sesión con Stripe en modo de prueba: en `.env`, `STRIPE_SECRET_KEY
 `STRIPE_WEBHOOK_SECRET` que imprime:
 
 ```bash
-stripe listen --forward-to localhost:8787/v1/billing/webhook
+stripe listen --events checkout.session.completed,customer.subscription.created,customer.subscription.updated,customer.subscription.deleted,invoice.paid,invoice.payment_failed --forward-to localhost:8787/v1/billing/webhook
 ```
 
 En el panel de Stripe (modo de prueba), el Customer Portal configurado como dice
@@ -54,10 +54,18 @@ docker compose exec -T api node apps/api/src/admin/cli.ts account delete b1@ejem
 
 ## Ensayo previo sin participantes
 
-Pendiente de la cuenta de Stripe en modo de prueba. Debe comprobar que el material funciona, no la
-usabilidad: la sección muestra el precio; Checkout se abre en el idioma de la página; con la tarjeta
-de prueba, la vuelta muestra «Pago recibido»; «Gestionar la suscripción» abre el Portal con la
-factura; y al borrar la cuenta, la suscripción queda cancelada en el panel de Stripe.
+El protocolo no se ha ensayado de principio a fin. T047 ([`quickstart.md`](./quickstart.md)) comprobó
+su material contra Stripe en modo de prueba, en español:
+
+| Material | Escenario | Resultado |
+|---|---|---|
+| La sección muestra el precio | 2 | ✅ 29,00 € al mes más impuestos |
+| Checkout se abre en el idioma de la página | 4 | ✅ En español; en inglés no se miró |
+| Con la tarjeta de prueba, la vuelta muestra «Pago recibido» | 5 | ✅ |
+| El Portal muestra la factura | 9 | ✅ Con su enlace; no se descargó |
+| Al borrar la cuenta, la suscripción queda cancelada | 17 | ✅ También tras recontratar, ya corregido |
+
+Falta, antes de la sesión: el recorrido en inglés y abrir la factura.
 
 ## Resultados
 

@@ -68,9 +68,14 @@ export function createPgSubscriptionStore(db: Kysely<Database>): SubscriptionSto
         .execute();
     },
 
-    async nonFinal() {
+    async sweepable(pendingSince) {
       const rows = await select()
-        .where('status', 'not in', [...FINAL_STATES])
+        .where((eb) =>
+          eb.or([
+            eb('status', 'not in', [...FINAL_STATES]),
+            eb('checkout_expires_at', '>', pendingSince),
+          ]),
+        )
         .execute();
       return rows.map((r) => recordOf(r));
     },

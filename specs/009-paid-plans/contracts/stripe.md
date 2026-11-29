@@ -15,9 +15,10 @@ Todas a `https://api.stripe.com/v1`, con `Authorization: Bearer <STRIPE_SECRET_K
 | Crear cliente | `POST /customers` | `email` de la cuenta, `metadata[organization_id]` | `id` |
 | Sesión de pago | `POST /checkout/sessions` | `mode=subscription`, `customer`, `line_items[0][price]=STRIPE_PRICE_ORGANIZATION`, `line_items[0][quantity]=1`, `success_url`, `cancel_url`, `locale`, `automatic_tax[enabled]=true`, `customer_update[address]=auto`, `customer_update[name]=auto`, `tax_id_collection[enabled]=true`, `client_reference_id=<organización>`, `subscription_data[metadata][organization_id]` | `id`, `url`, `expires_at` |
 | Sesión abierta | `GET /checkout/sessions/{id}` | — | `status`, `url`: se reutiliza mientras está `open` (SC-006) |
+| Cerrar sesión de pago | `POST /checkout/sessions/{id}/expire` | — | — (antes de borrar una cuenta, si sigue `open`) |
 | Sesión de gestión | `POST /billing_portal/sessions` | `customer`, `return_url`, `locale` | `url` |
-| Leer suscripción | `GET /subscriptions/{id}` | — | `status`, `cancel_at_period_end`, `current_period_end` (del elemento), `metadata.organization_id`, `latest_invoice.next_payment_attempt` (expandido) |
-| Suscripciones de un cliente | `GET /subscriptions?customer=…&status=all&limit=1` | — | La más reciente, cuando aún no conocemos su `id` |
+| Leer suscripción | `GET /subscriptions/{id}` | — | `status`, `cancel_at_period_end`, `current_period_end` (del elemento), `metadata.organization_id`, `latest_invoice.next_payment_attempt` (expandido), `ended_at`, `cancellation_details.reason` |
+| Suscripciones de un cliente | `GET /subscriptions?customer=…&status=all&limit=1` | — | La más reciente, cuando la conocida no mantiene el plan o aún no conocemos su `id` |
 | Cancelar | `DELETE /subscriptions/{id}` (al momento) o `POST /subscriptions/{id}` con `cancel_at_period_end=true` | — | `status` |
 | Leer precio | `GET /prices/{STRIPE_PRICE_ORGANIZATION}` | — | `unit_amount`, `currency`, `recurring.interval` (research R6) |
 
@@ -55,6 +56,6 @@ Se documenta en `infrastructure/README.md`:
 | Stripe no responde al crear sesiones | `503 billing.unavailable`; la persona reintenta |
 | Stripe no responde al procesar un aviso | `503`; Stripe reintenta el aviso |
 | Stripe no responde en el repaso horario | Se registra y se reintenta en el siguiente |
-| Stripe no responde al borrar una cuenta con suscripción | La cuenta no se borra; `503` (research R9) |
+| Stripe no responde al borrar una cuenta con suscripción o con un pago empezado | La cuenta no se borra; `503` (research R9) |
 | Precio de Stripe distinto de `plans.json` | Pagos desactivados y `billing.price-mismatch` en el registro |
 | Clave de Stripe no válida | Pagos desactivados y `billing.unavailable` en el registro, sin la clave |

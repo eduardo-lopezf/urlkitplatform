@@ -31,13 +31,15 @@ const date = (seconds: unknown) => (typeof seconds === 'number' ? new Date(secon
 function subscriptionOf(s: Json): ProviderSubscription {
   // Since the 2025-03-31 API version the period lives on the subscription's item.
   const periodEnd = s.items?.data?.[0]?.current_period_end ?? s.current_period_end;
+  // Canceled after the last retry failed: «unpaid» is how URLkit tells it from a cancellation (FR-031).
+  const lost = s.status === 'canceled' && s.cancellation_details?.reason === 'payment_failed';
   const invoice = typeof s.latest_invoice === 'object' ? s.latest_invoice : null;
   return {
     id: String(s.id),
     customerId: typeof s.customer === 'string' ? s.customer : String(s.customer?.id ?? ''),
-    status: STATES.has(s.status) ? s.status : 'incomplete',
+    status: lost ? 'unpaid' : STATES.has(s.status) ? s.status : 'incomplete',
     cancelAtPeriodEnd: s.cancel_at_period_end === true,
-    currentPeriodEnd: date(periodEnd),
+    currentPeriodEnd: date(s.ended_at ?? periodEnd),
     nextRetryAt: date(invoice?.next_payment_attempt),
     organizationId:
       typeof s.metadata?.organization_id === 'string' ? s.metadata.organization_id : null,
@@ -152,6 +154,10 @@ export function createStripeProvider({
     async getCheckout(id) {
       const body = await call('GET', `/checkout/sessions/${encodeURIComponent(id)}`);
       return body?.status === 'open' && typeof body.url === 'string' ? { url: body.url } : null;
+    },
+
+    async expireCheckout(id) {
+      await call('POST', `/checkout/sessions/${encodeURIComponent(id)}/expire`);
     },
 
     async createPortal({ customerId, returnUrl, locale }) {

@@ -21,7 +21,7 @@ export interface SubscriptionRecord {
   syncedAt: Date;
 }
 
-/** States Stripe never leaves: the hourly sweep skips them (research R5). */
+/** States Stripe never leaves: the hourly sweep skips them, unless a later Checkout is pending (R5). */
 export const FINAL_STATES: readonly SubscriptionStatus[] = [
   'canceled',
   'unpaid',
@@ -34,8 +34,11 @@ export interface SubscriptionStore {
   /** Inserts or replaces the row of the organization. */
   upsert(record: SubscriptionRecord): Promise<void>;
   saveCheckout(organizationId: string, sessionId: string, expiresAt: Date): Promise<void>;
-  /** Rows not in a final state, for the hourly sweep. */
-  nonFinal(): Promise<SubscriptionRecord[]>;
+  /**
+   * Rows for the hourly sweep: those not in a final state, and those that are but whose later
+   * Checkout expires after `pendingSince`, because it may have been paid.
+   */
+  sweepable(pendingSince: Date): Promise<SubscriptionRecord[]>;
   delete(organizationId: string): Promise<boolean>;
 }
 
@@ -61,9 +64,13 @@ export class MemorySubscriptionStore implements SubscriptionStore {
     if (row) Object.assign(row, { checkoutSessionId: sessionId, checkoutExpiresAt: expiresAt });
   }
 
-  async nonFinal() {
+  async sweepable(pendingSince: Date) {
     return [...this.#rows.values()]
-      .filter((r) => !FINAL_STATES.includes(r.status))
+      .filter(
+        (r) =>
+          !FINAL_STATES.includes(r.status) ||
+          (r.checkoutExpiresAt !== null && r.checkoutExpiresAt > pendingSince),
+      )
       .map((r) => structuredClone(r));
   }
 

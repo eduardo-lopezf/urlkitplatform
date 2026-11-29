@@ -182,7 +182,8 @@ después a `canceled` o `unpaid` (vuelta a `trial`) (spec, US3)
   - Done as: scenarios 1, 15, 18 and 19 against the rebuilt image; the rest point to the tests that cover them until T047.
 - [X] T046 Measure SC-002's local half: with `MemoryBillingProvider` replaced by the local fake Stripe server of T013, the time from a webhook to the new plan, p99 below 1 s; record it in `validation/quickstart.md`
   - Done as: p99 4.8 ms from a signed event to the new plan, with the real HTTP provider against a local fake Stripe; plus the keys' cache of under a minute.
-- [ ] T047 With the person's Stripe test account (blocked until they provide it), run quickstart scenarios 2, 4–14, 16 and 17 with `stripe listen` and a test clock, and record them in `validation/quickstart.md`
+- [X] T047 With the person's Stripe test account (blocked until they provide it), run quickstart scenarios 2, 4–14, 16 and 17 with `stripe listen` and a test clock, and record them in `validation/quickstart.md`
+  - Done as: every scenario run in a Stripe sandbox (13 with another test card; 11–14 with the clock's customer created beforehand). Finding 1 (subscribing again was charged and not applied) fixed test-first and run again; then 2–5, also test-first (contract 1.9.0, `endedReason`) and 6, found while checking them (deleting an account closes its open Checkout). All recorded in `validation/quickstart.md`.
 
 ---
 

@@ -508,6 +508,7 @@
   "ui.account.billing.pastDueSoon": "No se pudo cobrar la última cuota. Se reintentará en unos días; mientras tanto conservas el plan. Puedes cambiar la tarjeta en «Gestionar la suscripción».",
   "ui.account.billing.incomplete": "El pago está pendiente de confirmar.",
   "ui.account.billing.ended": "Tu suscripción terminó el {date} y has vuelto al plan de prueba, sin perder nada. Si tienes más claves o entradas de las que admite, siguen funcionando, pero no puedes crear más.",
+  "ui.account.billing.endedUnpaid": "No se pudo cobrar y tu suscripción terminó el {date}: has vuelto al plan de prueba, sin perder nada. Si tienes más claves o entradas de las que admite, siguen funcionando, pero no puedes crear más.",
   "ui.account.billing.done": "Pago recibido: tu plan ya está activo.",
   "ui.account.billing.pending": "Estamos confirmando el pago. Recarga la página en un momento.",
   "ui.account.billing.cancelled": "No se ha cobrado nada.",

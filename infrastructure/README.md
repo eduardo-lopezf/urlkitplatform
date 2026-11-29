@@ -272,7 +272,7 @@ En desarrollo, con una cuenta de Stripe en modo de prueba, los avisos se reenví
 la CLI de Stripe, que imprime el `whsec_…` que va en `.env`:
 
 ```bash
-stripe listen --forward-to localhost:8787/v1/billing/webhook
+stripe listen --events checkout.session.completed,customer.subscription.created,customer.subscription.updated,customer.subscription.deleted,invoice.paid,invoice.payment_failed --forward-to localhost:8787/v1/billing/webhook
 ```
 
 En la CLI del operador, `org list` muestra si cada organización paga; `org set-plan` sobre una que

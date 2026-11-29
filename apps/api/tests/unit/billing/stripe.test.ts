@@ -147,6 +147,13 @@ describe('Stripe provider (009)', () => {
     expect(await provider().getCheckout('cs_1')).toBeNull();
   });
 
+  it('closes a Checkout session', async () => {
+    reply = () => ({ status: 200, body: { id: 'cs_1', status: 'expired' } });
+    await provider().expireCheckout('cs_1');
+    expect(seen[0]).toMatchObject({ method: 'POST', path: '/v1/checkout/sessions/cs_1/expire' });
+    expect([...(seen[0]?.form.keys() ?? [])]).toEqual([]);
+  });
+
   it('creates a portal session with its return URL', async () => {
     reply = () => ({ status: 200, body: { url: 'https://billing.stripe.com/p/session/x' } });
     const portal = await provider().createPortal({
@@ -176,6 +183,25 @@ describe('Stripe provider (009)', () => {
     });
     expect(seen[0]?.method).toBe('GET');
     expect(seen[0]?.path).toBe('/v1/subscriptions/sub_1?expand%5B%5D=latest_invoice');
+  });
+
+  it('reads when an ended subscription ended, and whether it was for lack of payment', async () => {
+    const ended = {
+      ...SUB,
+      status: 'canceled',
+      cancel_at_period_end: false,
+      ended_at: 1_796_500_000,
+    };
+    for (const [reason, status] of [
+      ['payment_failed', 'unpaid'],
+      ['cancellation_requested', 'canceled'],
+    ] as const) {
+      reply = () => ({ status: 200, body: { ...ended, cancellation_details: { reason } } });
+      expect(await provider().getSubscription('sub_1'), reason).toMatchObject({
+        status,
+        currentPeriodEnd: new Date(1_796_500_000_000),
+      });
+    }
   });
 
   it('answers null for a subscription Stripe does not have', async () => {

@@ -10,9 +10,9 @@ Una fila por organización que alguna vez empezó un pago en Stripe Checkout. La
 | `organization_id` | `uuid` | Clave primaria; FK a `organizations.id`, `ON DELETE CASCADE` |
 | `customer_id` | `text` | Not null, único. El cliente en Stripe (`cus_…`) |
 | `subscription_id` | `text` | Nullable (antes de completar Checkout), único. La suscripción en Stripe (`sub_…`) |
-| `status` | `text` | Not null. Uno de: `none`, `incomplete`, `active`, `trialing`, `past_due`, `canceled`, `unpaid`, `incomplete_expired` |
+| `status` | `text` | Not null. Uno de: `none`, `incomplete`, `active`, `trialing`, `past_due`, `canceled`, `unpaid`, `incomplete_expired`. `unpaid` es también la que Stripe cancela por impago (`payment_failed`) |
 | `plan_id` | `text` | Not null. El plan contratado (`organization`) |
-| `current_period_end` | `timestamptz` | Nullable. Fin del periodo pagado |
+| `current_period_end` | `timestamptz` | Nullable. Fin del periodo pagado; si la suscripción ha terminado, cuándo terminó (`ended_at` de Stripe) |
 | `cancel_at_period_end` | `boolean` | Not null, `false` por defecto |
 | `next_retry_at` | `timestamptz` | Nullable. Próximo reintento de un cobro fallido |
 | `checkout_session_id` | `text` | Nullable. La sesión de Checkout abierta, para reutilizarla (SC-006) |
@@ -64,6 +64,7 @@ BillingState {
     nextRetryAt?: fecha
   }
   endedAt?: fecha                    // si tuvo una suscripción que terminó: vuelve a prueba sin perder nada
+  endedReason?: 'payment-failed'     // si terminó por impago; sin él, se canceló (contrato 1.9.0)
   organizationActive: boolean
 }
 ```

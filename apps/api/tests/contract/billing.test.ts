@@ -235,7 +235,7 @@ describe('POST /v1/billing/webhook (009)', () => {
     await t.call('POST', '/v1/account/billing/checkout', { lang: 'es' });
     const sub = t.memory.completeCheckout([...t.memory.sessions.keys()][0] ?? '');
     const customer = t.memory.subscriptions.get(sub)?.customerId;
-    t.memory.failing.add('getSubscription');
+    t.memory.failing.add('getSubscription').add('latestSubscriptionOf');
     const res = await t.webhook({
       id: 'e',
       type: 'customer.subscription.updated',

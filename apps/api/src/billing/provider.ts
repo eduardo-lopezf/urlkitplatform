@@ -11,6 +11,7 @@ export interface ProviderSubscription {
   customerId: string;
   status: Exclude<SubscriptionStatus, 'none'>;
   cancelAtPeriodEnd: boolean;
+  /** Once it has ended, when it did: not always the end of a period. */
   currentPeriodEnd: Date | null;
   nextRetryAt: Date | null;
   /** From the subscription's metadata, set at Checkout. */
@@ -56,6 +57,8 @@ export interface BillingProvider {
   ): Promise<{ id: string; url: string; expiresAt: Date }>;
   /** An open Checkout session's URL, to reuse it (SC-006); null if it is no longer open. */
   getCheckout(id: string): Promise<{ url: string } | null>;
+  /** Closes an open Checkout session, so it can no longer be paid. */
+  expireCheckout(id: string): Promise<void>;
   createPortal(input: {
     customerId: string;
     returnUrl: string;
@@ -132,6 +135,13 @@ export class MemoryBillingProvider implements BillingProvider {
     this.#call('getCheckout', id);
     const session = this.sessions.get(id);
     return session?.open ? { url: session.url } : null;
+  }
+
+  async expireCheckout(id: string) {
+    this.#call('expireCheckout', id);
+    const session = this.sessions.get(id);
+    if (!session?.open) throw new ProviderError('http', 'session not open', 400);
+    session.open = false;
   }
 
   async createPortal(input: { customerId: string; returnUrl: string; locale: 'es' | 'en' }) {
