@@ -18,9 +18,14 @@ const SOURCES = (
   JSON.parse(readFileSync(`${DIR}sources.json`, 'utf8')) as { sources: ReputationSource[] }
 ).sources.filter((s) => ['fixture-urls', 'fixture-domains'].includes(s.id));
 const silent = { info: () => {}, warn: () => {}, error: () => {} };
+const readFixture = createDirFileReader(DIR);
 const adapter = createReputationAdapter({
   sources: SOURCES,
-  fetchFile: createDirFileReader(DIR),
+  // The app runs on the real clock: the age of the files on disk would go stale after 24 hours.
+  fetchFile: async (url, etag) => {
+    const read = await readFixture(url, etag);
+    return read.kind === 'ok' ? { ...read, lastModified: new Date().toUTCString() } : read;
+  },
   logger: silent,
 });
 beforeAll(() => adapter.refresh());

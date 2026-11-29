@@ -53,7 +53,8 @@ async function api() {
     fetchFile: async () => ({
       kind: 'ok',
       body: listed,
-      lastModified: 'Fri, 27 Nov 2026 10:00:00 GMT',
+      // The app runs on the real clock: a fixed date would go stale after 24 hours.
+      lastModified: new Date().toUTCString(),
       etag: null,
     }),
     logger: { info: () => {}, warn: () => {}, error: () => {} },
