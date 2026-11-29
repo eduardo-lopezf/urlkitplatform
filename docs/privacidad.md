@@ -25,7 +25,8 @@ historial, o un lote de tu organización mientras se analiza.
 | Metadata | **Sí** | Hay que leer el documento para extraer sus metadatos |
 | TLS | **Sí** | Hay que conectarse al servidor para ver su certificado |
 | DNS | **Sí** (solo el nombre) | Hay que preguntar a un resolutor; de una URL solo se usa el host |
-| Security Analysis | **Sí** | Reúne las cuatro anteriores y Explain URL |
+| URL Reputation | **Sí** | Hay que seguir los saltos; las listas se consultan en nuestro servidor, sin enviarles nada |
+| Security Analysis | **Sí** | Reúne HTTP Headers, Metadata, TLS, DNS, las listas de URL Reputation y Explain URL |
 
 Que las cuatro primeras sean locales no es una optimización: es el motivo por el que el producto
 puede ser gratuito, instantáneo y privado a la vez.
@@ -118,7 +119,8 @@ En tu navegador se guardan, en `localStorage`, como mucho dos cosas:
   salir, se borra.
 
 En la página del historial, los filtros que escribes se guardan en `sessionStorage` para que sigan
-ahí al volver de una entrada, y desaparecen al cerrar la pestaña. No salen de tu navegador.
+ahí al volver de una entrada, y desaparecen al cerrar la pestaña. Se envían a la API de tu cuenta
+para buscar en tu historial, pero no se guardan ni se registran.
 
 Todo eso vive solo en tu dispositivo, y el producto funciona igual si lo bloqueas (sin la sesión,
 simplemente no puedes entrar en una cuenta).
@@ -166,7 +168,7 @@ de datos solo se puede conectar desde el propio servidor.
 ## Cuentas
 
 Desde la v3 puedes crear una cuenta en la web para gestionar tú mismo tus claves de la API y ver tu
-consumo. **No hace falta para nada más**: las diez herramientas funcionan igual sin cuenta, y tener
+consumo. **No hace falta para nada más**: las once herramientas funcionan igual sin cuenta, y tener
 una no cambia lo que se guarda al usarlas.
 
 Se entra con un código o un enlace que llega a tu correo, sin contraseñas. De una cuenta se guarda
@@ -203,7 +205,7 @@ errores.
 
 ## Historial
 
-Con una cuenta puedes guardar en tu historial el resultado de cualquiera de las diez herramientas,
+Con una cuenta puedes guardar en tu historial el resultado de cualquiera de las once herramientas,
 para volver a consultarlo. **No se guarda nada que no pidas**: bajo cada resultado hay un botón
 «Guardar en el historial», y solo al confirmarlo se envía. En las cuatro herramientas locales es la
 única vez que su URL sale de tu navegador, y el aviso te lo dice antes de confirmar.

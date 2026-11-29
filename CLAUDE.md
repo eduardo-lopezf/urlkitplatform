@@ -162,9 +162,11 @@ puertas de calidad en verde; su despliegue va con el resto (T111–T114):
 - La ruta del informe del historial se registra **antes** que las del historial, o
   `/v1/account/history/{id}` tomaría «report» como identificador.
 
-La v3, séptima parte (`specs/009-paid-plans`, planes de pago), está **implementada en local** con un
-proveedor en memoria y las puertas de calidad en verde; su validación contra Stripe en modo de prueba
-espera la cuenta de prueba de la persona (T047), y su despliegue va con el resto (T111–T114):
+La v3, séptima parte (`specs/009-paid-plans`, planes de pago), está **implementada en local**
+y validada contra Stripe en modo de prueba (T047; seis hallazgos, corregidos, en
+`validation/quickstart.md`); su despliegue va con el resto (T111–T114). Las pruebas automáticas usan
+un proveedor en memoria. Antes de abrir los pagos quedan el precio definitivo, las condiciones del
+servicio, la fila de Stripe en `docs/privacidad.md` (por confirmar) y la prueba de SC-007 con personas:
 
 - Stripe por su API REST, **sin SDK** (`apps/api/src/billing/stripe.ts`, `Stripe-Version` fijada), con
   Checkout y Customer Portal alojados: la web no carga scripts de Stripe y URLkit no recibe datos de
@@ -172,12 +174,13 @@ espera la cuenta de prueba de la persona (T047), y su despliegue va con el resto
   las columnas en busca de datos de pago.
 - **El plan sigue al estado actual de la suscripción en Stripe**, que se lee al llegar un aviso firmado
   (`POST /v1/billing/webhook`), al volver de pagar (`POST /v1/account/billing/sync`) y en un repaso
-  horario. Nunca se aplica el contenido de un aviso.
+  horario. Nunca se aplica el contenido de un aviso. La suscripción conocida cuenta solo mientras
+  mantiene el plan; si no, se lee la más reciente del cliente, porque recontratar crea otra.
 - **Sin `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` y `STRIPE_PRICE_ORGANIZATION`, los pagos están
   desactivados, también en producción.** El precio de `selfService` en `plans.json` es provisional y
   debe coincidir con el de Stripe, o los pagos se apagan solos.
-- Borrar una cuenta (a petición, por la CLI o por inactividad) cancela antes su suscripción; si Stripe
-  no responde, no se borra. Volver al plan de prueba no borra ni revoca nada.
+- Borrar una cuenta (a petición, por la CLI o por inactividad) cierra antes su sesión de Checkout
+  abierta y cancela su suscripción; si Stripe no responde, no se borra. Volver al plan de prueba no borra ni revoca nada.
 
 La v3, octava parte (`specs/010-url-reputation`, reputación de enlaces), está **implementada en local**
 con las puertas de calidad en verde; su despliegue va con el resto (T111–T114). Añade **URL Reputation**,

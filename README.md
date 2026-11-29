@@ -1,31 +1,56 @@
 # URLkit
 
 Herramientas de URLs rápidas, privadas y sin cuenta. Pega un enlace y obtén al instante una
-versión limpia, su estructura, su explicación o su cadena de redirecciones.
+versión limpia, su estructura, su explicación, su cadena de redirecciones o un análisis técnico
+de su destino.
 
-> **Estado**: MVP implementado y en validación. Las cinco herramientas, la API `/v1` y la web
-> funcionan en local con todas las puertas de calidad en verde; falta la prueba de usabilidad con
-> personas (SC-007) y el despliegue. No hay versión publicada todavía.
+> **Estado**: implementado en local y en validación. Las once herramientas, la API `/v1` con
+> claves, cuotas, lotes, cuentas, historial, informes y planes de pago, el SDK de TypeScript y la
+> web funcionan en local; los pagos están validados contra Stripe en modo de prueba. Faltan el
+> despliegue y las pruebas de usabilidad con personas.
+> No hay versión publicada todavía.
 
 ## Qué resuelve
+
+Se usan sin cuenta, gratis y con límites razonables:
 
 | Herramienta            | Qué hace                                                                                               | Dónde se ejecuta |
 | ---------------------- | ------------------------------------------------------------------------------------------------------ | ---------------- |
 | **Smart Cleaner**      | Quita parámetros de seguimiento y desenvuelve URLs de redirección, explicando qué se eliminó y por qué | Navegador        |
 | **URL Parser**         | Descompone una URL en sus partes, permite editarlas y la reconstruye al momento                        | Navegador        |
-| **Redirect Inspector** | Sigue la cadena de redirecciones desde el servidor y muestra cada salto                                | Servidor         |
 | **URL Diff**           | Compara dos URLs por componente y parámetro                                                            | Navegador        |
 | **Explain URL**        | Explica cada parte de una URL y señala avisos, con reglas fijas y sin IA                               | Navegador        |
+| **Redirect Inspector** | Sigue la cadena de redirecciones desde el servidor y muestra cada salto                                | Servidor         |
+| **HTTP Headers**       | Muestra las cabeceras que responde el servidor, sin devolver nunca el valor de las cookies             | Servidor         |
+| **Metadata**           | Extrae el título, Open Graph y demás metadatos de la página                                            | Servidor         |
+| **TLS**                | Muestra el certificado y la negociación del cifrado                                                    | Servidor         |
+| **DNS**                | Consulta los registros del nombre con resolutores que validan DNSSEC                                   | Servidor         |
+| **URL Reputation**     | Busca el enlace, sus saltos y su dominio en listas públicas de phishing y malware                      | Servidor         |
+| **Security Analysis**  | Reúne las anteriores sobre el destino final y señala los problemas, sin dar un veredicto de «seguro»   | Servidor         |
+
+Con una cuenta, que es opcional y se abre con un código por correo, sin contraseña:
+
+- **Historial**: guarda el resultado de cualquier herramienta, y lo consulta, filtra, descarga o
+  borra cuando quieras.
+- **Informes** en HTML o CSV del historial o de un lote, generados al pedirlos y sin guardarse.
+- **Claves de API** para tu organización y consumo a la vista.
+- **Análisis por lotes** por la API, con su cola y su plazo de borrado.
+- **Plan de pago** con más cuota, cobrado por Stripe en sus propias páginas.
 
 ## Principios de producto
 
-- **Gratis y sin cuenta** para limpiar e inspeccionar. Sin publicidad y sin muro de registro.
-- **Las URLs no salen de tu navegador** en cuatro de las cinco herramientas. La única que necesita
-  servidor es Redirect Inspector, porque alguien tiene que seguir los saltos por ti.
+- **Gratis y sin cuenta** para limpiar, analizar e inspeccionar. Sin publicidad y sin muro de
+  registro: la cuenta solo añade historial, claves y más cuota.
+- **Las URLs no salen de tu navegador** en las cuatro herramientas locales. Las demás necesitan
+  servidor porque alguien tiene que conectarse al destino por ti, y así el destino ve nuestra
+  petición, no tu IP.
 - **Sin cookies, sin seguimiento, sin banner de consentimiento.** La medición es agregada y
   anónima.
-- **Nada se almacena**: ni las URLs que envías, ni los registros del servidor las contienen.
-- **API pública documentada** para las cinco herramientas desde el primer día.
+- **Solo se guarda lo que pides guardar**: un análisis en tu historial, o un lote de tu
+  organización mientras se analiza. Los registros del servidor nunca contienen URLs, consultas ni
+  IPs. El único dato personal es el correo de cada cuenta, y URLkit no recibe datos de pago.
+- **API pública documentada** para las once herramientas, anónima con límites o con clave y
+  cuota por plan.
 
 Los compromisos de privacidad, en detalle y con lo que implican, están en
 [docs/privacidad.md](docs/privacidad.md).
@@ -34,33 +59,39 @@ Los compromisos de privacidad, en detalle y con lo que implican, están en
 
 Un núcleo TypeScript puro implementa la lógica de URLs y se ejecuta igual en el navegador y en el
 servidor, con una sola implementación. La web es estática (Astro con islas Vue 3) y se sirve desde
-CDN; la API es un servicio Node sin estado (Hono) que expone las cinco herramientas en `/v1`.
+CDN. La API es un servicio Node (Hono) que expone las herramientas en `/v1`, hace las sondas de red
+con su protección SSRF y guarda en PostgreSQL las organizaciones, las claves, las cuentas, los lotes
+y el historial; los contadores de cuota van en Valkey. Los lotes los analiza `batch-worker`, otro
+proceso de la misma imagen.
 
 El documento completo, con la pila por etapas y las decisiones de frontera, está en
 [docs/arquitectura.md](docs/arquitectura.md).
 
 ```text
 packages/core        Lógica pura de URLs (navegador + servidor)
-packages/rules       Catálogo de reglas de limpieza, versionado aparte
+packages/rules       Catálogo de reglas de limpieza y fuentes de reputación, versionado aparte
 packages/contracts   Esquemas de /v1 y OpenAPI generado
 packages/i18n        Textos es/en por código de mensaje
 packages/ui          Tokens de diseño y componentes Vue
+packages/sdk         Cliente TypeScript de la API, generado desde el contrato (Apache 2.0)
 apps/web             Astro estático + islas Vue
-apps/api             Node + Hono, sin estado
+apps/api             Node + Hono: API /v1, sondas de red, batch-worker y CLI de administración
 ```
 
 ## Desarrollo
 
 Requisitos: Node >= 24 y pnpm 10. Docker es opcional en desarrollo: sin `REDIS_URL` la API
-guarda los contadores de cuota en memoria (en producción Valkey es obligatorio).
+guarda los contadores de cuota en memoria, y sin `DATABASE_URL` ni `SMTP_URL` las claves, los
+lotes y las cuentas quedan desactivados (en producción son obligatorios).
 
 ```bash
 pnpm install
-docker compose up -d   # opcional: Valkey en localhost:6379 (exporta REDIS_URL=redis://localhost:6379)
+docker compose up -d   # opcional: Valkey (6379), PostgreSQL (5432) y Mailpit (8025); ver .env.example
 pnpm dev
 ```
 
-La web queda en `http://localhost:4321` y la API en `http://localhost:8787`.
+La web queda en `http://localhost:4321` y la API en `http://localhost:8787`. Los códigos de acceso
+a la cuenta llegan a la bandeja de Mailpit, en `http://localhost:8025`.
 
 Para probar la API como en producción (contenedor con Valkey) y la web en local, usa
 `pnpm dev:container` en lugar de `pnpm dev`. Construye la imagen si hace falta, arranca la API y
@@ -76,20 +107,30 @@ Guía de contribución y puertas de calidad: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Documentación
 
-| Documento                                                          | Para qué                                          |
-| ------------------------------------------------------------------ | ------------------------------------------------- |
-| [.specify/memory/constitution.md](.specify/memory/constitution.md) | Los principios irrenunciables del proyecto        |
-| [docs/arquitectura.md](docs/arquitectura.md)                       | Arquitectura, pila por etapas y fronteras         |
-| [docs/privacidad.md](docs/privacidad.md)                           | Qué se mide, qué no se guarda y por qué           |
-| [specs/001-mvp-url-toolkit/](specs/001-mvp-url-toolkit/)           | Especificación, plan, decisiones y tareas del MVP |
-| [SECURITY.md](SECURITY.md)                                         | Cómo reportar una vulnerabilidad                  |
+| Documento                                                          | Para qué                                                          |
+| ------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| [.specify/memory/constitution.md](.specify/memory/constitution.md) | Los principios irrenunciables del proyecto                        |
+| [docs/arquitectura.md](docs/arquitectura.md)                       | Arquitectura, pila por etapas y fronteras                         |
+| [docs/privacidad.md](docs/privacidad.md)                           | Qué se mide, qué se guarda, qué no y por qué                      |
+| [infrastructure/README.md](infrastructure/README.md)               | Despliegue autogestionado y publicación de versiones              |
+| [specs/](specs/)                                                   | Especificación, plan, decisiones y tareas de cada parte (001–010) |
+| [SECURITY.md](SECURITY.md)                                         | Cómo reportar una vulnerabilidad                                  |
 
 ## Hoja de ruta
 
-- **MVP** — las cinco herramientas, gratis y sin cuenta, con API anónima documentada.
-- **v2** — análisis técnico avanzado: DNS, TLS, cabeceras HTTP, metadatos y seguridad.
-- **v3** — plataforma: reputación, análisis por lotes, informes, historial opcional con cuenta y
-  API de pago para automatización.
+Las tres etapas están implementadas en local; ninguna se ha desplegado todavía.
+
+- **MVP** ([001](specs/001-mvp-url-toolkit/)) — las cinco herramientas, gratis y sin cuenta, con
+  API anónima documentada.
+- **v2** ([002](specs/002-v2-network-analysis/)) — análisis técnico avanzado: DNS, TLS,
+  cabeceras HTTP, metadatos y seguridad.
+- **v3** — plataforma: claves de API y cuotas por plan ([003](specs/003-api-keys/)), SDK de
+  TypeScript ([004](specs/004-typescript-sdk/)), análisis por lotes
+  ([005](specs/005-batch-analysis/)), cuentas ([006](specs/006-user-accounts/)), historial
+  ([007](specs/007-analysis-history/)), informes ([008](specs/008-analysis-reports/)), API de pago
+  ([009](specs/009-paid-plans/)) y reputación ([010](specs/010-url-reputation/)).
+
+Pendiente: el despliegue y las pruebas de usabilidad con personas.
 
 ## Licencia
 
