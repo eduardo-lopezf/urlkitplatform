@@ -45,6 +45,7 @@ const SHOWN_BUCKETS: LimitBucket[] = [
   'tls',
   'dns',
   'security',
+  'reputation',
   'batches',
 ];
 

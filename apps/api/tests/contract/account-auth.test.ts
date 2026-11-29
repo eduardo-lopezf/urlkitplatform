@@ -157,6 +157,9 @@ describe('the session (006)', () => {
         expect.objectContaining({ bucket: 'headers', hour: 30, day: 150, remaining: 30 }),
       ]),
     );
+    expect(account?.limits).toContainEqual(
+      expect.objectContaining({ bucket: 'reputation', hour: 30, day: 150, remaining: 30 }),
+    );
     expect(account?.batch).toMatchObject({ itemsPerBatch: 50, remainingToday: 200 });
   });
 
