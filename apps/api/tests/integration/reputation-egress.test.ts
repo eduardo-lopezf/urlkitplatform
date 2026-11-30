@@ -56,11 +56,9 @@ describe('SC-005: what leaves the server towards the reputation sources', () => 
     await vi.advanceTimersByTimeAsync(0);
     const initial = requests.length;
     expect(initial).toBe(SOURCE_FILES.size);
-    // The first refresh reads real files: give the event loop turns (setImmediate is not faked)
-    // until every source has scheduled its next download.
-    for (let i = 0; i < 200 && vi.getTimerCount() < SOURCES.length; i++)
-      await new Promise((resolve) => setImmediate(resolve));
-    expect(vi.getTimerCount()).toBe(SOURCES.length);
+    // The first refresh reads real files, so wait for its completion instead of assuming how many
+    // event-loop turns the runner needs before each source schedules its next download.
+    await vi.waitFor(() => expect(vi.getTimerCount()).toBe(SOURCES.length), { timeout: 10_000 });
 
     const chainUrls: string[] = [];
     const { app } = testApp({
