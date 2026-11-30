@@ -12,7 +12,11 @@ const respond =
     new Response(typeof body === 'string' ? body : JSON.stringify(body), { status, headers });
 
 const client = (fetch: () => Promise<Response>) =>
-  createClient({ apiKey: KEY, fetch: fetch as unknown as typeof globalThis.fetch });
+  createClient({
+    baseUrl: 'https://api.any.example/v1',
+    apiKey: KEY,
+    fetch: fetch as unknown as typeof globalThis.fetch,
+  });
 
 async function failure(fetch: () => Promise<Response>) {
   try {

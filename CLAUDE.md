@@ -36,7 +36,7 @@ Si no modificaste ningún fichero, dilo explícitamente.
 
 El MVP está **implementado y en validación**: las cinco herramientas, la API `/v1` y la web
 funcionan en local con todas las puertas de calidad en verde. En `specs/001-mvp-url-toolkit/tasks.md`
-hay 129 de 134 tareas marcadas. Quedan abiertas T103 (prueba de usabilidad con personas; el
+hay 132 de 137 tareas marcadas. Quedan abiertas T103 (prueba de usabilidad con personas; el
 protocolo está ensayado y se hace en una sesión conjunta con 002/T098b) y
 T111–T114 (despliegue: necesitan el VPS, el dominio y las cuentas; la guía está en
 `infrastructure/README.md`, "Despliegue autogestionado"). Todo lo que se podía preparar en local
@@ -209,6 +209,9 @@ Despliegue, lo que no se deduce del código:
   y en CI (trabajo `egress-linux`, Docker Engine en Linux). Que las reglas de salida bloquean se
   demuestra con el contador de la regla `DROP`: una conexión fallida no prueba nada, porque
   también falla sin reglas. Si cambias Compose, Caddy o egress-guard, ejecútalo.
+- Las copias de PostgreSQL las hace `infrastructure/backup.sh` (cron del servidor), cifradas para un
+  certificado cuya clave privada **nunca** está en el servidor, y borra las vencidas aunque la copia
+  falle. Si lo cambias, ejecuta `infrastructure/check-backup.sh`. Queda elegir el destino externo.
 - Se publica desde la rama `production`, no desde `main`: Pages y el VPS la siguen, y solo avanza
   a commits que ya pasaron CI (`infrastructure/README.md`, "Publicar una versión").
 - La web envía HSTS sin `preload` a propósito; no lo añadas. Sentry y OTLP van vacíos en

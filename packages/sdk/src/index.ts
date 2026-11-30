@@ -23,7 +23,6 @@ export {
 export type { RetryOptions } from './retry.ts';
 export {
   CONTRACT_VERSION,
-  DEFAULT_BASE_URL,
   TOOL_OPERATIONS,
   type components,
   type operations,

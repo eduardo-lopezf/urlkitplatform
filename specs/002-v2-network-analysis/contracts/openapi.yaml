@@ -18,7 +18,7 @@ info:
     se registran. Un destino que no responde, bloqueado o con TLS inválido es un **resultado**
     (200), no un error HTTP.
 servers:
-  - url: https://api.urlkit.example/v1
+  - url: /v1
 security:
   - {}
   - apiKey: []

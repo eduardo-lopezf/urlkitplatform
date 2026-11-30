@@ -40,7 +40,7 @@ Cada decisión con su razón y sus alternativas. La spec es [spec.md](./spec.md)
 
 ## R3. Forma pública del cliente
 
-- **Decisión**: `createClient({ apiKey?, baseUrl?, fetch?, retries? })` devuelve un objeto con un
+- **Decisión**: `createClient({ baseUrl, apiKey?, fetch?, retries? })` devuelve un objeto con un
   método por herramienta, nombrado como su `operationId` (`cleanUrl`, `parseUrl`, `diffUrls`,
   `explainUrl`, `inspectRedirects`, `analyzeHeaders`, `extractMetadata`, `analyzeTls`,
   `lookupDns`, `reviewSecurity`). Cada método recibe el cuerpo tipado y opciones
@@ -51,8 +51,11 @@ Cada decisión con su razón y sus alternativas. La spec es [spec.md](./spec.md)
   sea trivial. Devolver `rateLimit` junto a `data` cumple FR-012 sin una segunda llamada.
 - **`fetch` inyectable**: permite usar el SDK con la implementación de `fetch` que prefiera la
   integración, y probarlo en proceso contra la API real (`app.request`, R6).
-- **Dirección por defecto**: la de producción que declara el contrato (`servers[0].url`), copiada
-  al generar. Es provisional hasta el despliegue (001/T111–T114).
+- **Dirección base**: obligatoria (precisado el 2026-11-28, 001/T110a). Antes se copiaba de
+  `servers[0].url`, que era un dominio provisional inexistente; ahora el contrato declara `/v1`,
+  relativo a quien lo sirve. Cuando haya dominio, añadir un valor por defecto es compatible; quitarlo
+  después de publicar no lo sería. Se comprueba también en ejecución, porque Node ejecuta `.ts` y
+  JavaScript sin comprobar tipos.
 - **Alternativas**: métodos con nombres propios (`client.clean`) que habría que mantener a mano;
   devolver solo `data` y exponer los límites con un evento (más complejo para lo mismo).
 

@@ -29,9 +29,7 @@ es la mitad de esta tarea.
   - un terminal con `curl` (y el lenguaje que prefiera la persona, si quiere usarlo), **sin**
     `URLKIT_API_KEY`: la clave la consigue la persona;
   - la API del perfil `selfhosted` en `http://localhost:8787/v1`, con `SMTP_URL` hacia Mailpit.
-- **Lo único que se dice de palabra**, porque aún no hay producción ni correo real:
-  - «La API está en `http://localhost:8787/v1`» (la página de la API muestra el dominio provisional
-    de producción);
+- **Lo único que se dice de palabra**, porque aún no hay correo real:
   - «Si te piden un correo, usa `b1@ejemplo.test` (`b2@…`, `b3@…`); lo que llegue a esa dirección
     aparece en la otra pestaña».
 
@@ -132,7 +130,9 @@ Observaciones antes de la sesión:
   Con un buzón real, abrir el correo añade tiempo que esta prueba no mide.
 - **La página de la API sigue mostrando el dominio provisional** del contrato
   (`https://api.urlkit.example/v1`), no la API local; por eso se dice de palabra dónde está. El
-  ejemplo de la cuenta ya muestra `http://localhost:8787/v1`.
+  ejemplo de la cuenta ya muestra `http://localhost:8787/v1`. **Corregido el 2026-11-28**
+  (001/T110a): la página muestra la API con la que se compiló la web (aquí,
+  `http://localhost:8787/v1`), y la dirección ya no se dice de palabra.
 
 ## Resultados
 

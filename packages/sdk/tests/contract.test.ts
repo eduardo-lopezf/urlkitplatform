@@ -8,6 +8,8 @@ import { generate, readContract } from '../scripts/generate.ts';
 
 const GENERATED = new URL('../src/generated/openapi.ts', import.meta.url);
 
+const client = () => createClient({ baseUrl: 'https://api.any.example/v1' });
+
 describe('SDK and contract', () => {
   it('has types generated from the current contract (run "pnpm --filter @urlkit/sdk generate")', async () => {
     const expected = await generate(readContract());
@@ -41,14 +43,14 @@ describe('SDK and contract', () => {
     }
 
     it('has exactly the tool operations of the contract', () => {
-      expect(coverage(readContract(), createClient())).toEqual({ missing: [], extra: [] });
-      expect(Object.keys(createClient())).toHaveLength(11); // + checkReputation (010)
+      expect(coverage(readContract(), client())).toEqual({ missing: [], extra: [] });
+      expect(Object.keys(client())).toHaveLength(11); // + checkReputation (010)
     });
 
     it('names a tool operation the client lacks', () => {
       const contract = JSON.parse(readContract()) as { paths: Record<string, unknown> };
       contract.paths['/future'] = { post: { operationId: 'futureTool', tags: ['tools'] } };
-      expect(coverage(JSON.stringify(contract), createClient()).missing).toEqual(['futureTool']);
+      expect(coverage(JSON.stringify(contract), client()).missing).toEqual(['futureTool']);
     });
   });
 });

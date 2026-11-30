@@ -27,6 +27,7 @@ jobs:
       - uses: actions/setup-node@v7
         with: { node-version: 24, cache: pnpm }
       - run: pnpm install --frozen-lockfile
+      - run: pnpm audit
       - run: pnpm lint
       - run: pnpm typecheck
       - run: pnpm boundaries
@@ -84,4 +85,17 @@ jobs:
       - name: Selfhosted stack passes infrastructure/check-selfhosted.sh
         run: |
           docker compose --profile selfhosted up -d --build --wait
-          bash infrastructure/check-selfhosted.sh
+          docker compose exec -T api node apps/api/src/admin/cli.ts org create --name CI --plan organization
+          mkdir -p "$RUNNER_TEMP/urlkit-backups"
+          openssl req -x509 -newkey rsa:2048 -nodes -days 2 -subj /CN=check \
+            -keyout "$RUNNER_TEMP/urlkit-backup-key.pem" \
+            -out "$RUNNER_TEMP/urlkit-backup.pem" 2>/dev/null
+          rm "$RUNNER_TEMP/urlkit-backup-key.pem"
+          BACKUP_DIR="$RUNNER_TEMP/urlkit-backups" BACKUP_CERT="$RUNNER_TEMP/urlkit-backup.pem" \
+            infrastructure/backup.sh
+          BACKUP_DIR="$RUNNER_TEMP/urlkit-backups" REQUIRE_BACKUP=1 \
+            bash infrastructure/check-selfhosted.sh
+      # The copies (T110b), with the OpenSSL of the VPS's Ubuntu. An organization, so that the restored
+      # rows compared are not all zero.
+      - name: Copies pass infrastructure/check-backup.sh
+        run: bash infrastructure/check-backup.sh

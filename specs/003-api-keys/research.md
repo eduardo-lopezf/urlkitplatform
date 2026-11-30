@@ -192,7 +192,11 @@ Cada decisión técnica con su razón y sus alternativas. La spec es [spec.md](.
     en `127.0.0.1`: nadie de fuera del servidor puede conectarse.
   - La API ejecuta las migraciones pendientes al arrancar.
   - Copias: `pg_dump` en formato personalizado y `pg_restore`, documentados en
-    `infrastructure/README.md` con la prueba de SC-007.
+    `infrastructure/README.md` con la prueba de SC-007. Precisado el 2026-11-28 (001/T110b): las hace
+    `infrastructure/backup.sh`, que cifra con `openssl cms` (AES-256-GCM) hacia un certificado cuya
+    clave privada no está en el servidor, y borra las vencidas. OpenSSL viene con Ubuntu; `age` y
+    `restic` serían una dependencia más para lo mismo. Lo programa el cron del servidor, sin otro
+    servicio en Compose.
   - `infrastructure/check-selfhosted.sh` comprueba también que `postgres` está en marcha y que su
     puerto solo escucha en `127.0.0.1`.
 - **Razón**: misma imagen en local, en CI y en el VPS. La red `default` es la que permite publicar

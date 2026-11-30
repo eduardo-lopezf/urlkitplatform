@@ -152,6 +152,20 @@ Solo lee: no cambia reglas, contenedores ni ficheros. Gasta una inspección de l
 Inspector y termina con código 1 si algo falla. Justo después de un arranque, egress-guard tarda
 unos segundos en aplicar las reglas: si falla la parte de reglas, repítelo.
 
+Sin `BACKUP_DIR`, la comprobación normal omite la antigüedad de las copias para permitir pruebas
+locales de la pila. Para declarar listo un despliegue, ejecútala en modo estricto y valida además el
+ciclo completo de copia:
+
+```bash
+REQUIRE_BACKUP=1 infrastructure/check-selfhosted.sh
+infrastructure/check-backup.sh
+```
+
+Ambos comandos deben terminar con código 0 y mostrar `Todo correcto.`; la salida estricta debe
+incluir que hay una copia de las últimas 26 horas, no el aviso de `BACKUP_DIR` sin configurar.
+`check-backup.sh` prueba cifrado, descifrado, restauración, retención y fallos. CI prepara una copia
+efímera antes de ejecutar el modo estricto y después ejecuta esta misma prueba completa.
+
 ### 4. Actualizar
 
 El servidor sigue la rama `production`, la misma que publica la web (ver "Publicar una versión").
@@ -308,37 +322,78 @@ añadirla al catálogo (versión MINOR) y añadir su fila en `docs/privacidad.md
 
 PostgreSQL guarda las organizaciones, los resúmenes de las claves, los recuentos de uso, las
 cuentas y el historial de cada cuenta. Si se pierde, todas las claves dejan de funcionar y cada
-persona pierde lo que guardó. Una copia diaria basta. La copia **no incluye los
-datos de los lotes**: tienen URLs y se borran a las 24 horas, y una copia que se guarda más tiempo
-las conservaría (`docs/privacidad.md`). Tras una restauración, los lotes que había se pierden y
-sus organizaciones tienen que volver a crearlos. El historial **sí** va en la copia: es lo que cada
-persona pidió conservar (007, research R8).
+persona pierde lo que guardó. Una copia diaria basta: la hace `infrastructure/backup.sh`. La copia
+**no incluye los datos de los lotes**: tienen URLs y se borran a las 24 horas, y una copia que se
+guarda más tiempo las conservaría (`docs/privacidad.md`). Tras una restauración, los lotes que había
+se pierden y sus organizaciones tienen que volver a crearlos. El historial **sí** va en la copia: es
+lo que cada persona pidió conservar (007, research R8).
+
+La copia se cifra al vuelo, sin pasar en claro por el disco, con el OpenSSL que Ubuntu ya trae
+(AES-256-GCM: una copia alterada o cortada no se descifra). El servidor solo tiene un certificado,
+que cifra pero no descifra.
+
+**Una vez, en tu equipo (no en el servidor)**, crea la clave. Pide una contraseña: guárdala junto a
+la clave privada, en un gestor de contraseñas y en otro sitio más. **Si se pierden, ninguna copia se
+puede leer.**
 
 ```bash
-docker compose exec -T postgres pg_dump -U urlkit --format=custom \
-  --exclude-table-data=batches --exclude-table-data=batch_items urlkit > urlkit-$(date +%F).dump
+openssl req -x509 -newkey rsa:4096 -days 36500 -subj /CN=urlkit-backup -keyout urlkit-backup-key.pem -out urlkit-backup.pem
 ```
 
-Para restaurar en una base vacía (por ejemplo, en un servidor nuevo, antes de arrancar la API):
+Al servidor va **solo** `urlkit-backup.pem`. En él, crea el directorio de las copias, fuera del
+repositorio y legible solo por el usuario que las hace, y rellena `BACKUP_DIR` y `BACKUP_CERT` en
+`.env`. Después, en el `crontab -e` de ese usuario (que tiene que poder usar Docker):
+
+```text
+17 3 * * * cd /ruta/a/urlkit && infrastructure/backup.sh 2>&1 | logger -t urlkit-backup
+```
+
+El script borra también las copias vencidas, **aunque la copia de ese día falle**: ninguna llega a los
+30 días que promete `docs/privacidad.md`. Por eso un fallo que nadie ve acaba dejando el servidor sin
+copias. `check-selfhosted.sh` falla si la última tiene más de 26 horas; ejecútalo también de vez en
+cuando, no solo al actualizar. El registro está en `journalctl -t urlkit-backup`.
+
+**Fuera del servidor.** Una copia que solo está en el servidor se pierde con él. El destino está por
+elegir; tiene que borrar también a los 30 días como mucho (por ejemplo, un espejo que propague los
+borrados) y necesita su fila en `docs/privacidad.md`, aunque reciba las copias cifradas.
+
+Para comprobar el script, en local, en el servidor o en CI:
 
 ```bash
-docker compose up -d postgres
-docker compose exec -T postgres pg_restore -U urlkit -d urlkit --clean --if-exists < urlkit-AAAA-MM-DD.dump
+infrastructure/check-backup.sh
+```
+
+Copia, descifra y restaura en una base temporal, con una clave de usar y tirar; comprueba el plazo, los
+permisos y los fallos, y no toca las copias ni los datos reales.
+
+**Restaurar** en una base vacía (por ejemplo, en un servidor nuevo, antes de arrancar la API). Primero,
+en el equipo que tiene la clave privada, descifra la copia **a un fichero** y sigue solo si termina sin
+error, porque OpenSSL no sabe si la copia está entera hasta el final:
+
+```bash
+openssl cms -decrypt -binary -inform DER -inkey urlkit-backup-key.pem -in urlkit-AAAA-MM-DDTHHMMSSZ.dump.cms -out urlkit.dump
+```
+
+Lleva `urlkit.dump` al servidor por SSH y, en él:
+
+```bash
+docker compose up -d --wait postgres
+docker compose exec -T postgres pg_restore -U urlkit -d urlkit --clean --if-exists < urlkit.dump
 docker compose --profile selfhosted up -d
 ```
 
-Las claves activas siguen funcionando y las revocadas siguen revocadas, el historial vuelve entero y
-ningún lote viaja en la copia; lo comprueba `apps/api/tests/integration/backup.test.ts`. Guarda las
-copias fuera del servidor: contienen los nombres de las organizaciones, **las direcciones de las
-cuentas** (006) y **las URLs y los resultados del historial** (007), aunque ninguna clave ni
-contraseña. Cífralas antes de sacarlas del servidor, con la herramienta que prefieras. Conserva
-cada copia **30 días como mucho**: así, la dirección de una cuenta borrada y lo que alguien borra
-de su historial desaparecen también de las copias en ese plazo, como dice `docs/privacidad.md`.
+Después, borra `urlkit.dump` de los dos sitios: está en claro. Las claves activas siguen funcionando y
+las revocadas siguen revocadas, el historial vuelve entero y ningún lote viaja en la copia; lo comprueba
+`apps/api/tests/integration/backup.test.ts`. Las copias contienen los nombres de las organizaciones,
+**las direcciones de las cuentas** (006) y **las URLs y los resultados del historial** (007), aunque
+ninguna clave ni contraseña. Con el plazo de 30 días, la dirección de una cuenta borrada y lo que
+alguien borra de su historial desaparecen también de las copias, como dice `docs/privacidad.md`.
 
 ### Poner o cambiar el dominio, o el proveedor de DNS
 
-El dominio de la API solo existe en `.env` (`API_DOMAIN`, y `WEB_ORIGIN` para CORS); ni el código ni
-la imagen dependen de él ni del proveedor de DNS. Para poner el primero o cambiarlo:
+El dominio de la API solo existe en `.env` (`API_DOMAIN`, y `WEB_ORIGIN` para CORS, los enlaces de
+los correos y el `User-Agent` de las peticiones salientes) y en el `PUBLIC_API_URL` del build de la
+web; ni el código ni la imagen dependen de él ni del proveedor de DNS. Para poner el primero o cambiarlo:
 
 1. Crear el registro `A` del nuevo nombre a la IP del VPS en el DNS que toque (ver "2. DNS") y
    esperar a que resuelva.

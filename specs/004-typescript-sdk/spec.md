@@ -172,8 +172,10 @@ desactivados devuelve el error enseguida; con `401` nunca reintenta.
   respuesta tipadas según el contrato publicado.
 - **FR-002**: El SDK MUST aceptar una clave de API opcional al crear el cliente y enviarla en
   `Authorization: Bearer` en cada llamada; sin clave, las llamadas son anónimas.
-- **FR-003**: El SDK MUST permitir indicar la dirección base de la API; por defecto MUST usar la de
-  producción que declara el contrato.
+- **FR-003**: El SDK MUST exigir la dirección base de la API al crear el cliente y rechazar un cliente
+  sin ella, antes de hacer ninguna petición. (Precisado el 2026-11-28, 001/T110a: el contrato ya no
+  declara un dominio, porque el de producción se decide en el despliegue. Un valor por defecto se
+  podrá añadir después sin romper nada.)
 - **FR-004**: El SDK MUST permitir cancelar una llamada en curso.
 - **FR-005**: El SDK MUST NOT hacer ninguna petición que la integración no haya pedido: sin
   telemetría, sin comprobaciones de versión y sin precargas.

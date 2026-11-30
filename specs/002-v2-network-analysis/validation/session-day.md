@@ -207,8 +207,7 @@ en la hoja de ese documento.
 
 - la persona empieza en la portada, `http://localhost:4321/es/`, con la bandeja de Mailpit vacía
   en otra pestaña y un terminal sin clave;
-- solo se dice que la API está en `http://localhost:8787/v1` y qué dirección usar
-  (`b1@ejemplo.test`…), cuyo correo aparece en la otra pestaña;
+- solo se dice qué dirección usar (`b1@ejemplo.test`…; la de la API está en la web), cuyo correo aparece en la otra pestaña;
 - el tiempo termina con un `200` y `https://ejemplo.com/?id=1` a una petición **con su clave**;
 - al terminar, se borra su cuenta con `account delete b1@ejemplo.test`.
 

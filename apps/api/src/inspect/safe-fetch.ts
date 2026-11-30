@@ -19,7 +19,11 @@ import {
   type Resolver,
 } from './ssrf.ts';
 
-export const USER_AGENT = 'URLkit-RedirectInspector/1.0 (+https://urlkit.example/about)';
+export const USER_AGENT = 'URLkit-RedirectInspector/1.0';
+
+/** With a public web, the User-Agent names its page about the service; never a fixed domain (001/T110a). */
+export const userAgentFor = (webOrigin: string | undefined): string =>
+  webOrigin?.startsWith('https://') ? `${USER_AGENT} (+${webOrigin}/en/about)` : USER_AGENT;
 
 /**
  * Key exchange groups for the one retry after a server cuts the TLS handshake. Node (OpenSSL
@@ -113,7 +117,10 @@ function captureRawHeaders(sink: {
  * The transport over undici. `ca` replaces the trust store, for tests only: production uses
  * Node's bundled Mozilla roots.
  */
-export function createUndiciTransport({ ca }: { ca?: Array<string | Buffer> } = {}): Transport {
+export function createUndiciTransport({
+  ca,
+  userAgent = USER_AGENT,
+}: { ca?: Array<string | Buffer>; userAgent?: string } = {}): Transport {
   const once = async (
     { url, address, family, signal, headers: extra }: Parameters<Transport>[0],
     groups?: string,
@@ -144,7 +151,7 @@ export function createUndiciTransport({ ca }: { ca?: Array<string | Buffer> } = 
         signal,
         headers: {
           ...extra,
-          'user-agent': USER_AGENT,
+          'user-agent': userAgent,
           accept: 'text/html,application/xhtml+xml;q=0.9,*/*;q=0.5',
         },
       } as Parameters<typeof request>[1]);

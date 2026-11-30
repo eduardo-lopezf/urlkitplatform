@@ -11,7 +11,12 @@ import {
   MAX_BODY_BYTES,
   TOTAL_TIMEOUT_MS,
 } from '../../src/inspect/fetch-hop.ts';
-import { createSafeFetch, USER_AGENT } from '../../src/inspect/safe-fetch.ts';
+import {
+  createSafeFetch,
+  createUndiciTransport,
+  USER_AGENT,
+  userAgentFor,
+} from '../../src/inspect/safe-fetch.ts';
 
 let server: Server;
 let base = '';
@@ -88,6 +93,25 @@ describe('fetchHop with real undici', () => {
       expect(s.headers.cookie).toBeUndefined();
       expect(s.headers['user-agent']).toBe(USER_AGENT);
     }
+  });
+
+  it('sends the User-Agent of its transport, with the configured web (T110a)', async () => {
+    seen.length = 0;
+    const transport = createUndiciTransport({ userAgent: userAgentFor('https://web.example') });
+    await inspect(
+      `${base}/end`,
+      hop({ safeFetch: createSafeFetch({ policy: relaxed, transport }) }),
+    );
+    expect(seen.map((s) => s.headers['user-agent'])).toEqual([
+      `${USER_AGENT} (+https://web.example/en/about)`,
+    ]);
+  });
+
+  it('names no address without a public web (T110a)', () => {
+    expect(userAgentFor(undefined)).toBe(USER_AGENT);
+    expect(userAgentFor('')).toBe(USER_AGENT);
+    expect(userAgentFor('http://localhost:4321')).toBe(USER_AGENT);
+    expect(USER_AGENT).not.toContain('+');
   });
 
   it('times out a slow hop', async () => {

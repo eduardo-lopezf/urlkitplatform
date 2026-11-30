@@ -9,7 +9,7 @@ import type { Context } from 'hono';
 import { catalog } from '@urlkit/rules';
 import { createApp } from './app.ts';
 import { createFetchHop } from './inspect/fetch-hop.ts';
-import { createSafeFetch } from './inspect/safe-fetch.ts';
+import { createSafeFetch, createUndiciTransport, userAgentFor } from './inspect/safe-fetch.ts';
 import { reputationFromEnv } from './probes/reputation/index.ts';
 import { createMetrics } from './metrics/registry.ts';
 import { createFetchChain } from './probes/chain.ts';
@@ -105,7 +105,9 @@ function clientIp(c: Context): string {
 await initTracing(env);
 await initErrorReporting(env);
 
-const safeFetch = createSafeFetch();
+const safeFetch = createSafeFetch({
+  transport: createUndiciTransport({ userAgent: userAgentFor(env.WEB_ORIGIN) }),
+});
 // URL Reputation (010, research R8): off without REPUTATION_SOURCES, also in production.
 const reputation = reputationFromEnv(env, { catalog, safeFetch, logger });
 if (!reputation.ok) {

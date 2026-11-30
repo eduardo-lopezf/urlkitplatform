@@ -12,7 +12,7 @@
 	}
 }
 
-{$API_DOMAIN:api.urlkit.example} {
+{$API_DOMAIN:localhost} {
 	encode zstd gzip
 	# Operational endpoints stay internal.
 	@internal path /internal/*

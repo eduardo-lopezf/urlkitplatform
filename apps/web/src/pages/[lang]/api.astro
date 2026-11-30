@@ -15,6 +15,7 @@ import {
   REPORT_LIMITS,
   type Windows,
 } from '../../lib/api-limits.ts';
+import { API_URL } from '../../lib/config.ts';
 
 export const getStaticPaths = () => LANGS.map((lang) => ({ params: { lang } }));
 const lang = Astro.params.lang as Lang;
@@ -22,7 +23,8 @@ const es = lang === 'es';
 
 type Op = { summary?: string; description?: string; operationId?: string; tags?: string[]; responses: Record<string, { description?: string }> };
 const paths = Object.entries(openapi.paths as Record<string, Record<string, Op>>);
-const server = (openapi.servers?.[0]?.url as string | undefined) ?? '';
+// The API this web was built for: the contract names no domain (T110a).
+const server = `${API_URL}/v1`;
 
 // Read from the contract, so the text follows it (003/T042a): the tools are the operations tagged
 // `tools`. /metrics/events is internal to the web, /openapi.json is the contract itself and

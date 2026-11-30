@@ -9,8 +9,8 @@ no se describen aquí: se generan desde `/v1/openapi.json` ([research R1](../res
 import { createClient } from '@urlkit/sdk';
 
 const urlkit = createClient({
+  baseUrl: 'http://localhost:8787/v1', // obligatoria: la dirección de la API, con /v1
   apiKey: process.env.URLKIT_API_KEY, // opcional: sin ella, uso anónimo
-  baseUrl: 'https://api.urlkit.example/v1', // opcional: por defecto, la del contrato
   fetch: globalThis.fetch, // opcional: otra implementación de fetch
   retries: { maxAttempts: 3, maxWaitSeconds: 60 }, // opcional: sin esta opción, no reintenta
 });
@@ -19,7 +19,7 @@ const urlkit = createClient({
 | Opción | Tipo | Por defecto | Notas |
 |---|---|---|---|
 | `apiKey` | `string` | ninguna | Se envía en `Authorization: Bearer`. El SDK no la valida ni la registra |
-| `baseUrl` | `string` | `servers[0].url` del contrato | Sin barra final |
+| `baseUrl` | `string` | ninguna: obligatoria | La barra final se ignora. Sin ella, `createClient` lanza `TypeError` |
 | `fetch` | función con la firma de `fetch` | `globalThis.fetch` | |
 | `retries` | `{ maxAttempts?: number; maxWaitSeconds?: number }` | desactivado | Al activarlo: 3 intentos en total y 60 s de espera máxima |
 

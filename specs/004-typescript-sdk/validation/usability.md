@@ -77,7 +77,9 @@ Observaciones antes de la sesión:
 - **`baseUrl` es obligatoria en la sesión.** Sin ella, el cliente llama a la dirección de
   producción, que aún no existe, y el error es `UrlkitTransportError` `network`. El README explica
   ahora cómo apuntar a otra instancia, con un ejemplo local; aun así, la dirección se dice de
-  palabra al empezar, porque la persona no tiene otra forma de saberla.
+  palabra al empezar, porque la persona no tiene otra forma de saberla. **Desde el 2026-11-28**
+  (001/T110a) `baseUrl` es obligatoria siempre: sin ella, `createClient` lanza un `TypeError` que lo
+  dice, y el ejemplo de «Primera llamada» del README la incluye.
 - **Node ejecuta `.ts` directamente** (Node 24 elimina los tipos), así que no hace falta instalar
   TypeScript para la tarea. Los tipos llegan al editor desde `dist/index.d.ts`.
 

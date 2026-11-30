@@ -101,13 +101,29 @@ const tlsVectors = () =>
       ((v.expect.atHop ?? 0) === 0 && TLS_REASONS.has(v.expect.reason ?? '')),
   );
 
-/** Modules under src/probes that connect only to fixed, non user-chosen destinations. */
+/** Modules that connect only to fixed, non user-chosen destinations. */
 const FIXED_DESTINATION_MODULES: readonly string[] = [
   // DoH to Cloudflare and Quad9 only, pinned to fixed public addresses (002 research R6)
   'probes/dns/doh.ts',
+  // Production callers use api.stripe.com; baseUrl is a test seam, not user input.
+  'billing/stripe.ts',
 ];
 
-const SOCKET_IMPORT = /from ['"](?:node:)?(?:net|tls|http|https|dgram)['"]|from ['"]undici['"]/;
+/** External services whose destinations come from operator configuration, never analyzed URLs. */
+const CONFIGURED_DESTINATION_MODULES: readonly string[] = [
+  'account/mail/mailer.ts',
+  'db/client.ts',
+  'observability/errors.ts',
+  'observability/tracing.ts',
+  'server.ts',
+];
+
+const NETWORK_IMPORT =
+  /(?:from\s*|import\s*\()['"](?:node:)?(?:tls|http|https|dgram|dns(?:\/promises)?|undici|nodemailer|pg|@opentelemetry\/exporter-trace-otlp-http)['"]/;
+const NET_SOCKET_ACCESS =
+  /import\s*\{[^}]*\b(?:connect|createConnection)\b[^}]*\}\s*from\s*['"]node:net['"]/;
+const OUTBOUND_ACCESS =
+  /\b(?:fetch|doFetch)\s*\(|\b(?:createTransport|sendMail)\s*\(|\bpg\.Pool\s*\(|\bnew Redis\s*\(|\bnew OTLPTraceExporter\s*\(|\bSentry\.(?:init|captureException)\s*\(/;
 
 function sourceFiles(dir: string): string[] {
   return readdirSync(dir).flatMap((name) => {
@@ -117,16 +133,23 @@ function sourceFiles(dir: string): string[] {
 }
 
 describe('SSRF connectors', () => {
-  it('lists every probe module that opens sockets', () => {
+  it('lists every source module that opens outbound connections', () => {
     const src = fileURLToPath(new URL('../../src/', import.meta.url));
-    const probes = join(src, 'probes');
     const listed = new Set<string>([
       ...CONNECTORS.map((c) => c.module),
       ...FIXED_DESTINATION_MODULES,
+      ...CONFIGURED_DESTINATION_MODULES,
     ]);
-    const unlisted = sourceFiles(probes)
+    const unlisted = sourceFiles(src)
       .map((path) => path.slice(src.length))
-      .filter((path) => SOCKET_IMPORT.test(readFileSync(join(src, path), 'utf8')))
+      .filter((path) => {
+        const source = readFileSync(join(src, path), 'utf8');
+        return (
+          NETWORK_IMPORT.test(source) ||
+          NET_SOCKET_ACCESS.test(source) ||
+          OUTBOUND_ACCESS.test(source)
+        );
+      })
       .filter((path) => !listed.has(path));
     expect(unlisted).toEqual([]);
   });

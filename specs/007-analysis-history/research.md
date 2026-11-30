@@ -155,7 +155,8 @@ Cada decisión técnica con su razón y sus alternativas. La spec es [spec.md](.
   - el plazo máximo de 30 días pasa a cubrir también lo borrado del historial (FR-023).
 
   Recomienda además cifrar las copias que salen del servidor, sin imponer una herramienta: es una
-  decisión del operador.
+  decisión del operador. (Precisado el 2026-11-28, 001/T110b: `infrastructure/backup.sh` las cifra
+  siempre y aplica los 30 días de FR-023.)
 - **Prueba**: `backup.test.ts` comprueba que el historial viaja en la copia y los lotes no.
 - **Alternativas**: excluirlo como los lotes (una restauración borraría historiales sin aviso).
 

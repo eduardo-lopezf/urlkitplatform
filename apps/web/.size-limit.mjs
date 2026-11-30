@@ -53,6 +53,4 @@ export default htmlPages(DIST)
     path: files,
     limit: LIMIT,
     gzip: true,
-    // The budget is the size; the headless timing of 27 pages would only slow the gate down.
-    running: false,
   }));

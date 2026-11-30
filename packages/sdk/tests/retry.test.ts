@@ -19,7 +19,7 @@ function sequence(...responses: Array<() => Response>) {
 }
 
 const client = (fetch: typeof globalThis.fetch, retries?: RetryOptions) =>
-  createClient({ fetch, ...(retries ? { retries } : {}) });
+  createClient({ baseUrl: 'https://api.any.example/v1', fetch, ...(retries ? { retries } : {}) });
 
 describe('retries (004)', () => {
   beforeEach(() => vi.useFakeTimers());

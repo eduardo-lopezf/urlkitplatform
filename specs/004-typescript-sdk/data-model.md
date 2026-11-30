@@ -22,7 +22,7 @@ admite `lang`. Una prueba compara este fichero con lo que generaría el contrato
 
 | Tipo | Campos | Reglas |
 |---|---|---|
-| `ClientOptions` | `apiKey?`, `baseUrl?`, `fetch?`, `retries?` | `baseUrl` sin barra final; `retries` ausente = sin reintentos |
+| `ClientOptions` | `baseUrl`, `apiKey?`, `fetch?`, `retries?` | `baseUrl` obligatoria; su barra final se ignora; `retries` ausente = sin reintentos |
 | `RetryOptions` | `maxAttempts` (por defecto 3), `maxWaitSeconds` (por defecto 60) | `maxAttempts` ≥ 1 cuenta el primer intento |
 | `CallOptions` | `signal?`, `lang?` | `lang` solo en las operaciones que lo declaran |
 | `ToolResponse<T>` | `data: T`, `rateLimit: RateLimit \| null` | `T` es la respuesta `200` generada |

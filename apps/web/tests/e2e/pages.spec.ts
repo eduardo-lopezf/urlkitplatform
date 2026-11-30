@@ -23,3 +23,15 @@ for (const path of PAGES) {
     expect(scrollWidth).toBeLessThanOrEqual(innerWidth);
   });
 }
+
+for (const lang of ['es', 'en']) {
+  test(`/${lang}/api shows the API of this build, not a fixed domain (T110a)`, async ({ page }) => {
+    await page.goto(`/${lang}/api`);
+    const examples = page.locator('pre', { hasText: 'curl' });
+    await expect(examples).toHaveCount(2);
+    for (const example of await examples.all())
+      await expect(example).toContainText('http://localhost:8787/v1/clean');
+    await expect(page.locator('main')).toContainText('http://localhost:8787/v1/openapi.json');
+    await expect(page.locator('main')).not.toContainText('urlkit.example');
+  });
+}

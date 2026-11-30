@@ -215,7 +215,9 @@ async function main() {
   await errors.initErrorReporting(env);
   const database = db.createDb(env.DATABASE_URL);
   await migrate.migrateToLatest(database.kysely);
-  const safeFetch = safe.createSafeFetch();
+  const safeFetch = safe.createSafeFetch({
+    transport: safe.createUndiciTransport({ userAgent: safe.userAgentFor(env.WEB_ORIGIN) }),
+  });
   // Each process keeps its own copy of the reputation lists (010, research R2).
   const reputation = rep.reputationFromEnv(env, { catalog, safeFetch, logger });
   if (!reputation.ok) {

@@ -890,13 +890,12 @@ export function buildOpenApiDocument() {
     openapi: '3.1.0',
     info: {
       title: 'URLkit API',
-      version: '1.9.0',
+      version: '1.9.1',
       description:
-        'API v1 de URLkit. Anónima y gratuita con limitación de tasa por IP seudonimizada. Las URLs enviadas a las herramientas no se almacenan ni se registran. El esquema `apiKey` está declarado desde esta versión y es opcional. La 1.1.0 añade, de forma compatible, las herramientas de análisis técnico de la v2 del producto. La 1.2.0 activa, de forma compatible, las claves de API de organizaciones: sin clave nada cambia. La 1.3.0 añade, de forma compatible, el análisis por lotes para organizaciones con clave. La 1.4.0 añade, de forma compatible, las cuentas de la web (`/v1/account`), con su propia sesión. La 1.5.0 añade, de forma compatible, el historial personal (`/v1/account/history`): solo se guarda lo que la persona pide guardar. La 1.6.0 añade, de forma compatible, los informes del historial y de los lotes, que se generan al pedirlos y no se guardan. La 1.7.0 añade, de forma compatible, los planes de pago por autoservicio (`/v1/account/billing`); el pago se hace en las páginas del proveedor. La 1.8.0 añade, de forma compatible, URL Reputation (`/v1/reputation`): listas públicas consultadas en el servidor, sin enviar el enlace a nadie. La 1.9.0 añade, de forma compatible, `endedReason` al estado del plan de pago (`/v1/account/billing`).',
+        'API v1 de URLkit. Anónima y gratuita con limitación de tasa por IP seudonimizada. Las URLs enviadas a las herramientas no se almacenan ni se registran. El esquema `apiKey` está declarado desde esta versión y es opcional. La 1.1.0 añade, de forma compatible, las herramientas de análisis técnico de la v2 del producto. La 1.2.0 activa, de forma compatible, las claves de API de organizaciones: sin clave nada cambia. La 1.3.0 añade, de forma compatible, el análisis por lotes para organizaciones con clave. La 1.4.0 añade, de forma compatible, las cuentas de la web (`/v1/account`), con su propia sesión. La 1.5.0 añade, de forma compatible, el historial personal (`/v1/account/history`): solo se guarda lo que la persona pide guardar. La 1.6.0 añade, de forma compatible, los informes del historial y de los lotes, que se generan al pedirlos y no se guardan. La 1.7.0 añade, de forma compatible, los planes de pago por autoservicio (`/v1/account/billing`); el pago se hace en las páginas del proveedor. La 1.8.0 añade, de forma compatible, URL Reputation (`/v1/reputation`): listas públicas consultadas en el servidor, sin enviar el enlace a nadie. La 1.9.0 añade, de forma compatible, `endedReason` al estado del plan de pago (`/v1/account/billing`). La 1.9.1 declara el servidor relativo a quien sirve el contrato; ninguna operación cambia.',
     },
-    servers: [
-      { url: 'https://api.urlkit.example/v1', description: 'Producción (dominio provisional)' },
-    ],
+    // Relative to whoever serves the document: the domain lives only in `.env` (001/T110a).
+    servers: [{ url: '/v1', description: 'La API que sirve este contrato' }],
     // `{}` keeps every endpoint usable without credentials; activating keys in v3 is additive.
     security: [{}, { apiKey: [] }],
     tags: [

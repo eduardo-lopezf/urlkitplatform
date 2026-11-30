@@ -107,6 +107,8 @@ services:
     environment:
       DATABASE_URL: postgres://urlkit:${POSTGRES_PASSWORD:-urlkit}@postgres:5432/urlkit
       BATCH_CONCURRENCY: ${BATCH_CONCURRENCY:-8}
+      # Named in the User-Agent of outgoing requests, like in the API.
+      WEB_ORIGIN: ${WEB_ORIGIN:-http://localhost:4321}
       # Each process keeps its own copy of the reputation lists (010, research R2).
       REPUTATION_SOURCES: ${REPUTATION_SOURCES:-}
       SENTRY_DSN: ${SENTRY_DSN:-}

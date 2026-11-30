@@ -14,7 +14,6 @@ const OUTPUT = new URL('../src/generated/openapi.ts', import.meta.url);
 
 interface Contract {
   info: { version: string };
-  servers?: Array<{ url: string }>;
   paths: Record<
     string,
     Record<
@@ -47,8 +46,6 @@ export async function generate(contractText: string): Promise<string> {
     '',
     `/** Version of the /v1 contract this SDK was generated from. */`,
     `export const CONTRACT_VERSION = ${JSON.stringify(contract.info.version)};`,
-    `/** Production base URL declared by the contract. */`,
-    `export const DEFAULT_BASE_URL = ${JSON.stringify(contract.servers?.[0]?.url ?? '')};`,
     `/** Every tool operation of the contract: path and whether it accepts \`?lang\`. */`,
     `export const TOOL_OPERATIONS = ${JSON.stringify(toolOperations(contract), null, 2)} as const;`,
     '',

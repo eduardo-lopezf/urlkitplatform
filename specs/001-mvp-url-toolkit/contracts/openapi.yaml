@@ -11,8 +11,8 @@ info:
     claves y las cuotas por organización sobre este mismo contrato, de forma aditiva: los
     clientes anónimos seguirán funcionando en `/v1` sin versión nueva ni deprecación.
 servers:
-  - url: https://api.urlkit.example/v1
-    description: Producción (dominio provisional)
+  # Relativa a quien sirve el contrato: ningún dominio en el código (T110a).
+  - url: /v1
 
 # Lista vacía incluida a propósito: la clave es opcional en todos los endpoints. Activarla en la
 # versión 3 consiste en retirar `{}` de los endpoints que pasen a exigirla, lo que es aditivo.

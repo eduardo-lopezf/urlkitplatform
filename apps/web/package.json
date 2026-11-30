@@ -27,9 +27,9 @@
   "devDependencies": {
     "@astrojs/check": "^0.9.12",
     "@axe-core/playwright": "^4.14.0",
-    "@lhci/cli": "^0.16.0",
+    "@lhci/cli": "^0.16.1",
     "@playwright/test": "^1.65.0",
-    "@size-limit/preset-app": "^14.3.0",
+    "@size-limit/file": "^14.3.0",
     "size-limit": "^14.3.0",
     "typescript": "~6.0.3",
     "vue-tsc": "^3.3.14"

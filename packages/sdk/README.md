@@ -25,7 +25,10 @@ extensión `.mts` o `.mjs`.
 ```ts
 import { createClient } from '@urlkit/sdk';
 
-const urlkit = createClient({ apiKey: process.env.URLKIT_API_KEY });
+const urlkit = createClient({
+  baseUrl: 'https://<dominio de la API>/v1',
+  apiKey: process.env.URLKIT_API_KEY,
+});
 
 const { data, rateLimit } = await urlkit.cleanUrl({
   url: 'https://ejemplo.com/?utm_source=boletin&id=1',
@@ -37,13 +40,14 @@ console.log(rateLimit?.remaining);
 Sin `apiKey` el cliente usa la API de forma anónima, con los límites gratuitos. Con una clave de tu
 organización, usa los límites de su plan.
 
-Para usar otra instancia de la API, por ejemplo una local, indica su dirección con `/v1` incluido:
-`createClient({ apiKey, baseUrl: 'http://localhost:8787/v1' })`.
+`baseUrl` es obligatoria: la dirección de la API con `/v1` incluido, por ejemplo
+`http://localhost:8787/v1` para una local. La de la instancia que usas está en la página de la API de
+su web. Sin ella, `createClient` lanza un `TypeError`.
 
 | Opción    | Para qué                                                      |
 | --------- | ------------------------------------------------------------- |
+| `baseUrl` | Obligatoria. Dirección de la API, con `/v1`                   |
 | `apiKey`  | Clave de tu organización. Se envía en `Authorization: Bearer` |
-| `baseUrl` | Otra dirección de la API (por defecto, la de producción)      |
 | `fetch`   | Otra implementación de `fetch`                                |
 | `retries` | Reintentos automáticos; ver más abajo                         |
 
@@ -96,7 +100,7 @@ Desactivados por defecto. Si los activas, el cliente reintenta solo ante `429` (
 `503` (servicio no disponible un momento), esperando lo que indica la API:
 
 ```ts
-const urlkit = createClient({ apiKey, retries: { maxAttempts: 3, maxWaitSeconds: 60 } });
+const urlkit = createClient({ baseUrl, apiKey, retries: { maxAttempts: 3, maxWaitSeconds: 60 } });
 ```
 
 - `maxAttempts`: intentos en total, contando el primero (por defecto 3).
@@ -111,8 +115,8 @@ const urlkit = createClient({ apiKey, retries: { maxAttempts: 3, maxWaitSeconds:
 
 ## Otros lenguajes
 
-El contrato está publicado en `https://api.urlkit.example/v1/openapi.json`: cualquier generador de
-clientes OpenAPI produce un cliente para tu lenguaje.
+El contrato está publicado en `{baseUrl}/openapi.json`: cualquier generador de clientes OpenAPI
+produce un cliente para tu lenguaje.
 
 ## Licencia
 

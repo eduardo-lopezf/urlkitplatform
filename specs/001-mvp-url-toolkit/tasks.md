@@ -309,8 +309,22 @@ botones; la URL se conserva; un enlace copiado reproduce la entrada en otra vent
 - [X] T108 [P] Add `.env.example` at repository root with every production variable (`QUOTA_SECRET`, `API_DOMAIN`, `WEB_ORIGIN`, `SENTRY_DSN`, `OTEL_EXPORTER_OTLP_ENDPOINT`) and how to generate the secret; `.env` stays out of git
 - [X] T109 [P] Document the deployment runbook (VPS and inbound firewall, DNS-only record for the API, Cloudflare Pages build settings with `PUBLIC_API_URL`, first deploy and updates) in `infrastructure/README.md`
 - [X] T110 Verify the `selfhosted` stack locally end to end (Caddy with local TLS, quickstart API check through Caddy, egress rules back after a Docker restart) and record it in `specs/001-mvp-url-toolkit/validation/quickstart-run.md`
-- [ ] T111 Provision the VPS and its firewall, deploy with `--profile selfhosted` and verify egress-guard on Linux Docker Engine
-- [ ] T112 Create the Cloudflare Pages project, build with `PUBLIC_API_URL` pointing at the API and check that `_headers` is served. Production branch `production`, preview deployments off, and a GitHub rule on `production` requiring the CI checks, so nothing red is published (`infrastructure/README.md`, "Publicar una versión"); create the branch from a commit that passed CI
+- [X] T110a Take the provisional domain out of the code, so that setting or changing the domain only touches `.env` and the web build, as `infrastructure/README.md` says. Added on 2026-11-28, before T111:
+  - the `User-Agent` of outgoing requests names `<WEB_ORIGIN>/en/about` when `WEB_ORIGIN` is https, and no address otherwise (`userAgentFor` in `apps/api/src/inspect/safe-fetch.ts`), in the API and in `batch-worker`, which now receives `WEB_ORIGIN` in `docker-compose.yml`;
+  - the contract (1.9.1) declares `/v1`, relative to whoever serves it (`packages/contracts/src/openapi.ts`);
+  - the API page shows `PUBLIC_API_URL` (`apps/web/src/pages/[lang]/api.astro`);
+  - `baseUrl` is required in the SDK (004/FR-003, clarified on the same date);
+  - the fallback of `API_DOMAIN` in the Caddyfile is `localhost`, like in Compose.
+  Covered by `apps/api/tests/integration/inspect.test.ts`, `packages/contracts/tests/servers.test.ts`, `packages/sdk/tests/client.test.ts` and `apps/web/tests/e2e/pages.spec.ts`. The `$id` of the JSON schemas stay: they are identifiers, never requested
+- [X] T110b Automate the PostgreSQL copies, which were a manual command while `docs/privacidad.md` and the privacy page promise 30 days at most. Added on 2026-11-28, before T111:
+  - `infrastructure/backup.sh`: dump without the data of the batches, encrypted on the fly for a certificate whose private key is not on the server; expired copies are deleted even if the copy fails;
+  - `infrastructure/check-backup.sh`: copy, decryption, restore into a throwaway database, retention and failures; also in the `egress-linux` job of CI;
+  - `infrastructure/check-selfhosted.sh` normally skips the freshness check without `BACKUP_DIR`, but `REQUIRE_BACKUP=1` makes a missing directory or a copy older than 26 hours fail; CI creates a recent encrypted copy and runs strict mode;
+  - `BACKUP_DIR` and `BACKUP_CERT` in `.env.example`; key, cron and restore in `infrastructure/README.md`, "Copias de seguridad".
+  The off-site destination is still to be chosen. On the VPS, setting the key and the cron is part of T111
+- [X] T110c Bring `SECURITY.md` up to date with v2 and v3: it still said five tools and that URLs are never stored. Scope and guarantees now cover the eleven tools, accounts, keys, history, batches, reports, payments and copies. Added on 2026-11-28, before T111. Reports arrive through GitHub's private vulnerability reporting, which has to be enabled in the repository settings before opening to the public
+- [ ] T111 Provision the VPS and its firewall, deploy with `--profile selfhosted`, verify egress-guard on Linux Docker Engine, and set up daily copies. Before declaring deployment ready, `REQUIRE_BACKUP=1 infrastructure/check-selfhosted.sh` and `infrastructure/check-backup.sh` must both finish with exit code 0 and their complete checks green (`infrastructure/README.md`, "Copias de seguridad")
+- [ ] T112 Create the Cloudflare Pages project, build with `PUBLIC_API_URL` pointing at the API and check that `_headers` is served. Production branch `production`, preview deployments off, and a GitHub rule on `production` requiring both `quality` and `egress-linux`, so the full egress and backup checks block publishing (`infrastructure/README.md`, "Publicar una versión"); create the branch from a commit that passed CI
 - [ ] T113 Run the quickstart scenarios against production and record them in `specs/001-mvp-url-toolkit/validation/production-run.md`: those of `specs/001-mvp-url-toolkit/quickstart.md` and also scenarios 1–15 and the privacy checks of `specs/002-v2-network-analysis/quickstart.md`, since the v2 tools ship in the same API image and were only validated from a local machine, never from the VPS with egress-guard active. Also run `node apps/api/scripts/reference-check.ts --timing https://<API domain> --limit 10` and record the result in the SC-001 section of `specs/002-v2-network-analysis/validation/reference-sets.md` (002/T098a)
 - [ ] T114 Publish the chosen providers and what their own logs contain in `docs/privacidad.md`, as that document promises
 
@@ -324,7 +338,7 @@ botones; la URL se conserva; un enlace copiado reproduce la entrada en otra vent
 - **Foundational (Phase 2)**: depends on Setup — BLOCKS all user stories
 - **User Stories (Phases 3–8)**: depend on Foundational
 - **Polish (Phase 9)**: depends on the desired stories being complete
-- **Deployment (Phase 10)**: depends on Polish; T106 → T107 → T110 → T111 → T113; T112 after T111 (needs the API domain); T114 once providers are in place
+- **Deployment (Phase 10)**: depends on Polish; T106 → T107 → T110 → T110a, T110b, T110c → T111 → T113; T112 after T111 (needs the API domain); T114 once providers are in place
 
 ### User Story Dependencies
 

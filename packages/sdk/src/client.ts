@@ -7,7 +7,7 @@
  * error (FR-014). The client sends no request it was not asked for (FR-005).
  */
 import { UrlkitApiError, UrlkitTransportError, type RateLimit } from './errors.ts';
-import { DEFAULT_BASE_URL, TOOL_OPERATIONS, type operations } from './generated/openapi.ts';
+import { TOOL_OPERATIONS, type operations } from './generated/openapi.ts';
 import { withRetries, type RetryOptions } from './retry.ts';
 
 export type ToolOperationId = keyof typeof TOOL_OPERATIONS;
@@ -45,10 +45,10 @@ export type UrlkitClient = {
 };
 
 export interface ClientOptions {
+  /** Base URL of the API, with /v1. A trailing slash is ignored. */
+  baseUrl: string;
   /** Organization API key, sent as `Authorization: Bearer`. Without it, calls are anonymous. */
   apiKey?: string;
-  /** Base URL of /v1, without a trailing slash. Defaults to the production URL of the contract. */
-  baseUrl?: string;
   fetch?: typeof globalThis.fetch;
   /** Off by default. When set, retries only on 429 and 503 (research R5). */
   retries?: RetryOptions;
@@ -95,8 +95,11 @@ function transportFailure(error: unknown, signal?: AbortSignal): UrlkitTransport
   return new UrlkitTransportError('network');
 }
 
-export function createClient(options: ClientOptions = {}): UrlkitClient {
-  const baseUrl = (options.baseUrl ?? DEFAULT_BASE_URL).replace(/\/+$/, '');
+export function createClient(options: ClientOptions): UrlkitClient {
+  // Also checked at run time: Node runs TypeScript without checking types, and an environment
+  // variable that is not set arrives here as undefined.
+  if (!options?.baseUrl) throw new TypeError('createClient: baseUrl is required');
+  const baseUrl = options.baseUrl.replace(/\/+$/, '');
   const doFetch = options.fetch ?? globalThis.fetch;
   const { apiKey, retries } = options;
 

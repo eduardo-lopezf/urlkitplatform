@@ -19,6 +19,7 @@ INSECURE=''
 [ "$API_DOMAIN" = localhost ] && INSECURE=-k
 # A marker client IP from a documentation range: it must not reach any log.
 MARK_IP=203.0.113.77
+REQUIRE_BACKUP=${REQUIRE_BACKUP:-0}
 FAILED=0
 
 ok() { printf '  ✓ %s\n' "$1"; }
@@ -112,6 +113,21 @@ case "$out" in
   *'quota.exceeded'*) ko 'escenario 6' 'cuota de inspecciones agotada; repite en una hora' ;;
   *) ko 'escenario 6' "${out:-sin respuesta}" ;;
 esac
+
+echo 'Copias de seguridad'
+# A copy that fails in silence leaves none after a month, since the expired ones still go (T110b).
+BACKUP_DIR=${BACKUP_DIR:-$(sed -n 's/^BACKUP_DIR=//p' .env 2>/dev/null | tail -1)}
+if [ -z "$BACKUP_DIR" ]; then
+  if [ "$REQUIRE_BACKUP" = 1 ]; then
+    ko 'copias' 'BACKUP_DIR no está configurado (REQUIRE_BACKUP=1)'
+  else
+    echo '  - sin configurar (BACKUP_DIR)'
+  fi
+elif [ -n "$(find "$BACKUP_DIR" -maxdepth 1 -name 'urlkit-*.dump.cms' -mmin -1560 2>/dev/null)" ]; then
+  ok 'hay una copia de las últimas 26 horas'
+else
+  ko 'copias' "ninguna de las últimas 26 horas en $BACKUP_DIR"
+fi
 
 echo 'Logs (desde el inicio de esta comprobación)'
 logs=$(compose logs --since "$SINCE" --no-log-prefix 2>&1)
