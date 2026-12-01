@@ -45,9 +45,13 @@ services:
       retries: 10
     networks: [default, internal]
 
-  # Development and CI only (006, research R3): catches every mail the API sends and shows it at
-  # http://localhost:8025, so sign-in codes are read there and never written to a log. Production
-  # sends through a real provider (SMTP_URL in .env); this service is not in `selfhosted`.
+  # Catches every mail the API sends and shows it at http://localhost:8025 (006, research R3), so
+  # sign-in codes are read there and never written to a log. It has no `profiles`, so every
+  # `docker compose up -d` starts it, the `selfhosted` one included: that is what lets the stack
+  # boot on a server before a mail provider is chosen (the API bakes NODE_ENV=production and exits
+  # without SMTP_URL), and it is what CI's `egress-linux` job does with `SMTP_URL=smtp://mailpit:1025`.
+  # It only catches mail, so production sends through a real provider (SMTP_URL in .env) and this
+  # service is stopped once there is one.
   mailpit:
     logging: *logging
     image: axllent/mailpit:v1.29

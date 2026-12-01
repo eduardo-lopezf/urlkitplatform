@@ -47,9 +47,10 @@ jobs:
 
   # Second SSRF barrier (Principio V) on Linux Docker Engine, which T110 could only test on
   # Docker Desktop. It does not replace T111: the provider's own network is not tested here.
-  # On Arm, like the VPS (Hetzner Arm): the images are built and run for arm64, as in production.
+  # On x86_64, like the VPS (Hetzner CPX22, AMD): the images are built and run for amd64, as in
+  # production. If the VPS architecture changes, change this runner too.
   egress-linux:
-    runs-on: ubuntu-26.04-arm
+    runs-on: ubuntu-26.04
     # Job-wide: the selfhosted step runs `up` again, and the API must keep the same secret.
     env:
       QUOTA_SECRET: ci-only-${{ github.run_id }}-0123456789abcdef0123

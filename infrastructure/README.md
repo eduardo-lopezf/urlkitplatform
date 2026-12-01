@@ -95,10 +95,12 @@ Así se despliega el MVP (research R12): la web en Cloudflare Pages y la API en 
 
 ### 1. Servidor
 
-- Un VPS Linux (por ejemplo Hetzner Cloud en la UE, Arm) con **Ubuntu 26.04 LTS** y **Docker
-  Engine** del repositorio oficial de Docker, no Docker Desktop ni el paquete snap. Es la misma
-  versión en la que CI ejecuta sus trabajos (`.github/workflows/ci.yml`; `egress-linux`, además,
-  en Arm): si cambias la del VPS, cambia también la de CI.
+- Un VPS Linux con **Ubuntu 26.04 LTS** y **Docker Engine** del repositorio oficial de Docker, no
+  Docker Desktop ni el paquete snap. En producción es un **Hetzner Cloud CPX22 en la UE**, que es
+  **x86_64** (AMD), no Arm. Es la misma versión y la misma arquitectura en la que CI ejecuta sus
+  trabajos (`.github/workflows/ci.yml`; `egress-linux` también en x86_64): si cambias la versión o
+  la arquitectura del VPS, cambia también las de CI, o `egress-linux` dejaría de demostrar la
+  segunda barrera SSRF en la arquitectura que de verdad se despliega.
 - Cortafuegos de entrada del proveedor: solo 80/tcp, 443/tcp y 443/udp (HTTP/3), y 22/tcp
   restringido a tu IP. Nada más: Valkey, la API y la monitorización ya escuchan solo en loopback.
 - Actualizaciones de seguridad automáticas del sistema (`unattended-upgrades`).
@@ -127,6 +129,14 @@ Caddy pide el certificado de `API_DOMAIN` al arrancar; el registro DNS tiene que
 no pide nada fuera. Así se comprueba el servidor, Docker y egress-guard antes de decidir el dominio
 o el DNS. Mientras tanto basta con abrir el 22/tcp en el cortafuegos: la comprobación se ejecuta en
 el propio servidor, contra `https://localhost`.
+
+**Sin proveedor de correo todavía.** La imagen de la API fija `NODE_ENV=production`, así que la API
+no arranca sin `SMTP_URL`, aunque las cuentas no se vayan a abrir aún. Para ese primer arranque,
+`SMTP_URL=smtp://mailpit:1025`: Mailpit no tiene perfil, así que el `up` de `selfhosted` lo arranca
+también, y la API lo alcanza por la red `internal`. Es lo mismo que hace CI en `egress-linux`.
+Mailpit **atrapa el correo y no lo envía**, y su bandeja la lee cualquiera con acceso al servidor:
+sirve para comprobar la pila, nunca para abrir las cuentas. Al elegir proveedor se rellenan
+`SMTP_URL` y `MAIL_FROM` y se para Mailpit (`docker compose stop mailpit`).
 
 Comprobación, la misma en local, en el servidor y en CI (trabajo `egress-linux`, sobre Docker
 Engine en Linux):
