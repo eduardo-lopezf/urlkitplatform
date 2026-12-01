@@ -15,7 +15,7 @@ const CATEGORIES = ['phishing', 'malware', 'scam', 'unwanted', 'other'] as const
 
 export const ReputationCategorySchema = z.enum(CATEGORIES).openapi('ReputationCategory', {
   description:
-    'Categoría propia de URLkit. La de la lista va en originalCategory. Se añaden categorías en versiones menores: los clientes MUST aceptar valores que no conozcan.',
+    'Categoría propia de URL Pocket Knife. La de la lista va en originalCategory. Se añaden categorías en versiones menores: los clientes MUST aceptar valores que no conozcan.',
 });
 
 const hit = {

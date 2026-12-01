@@ -1,5 +1,11 @@
 <!--
 Sync Impact Report
+- Version change: 1.2.0 → 1.2.1
+- Motivo: el proyecto pasa a llamarse "URL Pocket Knife" (antes "URLkit"). Solo cambia el nombre:
+  ningún principio cambia y no hace falta plan de migración
+- Plantillas dependientes: no modificadas
+
+Informe anterior
 - Version change: 1.1.0 → 1.2.0
 - Principios añadidos: ninguno
 - Principios modificados:
@@ -13,13 +19,13 @@ Sync Impact Report
 - Plantillas dependientes: no modificadas (leen la constitución en tiempo de ejecución)
 - TODOs diferidos: ninguno
 -->
-# URLkit Platform Constitution
+# URL Pocket Knife Constitution
 
 ## Core Principles
 
 ### I. Herramientas modulares (navaja suiza)
 
-URLkit es un conjunto de herramientas de manipulación de URLs (analizar, construir, codificar/
+URL Pocket Knife es un conjunto de herramientas de manipulación de URLs (analizar, construir, codificar/
 decodificar, normalizar, limpiar parámetros de seguimiento, editar query strings, validar,
 comparar, etc.). Cada herramienta:
 
@@ -239,4 +245,4 @@ cliente ya integró o romper la rama de código que reacciona a un error concret
   cualquier desviación MUST justificarse por escrito o corregirse antes de integrar.
 - La constitución se revisa al cerrar cada hito importante del producto.
 
-**Version**: 1.2.0 | **Ratified**: 2026-11-05 | **Last Amended**: 2026-11-06
+**Version**: 1.2.1 | **Ratified**: 2026-11-05 | **Last Amended**: 2026-11-30

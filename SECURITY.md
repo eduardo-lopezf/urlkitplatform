@@ -1,6 +1,6 @@
 # Política de seguridad
 
-URLkit maneja URLs que pueden contener tokens, identificadores de sesión y datos personales. La
+URL Pocket Knife maneja URLs que pueden contener tokens, identificadores de sesión y datos personales. La
 seguridad y la privacidad no son una característica del producto: son su premisa.
 
 ## Reportar una vulnerabilidad
@@ -68,7 +68,7 @@ Son garantías verificables y, si alguna no se cumple, eso **es** la vulnerabili
 - Las direcciones IP se seudonimizan con una clave que rota a diario y solo viven durante la
   ventana del contador de uso.
 - Las claves de API, las sesiones y los códigos de acceso se guardan solo como resúmenes.
-- URLkit no recibe ni guarda datos de pago.
+- URL Pocket Knife no recibe ni guarda datos de pago.
 - Las copias de seguridad van cifradas, sin los datos de los lotes, y se guardan 30 días como mucho.
 - Las conexiones a los destinos analizados y a las listas se validan antes de conectar y se hacen a la
   IP ya validada.

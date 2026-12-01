@@ -1,9 +1,11 @@
 # @urlkit/sdk
 
-Cliente TypeScript para la API de URLkit (`/v1`): limpiar, analizar, comparar y explicar URLs,
+Cliente TypeScript para la API de URL Pocket Knife (`/v1`): limpiar, analizar, comparar y explicar URLs,
 inspeccionar redirecciones y analizar cabeceras, metadatos, TLS, DNS y seguridad. Los tipos se
 generan desde el contrato público de la API, así que cada llamada, su entrada y su respuesta están
 tipadas.
+
+URL Pocket Knife se llamaba URLkit; el paquete conserva por ahora el nombre `@urlkit/sdk`.
 
 > **Solo para servidores.** Una clave de API en una página web queda a la vista de cualquiera, y la
 > API no admite peticiones con clave desde otros orígenes del navegador.
@@ -120,7 +122,7 @@ produce un cliente para tu lenguaje.
 
 ## Licencia
 
-[Apache License 2.0](./LICENSE). Copyright 2026 Eduardo. El resto de URLkit usa otra licencia
+[Apache License 2.0](./LICENSE). Copyright 2026 Eduardo. El resto de URL Pocket Knife usa otra licencia
 (`FSL-1.1-ALv2`); esta biblioteca cliente es la excepción, para que puedas usarla en cualquier
 proyecto sin revisarla aparte.
 

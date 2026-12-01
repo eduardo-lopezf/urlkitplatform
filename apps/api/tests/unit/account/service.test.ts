@@ -196,7 +196,8 @@ describe('self-service keys (006/T035)', () => {
     expect(stored?.secretHash).toHaveLength(32);
     const listed = await t.service.listKeys(me);
     expect(listed).toEqual([{ id: created.key.id, createdAt: created.key.createdAt }]);
-    expect(JSON.stringify(listed)).not.toContain(created.key.key.split('_')[2] ?? 'x');
+    // Not split on `_`: the secret is base64url and may contain it.
+    expect(JSON.stringify(listed)).not.toContain(created.key.key.slice(-43));
   });
 
   it('stops at maxActiveKeys, counting only active keys', async () => {

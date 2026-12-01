@@ -1,4 +1,4 @@
-# Arquitectura de URLkit Platform
+# Arquitectura de URL Pocket Knife
 
 **Estado**: vigente | **Versión**: 1.4.0 | **Fecha**: 2026-11-11
 
@@ -85,7 +85,7 @@ de la sección 11.
 | Proceso de trabajo | `apps/api/src/batch/worker.ts`, otro proceso de la imagen de la API | Analiza las entradas de los lotes aparte, para que no compitan con las peticiones individuales (`specs/005-batch-analysis/research.md`, R2) |
 | Correo saliente | SMTP con `nodemailer`, desde `apps/api`; Mailpit en desarrollo y CI | Verificar direcciones y entrar en las cuentas. SMTP vale para cualquier proveedor, aún por elegir (`specs/006-user-accounts/research.md`, R3) |
 | Sesión de la cuenta | Token opaco en `Authorization`, guardado en el navegador solo en las páginas de la cuenta | Mantener la sesión sin ninguna cookie y con la web y la API en dominios independientes (`specs/006-user-accounts/research.md`, R1) |
-| Pagos | Stripe, por su API REST sin SDK, con Checkout y Customer Portal alojados | Planes y API de pago. La web no carga scripts de Stripe y URLkit no recibe datos de pago; el plan sigue al estado de la suscripción leído en Stripe (`specs/009-paid-plans/research.md`, R1–R3) |
+| Pagos | Stripe, por su API REST sin SDK, con Checkout y Customer Portal alojados | Planes y API de pago. La web no carga scripts de Stripe y URL Pocket Knife no recibe datos de pago; el plan sigue al estado de la suscripción leído en Stripe (`specs/009-paid-plans/research.md`, R1–R3) |
 | Reputación | Listas descargables de licencia abierta (hoy, TweetFeed), en la memoria de cada proceso que ejecuta herramientas, como huellas SHA-256 de 8 bytes; descarga con `safeFetch` en un calendario propio. Sin dependencias nuevas | URL Reputation y su parte en Security Analysis. Nada del enlace sale hacia las listas, porque la consulta es local; las fuentes son datos del catálogo de reglas (`specs/010-url-reputation/research.md`, R1–R4) |
 
 Hasta la versión 3 **no hay base de datos**: el MVP no tiene nada que persistir y el Principio V

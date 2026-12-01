@@ -162,7 +162,7 @@ test('the downloaded document is inert and accessible, in es and en', async ({ p
     page.on('request', (r) => requests.push(r.url()));
     await page.setContent(documentOf(lang));
     await expect(page.locator('h1')).toHaveText(
-      lang === 'es' ? 'Informe de URLkit' : 'URLkit report',
+      lang === 'es' ? 'Informe de URL Pocket Knife' : 'URL Pocket Knife report',
     );
     await expect(page.locator('a, script, img, form')).toHaveCount(0);
     expect(requests.filter((u) => !u.startsWith('data:') && u !== 'about:blank')).toEqual([]);

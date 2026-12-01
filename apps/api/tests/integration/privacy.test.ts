@@ -350,7 +350,7 @@ describe('accounts never reach the logs (006, FR-053, SC-006)', () => {
     });
     const out = lines.join('\n');
     expect(out).toContain('account.verify');
-    for (const needle of [email, 'secreta', code, link, session, session.split('_')[2] ?? ''])
+    for (const needle of [email, 'secreta', code, link, session, session.slice(-43)])
       expect(out, needle).not.toContain(needle);
   });
 });

@@ -17,6 +17,7 @@ interface Props {
 
 const { lang, title, description, page } = Astro.props;
 const other: Lang = lang === 'es' ? 'en' : 'es';
+const [brandStart, ...brandRest] = t('ui.site.name', lang).split(' ');
 const otherHref = `/${other}/${page ? `${page}` : ''}`;
 ---
 
@@ -35,7 +36,10 @@ const otherHref = `/${other}/${page ? `${page}` : ''}`;
     <a class="skip" href="#main">{t('ui.skip', lang)}</a>
     <header class="site-header">
       <div class="bar">
-        <a class="brand" href={`/${lang}/`}>{t('ui.site.name', lang)}</a>
+        <a class="brand" href={`/${lang}/`}>
+          <img src="/logo.svg" width="44" height="44" alt="" />
+          <span><span class="brand-start">{brandStart}</span> {brandRest.join(' ')}</span>
+        </a>
         <div class="bar-end">
           <a href={`/${lang}/account`} aria-current={page === 'account' ? 'page' : undefined}
             >{t('ui.nav.account', lang)}</a
@@ -133,10 +137,31 @@ const otherHref = `/${other}/${page ? `${page}` : ''}`;
     gap: var(--space-3);
   }
   .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: var(--space-3);
     font-weight: 700;
     font-size: var(--text-lg);
     color: var(--color-text);
     text-decoration: none;
+  }
+  .brand img {
+    /* The corner of the mark (116 of 512), so the ring follows it. Only visible in dark mode. */
+    border-radius: 22.66%;
+    box-shadow: 0 0 0 1px var(--color-logo-border);
+  }
+  .brand-start {
+    color: var(--color-brand);
+  }
+  @media (max-width: 30rem) {
+    .brand {
+      gap: var(--space-2);
+      font-size: var(--text-base);
+    }
+    .brand img {
+      width: 32px;
+      height: 32px;
+    }
   }
   .site-header nav ul {
     display: flex;

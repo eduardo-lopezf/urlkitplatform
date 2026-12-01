@@ -1,8 +1,12 @@
-# URLkit
+# URL Pocket Knife
 
 Herramientas de URLs rápidas, privadas y sin cuenta. Pega un enlace y obtén al instante una
 versión limpia, su estructura, su explicación, su cadena de redirecciones o un análisis técnico
 de su destino.
+
+El nombre viene de «navaja de bolsillo»: una multiherramienta para trabajar con URLs. El proyecto se
+llamaba **URLkit**; los identificadores del código, los paquetes (`@urlkit/*`) y las especificaciones
+conservan por ahora ese nombre.
 
 > **Estado**: implementado en local y en validación. Las once herramientas, la API `/v1` con
 > claves, cuotas, lotes, cuentas, historial, informes y planes de pago, el SDK de TypeScript y la
@@ -48,7 +52,7 @@ Con una cuenta, que es opcional y se abre con un código por correo, sin contras
   anónima.
 - **Solo se guarda lo que pides guardar**: un análisis en tu historial, o un lote de tu
   organización mientras se analiza. Los registros del servidor nunca contienen URLs, consultas ni
-  IPs. El único dato personal es el correo de cada cuenta, y URLkit no recibe datos de pago.
+  IPs. El único dato personal es el correo de cada cuenta, y URL Pocket Knife no recibe datos de pago.
 - **API pública documentada** para las once herramientas, anónima con límites o con clave y
   cuota por plan.
 
@@ -138,13 +142,13 @@ Pendiente: el despliegue y las pruebas de usabilidad con personas.
 (`FSL-1.1-ALv2`).
 
 - Puedes usar, copiar, modificar, autoalojar y auditar el código con cualquier fin **excepto
-  ofrecer un producto o servicio que compita** con URLkit.
+  ofrecer un producto o servicio que compita** con URL Pocket Knife.
 - Cada versión pasa automáticamente a **Apache 2.0** dos años después de publicarse.
 - No es una licencia de código abierto según la OSI: el código es público, pero con esa
   restricción temporal.
 
 El cliente TypeScript `packages/sdk/` es la excepción: va con [Apache 2.0](packages/sdk/LICENSE),
-para que quien integra URLkit pueda usarlo en cualquier proyecto.
+para que quien integra URL Pocket Knife pueda usarlo en cualquier proyecto.
 
 El catálogo de reglas es propio. Las listas públicas de parámetros de seguimiento (ClearURLs,
 AdGuard) se usan solo como referencia de contraste, y cualquier dato importado requiere revisión

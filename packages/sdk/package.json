@@ -1,7 +1,7 @@
 {
   "name": "@urlkit/sdk",
   "version": "0.1.0",
-  "description": "TypeScript client for the URLkit API (/v1), generated from its OpenAPI contract.",
+  "description": "TypeScript client for the URL Pocket Knife API (/v1), generated from its OpenAPI contract.",
   "license": "Apache-2.0",
   "type": "module",
   "exports": {

@@ -54,8 +54,8 @@ const perWindow = ({ hour, day }: Windows) =>
 <Base
   lang={lang}
   page="api"
-  title={es ? 'API · URLkit' : 'API · URLkit'}
-  description={es ? 'API pública /v1 de URLkit.' : 'URLkit public /v1 API.'}
+  title={es ? 'API · URL Pocket Knife' : 'API · URL Pocket Knife'}
+  description={es ? 'API pública /v1 de URL Pocket Knife.' : 'URL Pocket Knife public /v1 API.'}
 >
   <h1>API /v1</h1>
   <p class="lede">
@@ -94,8 +94,8 @@ const perWindow = ({ hour, day }: Windows) =>
   <p>
     {
       es
-        ? 'Con clave, los límites son los del plan de su organización: «Prueba» (trial) para las cuentas creadas en la web, y «Organización» (organization) para las que da de alta el equipo de URLkit. Cada herramienta de red tiene su propio límite: agotar uno no bloquea las demás. Cada respuesta trae las cabeceras RateLimit-Limit, RateLimit-Remaining y RateLimit-Reset; las 429 traen además Retry-After.'
-        : 'With a key, the limits are those of the plan of its organization: "Trial" (trial) for accounts created on the web, and "Organization" (organization) for those the URLkit team sets up. Each network tool has its own limit: using one up does not block the others. Every response carries the RateLimit-Limit, RateLimit-Remaining and RateLimit-Reset headers; 429 responses also carry Retry-After.'
+        ? 'Con clave, los límites son los del plan de su organización: «Prueba» (trial) para las cuentas creadas en la web, y «Organización» (organization) para las que da de alta el equipo de URL Pocket Knife. Cada herramienta de red tiene su propio límite: agotar uno no bloquea las demás. Cada respuesta trae las cabeceras RateLimit-Limit, RateLimit-Remaining y RateLimit-Reset; las 429 traen además Retry-After.'
+        : 'With a key, the limits are those of the plan of its organization: "Trial" (trial) for accounts created on the web, and "Organization" (organization) for those the URL Pocket Knife team sets up. Each network tool has its own limit: using one up does not block the others. Every response carries the RateLimit-Limit, RateLimit-Remaining and RateLimit-Reset headers; 429 responses also carry Retry-After.'
     }
   </p>
   <h2>{es ? 'Claves de API' : 'API keys'}</h2>
@@ -111,8 +111,8 @@ const perWindow = ({ hour, day }: Windows) =>
       href={`/${lang}/account`}>{es ? 'tu cuenta' : 'your account'}</a
     >{
       es
-        ? ', que se abre con tu correo y sin contraseña; el equipo de URLkit también puede emitirlas.'
-        : ', which you open with your e-mail and no password; the URLkit team can also issue them.'
+        ? ', que se abre con tu correo y sin contraseña; el equipo de URL Pocket Knife también puede emitirlas.'
+        : ', which you open with your e-mail and no password; the URL Pocket Knife team can also issue them.'
     }
   </p>
   <ul>
@@ -190,8 +190,8 @@ const perWindow = ({ hour, day }: Windows) =>
   <p>
     {
       es
-        ? `Con una cuenta, el plan ${PAID_PLAN.plan} se contrata desde la página de la cuenta por ${new Intl.NumberFormat('es', { style: 'currency', currency: PAID_PLAN.currency }).format(PAID_PLAN.monthlyPrice / 100)} al mes, más los impuestos de tu país. Se paga y se gestiona (facturas, tarjeta, cancelación) en las páginas de Stripe: URLkit no recibe datos de pago. /v1/account/billing, con la sesión, da el plan y el estado de la suscripción, y abre esas páginas (${PAID_PLAN.perHour} por hora). Al cancelar, el plan dura hasta el final del mes pagado; volver al plan de prueba no borra nada. Mientras los pagos no estén abiertos, la cuenta lo dice.`
-        : `With an account, the ${PAID_PLAN.plan} plan is bought from the account page for ${new Intl.NumberFormat('en', { style: 'currency', currency: PAID_PLAN.currency }).format(PAID_PLAN.monthlyPrice / 100)} a month, plus your country's taxes. Payment and management (invoices, card, cancellation) happen on Stripe's pages: URLkit receives no payment data. /v1/account/billing, with the session, gives the plan and the subscription state, and opens those pages (${PAID_PLAN.perHour} per hour). When cancelled, the plan lasts until the end of the paid month; going back to the trial plan deletes nothing. While payments are not open, the account says so.`
+        ? `Con una cuenta, el plan ${PAID_PLAN.plan} se contrata desde la página de la cuenta por ${new Intl.NumberFormat('es', { style: 'currency', currency: PAID_PLAN.currency }).format(PAID_PLAN.monthlyPrice / 100)} al mes, más los impuestos de tu país. Se paga y se gestiona (facturas, tarjeta, cancelación) en las páginas de Stripe: URL Pocket Knife no recibe datos de pago. /v1/account/billing, con la sesión, da el plan y el estado de la suscripción, y abre esas páginas (${PAID_PLAN.perHour} por hora). Al cancelar, el plan dura hasta el final del mes pagado; volver al plan de prueba no borra nada. Mientras los pagos no estén abiertos, la cuenta lo dice.`
+        : `With an account, the ${PAID_PLAN.plan} plan is bought from the account page for ${new Intl.NumberFormat('en', { style: 'currency', currency: PAID_PLAN.currency }).format(PAID_PLAN.monthlyPrice / 100)} a month, plus your country's taxes. Payment and management (invoices, card, cancellation) happen on Stripe's pages: URL Pocket Knife receives no payment data. /v1/account/billing, with the session, gives the plan and the subscription state, and opens those pages (${PAID_PLAN.perHour} per hour). When cancelled, the plan lasts until the end of the paid month; going back to the trial plan deletes nothing. While payments are not open, the account says so.`
     }
   </p>
   <h2>{es ? 'Informes' : 'Reports'}</h2>

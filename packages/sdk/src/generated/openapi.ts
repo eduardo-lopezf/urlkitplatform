@@ -1187,7 +1187,7 @@ export interface components {
             originalCategory: string;
         };
         /**
-         * @description Categoría propia de URLkit. La de la lista va en originalCategory. Se añaden categorías en versiones menores: los clientes MUST aceptar valores que no conozcan.
+         * @description Categoría propia de URL Pocket Knife. La de la lista va en originalCategory. Se añaden categorías en versiones menores: los clientes MUST aceptar valores que no conozcan.
          * @enum {string}
          */
         ReputationCategory: "phishing" | "malware" | "scam" | "unwanted" | "other";

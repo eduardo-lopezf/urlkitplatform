@@ -2,10 +2,16 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
-URLkit es una colección de herramientas de URLs (limpiar, analizar, comparar, explicar e
+URL Pocket Knife es una colección de herramientas de URLs (limpiar, analizar, comparar, explicar e
 inspeccionar redirecciones), gratuita y sin cuenta, que aspira a convertirse en plataforma con API
 de pago. La documentación del proyecto está en español; el código, los identificadores y las
 tareas, en inglés.
+
+El proyecto se llamaba **URLkit** hasta el 2026-11-30. Ya dicen el nombre nuevo
+la documentación vigente y los textos visibles (web, correos, informes y contrato de la API). Los
+identificadores técnicos (`@urlkit/*`, `URLkit-Report-Format`, la base `urlkit`, los ficheros
+`urlkit-*`, el repositorio) y los comentarios del código siguen con el anterior, y `specs/` también,
+como registro. No los renombres sin que se pida: algunos son contrato público.
 
 ## Reglas de operación (no negociables)
 
@@ -169,7 +175,7 @@ un proveedor en memoria. Antes de abrir los pagos quedan el precio definitivo, l
 servicio, la fila de Stripe en `docs/privacidad.md` (por confirmar) y la prueba de SC-007 con personas:
 
 - Stripe por su API REST, **sin SDK** (`apps/api/src/billing/stripe.ts`, `Stripe-Version` fijada), con
-  Checkout y Customer Portal alojados: la web no carga scripts de Stripe y URLkit no recibe datos de
+  Checkout y Customer Portal alojados: la web no carga scripts de Stripe y URL Pocket Knife no recibe datos de
   pago. La tabla `subscriptions` solo guarda identificadores, estado y fechas; una prueba recorre todas
   las columnas en busca de datos de pago.
 - **El plan sigue al estado actual de la suscripción en Stripe**, que se lee al llegar un aviso firmado

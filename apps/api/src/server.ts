@@ -155,7 +155,8 @@ function mailer(): Mailer | null {
   }
   return createSmtpMailer({
     url: env.SMTP_URL,
-    from: env.MAIL_FROM ?? 'URLkit <no-reply@localhost>',
+    // `||`: Compose passes an empty MAIL_FROM when .env does not set it.
+    from: env.MAIL_FROM || 'URL Pocket Knife <no-reply@localhost>',
   });
 }
 

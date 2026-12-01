@@ -39,7 +39,10 @@ describe.skipIf(skipUnless(Boolean(SMTP_URL && MAILPIT_URL), 'SMTP_URL and MAILP
       const to = `t-${randomBytes(6).toString('hex')}@example.com`;
       const link = `http://localhost:4321/es/account/sign-in#t=${randomBytes(32).toString('base64url')}`;
       const write = vi.spyOn(process.stdout, 'write');
-      const mailer = createSmtpMailer({ url: SMTP_URL ?? '', from: 'URLkit <no-reply@localhost>' });
+      const mailer = createSmtpMailer({
+        url: SMTP_URL ?? '',
+        from: 'URL Pocket Knife <no-reply@localhost>',
+      });
       await mailer.send(signInMail(to, 'es', '483920', link));
       const logged = write.mock.calls.map(([chunk]) => String(chunk)).join('');
       write.mockRestore();

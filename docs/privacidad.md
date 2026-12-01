@@ -95,7 +95,7 @@ salto en listas públicas de phishing y malware. **Tu enlace no se envía a esas
 - **Nada en el servicio de errores.** Una prueba comprueba que ningún campo de entrada llega al
   servicio de errores.
 - **Tus datos de pago.** Si pagas un plan, la tarjeta, el NIF, la dirección y las facturas los
-  recoge y guarda Stripe en sus propias páginas. URLkit no los recibe nunca, y una prueba comprueba
+  recoge y guarda Stripe en sus propias páginas. URL Pocket Knife no los recibe nunca, y una prueba comprueba
   que ninguna columna de la base de datos podría guardarlos (ver "Pagos").
 
 ## Cookies e identificadores
@@ -144,7 +144,7 @@ consulta no cuenta para tu límite.
 
 ## Claves de API para organizaciones
 
-Desde la v3, una organización puede usar la API con una clave que le da el equipo de URLkit, para
+Desde la v3, una organización puede usar la API con una clave que le da el equipo de URL Pocket Knife, para
 tener límites mayores que los anónimos. Sin clave, todo funciona como siempre y no se guarda nada.
 La web no usa claves.
 
@@ -161,7 +161,7 @@ No se guarda la clave completa (se muestra una sola vez, al crearla), ni datos p
 contacto, ni ninguna URL, consulta, resultado o dirección IP de las peticiones: el recuento es un
 número por día. Las claves nunca aparecen en los registros, las trazas ni el servicio de errores.
 
-Solo el equipo de URLkit puede ver estos datos, con una herramienta de administración que se
+Solo el equipo de URL Pocket Knife puede ver estos datos, con una herramienta de administración que se
 ejecuta en el propio servidor; no hay ninguna página ni endpoint público que los muestre. A la base
 de datos solo se puede conectar desde el propio servidor.
 
@@ -186,7 +186,7 @@ No se guardan contraseñas (no las hay), ni nombre, empresa ni ningún otro dato
 direcciones, los códigos y los tokens nunca aparecen en los registros, las trazas ni el servicio de
 errores.
 
-- **Quién lo ve**: tú, en la página de tu cuenta. El equipo de URLkit ve las cuentas con la
+- **Quién lo ve**: tú, en la página de tu cuenta. El equipo de URL Pocket Knife ve las cuentas con la
   herramienta de administración del servidor, que solo muestra una dirección si se le pide
   expresamente.
 - **Borrar la cuenta**: desde la propia cuenta, escribiendo tu dirección para confirmarlo. Se borran
@@ -222,7 +222,7 @@ No se guarda tu dirección IP, tu navegador ni nada de la petición con la que g
 guarda **entera**: si llevaba un token o un dato personal, también. Por eso el aviso lo recuerda
 antes de confirmar.
 
-- **Quién lo ve**: solo tú, desde tu cuenta. El equipo de URLkit no puede ver el contenido con la
+- **Quién lo ve**: solo tú, desde tu cuenta. El equipo de URL Pocket Knife no puede ver el contenido con la
   herramienta de administración, que solo muestra cuántas entradas tiene cada cuenta. Quien
   administra el servidor tiene, técnicamente, acceso a la base de datos, como con los lotes.
 - **Cuánto tiempo**: no caduca solo. Se queda hasta que lo borras, borras la cuenta o la cuenta se
@@ -256,7 +256,7 @@ lote lo pide: para analizarlas más tarde hay que tenerlas. Se guarda **solo** e
 
 - **Quién puede verlo**: solo la organización, con cualquiera de sus claves activas. Para cualquier
   otra, el lote no existe. Ninguna herramienta ni pantalla muestra las entradas ni los resultados
-  al equipo de URLkit: la herramienta de administración solo enseña recuentos y fechas. Quien
+  al equipo de URL Pocket Knife: la herramienta de administración solo enseña recuentos y fechas. Quien
   administra el servidor tiene, técnicamente, acceso a la base de datos mientras el lote existe,
   igual que a la memoria del proceso que analiza.
 - **Cómo borrarlo antes**: `DELETE /v1/batches/{id}` borra el lote, sus entradas y sus resultados
@@ -296,19 +296,19 @@ imprime o guarda como PDF desde él, y un CSV para una hoja de cálculo.
 
 Quien tiene cuenta puede pasar su organización al plan de pago desde la página de su cuenta. **Se
 paga en las páginas de Stripe**, el proveedor de pagos: la página de pago y la de gestión de la
-suscripción (facturas, tarjeta, datos de facturación y cancelación) son de Stripe, y la web de URLkit
+suscripción (facturas, tarjeta, datos de facturación y cancelación) son de Stripe, y la web de URL Pocket Knife
 no carga ningún script suyo. Solo navega a ellas cuando pulsas el botón.
 
 | Qué | Quién lo tiene | Para qué |
 |---|---|---|
-| Tu dirección de correo y el identificador de tu organización | URLkit los envía a Stripe al empezar el pago | Que Stripe sepa a quién cobra y a qué organización aplicar el plan |
+| Tu dirección de correo y el identificador de tu organización | URL Pocket Knife los envía a Stripe al empezar el pago | Que Stripe sepa a quién cobra y a qué organización aplicar el plan |
 | Tarjeta, nombre, dirección, NIF, facturas e importes | **Solo Stripe**, que los recoge en sus páginas | Cobrar, calcular los impuestos de tu país y emitir las facturas |
-| El identificador de cliente y de suscripción en Stripe, su estado (activa, cancelada, cobro fallido…), el plan y las fechas del periodo | URLkit, en la base de datos | Aplicar los límites del plan y mostrarte el estado en tu cuenta |
+| El identificador de cliente y de suscripción en Stripe, su estado (activa, cancelada, cobro fallido…), el plan y las fechas del periodo | URL Pocket Knife, en la base de datos | Aplicar los límites del plan y mostrarte el estado en tu cuenta |
 
 - **Nada más va a Stripe**: ni URLs, ni tu historial, ni tus lotes, ni tu consumo.
-- **Cuánto tiempo**: los datos de la suscripción en URLkit se borran con tu cuenta. Borrar la cuenta
+- **Cuánto tiempo**: los datos de la suscripción en URL Pocket Knife se borran con tu cuenta. Borrar la cuenta
   cancela antes la suscripción, al momento y sin más cobros. Lo que la ley obliga a conservar de las
-  facturas lo guarda Stripe, no URLkit.
+  facturas lo guarda Stripe, no URL Pocket Knife.
 - **Cancelar**: desde «Gestionar la suscripción». Conservas el plan hasta el final del mes pagado y
   después vuelves al plan de prueba; no se borra nada de lo tuyo.
 - **Lo que no cambia**: las herramientas siguen siendo gratuitas y sin cuenta. Los identificadores de

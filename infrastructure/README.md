@@ -231,7 +231,7 @@ Las cuentas (006) envían el código para entrar y unos pocos avisos por SMTP
 
 - `SMTP_URL`: `smtp://usuario:contraseña@servidor:587` (STARTTLS) o `smtps://…:465` (TLS desde el
   principio), del proveedor elegido. En producción la API no arranca sin ella.
-- `MAIL_FROM`: el remitente, por ejemplo `URLkit <no-reply@dominio>`.
+- `MAIL_FROM`: el remitente, por ejemplo `URL Pocket Knife <no-reply@dominio>`.
 
 Que los correos no acaben en spam depende del proveedor y del DNS del dominio del remitente (SPF,
 DKIM y DMARC, que el proveedor indica). El proveedor necesita su fila en la tabla de proveedores de
@@ -437,7 +437,7 @@ Proyecto conectado al repositorio de GitHub:
 - `apps/web/public/_headers` llega a `dist/_headers`, y Pages lo aplica tal cual.
 - HSTS de la web: `max-age=63072000; includeSubDomains`, sin `preload`. Desde la primera visita,
   el navegador exige HTTPS durante dos años en **todos** los subdominios del dominio de la web: el
-  dominio tiene que ser solo para URLkit, o tener HTTPS en todos sus subdominios. `preload` se
+  dominio tiene que ser solo para URL Pocket Knife, o tener HTTPS en todos sus subdominios. `preload` se
   quitó a propósito: con él, cualquiera puede enviar el dominio a la lista que los navegadores
   traen de serie, y salir de ella tarda meses. Entrar en esa lista es una decisión aparte, más
   adelante.
