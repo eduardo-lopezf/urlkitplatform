@@ -42,11 +42,23 @@ Si no modificaste ningún fichero, dilo explícitamente.
 
 El MVP está **implementado y en validación**: las cinco herramientas, la API `/v1` y la web
 funcionan en local con todas las puertas de calidad en verde. En `specs/001-mvp-url-toolkit/tasks.md`
-hay 132 de 137 tareas marcadas. Quedan abiertas T103 (prueba de usabilidad con personas; el
+hay 133 de 137 tareas marcadas. Quedan abiertas T103 (prueba de usabilidad con personas; el
 protocolo está ensayado y se hace en una sesión conjunta con 002/T098b) y
-T111–T114 (despliegue: necesitan el VPS, el dominio y las cuentas; la guía está en
-`infrastructure/README.md`, "Despliegue autogestionado"). Todo lo que se podía preparar en local
-está hecho: el build de Pages se reprodujo con Node 24 y la tabla de proveedores de
+T112–T114 (despliegue: necesitan el dominio y las cuentas; la guía está en
+`infrastructure/README.md`, "Despliegue autogestionado").
+
+**T111 está hecha** (2026-12-01): la API corre en un **Hetzner CPX22, x86_64 y no Arm**, con Ubuntu
+26.04 y el perfil `selfhosted`, y las copias diarias cifradas están en marcha. Desde el 2026-12-01 responde en un **dominio
+provisional de `sslip.io`** formado con la IP del VPS, con certificado de Let's Encrypt y 80, 443 y
+443/udp abiertos; el definitivo está por decidir y, cuando llegue, solo cambian `API_DOMAIN` y
+`WEB_ORIGIN` del `.env`, el `PUBLIC_API_URL` del build y el registro `A`. Ese provisional **no vale
+para la web**: `_headers` envía HSTS con `includeSubDomains` y `sslip.io` es compartido.
+El correo apunta a Mailpit (`smtp://mailpit:1025`) porque la imagen fija `NODE_ENV=production` y la
+API no arranca sin `SMTP_URL`; atrapa el correo y no lo envía, así que no vale para abrir las
+cuentas. El registro está en `specs/001-mvp-url-toolkit/validation/deployment-run.md`. Queda por
+elegir el **destino externo de las copias**: hoy la única vive en el servidor que protege.
+
+Todo lo que se podía preparar en local está hecho: el build de Pages se reprodujo con Node 24 y la tabla de proveedores de
 `docs/privacidad.md` (T114) solo espera decisiones y respuestas de los proveedores. El registro de
 lo ejecutado está en `specs/001-mvp-url-toolkit/validation/`. La rama de trabajo es `main`. Spec Kit no crea ramas en
 este proyecto: la feature activa la indica `.specify/feature.json`.
@@ -71,7 +83,7 @@ responden de forma estable, con un máximo del 10 % de excluidos y su causa regi
 en Node: el servicio de sondas en Python no entró (`docs/arquitectura.md` §11).
 
 La v3, primera parte (`specs/003-api-keys`, claves de API y cuotas por plan), está **implementada
-en local** con las puertas de calidad en verde; su despliegue va con el resto (T111–T114). Es la
+en local** con las puertas de calidad en verde; su despliegue va con el resto (T112–T114). Es la
 primera persistencia del producto:
 
 - PostgreSQL es propiedad de `apps/api`, con `kysely` sobre `pg` y su migrador (`src/db/`); la
@@ -94,7 +106,7 @@ licencia es Apache-2.0, la única excepción a la del proyecto (004 research R7)
   de una aplicación.
 
 La v3, tercera parte (`specs/005-batch-analysis`, análisis por lotes), está **implementada en local**
-con las puertas de calidad en verde; su despliegue va con el resto (T111–T114):
+con las puertas de calidad en verde; su despliegue va con el resto (T112–T114):
 
 - `/v1/batches` exige clave. Las entradas las analiza `batch-worker`, otro proceso de la imagen de la
   API (`apps/api/src/batch/worker.ts`; `pnpm dev` lo arranca junto a la API), llamando a
@@ -112,7 +124,7 @@ con las puertas de calidad en verde; su despliegue va con el resto (T111–T114)
   con personas (`validation/usability.md`, mismo día que la del SDK).
 
 La v3, cuarta parte (`specs/006-user-accounts`, cuentas y autoservicio), está **implementada en
-local** con las puertas de calidad en verde; su despliegue va con el resto (T111–T114):
+local** con las puertas de calidad en verde; su despliegue va con el resto (T112–T114):
 
 - Se entra con un código de 6 cifras o un enlace que llegan al correo, sin contraseñas. Cada cuenta
   tiene una organización, con el plan `trial`, y gestiona sus claves y ve su consumo en
@@ -133,7 +145,7 @@ local** con las puertas de calidad en verde; su despliegue va con el resto (T111
   el despliegue y la prueba de SC-001 con personas (`validation/usability.md`, primera del grupo B).
 
 La v3, quinta parte (`specs/007-analysis-history`, historial personal), está **implementada en
-local** con las puertas de calidad en verde; su despliegue va con el resto (T111–T114):
+local** con las puertas de calidad en verde; su despliegue va con el resto (T112–T114):
 
 - Con cuenta, «Guardar en el historial» bajo el resultado de las once herramientas guarda la entrada
   y la respuesta 200 que la página ya tiene; la API las valida con los esquemas de la herramienta
@@ -154,7 +166,7 @@ local** con las puertas de calidad en verde; su despliegue va con el resto (T111
   prueba de SC-007 con personas (`validation/usability.md`, grupo A, al final de su sesión).
 
 La v3, sexta parte (`specs/008-analysis-reports`, informes), está **implementada en local** con las
-puertas de calidad en verde; su despliegue va con el resto (T111–T114):
+puertas de calidad en verde; su despliegue va con el resto (T112–T114):
 
 - `GET /v1/account/history/report` (sesión, filtros de la lista) y `GET /v1/batches/{id}/report`
   (clave, lote terminado o cancelado) devuelven un fichero, `format=html` o `csv`. **Un informe no se
@@ -170,7 +182,7 @@ puertas de calidad en verde; su despliegue va con el resto (T111–T114):
 
 La v3, séptima parte (`specs/009-paid-plans`, planes de pago), está **implementada en local**
 y validada contra Stripe en modo de prueba (T047; seis hallazgos, corregidos, en
-`validation/quickstart.md`); su despliegue va con el resto (T111–T114). Las pruebas automáticas usan
+`validation/quickstart.md`); su despliegue va con el resto (T112–T114). Las pruebas automáticas usan
 un proveedor en memoria. Antes de abrir los pagos quedan el precio definitivo, las condiciones del
 servicio, la fila de Stripe en `docs/privacidad.md` (por confirmar) y la prueba de SC-007 con personas:
 
@@ -189,7 +201,7 @@ servicio, la fila de Stripe en `docs/privacidad.md` (por confirmar) y la prueba 
   abierta y cancela su suscripción; si Stripe no responde, no se borra. Volver al plan de prueba no borra ni revoca nada.
 
 La v3, octava parte (`specs/010-url-reputation`, reputación de enlaces), está **implementada en local**
-con las puertas de calidad en verde; su despliegue va con el resto (T111–T114). Añade **URL Reputation**,
+con las puertas de calidad en verde; su despliegue va con el resto (T112–T114). Añade **URL Reputation**,
 la undécima herramienta, y su parte en Security Analysis:
 
 - **Nada del enlace sale hacia las listas.** Cada proceso que ejecuta herramientas (la API y

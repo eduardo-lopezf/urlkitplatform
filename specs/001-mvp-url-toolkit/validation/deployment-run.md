@@ -1,0 +1,85 @@
+# Despliegue del VPS (T111)
+
+**Fecha**: 2026-12-01 · **Servidor**: Hetzner Cloud CPX22 (x86_64, AMD), Ubuntu 26.04 LTS, Docker
+Engine del repositorio oficial · **Rama**: `production`, commit `2fdee22` · **Perfil**:
+`selfhosted` · **Dominio provisional** de `sslip.io`, formado con la IP del VPS (la primera
+comprobación fue sin dominio, con `API_DOMAIN=localhost` y la CA local de Caddy).
+
+**T111 cerrada el 2026-12-01**: las dos comprobaciones que la tarea exige terminaron con código 0.
+
+## Preparación del servidor
+
+| Paso | Resultado |
+|---|---|
+| Usuario `urlkit` sin contraseña, en `sudo` y en `docker`; root y contraseñas deshabilitados en SSH | ✅ |
+| `unattended-upgrades` | ✅ |
+| Docker Engine del repositorio oficial de Docker (no snap, no Desktop) | ✅ |
+| Cortafuegos del proveedor: solo 22/tcp desde la IP de la persona | ✅ 80, 443 y 443/udp siguen cerrados: sin dominio no hay nada que servir y la comprobación se ejecuta dentro del servidor |
+
+`.env` del primer arranque: `API_DOMAIN=localhost`, `WEB_ORIGIN=http://localhost:4321`,
+`SMTP_URL=smtp://mailpit:1025`, `QUOTA_SECRET` y `POSTGRES_PASSWORD` generados con `openssl rand`.
+Vacías `STRIPE_*`, `REPUTATION_SOURCES`, `SENTRY_DSN` y `OTEL_EXPORTER_OTLP_ENDPOINT`: activarlas es
+una decisión aparte del despliegue.
+
+`SMTP_URL` apunta a Mailpit porque la imagen de la API fija `NODE_ENV=production` y la API no
+arranca sin ella (006). Mailpit no tiene perfil, así que el `up` de `selfhosted` lo arranca. **Atrapa
+el correo y no lo envía**: vale para comprobar la pila, nunca para abrir las cuentas.
+
+## `infrastructure/check-selfhosted.sh`
+
+`docker compose --profile selfhosted up -d --build` y después el script, que terminó con
+`Todo correcto.` y código 0:
+
+| Grupo | Resultado |
+|---|---|
+| Servicios | ✅ `redis`, `postgres`, `api`, `batch-worker`, `egress-guard` y `caddy` en marcha; PostgreSQL solo en `127.0.0.1:5432`; `batch-worker` sin puertos publicados; Caddy publica 443/udp |
+| Reglas de salida | ✅ 16 reglas sobre `172.30.0.0/24`. **Bloquean**: la API no llega a `10.255.255.1` y el contador de `DROP` sube 0 → 3; `batch-worker`, 3 → 6. Salida a una dirección pública (1.1.1.1) ✅ |
+| API a través de Caddy | ✅ `/v1/clean` quita `utm_source`; HTTP → HTTPS (308); `/internal/metrics` responde 404; escenario 6 (`169.254.169.254`) bloqueado por el código |
+| Logs | ✅ sin IPs, URLs ni datos de la petición |
+| Copias de seguridad | — sin configurar (`BACKUP_DIR`), esperado en esta fase |
+
+Es la primera vez que la pila se ejecuta sobre **x86_64**: hasta el 2026-11-30 el despliegue se
+suponía Arm, y el trabajo `egress-linux` de CI corría en `ubuntu-26.04-arm`. El contador de `DROP`
+es lo que demuestra que las reglas se recorren; una conexión fallida no prueba nada, porque también
+falla sin reglas.
+
+## Dominio provisional (2026-12-01)
+
+Mientras se decide el definitivo, `API_DOMAIN` es `<IP-del-VPS>.sslip.io`: ese servicio resuelve a
+la IP que el propio nombre contiene, así que no hay que registrar nada ni tocar ningún DNS. En el
+cortafuegos se abrieron 80/tcp (lo necesita el desafío HTTP-01), 443/tcp y 443/udp.
+
+| Comprobación | Resultado |
+|---|---|
+| Caddy obtiene el certificado de Let's Encrypt | ✅ `sslip.io` no está en la Public Suffix List, así que su cuota semanal es compartida por todo el mundo; esta vez no estaba agotada |
+| `check-selfhosted.sh` con el dominio real | ✅ el script solo usa `curl -k` cuando `API_DOMAIN` es `localhost`, así que esta ejecución **validó el certificado**. Contador de `DROP` 12 → 15 y 15 → 18 |
+| `POST /v1/clean` desde fuera del servidor | ✅ desde el equipo de la persona, sin `-k`: quita `utm_source` y responde con `catalogVersion` 1.4.0 |
+
+**No vale para la web**: `apps/web/public/_headers` envía HSTS con `includeSubDomains` y dos años,
+y `sslip.io` es un dominio compartido con terceros. El correo sigue en Mailpit, así que esto no
+habilita las cuentas. Al llegar el dominio definitivo solo cambian `API_DOMAIN` y `WEB_ORIGIN` del
+`.env`, el `PUBLIC_API_URL` del build de la web y el registro `A`.
+
+## Copias de seguridad
+
+| Qué | Estado |
+|---|---|
+| Certificado de las copias, creado fuera del servidor; al VPS va solo el `.pem` | ✅ 2026-12-01 RSA 4096, `/CN=urlkit-backup`, 36500 días; la clave privada y su contraseña no salen del equipo de la persona |
+| `BACKUP_DIR` y `BACKUP_CERT` en `.env`, directorio `700` fuera del repositorio | ✅ 2026-12-01 |
+| Primera copia a mano con `infrastructure/backup.sh` | ✅ 2026-12-01 `urlkit-2026-12-02T001840Z.dump.cms`, 28 281 bytes, permisos 600 |
+| **La clave privada real descifra una copia real**, fuera del servidor | ✅ 2026-12-01 `openssl cms -decrypt` en el equipo de la persona: 27 564 bytes, sin error. No lo cubre ninguna comprobación automática, porque `check-backup.sh` usa una clave efímera |
+| Cron diario del usuario que puede usar Docker | ✅ 2026-12-01 `17 3 * * *` |
+| `REQUIRE_BACKUP=1 infrastructure/check-selfhosted.sh` en verde, con copia de las últimas 26 horas | ✅ 2026-12-01 `✓ hay una copia de las últimas 26 horas`; contador de `DROP` 6 → 9 y 9 → 12 |
+| `infrastructure/check-backup.sh` en verde (cifrado, descifrado, restauración, retención y fallos) | ✅ 2026-12-01 |
+
+`check-backup.sh`, ejecutado **en el VPS**, terminó con `Todo correcto.` y código 0: copia con permisos 600 y sin datos en
+claro; el plazo borra la de 30 días y conserva la de 28 sin tocar otros ficheros; la restauración se
+descifra con la clave privada, lleva el historial, **no lleva datos de los lotes** y deja
+`kysely_migration` con sus 5 filas y el resto de tablas igual; y los cuatro fallos se comportan
+(copia alterada que no descifra, volcado a medias que no deja copia parcial pero sí borra las
+vencidas, y rechazo de un certificado que contiene su clave privada). Usa una clave de usar y tirar,
+así que **no sustituye** al certificado real ni a la copia diaria: esas siguen pendientes.
+
+Fuera de T111, y por decidir: el **destino externo** de las copias (borrado a los 30 días como mucho
+y su fila en `docs/privacidad.md`), el **dominio** y el **proveedor de correo**. Mientras no haya
+dominio, T112 no puede empezar: el build de Pages fija `PUBLIC_API_URL`.
