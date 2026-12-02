@@ -2,11 +2,15 @@
 {
 	# Caddy's own logs (errors such as a 502) include the request: client IP, URI and headers.
 	# Keep the message and drop the request (Principio V: never log URLs, queries or IPs).
+	# `resp_headers` goes too: the automatic HTTP->HTTPS redirect server is a server of its own and
+	# logs through this default logger, and its `Location` carries the whole original path and
+	# query, so deleting `request` alone let the URI back in (found in production, 001/T113).
 	log default {
 		output stderr
 		format filter {
 			fields {
 				request delete
+				resp_headers delete
 			}
 		}
 	}

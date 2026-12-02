@@ -6,7 +6,7 @@ Ejecutado con `node apps/api/scripts/reference-check.ts`, contra la red real, de
 
 | Criterio | Resultado |
 | --- | --- |
-| SC-001 tiempos de respuesta, desde local | 98–100 % por debajo del objetivo en las cinco herramientas (≥ 95 %); falta la medición en producción |
+| SC-001 tiempos de respuesta | ✅ desde local, 98–100 % por debajo del objetivo; en producción (2026-12-02, 10 muestras por herramienta) 100 % en las cinco |
 | SC-003 HTTP Headers (estado y cabeceras frente a curl) | 48/48 (100 %) de los sitios estables, 2 de 50 excluidos (4 %, límite 10 %), ejecución del 2026-11-13, tras corregir un falso positivo de Redirect Inspector en google.com |
 | SC-003 evaluación de cabeceras frente a revisión manual | 412/412 (100 %) tras corregir los dos fallos encontrados (411/412 antes); revisión independiente; muestra de 40 revisada por Claude, 40/40, aceptada en lugar de la humana (2026-11-15) |
 | SC-004 Metadata | 200/200 (100 %) sobre las instantáneas del 2026-11-12; revisión independiente; muestra de 40 revisada por Claude, 40/40, aceptada en lugar de la humana (2026-11-15) |
@@ -62,6 +62,35 @@ es la de producción: se repetirá contra la API desplegada como parte de 001/T1
 la cabecera `X-Forwarded-For` se reemplaza y la cuota se aplica (10 por hora y 50 al día por
 herramienta), así que allí se ejecuta con `--limit 10`: diez muestras por herramienta, una cifra
 orientativa que hay que registrar como tal.
+
+### Medición en producción (001/T113, 2026-12-02)
+
+Repetida contra la API desplegada en el VPS (Hetzner CPX22, perfil `selfhosted`, detrás de Caddy),
+desde la máquina de desarrollo y a través del dominio provisional de `sslip.io`:
+`node apps/api/scripts/reference-check.ts --timing https://<dominio> --limit 10`. Como estaba
+previsto, detrás de Caddy el `X-Forwarded-For` del script se reemplaza y la cuota se aplica, así que
+son **diez muestras por herramienta**, los diez primeros sitios de la lista de SC-003: una cifra
+orientativa, no la de 50.
+
+**Fecha**: 2026-12-02T03:02:54.319Z · **API**: el VPS, por `https` · **Node**: v26.5.0
+
+| Herramienta | Muestras | p50 | p95 | Máximo | Por debajo del objetivo | Objetivo | ≥ 95 % | De ellas, error | 429 o sin conexión |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| headers | 10 | 0.35 s | 0.88 s | 0.88 s | 10/10 (100 %) | < 5 s | ✅ | 0 | 0 |
+| metadata | 10 | 0.31 s | 0.50 s | 0.50 s | 10/10 (100 %) | < 5 s | ✅ | 0 | 0 |
+| tls | 10 | 0.22 s | 0.47 s | 0.47 s | 10/10 (100 %) | < 5 s | ✅ | 0 | 0 |
+| dns | 10 | 0.25 s | 0.34 s | 0.34 s | 10/10 (100 %) | < 5 s | ✅ | 0 | 0 |
+| security | 10 | 0.38 s | 0.55 s | 0.55 s | 10/10 (100 %) | < 10 s | ✅ | 0 | 0 |
+
+Las más lentas fueron `www.google.com` en headers (0,88 s), `www.nytimes.com` en metadata (0,50 s)
+y `github.com` en security (0,55 s). **Cumple SC-001 en las cinco herramientas**: 50 de 50 muestras
+por debajo del objetivo, ningún error y ningún 429.
+
+Dos avisos para leer bien estas cifras. Los diez primeros sitios de la lista son los grandes y
+rápidos, y **no incluyen `www.gnu.org`**, el único caso que se salía del objetivo desde local: esta
+muestra no cubre la cola. Y el servidor está recién desplegado, sin tráfico real. Lo que sí
+demuestra es que el salto a producción no añade latencia apreciable: las medianas son parecidas a
+las locales, con la red del VPS en vez de la del portátil.
 
 ## SC-003 — HTTP Headers frente a curl
 
