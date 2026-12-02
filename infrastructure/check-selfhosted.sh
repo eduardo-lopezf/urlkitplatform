@@ -102,7 +102,11 @@ case "$out" in
   *'"output":"https://ejemplo.com/?id=1"'*) ok '/v1/clean quita utm_source' ;;
   *) ko '/v1/clean' "${out:-sin respuesta}" ;;
 esac
-code=$(http -o /dev/null -w '%{http_code}' "http://$API_DOMAIN/")
+# The path and the query are deliberate: the redirect server is a server of its own, outside the
+# site block's `log { output discard }`, and its `Location` repeats the whole request URI. With a
+# bare `/` nothing leaks and the log review below proves nothing. `utm_source` is already one of
+# its needles, so a Location that reaches the log fails this run (found in production, 001/T113).
+code=$(http -o /dev/null -w '%{http_code}' "http://$API_DOMAIN/probando?utm_source=x")
 if [ "$code" = 308 ]; then ok 'HTTP → HTTPS (308)'; else ko 'redirección' "$code"; fi
 code=$(http -o /dev/null -w '%{http_code}' "$BASE/internal/metrics")
 if [ "$code" = 404 ]; then ok '/internal/metrics no se expone (404)'; else ko '/internal/metrics' "$code"; fi

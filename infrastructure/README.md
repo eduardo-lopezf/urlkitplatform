@@ -494,5 +494,8 @@ _Settings → Rules_ (o _Branches_):
 En un repositorio privado con el plan gratuito de GitHub estas reglas no están disponibles. Sin
 ellas, el paso 1 es responsabilidad de quien publica.
 
-Sin verificar hasta T112: que la regla acepte el push del paso 2 con los checks que pasaron en
-`main`.
+Verificado el 2026-12-02, en los dos sentidos. La regla rechazó el push del paso 2 cuando el commit
+no estaba en `main` (`GH013`, «2 of 2 required status checks are **expected**»: no es que fallaran,
+es que no existían) y también mientras los checks estaban **queued**; lo aceptó en cuanto `quality`
+y `egress-linux` terminaron en verde sobre ese commit. Los nombres de la regla coinciden con los de
+los trabajos de `.github/workflows/ci.yml`, que es lo que hace que la comprobación sea efectiva.

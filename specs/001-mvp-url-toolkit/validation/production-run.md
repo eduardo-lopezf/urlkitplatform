@@ -77,9 +77,38 @@ completas de la petición original**. En los logs se vio con una petición de ra
 `Location: https://<ip>/cgi-bin/luci/;stok=/locale?form=country&operation=write&country=$(wget …)`.
 
 Con un visitante real eso habría sido su ruta y su consulta, contra el Principio V. Corregido en
-`infrastructure/caddy/Caddyfile` añadiendo `resp_headers delete` al filtro global, validado con
-`caddy validate` de la misma imagen (`caddy:2-alpine`). **Requiere redesplegar Caddy y volver a
-ejecutar `infrastructure/check-selfhosted.sh`.**
+`infrastructure/caddy/Caddyfile` añadiendo `resp_headers delete` al filtro global.
+
+**Comprobado**: con la configuración corregida cargada, una petición a `http://<servidor>/ruta?marca`
+no deja ninguna coincidencia en los logs de Caddy. Reproducido además en local con la misma imagen
+(`caddy:2-alpine`), con un `Host` que coincide con el sitio y con uno que no: el log sale limpio en
+los dos casos.
+
+Cuidado al medir esto. La primera comprobación en el servidor dio un falso positivo: se reutilizó el
+mismo marcador que en la prueba anterior a la recarga y `docker compose logs --since 1m` es relativo
+al momento de ejecutarlo, así que contó la línea vieja. **Cada prueba necesita un marcador nuevo**,
+por ejemplo con `date +%s`.
+
+### Hallazgo: la comprobación daba el log por bueno con la fuga delante
+
+`check-selfhosted.sh` pasó su repaso de los logs (`✓ sin IPs, URLs ni datos de la petición`) en la
+misma ejecución en la que la URI estaba filtrándose. La causa: su prueba de redirección pedía
+`http://$API_DOMAIN/`, sin ruta ni consulta, así que el `Location` de esa respuesta no contenía nada
+que buscar. La comprobación existía, pero no ejercitaba el caso.
+
+Corregido pidiendo `http://$API_DOMAIN/probando?utm_source=x`: `utm_source` ya era una de las agujas
+del repaso de logs, así que si el `Location` vuelve a llegar al log, la comprobación falla. El
+comentario que acompaña al cambio explica por qué la ruta y la consulta no son adorno, para que nadie
+las quite al "simplificar". Como `egress-linux` ejecuta este mismo script, la regresión queda cubierta
+también en CI.
+
+### Nota: un bind mount no recarga Caddy
+
+`docker compose --profile selfhosted up -d --build` dejó el contenedor de Caddy como `Running`, no
+`Recreated`: el Caddyfile es un *bind mount* y nada del contenedor cambió, así que Compose no lo
+recreó y Caddy, que no vigila el fichero, siguió con la configuración anterior en memoria. Tras
+cambiar el Caddyfile hace falta `docker compose exec caddy caddy reload --config /etc/caddy/Caddyfile`
+(en caliente, conserva los certificados) o `docker compose restart caddy`.
 
 ### Residuo conocido, sin corregir
 
