@@ -122,8 +122,11 @@ export function checkReputation({
     chain,
     hops: result,
     sources,
+    // A loaded source is not a consulted one: with no hop to look up (the SSRF protection blocked
+    // the first destination) nothing was searched, and «not listed» about a URL nobody searched
+    // for would be a verdict. Reputation never gives one.
     summary:
-      consulted.length > 0 && !anyListed
+      consulted.length > 0 && result.length > 0 && !anyListed
         ? { code: 'reputation.not-listed', params: { sources: consulted.length } }
         : null,
     findings: findings.map((f) => f.finding),

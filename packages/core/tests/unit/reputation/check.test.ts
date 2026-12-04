@@ -232,6 +232,21 @@ describe('checkReputation', () => {
     expect(run(['https://ok.example.com/'], lookup()).summary).toBeNull();
   });
 
+  it('gives no summary when no hop was looked up, even with a source loaded', () => {
+    // The SSRF protection blocked the first destination, so there is nothing to look up. A
+    // loaded source is not a consulted one: «no listado» about a URL nobody searched for would
+    // be a verdict, and reputation never gives one (found in production, 001/T113).
+    const a = source('a');
+    const r = run([], lookup(loaded(a, [MISS])), {
+      state: 'incomplete',
+      stopReason: 'blocked',
+      reason: { code: 'inspect.blocked.private-address' },
+    });
+    expect(r.hops).toEqual([]);
+    expect(r.summary).toBeNull();
+    expect(r.scope).toEqual({ consulted: ['a'], notConsulted: [] });
+  });
+
   it('marks an IP target not-applicable on a domain-only source that does not hold IPs', () => {
     const d = source('d', { files: [{ url: 'https://d.example.com/l', format: 'domain-lines' }] });
     const u = source('u');

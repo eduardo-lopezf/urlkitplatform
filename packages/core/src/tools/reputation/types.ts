@@ -134,7 +134,10 @@ export interface ReputationCheck {
   chain: { state: 'complete' | 'incomplete'; stopReason: StopReason; reason?: MessageRef };
   hops: HopReputation[];
   sources: SourceState[];
-  /** `reputation.not-listed` when a source was consulted and nothing is listed; else null. */
+  /**
+   * `reputation.not-listed` when a source was consulted, at least one hop was looked up and
+   * nothing is listed; else null. With no hop looked up there is no summary.
+   */
   summary: MessageRef | null;
   findings: ReputationFinding[];
   scope: { consulted: string[]; notConsulted: Array<{ sourceId: string; reason: MessageRef }> };

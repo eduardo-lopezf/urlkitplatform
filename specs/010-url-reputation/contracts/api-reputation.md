@@ -25,6 +25,11 @@ esquema normativo es el de Zod en `packages/contracts/src/v1/reputation.ts`, del
 Un `200` sin ninguna fuente consultada (todas `not-loaded`) es válido. En ese caso `scope.consulted`
 está vacío, y ningún salto está `not-listed`.
 
+`summary` es `null` siempre que no se haya buscado ningún salto, aunque alguna fuente esté cargada.
+Pasa cuando la protección SSRF bloquea el primer destino: `hops` queda vacío y no hay nada que
+buscar, así que decir «no listado» sería un veredicto sobre una URL que nadie consultó. Una fuente
+cargada no es una fuente consultada (hallazgo de producción, 001/T113).
+
 ### Ejemplo (abreviado)
 
 ```json
