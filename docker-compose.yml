@@ -161,7 +161,12 @@ services:
     image: prom/prometheus:v3.5.0
     volumes:
       - ./infrastructure/monitoring/prometheus.yml:/etc/prometheus/prometheus.yml:ro
-    ports: ['127.0.0.1:9090:9090']
+    # No `ports`: these two are only on `internal` (internal: true), and Docker silently
+    # discards a host binding for a container attached only to an internal network (checked
+    # locally and on the VPS, 001/T113: the container is Up and `docker inspect` returns an
+    # empty binding list). Reach them from the server itself with `docker compose exec`.
+    # Giving them `default` would publish the port, but also an outbound route they do not
+    # need, so it is a decision for the plan (Principio VII), not a convenience.
     networks: [internal]
 
   otel-collector:
@@ -170,7 +175,6 @@ services:
     image: otel/opentelemetry-collector:0.130.0
     volumes:
       - ./infrastructure/monitoring/otel-collector.yaml:/etc/otelcol/config.yaml:ro
-    ports: ['127.0.0.1:4318:4318']
     networks: [internal]
 
 volumes:

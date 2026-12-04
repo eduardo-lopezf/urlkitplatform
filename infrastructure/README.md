@@ -48,8 +48,10 @@ servicios que escuchan en el propio host no pasan por `DOCKER-USER`; contra ella
 validación del código y el cortafuegos del host. Por eso la suite SSRF (`apps/api/tests/ssrf`) no
 depende de la red.
 
-Los puertos que Compose publica (Valkey, API, Prometheus, colector) escuchan solo en `127.0.0.1`.
-Con el perfil `selfhosted`, lo único expuesto al exterior es Caddy (80/443).
+Los puertos que Compose publica (Valkey, PostgreSQL, API) escuchan solo en `127.0.0.1`. Con el
+perfil `selfhosted`, lo único expuesto al exterior es Caddy (80/443). Prometheus y el colector no
+publican ninguno: están solo en la red `internal`, y Docker descarta la publicación de un puerto
+cuando el contenedor no está en ninguna otra red.
 
 ### Equivalente en el despliegue gestionado
 
@@ -83,7 +85,11 @@ reenvía la IP de ese proxy y todas sus visitas comparten cuota.
   servicio (`x-logging` en `docker-compose.yml`). No hace falta configurarlo en el demonio de
   Docker del servidor.
 - `monitoring/prometheus.yml` lee `/internal/metrics` de la API. Ese camino no se expone al
-  exterior: Caddy responde 404.
+  exterior: Caddy responde 404. Las métricas son recuentos por herramienta, resultado y código
+  de error, y los histogramas de duración: ni dominios, ni rutas, ni IPs, ni cuentas.
+- Prometheus y el colector no se abren en el navegador, porque no publican puerto. Se consultan
+  desde el servidor:
+  `docker compose --profile monitoring exec -T prometheus wget -qO- localhost:9090/api/v1/targets`.
 - `monitoring/otel-collector.yaml` recibe trazas OTLP y borra, como segunda barrera, cualquier
   atributo de URL o IP que llegara por error. La API ya limita los atributos a dominio
   registrable, estado y duración.
