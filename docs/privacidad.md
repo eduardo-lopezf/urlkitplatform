@@ -363,8 +363,8 @@ copiarlo.
 | Pieza | Quién | Qué recibe de tu visita | Qué registra |
 |---|---|---|---|
 | Web: páginas, código y catálogo de reglas | Cloudflare Pages | Tu IP, tu navegador y la página que abres (`/es/clean`). Nunca la URL que escribes: no sale del navegador, y en un enlace compartido va en el fragmento | Cloudflare trata tu IP y los datos de la conexión para servir la página y proteger su red. Para los registros que pone a nuestra disposición actúa como encargado del tratamiento, con su acuerdo de tratamiento de datos (DPA). No publica cuánto tiempo los guarda. Si el dominio de la web está en Cloudflare, su panel muestra al menos 31 días de analítica de tráfico en el plan gratuito; no la exportamos ni la usamos. No activamos Web Analytics, Bot Fight Mode ni Zaraz |
-| Servidor de la API | Proveedor de VPS _por elegir_ (candidato: Hetzner Cloud, en Falkenstein, Núremberg o Helsinki) | Tráfico cifrado: IPs, puertos y volumen. No ve rutas, consultas ni la URL que inspeccionas, porque el cifrado termina en nuestro Caddy | Si es Hetzner: actúa como encargado del tratamiento con un DPA, y en esas ubicaciones los datos se guardan y procesan en la UE. Ni su política de privacidad ni su documentación dicen qué registra del tráfico de red de un servidor cloud ni durante cuánto tiempo. _Por confirmar_ con Hetzner al contratar |
-| Proxy TLS | Caddy, en nuestro servidor | La petición completa | Nada de la petición. No hay registro de accesos, y los errores llevan solo mensaje, estado y duración (comprobado el 2026-11-10) |
+| Servidor de la API | Hetzner Cloud (un CPX22; ubicación _por confirmar_) | Tráfico cifrado: IPs, puertos y volumen. No ve rutas, consultas ni la URL que inspeccionas, porque el cifrado termina en nuestro Caddy | Actúa como encargado del tratamiento con un DPA. En Falkenstein, Núremberg y Helsinki los datos se guardan y procesan en la UE. Ni su política de privacidad ni su documentación dicen qué registra del tráfico de red de un servidor cloud ni durante cuánto tiempo. _Por confirmar_ con Hetzner |
+| Proxy TLS | Caddy, en nuestro servidor | La petición completa | Nada de la petición. El sitio de la API no tiene registro de accesos, y los errores llevan solo mensaje, estado y duración. Tampoco lo tiene el servidor que redirige de HTTP a HTTPS, que es otro servidor: hasta el 2026-12-02 su registro incluía la ruta y la consulta dentro de la cabecera `Location` de la respuesta, y ese día se corrigió. Comprobado el 2026-12-02 contra el servidor desplegado, y vigilado en cada ejecución de `infrastructure/check-selfhosted.sh`, cuya prueba de redirección lleva ruta y consulta a propósito |
 | Contadores de cuota | Valkey, en nuestro servidor | El seudónimo del día | El contador, que caduca con su ventana |
 | DNS de la API | _Por elegir_. Si es Cloudflare, en modo «solo DNS» | Las consultas por el nombre de la API, que normalmente hace tu resolvedor y no tu dispositivo | Si es Cloudflare: no publica cuánto tiempo guarda las consultas a su DNS autoritativo. _Por confirmar_ |
 | Resolutores de la herramienta DNS | Cloudflare (`1.1.1.1`) y Quad9 (`9.9.9.9`), por DNS sobre HTTPS | El nombre que consultas, desde la IP de nuestro servidor. Nunca tu IP ni la URL completa | Cloudflare se compromete a borrar los registros de `1.1.1.1` en 25 horas y a no guardar la IP de origen salvo en un muestreo de paquetes para diagnóstico; esa IP es la de nuestro servidor. Quad9: lo que establezca su política de privacidad |
@@ -404,8 +404,12 @@ Cloudflare, o declarar en la tabla que no lo publica, como ya se hace.
 
 ### Antes de quitar la marca de borrador
 
-- Elegir el proveedor del VPS y enlazar su política de privacidad. Si es Hetzner, preguntarle qué
-  registra del tráfico de red de un servidor cloud y durante cuánto tiempo.
+- Enlazar la política de privacidad de Hetzner, ya elegido como proveedor del VPS, y preguntarle qué
+  registra del tráfico de red de un servidor cloud y durante cuánto tiempo. Confirmar la ubicación
+  del servidor en la tabla.
+- Elegir el destino externo de las copias de seguridad y añadir su fila, aunque reciba las copias
+  cifradas: guarda direcciones de cuentas y URLs de historiales. Tiene que borrar a los 30 días como
+  mucho.
 - Decidir el DNS de la API.
 - Elegir el proveedor de correo de las cuentas y enlazar qué registra y durante cuánto tiempo,
   **antes de abrir las cuentas al público**.

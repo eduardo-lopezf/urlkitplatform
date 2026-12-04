@@ -44,7 +44,7 @@ Resultado esperado: todo en verde. Además:
 | 9 | TLS (P3) | Analizar un host con certificado válido | `trust: trusted`, versión del protocolo, días restantes, `transparency.status: embedded` |
 | 10 | DNS (P4) | Consultar `https://www.example.com/x` | Se consulta `www.example.com` y se ofrece `example.com`; registros por tipo con TTL |
 | 11 | DNS (P4) | Consultar `dnssec-failed.org` y un dominio sin firmar | `bogus` y `unsigned`, respectivamente, con el resolutor que respondió |
-| 12 | DNS (P4) | Consultar `no-existe-${aleatorio}.example.org` y `localhost` | `outcome: nxdomain`; `localhost` se rechaza con `dns.special-use` |
+| 12 | DNS (P4) | Consultar `urlkit-no-existe-${aleatorio}.com` y `localhost` | `outcome: nxdomain`; `localhost` se rechaza con `dns.special-use`. Un `.com` inexistente, no un subdominio de `example.org`: algunos autoritativos firmados responden `NOERROR` sin datos en vez de `NXDOMAIN` («black lies»), y entonces lo correcto es `outcome: exists` con los tipos en `state: empty` (SC-006 y 001/T113) |
 | 13 | Security (P5) | Analizar un enlace de prueba que redirige de `https` a `http` hacia un sitio sin HSTS | Hallazgos ordenados por gravedad, cada uno enlazado a su herramienta; `scope.notChecked` muestra reputación y contenido; ni nota ni veredicto |
 | 14 | Security (P5) | Analizar con el DoH falso parado (entorno local) | Resultado parcial: `parts.dns.state: incomplete`, el resto completo |
 | 15 | Navegación | Headers → "Enviar a TLS" → "Enviar a DNS" | La misma entrada en cada paso; nada se lanza solo al abrir el enlace compartido |

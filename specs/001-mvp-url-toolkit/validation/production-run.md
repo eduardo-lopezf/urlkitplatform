@@ -49,12 +49,24 @@ comprobada.
 
 ### Hallazgo: la expectativa del escenario 12 está obsoleta
 
-El quickstart de la v2 espera `outcome: nxdomain` para `no-existe-${aleatorio}.example.org`. Hoy
-**`example.org` responde NOERROR sin registros** (NODATA), no NXDOMAIN, y `dig` da exactamente lo
-mismo que la API: la herramienta devolvió `outcome: exists` con todos los tipos en `state: empty`,
-que es la respuesta correcta a lo que el DNS dice. Con un nombre bajo `wikipedia.org`, que sí da
-NXDOMAIN, el resultado es `nxdomain`. No es un defecto del producto, sino un objetivo de prueba que
-dejó de servir: conviene cambiarlo en `specs/002-v2-network-analysis/quickstart.md`.
+El quickstart de la v2 esperaba `outcome: nxdomain` para `no-existe-${aleatorio}.example.org`. Ese
+nombre responde **NOERROR sin registros** (NODATA), no NXDOMAIN, y `dig` da exactamente lo mismo que
+la API: la herramienta devolvió `outcome: exists` con todos los tipos en `state: empty`, que es la
+respuesta correcta a lo que el DNS dice. Con un nombre que sí da NXDOMAIN, el resultado es
+`nxdomain`.
+
+No es un defecto del producto, sino un objetivo de prueba que dejó de servir, y **ya se sabía**: la
+misma trampa aparece en SC-006 (`validation/reference-sets.md`), donde se explica que algunos
+autoritativos firmados contestan `NOERROR` a propósito («black lies») y el caso se cambió por un
+`.com` inexistente, que es lo que usa `apps/api/scripts/reference-sets.json`. Lo que faltaba era
+arrastrar esa corrección al quickstart, hecho en el escenario 12.
+
+## Cierre de esta tanda (2026-12-02)
+
+Con el Caddyfile y el script corregidos ya publicados en `production` y desplegados,
+`infrastructure/check-selfhosted.sh` volvió a pasar entera en el servidor. Esa ejecución es la
+primera en la que el repaso de los logs **podía fallar**, porque su prueba de redirección ya lleva
+ruta y consulta. La clave de API creada para la validación quedó **revocada**.
 
 ## Comprobaciones de privacidad sobre los logs del servidor
 
@@ -124,14 +136,199 @@ vulnerabilidades de routers (`/cgi-bin/luci/…`). Caddy las responde con un 308
 es ruido de fondo esperable en cualquier IP pública, pero conviene saber que está ahí desde el primer
 día.
 
+## La v3 contra el despliegue (2026-12-03)
+
+Fuera de T113, que solo cubre los quickstarts de la 001 y la 002: las cuentas (006), el historial
+(007), los informes (008) y los lotes (005) nunca se habían ejecutado contra el servidor. Se podía
+hacer sin dominio y sin proveedor de correo, porque Mailpit corre en el servidor y atrapa los
+códigos. Cuenta de prueba `validacion@example.invalid`, borrada al terminar.
+
+| Qué | Resultado |
+|---|---|
+| `POST /v1/account/sign-in` | ✅ 202 con `challengeId` y `expiresAt`, y cabeceras `ratelimit-*` del grupo `account` |
+| El correo sale y llega a Mailpit | ✅ asunto y cuerpo en español, con el código de 6 cifras y el enlace. **El enlace apunta a `http://localhost:4321`**, que es el `WEB_ORIGIN` de hoy: no servirá hasta que la web esté desplegada con su origen real |
+| Código equivocado | ✅ 400 `account.code-invalid` con `message.params.attemptsLeft: 4` |
+| `POST /v1/account/verify` | ✅ 200 con sesión `uks_…` (60 caracteres). **Cuenta y organización creadas**, plan `trial`, y los límites del plan en la respuesta |
+| `POST /v1/account/keys` | ✅ 201 con la clave completa una sola vez |
+| `POST /v1/account/history` | ✅ 201 con el resumen; `domain` y `primaryUrl` derivados de la entrada |
+| `GET /v1/account/history/report?format=csv&lang=es` | ✅ 200, `text/csv; charset=utf-8; header=present` con BOM, `Cache-Control: no-store`, nombre `urlkit-history-report-<fecha>.csv` y 18 columnas |
+| `…&format=html` | ✅ 200 con `Content-Security-Policy: sandbox; default-src 'none'; style-src 'unsafe-inline'` |
+| `POST /v1/batches` con clave | ✅ 202 `queued`, y `batch-worker` lo dejó `completed` 2/2 sin errores en segundos |
+| `GET /v1/batches/{id}/report` | ✅ 200, nombre `urlkit-batch-<id>-report.csv`, una fila por entrada |
+| El informe no alarga el plazo del lote (008, FR-004) | ✅ `expiresAt` idéntico antes y después |
+| Separación de credenciales | ✅ una clave `uk_` en el informe del historial da 401 (006, FR-032), y una sesión `uks_` en el informe del lote también |
+| `DELETE /v1/account` con confirmación que no coincide | ✅ 400 `account.confirm-mismatch`, sin borrar |
+| `DELETE /v1/account` correcto | ✅ 204, y la sesión pasa a 401 en la petición siguiente |
+
+Con esto, las cuatro partes de la v3 con persistencia quedan ejercitadas en producción: las
+migraciones aplicadas al arrancar, PostgreSQL guardando organizaciones, cuentas, claves, historial y
+lotes, y `batch-worker` tomando trabajo de la cola. Antes solo sabíamos que arrancaban.
+
+Dos cosas que conviene saber:
+
+- El contrato de la 008 pone `URLkit-Report-Format: 1.0.0` en su apartado «Comunes», y el servidor
+  envía **1.1.0**. No es un defecto: añadir una columna es MINOR, así que el ejemplo del contrato se
+  quedó atrás.
+- `lang` es **obligatorio** en el informe del historial. Pedirlo sin él devuelve `400
+  request.invalid`, que es correcto.
+
+## El perfil `monitoring` (2026-12-03)
+
+Primera vez que se levanta en el VPS: `docker compose --profile selfhosted --profile monitoring up
+-d`. Los dos contenedores arrancan y siguen en marcha. Prometheus carga
+`/etc/prometheus/prometheus.yml`, levanta su TSDB y escucha en `0.0.0.0:9090` dentro del contenedor;
+desde dentro, el objetivo `urlkit-api` sale `health: up`, `lastError` vacío, raspado en ~0,19 s.
+
+**Las métricas no llevan nada de la petición.** `curl localhost:8787/internal/metrics` filtrado por
+dominios de ejemplo, `utm_`, `wikipedia` y cualquier IPv4 devuelve `0`. Lo que expone son
+`tool_runs_total{tool,outcome}`, `errors_total{tool,code}` e histogramas de duración: recuentos por
+herramienta y resultado, sin dominio, ruta, IP ni cuenta. Principio V se cumple.
+
+### Hallazgo: los puertos publicados de Prometheus y del colector no existían
+
+`ss -ltnp | grep -E '9090|4318'` no devolvía nada y el `curl` al 9090 moría con error 7, aunque los
+dos contenedores estaban `Up`. La columna `PORTS` de `docker compose ps` lo delata: dice `9090/tcp`
+y `4317-4318/tcp`, sin ningún `127.0.0.1:…->`.
+
+La causa no es el servidor. Los dos servicios estaban solo en la red `internal`, declarada
+`internal: true`, y **Docker descarta en silencio la publicación de un puerto cuando el contenedor
+no está en ninguna otra red**. Reproducido en local con el mismo Compose: contenedor `Up`, `curl`
+con error 7 y `docker inspect --format '{{json .NetworkSettings.Ports}}'` devolviendo
+`{"9090/tcp":[]}`, lista de bindings vacía. Valkey y PostgreSQL publican bien porque están en
+`[default, internal]`.
+
+Así que `ports: ['127.0.0.1:9090:9090']` y `ports: ['127.0.0.1:4318:4318']` nunca hicieron nada, y
+no se había notado porque el perfil no se había levantado jamás. Se quitaron las dos líneas, con un
+comentario que dice por qué, y `infrastructure/README.md` ya no afirma que Prometheus y el colector
+publiquen puerto; documenta en su lugar la consulta por `docker compose exec`.
+
+Darles la red `default` publicaría el puerto, pero también una ruta de salida que no necesitan
+—Prometheus solo raspa `api:8787` por `internal`—, así que eso es una decisión del plan
+(Principio VII) y no se tomó aquí.
+
+### El colector OTel no recibe nada, a propósito
+
+Arranca y se queda esperando: la API solo le manda trazas si `OTEL_EXPORTER_OTLP_ENDPOINT` tiene
+valor, y en producción va vacía. `docs/privacidad.md` dice que activar esa variable o `SENTRY_DSN`
+«exige añadir antes su fila a esta tabla». Apuntar la API al colector local no sacaría nada del
+servidor, así que la frase sobre que las trazas «no salen del servidor» seguiría siendo cierta; pero
+leída al pie de la letra pide la fila igual. Queda sin decidir: o se precisa esa frase para
+distinguir un colector propio de un servicio externo, o se añade la fila.
+
+Una condición para ese día: `check-selfhosted.sh` construye sus llamadas con `docker compose
+--profile selfhosted`, así que su revisión de logs **no lee los contenedores de `monitoring`**. Hoy
+da igual, porque el colector no recibe nada y Prometheus solo registra su arranque. Pero el colector
+exporta con `debug`, es decir, escribe cada traza en su propio log de contenedor, el único que la
+comprobación no mira. El filtro de atributos borra URLs e IPs antes de llegar ahí, así que no es una
+fuga; es que la red de seguridad no cubre ese cable. Si se activa OTLP, hay que extender la
+comprobación al mismo tiempo.
+
+## El escenario 14 de la v2 no es un pendiente (2026-12-03)
+
+No se puede ejecutar contra ninguna API en marcha, ni en producción ni en local: los resolutores DoH
+son fijos en `apps/api/src/probes/dns/doh.ts` (`DEFAULT_RESOLVERS`) y no hay variable de entorno que
+los sustituya; solo se inyectan por parámetro, dentro del proceso.
+
+Y ya está cubierto por una prueba automática que corre en CI:
+`apps/api/tests/integration/security.test.ts` apunta el resolutor a un puerto cerrado y exige
+`dns: { state: 'incomplete', reason: { code: 'dns.unavailable' } }` con `explain`, `redirects` y
+`headers` en `complete`. Ejecutada el 2026-12-03: 3 pruebas en verde. El escenario manual no añade
+nada, así que se da por cubierto y sale de la lista de pendientes.
+
+## URL Reputation contra el despliegue (2026-12-03)
+
+Las métricas lo delataron: `tool_runs_total` tiene `clean`, `inspect`, `headers`, `metadata`, `tls`,
+`dns` y `security`, y **no tiene `reputation`**. La undécima herramienta nunca se había ejecutado en
+el VPS. El texto de T113 nombra los quickstarts de la 001 y la 002 porque se redactó antes de que
+existiera la 010, así que el hueco no estaba en ninguna lista.
+
+### Apagada se comporta como manda la spec
+
+Con `REPUTATION_SOURCES` vacía, que es el estado de hoy, es el escenario 6 del quickstart de la 010:
+
+| Qué | Resultado |
+|---|---|
+| `POST /v1/reputation?lang=es` con una URL cualquiera | `503 reputation.disabled`, con el texto en español |
+| `POST /v1/security` | `parts.reputation: { state: 'skipped', reason: { code: 'reputation.disabled' } }` |
+| El alcance de esa misma respuesta | `scope.notChecked: ['reputation', 'content']`; `checked` sin reputación |
+
+Una lista no consultada no cuenta como «no listado», que es lo que la 010 exige.
+
+### Lo que esto deja abierto
+
+`docs/privacidad.md:67` afirma en presente que «nuestro servidor descarga las listas enteras cada
+cierto tiempo (hoy, TweetFeed cada 30 minutos)». En el despliegue **eso no ocurre**, porque la
+variable va vacía. Es el mismo tipo de afirmación adelantada que el comentario de Mailpit y el log
+de Caddy. Se arregla activando las listas, no reescribiendo la frase, porque la frase describe el
+producto que se quiere.
+
+Activarlas no depende de ninguna decisión previa, al contrario que OTLP: la fila de TweetFeed ya está
+en la tabla de privacidad, el catálogo se validó el 2026-11-27 (`specs/010-url-reputation/validation/sources.md`)
+y `infrastructure/README.md` documenta la variable. Falta solo ponerla en el `.env` del servidor y
+reiniciar la API y `batch-worker`.
+
+### Con las listas activas (2026-12-03)
+
+`REPUTATION_SOURCES=tweetfeed` en el `.env` del servidor y `up -d api batch-worker`. La primera
+descarga queda en el log tal como promete `infrastructure/README.md`, con fuente, resultado,
+recuento y duración, y sin una sola URL:
+
+```
+{"level":"info","event":"reputation.refresh","source":"tweetfeed","outcome":"loaded","durationMs":299,"entries":3217}
+```
+
+Entrada de prueba: `https://thymeconcert.live/`, de la lista pública, elegida entre las que **no
+tienen registro `A` ni `NS`**. Un dominio muerto no se puede visitar ni por accidente, y sirve igual
+porque la búsqueda es local. `catalogVersion` 1.4.0, `dataAsOf` 2026-12-04T00:00:03Z.
+
+| # | Entrada | Resultado |
+|---|---|---|
+| 1 | `https://thymeconcert.live/` | Salto 0 `listed`, `match: "url"`, `category: phishing`; hallazgo `reputation.listed.url` de gravedad alta; `chain.stopReason: blocked` con `inspect.blocked.unresolvable` |
+| 4 | `http://THYMECONCERT.LIVE/#algo` | Idéntico al 1: normaliza mayúsculas del host, fragmento y esquema |
+| 3 | `https://example.com/` | Ningún salto `listed`, `summary: reputation.not-listed`, `scope.consulted: ['tweetfeed']` |
+| 7 | `http://127.0.0.1/` | `chain.reason: inspect.blocked.private-address`, `hops: []`. **Ver el hallazgo de abajo** |
+| 10 | `POST /v1/security` con la URL del 1 | `parts.reputation: complete` y `scope.checked` con `reputation`; hallazgo `reputation.listed.url` primero, por gravedad |
+
+El 10 es la mejor prueba de que la búsqueda es local: el host no resuelve, así que `redirects`,
+`headers`, `tls` y `dns` salen `skipped` por `inspect.blocked.unresolvable`, y reputación sale
+`complete` de todos modos. `scope.notChecked` se queda solo con `content`.
+
+### Hallazgo: un destino bloqueado se resume como «no listado»
+
+Con `http://127.0.0.1/`, el bloqueo es correcto (`hops: []`, nada consultado), pero la respuesta
+trae `summary: { code: 'reputation.not-listed', params: { sources: 1 } }`, cuyo texto afirma que el
+enlace no está en las listas. **No se buscó nada**: no hubo ningún salto que buscar.
+
+La condición está en `packages/core/src/tools/reputation/check.ts`: `consulted.length > 0 &&
+!anyListed`. `consulted` cuenta las **fuentes cargadas**, no los saltos consultados, así que con
+cero saltos sigue siendo 1. Choca con el principio de la 010, «una lista no consultada nunca cuenta
+como no listado»: aquí la lista estaba cargada, pero sobre esta URL no se consultó.
+
+No está cubierto por ninguna prueba. Las dos del caso bloqueado
+(`packages/core/tests/unit/reputation/tool.test.ts`) dejan siempre un salto vivo: una bloquea el
+segundo salto, la otra comprueba que un host que ya no resuelve se busca igual. El caso del
+**primer** destino bloqueado no lo prueba nadie, y el contrato
+(`specs/010-url-reputation/contracts/api-reputation.md`) no dice qué debe valer `summary` en ese
+caso, así que el código no contradice nada escrito.
+
+**Arreglado el 2026-12-03.** Prueba primero: «gives no summary when no hop was looked up, even with
+a source loaded» en `packages/core/tests/unit/reputation/check.test.ts`, comprobada en rojo
+(devolvía `reputation.not-listed` con `sources: 1`). Luego la condición de `check.ts` pasó a
+`consulted.length > 0 && result.length > 0 && !anyListed`, y el contrato dice ahora qué vale
+`summary` sin saltos. Puertas en verde: 2341 pruebas, `typecheck` y `lint`.
+
+Ningún resultado de los de arriba cambia: con `hops` vacío solo desaparece el `summary`, y el
+escenario 3 (`example.com`, un salto consultado) lo mantiene. **El despliegue sigue con el
+comportamiento viejo** hasta que esto se publique por la rama `production`; conviene repetir
+entonces el escenario 7 y comprobar que `summary` es `null`.
+
 ## Pendiente
 
 | Qué | Por qué espera |
 |---|---|
-| Escenario 14 de la v2 (DoH falso parado) | Necesita el entorno local; no se reproduce en producción |
+| Escenarios 5, 8, 9, 11, 12, 13 y 14 de la 010 | Necesitan listas de prueba, un servidor local, la web o gastar la cuota; ya validados en local |
 | Escenarios 2, 3, 4, 7, 8, 9, 10 de la 001 y 15 de la v2, y las comprobaciones del panel de red | Son de la web, que no está desplegada hasta T112 |
-| Volver a ejecutar `check-selfhosted.sh` tras el cambio del Caddyfile | El cambio toca Caddy, y la comprobación incluye HTTP→HTTPS y el repaso de los logs |
-| Revocar la clave de validación | Al terminar: `key revoke <id>` |
+| Trazas por el colector OTel | `OTEL_EXPORTER_OTLP_ENDPOINT` va vacía; activarla depende de la fila de `docs/privacidad.md` |
 
 Lo que se ejecute contra el dominio provisional **no hay que repetirlo** con el definitivo: la API
 se comporta igual, y el certificado ya se validó. Lo que sí hay que hacer con el definitivo es todo
