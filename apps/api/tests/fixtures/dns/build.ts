@@ -142,12 +142,3 @@ export function answer(query: Packet): Buffer {
       return response(query, 'SERVFAIL', [], false);
   }
 }
-
-export const ZONES = [
-  'signed.test',
-  'unsigned.test',
-  'bogus.test',
-  'bogus-no-ede.test',
-  'missing.test',
-  'empty.test',
-] as const;

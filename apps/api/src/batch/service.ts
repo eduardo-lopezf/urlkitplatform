@@ -213,5 +213,3 @@ export function createBatchService({ store, now }: { store: BatchStore; now: () 
     },
   };
 }
-
-export type BatchService = ReturnType<typeof createBatchService>;

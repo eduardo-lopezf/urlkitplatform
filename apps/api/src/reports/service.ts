@@ -169,5 +169,3 @@ export function createReportService({
     },
   };
 }
-
-export type ReportService = ReturnType<typeof createReportService>;
