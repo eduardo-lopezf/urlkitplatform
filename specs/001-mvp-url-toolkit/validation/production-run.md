@@ -415,12 +415,152 @@ Nota de método: el primer intento usó `no-es-una-url` esperando un error, y la
 era un fallo del SDK: esa entrada no es inválida para la API, que asume el esquema
 (`input.scheme-assumed` es un código del contrato). Un esquema rechazado sí lo es.
 
+## Escenarios 11 y 12 de la 010, tras publicar la migración (2026-12-05)
+
+Primero hubo que descubrir que publicar no basta. Con el commit ya en `production` y en el disco del
+servidor, el lote seguía dando 503, y la base de datos lo explicó: `batches_tool_check` seguía con
+diez herramientas. La causa: `docker compose exec api ls apps/api/src/db/migrations/` mostraba
+**cinco** ficheros mientras el disco tenía seis. `migrate.ts` importa la lista de migraciones de
+forma estática, así que va compilada dentro de la imagen y un `git pull` sin `--build` deja la API
+corriendo con el código viejo. Tras reconstruir, `kysely_migration` registró
+`0006-reputation-tool` a las 18:28:03Z y las dos restricciones pasaron a once herramientas.
+
+Lección de método: el comando que se usó primero para comprobarlo (`logs | grep -iE 'migrat|error'`)
+no vale. La API no registra nada al migrar, así que su silencio no distingue «aplicada» de «ni se
+enteró». Lo que lo dice es `SELECT name FROM kysely_migration` o la definición de la restricción.
+
+### Escenario 11: lote con tres entradas de reputación
+
+`202` con `counts: {total: 3, pending: 3}`, y `completed` con 3 hechas y 0 errores al primer sondeo.
+
+| Posición | Entrada | Resultado |
+|---|---|---|
+| 0 | `http://uspsfund.online` | `listed`, hallazgo `reputation.listed.url`, `summary: null` |
+| 1 | `https://example.com/` | `not-listed`, `summary: reputation.not-listed` |
+| 2 | `http://127.0.0.1/` | `hops: []`, sin hallazgos, `summary: null` |
+
+Los tres con `catalogVersion` 1.4.0, y los mismos resultados que da la API directamente, que es lo
+que pide el escenario. La posición 2 confirma además el arreglo del resumen **por la vía del lote**:
+`invokeTool()` es el mismo punto de entrada, y se comporta igual.
+
+### Escenario 12, mitad del informe: `GET /v1/batches/{id}/report?format=csv`
+
+| Qué | Resultado |
+|---|---|
+| Cabeceras | `text/csv; charset=utf-8; header=present`, `Cache-Control: no-store`, `X-Content-Type-Options: nosniff` |
+| Nombre | `urlkit-batch-<id>-report.csv`, como el contrato |
+| Versión del formato | `URLkit-Report-Format: 1.1.0` |
+| BOM | Presente (`EF BB BF`) |
+| Columnas | 18, con las cinco `reputation_*` |
+| Fila listada | `reputation_listed: 1`, `reputation_matches_codes: reputation.listed.url`, texto en español |
+
+### Hallazgo: el contrato de los informes no conocía la undécima herramienta
+
+`specs/008-analysis-reports/contracts/api-reports.md` no mencionaba `reputation` **ni una vez**,
+decía «el orden fijo de las diez» y su tabla de `ROW_COLUMNS` tenía diez filas, mientras el servidor
+emite cinco columnas `reputation_*`. Y las columnas del CSV son contrato público con versión. Eso
+cierra además el cabo suelto del 2026-12-02, cuando se anotó que el contrato citaba 1.0.0 y el
+servidor enviaba 1.1.0 «sin saber de qué era la subida»: era de estas columnas. Corregido en el
+contrato, con su fila y la aclaración de que `reputation_listed` y `reputation_not_consulted` son
+recuentos y no veredictos, así que un destino bloqueado sale con los dos a `0` y lo que distingue
+ese caso es `reputation_final` vacío.
+
+### Escenario 12, mitad del historial: `GET /v1/account/history/report?format=csv`
+
+Cerrada el mismo día, un rato después. El historial es solo de sesión por diseño (006), así que
+esta mitad no vale con una clave: hace falta una cuenta.
+
+Cómo se hizo, que es lo que habrá que repetir si se repite: `account create --email
+validacion-t113@example.com --org Validation` con la CLI dentro del contenedor, `POST
+/v1/account/sign-in` desde fuera, el código de 6 cifras leído en Mailpit
+(`curl -sS localhost:8025/api/v1/message/latest` en el servidor) y `POST /v1/account/verify`, que
+devuelve la sesión `uks_…`.
+
+| Paso | Resultado |
+|---|---|
+| Análisis de una URL listada (`POST /v1/reputation`, con clave) | ✅ `reputation.listed.url` (severidad alta), `summary: null` porque hay coincidencia, `catalogVersion: 1.4.0`, `dataAsOf` del día |
+| Guardado (`POST /v1/account/history`, con sesión) | ✅ **201**, con el dominio registrable extraído (`uspsfund.online`) y la URL principal |
+| La lista lo ve (`GET /v1/account/history?tool=reputation`) | ✅ `total: 1`, `max: 10000` |
+| Informe (`GET …/history/report?format=csv&lang=es&tool=reputation`) | ✅ 200, `content-type: text/csv; charset=utf-8; header=present`, `cache-control: no-store`, `content-disposition: attachment; filename="urlkit-history-report-2026-12-05.csv"`, `urlkit-report-format: 1.1.0`, BOM `efbbbf` |
+| El contenido | ✅ 18 columnas, las cinco `reputation_*` con valor: `reputation_listed = 1`, `reputation_not_consulted = 0`, `reputation_matches_codes = reputation.listed.url` y su texto en español. `report_source = history`, `report_selection = tool=reputation` |
+
+Con esto **el escenario 12 queda cerrado por las dos vías**, lote y historial, y las columnas
+`reputation_*` quedan ejercidas en producción por los dos generadores de informes.
+
+### De paso: el borrado autoservicio de la 006, comprobado en producción
+
+La limpieza ejerció un camino que no se había probado en el despliegue. `DELETE /v1/account` con la
+dirección como confirmación devolvió 204, la sesión pasó a `auth.invalid` en el acto, y la
+organización de la cuenta quedó `inactive` con su `deactivated_at`. Lo mismo se ve en la fila de la
+cuenta borrada el 3 de diciembre, así que no es casualidad del momento. Antes de eso, `DELETE
+/v1/account/history/{id}` devolvió 204 y la lista quedó en `total: 0`: **no queda ninguna URL de
+estas pruebas en la base**.
+
+### Cuidado: dos organizaciones, y la clave no muere con la cuenta
+
+La clave de estas tandas (`gvb4zn4qzg6e`) vive en `Validacion-T113`, no en `Validation`, que es la
+del 2 de diciembre. Al borrar la cuenta se desactivó `Validation` —la suya— y la clave siguió
+respondiendo 200, lo que durante un rato pareció un defecto del borrado. No lo es: una clave muere
+con **su** organización, y la caché de 30 s de `apps/api/src/auth/verify.ts` no entra en esto.
+Quien repita esto y quiera cerrar la clave tiene que hacerlo aparte, con `key revoke <key-id>` y
+`org deactivate <org>`.
+
+### Trampa del dominio provisional: va con puntos
+
+`API_DOMAIN` es `204.168.211.163.sslip.io`, **con puntos**. `sslip.io` resuelve también la forma con
+guiones (`204-168-211-163.sslip.io`) y a la misma IP, pero Caddy solo tiene certificado para el
+nombre de `API_DOMAIN`, así que esa otra forma corta el saludo TLS con `tlsv1 alert internal error`.
+Una dirección equivocada da además un síntoma que invita a diagnosticar mal: el TCP conecta y el
+saludo TLS muere, igual que si el proxy estuviera caído. Antes de culpar al despliegue, comprobar el
+nombre contra el `.env`.
+
+`WEB_ORIGIN` sigue en `http://localhost:4321`, y por eso el enlace de acceso del correo apunta a
+localhost y no sirve desde fuera. Para el código de 6 cifras da igual; el enlace solo se podrá
+probar cuando T112 fije el origen de la web.
+
+## Escenario 9 de la 010: la cuota anónima, contra el despliegue (2026-12-05)
+
+Es el único de los cinco que quedaban que no necesita nada que el despliegue no tenga: ni listas de
+prueba, ni servidor local, ni la web. Doce peticiones anónimas seguidas a `POST /v1/reputation`
+desde la máquina de desarrollo, a partir de las 21:49:53 UTC.
+
+| Qué | Resultado |
+|---|---|
+| Las diez primeras | ✅ `200`, con `ratelimit-limit: 10` y `ratelimit-remaining` bajando de 9 a 0 |
+| La undécima y la duodécima | ✅ `429` con `quota.exceeded` y `retryAfterSeconds: 598`; `ratelimit-remaining: 0` |
+| Las demás herramientas, con reputación agotada | ✅ `parse`, `clean`, `inspect`, `headers` y `dns` siguen en `200`, cada una con su propio tramo intacto (600 las de navegador, 10 las de red) |
+
+### De paso: Security Analysis no hereda el agotamiento de reputación
+
+No lo pide ningún escenario, pero con el tramo de reputación a cero `POST /v1/security` siguió
+dando `200` con `parts.reputation: { state: "complete" }` y `reputation` en `scope.checked`
+(`notChecked: ["content"]`). Es lo que dice el código —un análisis gasta solo el tramo `security`, y
+la consulta va por su propio adaptador, nunca por la ruta `/v1/reputation`—, y ahora está
+comprobado en producción y no solo leído.
+
+## Los escenarios 5, 8 y 14 de la 010 no son pendientes (2026-12-05)
+
+Ninguno de los tres puede ejecutarse contra el despliegue, y los tres están ya cubiertos. Salen de
+la lista por el mismo criterio que el 14 de la v2.
+
+- **5 (lista rota)**: necesita sustituir el fichero de una fuente, y eso solo se puede hacer con
+  `REPUTATION_SNAPSHOT_DIR`, que en producción impide arrancar a propósito (R8). Cubierto por
+  `apps/api/tests/integration/reputation-refresh.test.ts`, que corre en CI.
+- **8 (redirección a una URL listada)**: necesita un servidor local que redirija. Hacerlo con un
+  redirector público significaría mandar la URL listada a un tercero, justo lo que la 010 existe
+  para no hacer. Cubierto por `apps/api/tests/integration/reputation-chain.test.ts`.
+- **14 (la API no arranca)**: es una comprobación de configuración al arrancar, y la imagen fija
+  `NODE_ENV=production`, así que el perfil `selfhosted` en local ejerce **el mismo código con el
+  mismo entorno** que el VPS. Ya se ejecutó así (`validation/quickstart.md`, escenario 14, con los
+  dos mensajes de `config.invalid`). Repetirlo en el VPS solo añadiría un rato de API caída.
+
+Queda solo el **13**, que es de la web y espera a T112.
+
 ## Pendiente
 
 | Qué | Por qué espera |
 |---|---|
-| Escenarios 11 y 12 de la 010 (lote e historial con informe) | Esperan que se publique la migración `0006`; hoy el `CHECK` de la base de datos rechaza `reputation` |
-| Escenarios 5, 8, 9, 13 y 14 de la 010 | Necesitan listas de prueba, un servidor local o la web; ya validados en local |
+| Escenario 13 de la 010 (páginas `/es/reputation` y `/en/reputation`) | Es de la web, que no está desplegada hasta T112; ya validado en local por la e2e con axe |
 | Escenarios 2, 3, 4, 7, 8, 9, 10 de la 001 y 15 de la v2, y las comprobaciones del panel de red | Son de la web, que no está desplegada hasta T112 |
 | Trazas por el colector OTel | `OTEL_EXPORTER_OTLP_ENDPOINT` va vacía; activarla es opcional y ya no depende de ninguna fila. Si se activa, hay que extender a la vez la revisión de logs de `check-selfhosted.sh` |
 
