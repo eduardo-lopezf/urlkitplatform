@@ -233,7 +233,8 @@ Despliegue, lo que no se deduce del código:
 - Se publica desde la rama `production`, no desde `main`: Pages y el VPS la siguen, y solo avanza
   a commits que ya pasaron CI (`infrastructure/README.md`, "Publicar una versión").
 - La web envía HSTS sin `preload` a propósito; no lo añadas. Sentry y OTLP van vacíos en
-  producción: activarlos exige antes su fila en `docs/privacidad.md`.
+  producción: apuntarlos a un **servicio de terceros** exige antes su fila en `docs/privacidad.md`.
+  Apuntar OTLP al colector del propio servidor (perfil `monitoring`) no añade destino y no la pide.
 
 `RedisStore` se prueba contra Valkey real con `REDIS_URL=redis://localhost:6379 pnpm test`
 (sin `REDIS_URL`, esa prueba se salta en local; en CI hay un servicio Valkey y, si faltara, la

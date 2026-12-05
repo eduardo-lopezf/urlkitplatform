@@ -378,7 +378,13 @@ de quien visita la web.
 
 No hay servicio externo de errores ni de trazas: en producción, `SENTRY_DSN` y
 `OTEL_EXPORTER_OTLP_ENDPOINT` van vacíos, así que los errores y las trazas no salen del servidor.
-Activar cualquiera de los dos exige añadir antes su fila a esta tabla.
+
+Lo que esta tabla exige es la fila de **cada destino ajeno**: apuntar cualquiera de las dos variables
+a un servicio de terceros obliga a añadir su fila antes de activarlo. Apuntar
+`OTEL_EXPORTER_OTLP_ENDPOINT` al colector que corre en nuestro propio servidor no añade ningún
+destino, así que no necesita fila: las trazas siguen sin salir del servidor. Ese colector además
+borra, como segunda barrera, cualquier atributo de URL o de IP que llegara por error; la API ya
+limita los atributos a dominio registrable, estado y duración.
 
 ### Fuentes de los proveedores
 
