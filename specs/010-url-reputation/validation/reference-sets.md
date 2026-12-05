@@ -24,10 +24,33 @@ SC-001 de la 002.
 | Memoria tras cargar las instantáneas | +4,59 MiB de heap; incluye la basura del `JSON.parse` de la descarga | 64 MiB por proceso (plan) |
 | Consulta por `invokeTool` | p50 0,09 ms, p95 0,23 ms | Dentro de los 5 s de SC-001; la consulta no cuenta |
 
+## SC-001 en producción (2026-12-05)
+
+Medido contra el VPS, con las listas reales activas (`REPUTATION_SOURCES=tweetfeed`), por la misma
+vía que SC-001 de la 002: a través de la API, porque SC-001 es lo que espera quien usa la
+herramienta. La herramienta de medir no conocía `reputation` —`BUDGETS` de
+`apps/api/scripts/reference-check.ts` solo tenía las cinco de la v2—, así que se le añadió, junto
+con `--only <tool>` para medir una sola sin gastar la cuota de las demás.
+
+```bash
+node apps/api/scripts/reference-check.ts --timing https://<dominio> --limit 10 --only reputation
+```
+
+| Herramienta | Muestras | p50 | p95 | Máximo | Por debajo del objetivo | Objetivo | De ellas, error | 429 |
+|---|---|---|---|---|---|---|---|---|
+| reputation | 10 | 0,36 s | 0,86 s | 0,86 s | 10/10 (100 %) | < 5 s | 0 | 0 |
+
+Las más lentas: `https://www.google.com/` 0,86 s, `https://www.nytimes.com/` 0,72 s y
+`https://www.apple.com/` 0,54 s. Node v26.5.0.
+
+La tanda se hizo con una **clave de organización** (`--key`), cuya cuota es de 100 por hora en vez
+de las 10 anónimas, así que las diez muestras caben en un tramo horario y no hubo ningún 429. Con la
+cuota anónima no caben: un primer intento el mismo día dio 6 muestras y 4 rechazos, porque cuatro
+peticiones se habían gastado antes en la misma hora. `--key` se añadió a `--timing` para esto; antes
+solo lo tenía `--auth-overhead`.
+
 ## Lo que no cubre
 
-- **SC-001 en producción**: el p95 de una comprobación completa lo domina la cadena de redirecciones,
-  y se medirá con el despliegue, junto al de la 002 (001/T113).
 - **SC-003 (saltos listados tras redirecciones)**: lo cubre la prueba de integración
   `apps/api/tests/integration/reputation-chain.test.ts`, contra un servidor local. No se sigue
   ningún enlace real de phishing.

@@ -212,8 +212,10 @@ Arranca y se queda esperando: la API solo le manda trazas si `OTEL_EXPORTER_OTLP
 valor, y en producción va vacía. `docs/privacidad.md` dice que activar esa variable o `SENTRY_DSN`
 «exige añadir antes su fila a esta tabla». Apuntar la API al colector local no sacaría nada del
 servidor, así que la frase sobre que las trazas «no salen del servidor» seguiría siendo cierta; pero
-leída al pie de la letra pide la fila igual. Queda sin decidir: o se precisa esa frase para
-distinguir un colector propio de un servicio externo, o se añade la fila.
+leída al pie de la letra pedía la fila igual. **Decidido el 2026-12-05**: se precisó la frase. La
+tabla exige fila por cada destino ajeno, así que apuntar OTLP a un servicio de terceros la necesita
+y apuntarlo al colector del propio servidor no, porque no añade ningún destino. Dicho igual en
+`CLAUDE.md`. Activar el colector sigue siendo opcional; nadie lo pide.
 
 Una condición para ese día: `check-selfhosted.sh` construye sus llamadas con `docker compose
 --profile selfhosted`, así que su revisión de logs **no lee los contenedores de `monitoring`**. Hoy
@@ -318,17 +320,109 @@ a source loaded» en `packages/core/tests/unit/reputation/check.test.ts`, compro
 `summary` sin saltos. Puertas en verde: 2341 pruebas, `typecheck` y `lint`.
 
 Ningún resultado de los de arriba cambia: con `hops` vacío solo desaparece el `summary`, y el
-escenario 3 (`example.com`, un salto consultado) lo mantiene. **El despliegue sigue con el
-comportamiento viejo** hasta que esto se publique por la rama `production`; conviene repetir
-entonces el escenario 7 y comprobar que `summary` es `null`.
+escenario 3 (`example.com`, un salto consultado) lo mantiene.
+
+**Verificado en el despliegue el 2026-12-05**, tras publicar por `production` y reconstruir la
+imagen (el arreglo va compilado dentro, así que hace falta `up -d --build`):
+
+| Entrada | Resultado |
+|---|---|
+| `http://127.0.0.1/` | `summary: null` y `hops: []`, con `chain.reason: inspect.blocked.private-address`. Antes daba `reputation.not-listed` |
+| `http://uspsfund.online` | `listed`, `match: "url"`, `category: phishing`, hallazgo `reputation.listed.url` de gravedad alta |
+| `https://example.com/` | `reputation.not-listed` con `scope.consulted: ['tweetfeed']` |
+
+`REQUIRE_BACKUP=1 infrastructure/check-selfhosted.sh` siguió entero en verde, aunque conviene saber
+que esa comprobación **no distingue** si el arreglo está desplegado: no toca reputación.
+
+De paso quedó probado lo que la primera tanda no probó: `dataAsOf` salió `2026-12-05T15:30:03Z` con
+`stale: false`, es decir, el refresco periódico de 30 minutos funciona por su cuenta, no solo la
+carga del arranque.
+
+### Cuidado al repetir esto: la entrada de prueba caduca
+
+La fuente es `https://api.tweetfeed.live/v1/month/url`, una **ventana móvil de un mes**. El
+2026-12-05, `https://thymeconcert.live/` —la entrada usada el 2026-12-03, fechada el 2026-11-04—
+devolvía ya `not-listed` sin hallazgos, porque la ventana empezaba el 2026-11-05 y había salido de
+la lista. No es una regresión: el producto refleja la lista que hay. Quien repita estos escenarios
+tiene que **sacar una entrada nueva de la lista del día**, y conviene seguir eligiendo una sin
+registro `A` ni `NS` para que el servidor no pueda conectarse a nada.
+
+## Defecto: la undécima herramienta no cabía en la base de datos (2026-12-05)
+
+Al intentar el escenario 11 de la 010 —un lote con tres entradas de reputación— el despliegue
+respondió `503 batch.unavailable`, que es la rama de «el almacén no responde». No lo era.
+
+Descartando alternativas antes de tocar nada: `GET /v1/batches` leyó bien (`{"batches":[]}`), un
+lote de `clean` se creó con `202`, y un `tool` inventado dio `400 request.invalid` mientras
+`reputation` daba 503. Ni base de datos, ni autenticación, ni contrato.
+
+La causa: `apps/api/src/db/migrations/0002-batches.ts` y `0004-history.ts` fijan cada una un `CHECK`
+sobre su columna `tool` con **las diez** herramientas, en lista literal. La 010 añadió la undécima y
+no añadió la migración que amplía esas restricciones. PostgreSQL lo confirma por el nombre:
+`batches_tool_check` y `history_entries_tool_check`.
+
+Dos efectos, y el segundo no se había visto:
+
+1. **Ningún lote de reputación se puede crear.** El `INSERT` viola el `CHECK` y la ruta traduce la
+   excepción a 503.
+2. **Guardar un resultado de URL Reputation en el historial falla igual**, por la restricción
+   gemela. Es cara al usuario: el botón «Guardar en el historial» bajo la undécima herramienta.
+
+### Por qué ninguna prueba lo vio
+
+`apps/api/tests/contract/batches.test.ts` **sí** crea un lote de reputación y exige 202, pero corre
+contra un almacén en memoria, donde no hay `CHECK`. Y la prueba de esquema contra PostgreSQL real
+(`apps/api/tests/integration/db.test.ts`) llevaba la lista de diez herramientas **copiada a mano**,
+igual que la migración: dos copias de la misma lista, ninguna derivada del registro, y las dos se
+quedaron atrás juntas.
+
+### Arreglo
+
+Pruebas primero, comprobadas en rojo contra un PostgreSQL real (las dos inserciones fallaban con el
+nombre de la restricción). Las dos pruebas recorren ahora `TOOL_IDS` de `packages/core`, no una
+copia, así que una herramienta nueva romperá la prueba hasta que se añada su migración.
+
+Después, la migración `0006-reputation-tool.ts`: amplía las dos restricciones a once herramientas.
+Las migraciones aplicadas no se editan, por eso es una nueva. Su lista sigue siendo literal a
+propósito —una migración aplicada no puede cambiar de significado porque el código añada una
+herramienta—, y lo que mantiene el esquema y el registro en paso es la prueba. Su `down` vuelve a
+las diez y **falla si ya hay filas de `reputation`**, que es lo correcto: revertir las invalidaría.
+Hay una prueba nueva del rollback de 0006 que comprueba que las dos restricciones vuelven a no
+mencionar `reputation`.
+
+Puertas con PostgreSQL y Valkey reales: 2439 pruebas, `typecheck` y `lint` en verde. En la primera
+ejecución completa falló un fichero que el resumen cortó y no se pudo identificar; en dos
+ejecuciones posteriores pasa todo. La causa probable es que varias suites de base de datos crean y
+borran su propia base en paralelo sobre un único PostgreSQL de pruebas; en CI cada una tiene su
+servicio. Queda dicho, no resuelto.
+
+**El despliegue sigue roto hasta publicar esto**, y con él los escenarios 11 y 12 de la 010.
+
+## El SDK contra el despliegue (2026-12-05)
+
+`packages/sdk` nunca se había apuntado a producción: su prueba (`apps/api/tests/sdk/`) usa una API
+local con `fetch` sustituido. Ejercido con una clave de organización:
+
+| Qué | Resultado |
+|---|---|
+| Versión del contrato | `CONTRACT_VERSION` del SDK y `info.version` de `/v1/openapi.json` del despliegue, **1.9.1 las dos** |
+| Operaciones declaradas | Las once, `checkReputation` incluida |
+| `cleanUrl` | `https://ejemplo.com/?id=1`; `rateLimit` leído, límite 6000 |
+| `checkReputation` | `reputation.not-listed` con `scope.consulted: ['tweetfeed']`; `rateLimit` límite 100, el del plan `organization` |
+| Error tipado | `javascript:alert(1)` lanza `UrlkitApiError` con `status: 400` y `code: url.unsupported-scheme` |
+
+Nota de método: el primer intento usó `no-es-una-url` esperando un error, y la API devolvió 200. No
+era un fallo del SDK: esa entrada no es inválida para la API, que asume el esquema
+(`input.scheme-assumed` es un código del contrato). Un esquema rechazado sí lo es.
 
 ## Pendiente
 
 | Qué | Por qué espera |
 |---|---|
-| Escenarios 5, 8, 9, 11, 12, 13 y 14 de la 010 | Necesitan listas de prueba, un servidor local, la web o gastar la cuota; ya validados en local |
+| Escenarios 11 y 12 de la 010 (lote e historial con informe) | Esperan que se publique la migración `0006`; hoy el `CHECK` de la base de datos rechaza `reputation` |
+| Escenarios 5, 8, 9, 13 y 14 de la 010 | Necesitan listas de prueba, un servidor local o la web; ya validados en local |
 | Escenarios 2, 3, 4, 7, 8, 9, 10 de la 001 y 15 de la v2, y las comprobaciones del panel de red | Son de la web, que no está desplegada hasta T112 |
-| Trazas por el colector OTel | `OTEL_EXPORTER_OTLP_ENDPOINT` va vacía; activarla depende de la fila de `docs/privacidad.md` |
+| Trazas por el colector OTel | `OTEL_EXPORTER_OTLP_ENDPOINT` va vacía; activarla es opcional y ya no depende de ninguna fila. Si se activa, hay que extender a la vez la revisión de logs de `check-selfhosted.sh` |
 
 Lo que se ejecute contra el dominio provisional **no hay que repetirlo** con el definitivo: la API
 se comporta igual, y el certificado ya se validó. Lo que sí hay que hacer con el definitivo es todo
