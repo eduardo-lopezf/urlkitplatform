@@ -98,7 +98,7 @@ Columnas comunes, en este orden:
 | `error_code` / `error_text` | Código del error y su texto |
 | `catalog_version` | La versión que declara el resultado |
 
-Después, las columnas de cada herramienta presente, en el orden fijo de las diez, con su prefijo
+Después, las columnas de cada herramienta presente, en el orden fijo de las once, con su prefijo
 (research R3). Una columna de mensajes da dos: `<nombre>_codes` y `<nombre>_text`. La lista cerrada
 es `ROW_COLUMNS` de `apps/api/src/reports/rows.ts`:
 
@@ -114,6 +114,7 @@ es `ROW_COLUMNS` de `apps/api/src/reports/rows.ts`:
 | `tls` | `tls_protocol`, `tls_days_remaining`, `tls_problems_codes`, `tls_problems_text`, `tls_blocked_codes`, `tls_blocked_text` |
 | `dns` | `dns_outcome`, `dns_dnssec`, `dns_warnings_codes`, `dns_warnings_text` |
 | `security` | `security_final`, `security_high`, `security_medium`, `security_low`, `security_info`, `security_high_findings_codes`, `security_high_findings_text` |
+| `reputation` | `reputation_final`, `reputation_listed`, `reputation_not_consulted`, `reputation_matches_codes`, `reputation_matches_text` |
 
 Al final, repetidas en cada fila: `report_source`, `report_selection`, `report_generated_at`,
 `report_format`.
@@ -121,8 +122,15 @@ Al final, repetidas en cada fila: `report_source`, `report_selection`, `report_g
 Reglas: RFC 4180, CRLF, UTF-8 con BOM; las listas dentro de una celda se separan con `; `; toda celda
 que empiece por `=`, `+`, `-`, `@`, tabulador o retorno de carro lleva un `'` delante (FR-024).
 
+`reputation_listed` y `reputation_not_consulted` son **recuentos**: saltos con alguna fuente que
+los da por listados, y fuentes que no se pudieron consultar. No son veredictos, así que un destino
+que la protección SSRF bloqueó sale con los dos a `0`, porque no hubo ningún salto que buscar; lo que
+distingue ese caso es `reputation_final` vacío (comprobado en producción, 001/T113).
+
 **Compatibilidad**: añadir una columna es MINOR del formato; quitar una, renombrarla o cambiar su
-significado es MAJOR y sigue la deprecación del contrato (Principio X).
+significado es MAJOR y sigue la deprecación del contrato (Principio X). Las columnas de `reputation`
+(010) son la subida que llevó el formato de **1.0.0 a 1.1.0**; los ejemplos de «Comunes» y de los
+documentos citan todavía 1.0.0, y el servidor envía `URLkit-Report-Format: 1.1.0`.
 
 ## Web (`apps/web`)
 
