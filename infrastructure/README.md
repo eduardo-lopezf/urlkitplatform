@@ -190,6 +190,13 @@ El servidor sigue la rama `production`, la misma que publica la web (ver "Public
 git pull && docker compose --profile selfhosted up -d --build && infrastructure/check-selfhosted.sh
 ```
 
+El `--build` no es opcional: el migrador importa las migraciones con una lista estática
+(`apps/api/src/db/migrate.ts`), así que **van compiladas dentro de la imagen**. Un `git pull` con
+`up -d` a secas deja el contenedor con las migraciones de la imagen vieja aunque los ficheros
+nuevos estén en el disco, y la base se queda sin migrar sin un solo error en los registros. Para
+comprobar qué se aplicó de verdad, la tabla `kysely_migration`, no los registros de la API, que
+no dicen nada al migrar.
+
 La API aplica sola las migraciones pendientes de la base de datos al arrancar. Valkey solo guarda
 contadores con caducidad y los certificados de Caddy viven en el volumen `caddy_data`. Lo que hay
 que conservar es `.env` y las copias de PostgreSQL (ver "Copias de seguridad").
@@ -425,6 +432,14 @@ web; ni el código ni la imagen dependen de él ni del proveedor de DNS. Para po
 
 4. Si cambia el nombre de la API, la web hay que reconstruirla con el `PUBLIC_API_URL` nuevo, que
    también fija la CSP (ver "5. Web en Cloudflare Pages").
+
+**Desplegar sin dominio todavía.** Para validar la API antes de elegir el definitivo sirve un
+nombre de `sslip.io` formado con la IP del VPS, escrita **con puntos** (`<ip>.sslip.io`): resuelve
+a esa IP sin crear ningún registro, y Caddy le obtiene su certificado. `sslip.io` resuelve también
+la forma con guiones, pero el certificado es solo del nombre que esté en `API_DOMAIN`, así que la
+otra forma corta el saludo TLS. Ese provisional **no vale para la web**: `_headers` envía HSTS con
+`includeSubDomains` y `sslip.io` es un dominio compartido. Al pasar al definitivo solo cambian
+`API_DOMAIN`, `WEB_ORIGIN`, el `PUBLIC_API_URL` del build y el registro `A`.
 
 Cambiar de proveedor de DNS es lo mismo sin tocar `.env`: crear el registro `A` en el nuevo y mover
 los servidores de nombres del dominio. Lo único propio de Cloudflare es que el registro vaya en

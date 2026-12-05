@@ -10,8 +10,9 @@ conservan por ahora ese nombre.
 
 > **Estado**: implementado en local y en validación. Las once herramientas, la API `/v1` con
 > claves, cuotas, lotes, cuentas, historial, informes y planes de pago, el SDK de TypeScript y la
-> web funcionan en local; los pagos están validados contra Stripe en modo de prueba. Faltan el
-> despliegue y las pruebas de usabilidad con personas.
+> web funcionan en local; los pagos están validados contra Stripe en modo de prueba. La API ya
+> está desplegada en un servidor propio, con un dominio provisional, y se está validando ahí;
+> faltan el despliegue de la web, el dominio definitivo y las pruebas de usabilidad con personas.
 > No hay versión publicada todavía.
 
 ## Qué resuelve
@@ -122,7 +123,8 @@ Guía de contribución y puertas de calidad: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Hoja de ruta
 
-Las tres etapas están implementadas en local; ninguna se ha desplegado todavía.
+Las tres etapas están implementadas en local. La **API está desplegada** en un servidor propio,
+en un dominio provisional y en validación; la web todavía no.
 
 - **MVP** ([001](specs/001-mvp-url-toolkit/)) — las cinco herramientas, gratis y sin cuenta, con
   API anónima documentada.

@@ -442,11 +442,13 @@ lugar de confiar en los logs.
 
 - La web es **estática y va a CDN**. Es lo que hace que las herramientas locales tengan coste
   marginal cero, y por tanto no se sirve desde un contenedor propio.
-- La API es un contenedor OCI sin estado y escalable horizontalmente. En el MVP corre en un único
-  VPS autogestionado con Compose (perfil `selfhosted`) junto a Valkey, Caddy y `egress-guard`; pasa
-  a un proveedor con autoescalado y Valkey gestionado cuando el tráfico lo pida (research R12).
-- Si la API cae, las cuatro herramientas locales siguen funcionando; solo se degrada Redirect
-  Inspector.
+- La API es un contenedor OCI escalable horizontalmente; desde la versión 3 su estado vive en
+  PostgreSQL, no en el proceso. En el MVP corría en un único VPS autogestionado con Compose
+  (perfil `selfhosted`) junto a Valkey, Caddy y `egress-guard`; la versión 3 añade ahí PostgreSQL
+  y el proceso de lotes, de la misma imagen. Pasa a un proveedor con autoescalado, Valkey y
+  PostgreSQL gestionados cuando el tráfico lo pida (research R12).
+- Si la API cae, las cuatro herramientas locales siguen funcionando; se degradan las siete que
+  cruzan la red (Redirect Inspector, las cinco de la versión 2 y URL Reputation).
 - Docker Compose es para desarrollo y para despliegues autogestionados pequeños. Si se autogestiona,
   Caddy termina TLS; con un proveedor gestionado, esa pieza no existe.
 - El tráfico saliente del inspector sale por una red con egress restringido, como segunda barrera
