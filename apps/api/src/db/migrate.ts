@@ -9,6 +9,7 @@ import * as batches from './migrations/0002-batches.ts';
 import * as accounts from './migrations/0003-accounts.ts';
 import * as history from './migrations/0004-history.ts';
 import * as billing from './migrations/0005-billing.ts';
+import * as reputationTool from './migrations/0006-reputation-tool.ts';
 
 const MIGRATIONS: Record<string, Migration> = {
   '0001-init': init,
@@ -16,6 +17,7 @@ const MIGRATIONS: Record<string, Migration> = {
   '0003-accounts': accounts,
   '0004-history': history,
   '0005-billing': billing,
+  '0006-reputation-tool': reputationTool,
 };
 
 function migrator(db: Kysely<unknown>) {

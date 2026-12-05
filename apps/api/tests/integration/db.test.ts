@@ -3,6 +3,7 @@
  * The migration and the Kysely `Database` interface must not diverge: the expected columns below
  * are typed against the interface, and the test compares them with the migrated schema.
  */
+import { TOOL_IDS } from '@urlkit/core';
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createDb, type Db } from '../../src/db/client.ts';
@@ -302,6 +303,12 @@ describe.skipIf(skipUnless(Boolean(DATABASE_URL), 'DATABASE_URL'))('database sch
     await reject(batch(', status', ", 'completed'"), [orgId]);
     const created = await raw.query<{ id: string }>(batch('', ''), [orgId]);
     const batchId = created.rows[0]?.id;
+    // Same guard as history_entries: the CHECK must hold every tool of the registry (010/T113).
+    for (const tool of TOOL_IDS)
+      await raw.query(batch('', '').replace("'clean'", `'${tool}'`), [orgId]);
+    // Removed again: the `down` of 0006 narrows the CHECK back to ten tools and PostgreSQL
+    // refuses it while a `reputation` row exists, which the rollback tests below exercise.
+    await raw.query(`DELETE FROM batches WHERE tool = 'reputation'`);
 
     const item = `INSERT INTO batch_items (batch_id, position, input, status, attempt, lease_until)
                   VALUES ($1, $2, '{}', $3, $4, $5)`;
@@ -402,19 +409,11 @@ describe.skipIf(skipUnless(Boolean(DATABASE_URL), 'DATABASE_URL'))('database sch
     await reject(entry, [accountId, 'clean', 'example.com', 'https://example.com/', 0]);
     await reject(entry, [null, 'clean', 'example.com', 'https://example.com/', 10]);
     await reject(entry, [accountId, 'clean', 'example.com', null, 10]);
-    for (const tool of [
-      'clean',
-      'parse',
-      'inspect',
-      'diff',
-      'explain',
-      'headers',
-      'metadata',
-      'tls',
-      'dns',
-      'security',
-    ])
+    // Every tool of the registry, not a copy of the list: a new tool must be added to the CHECK
+    // of this column in a migration, or saving its result to the history fails (010/T113).
+    for (const tool of TOOL_IDS)
       await raw.query(entry, [accountId, tool, 'example.com', 'https://example.com/', 10]);
+    await raw.query(`DELETE FROM history_entries WHERE tool = 'reputation'`); // see batches above
     await raw.query(entry, [accountId, 'parse', null, 'mailto:x', 10]);
     const saved = await raw.query(`SELECT saved_at FROM history_entries WHERE account_id = $1`, [
       accountId,
@@ -480,6 +479,17 @@ describe.skipIf(skipUnless(Boolean(DATABASE_URL), 'DATABASE_URL'))('database sch
     await raw.query('DELETE FROM organizations WHERE id = $1', [orgId]);
     const left = await raw.query('SELECT 1 FROM subscriptions WHERE organization_id = $1', [orgId]);
     expect(left.rowCount).toBe(0);
+  });
+
+  it('migrates 0006-reputation-tool down alone: the CHECK goes back to ten tools', async () => {
+    await migrateDownOnce(db.kysely);
+    expect(await tables()).toContain('subscriptions'); // 0005 is still applied
+    const defs = await raw.query<{ def: string }>(
+      `SELECT conname, pg_get_constraintdef(oid) AS def FROM pg_constraint
+       WHERE conname IN ('batches_tool_check', 'history_entries_tool_check')`,
+    );
+    expect(defs.rows).toHaveLength(2);
+    for (const row of defs.rows) expect(row.def).not.toContain('reputation');
   });
 
   it('migrates 0005-billing down alone', async () => {
