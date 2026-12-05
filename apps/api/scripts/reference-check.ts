@@ -5,7 +5,7 @@
  *   node apps/api/scripts/reference-check.ts [--out report.md] [--dir <folder>]
  *   node apps/api/scripts/reference-check.ts --score <folder>/sc003-review.csv
  *   node apps/api/scripts/reference-check.ts --score <folder>/sc004-review.csv
- *   node apps/api/scripts/reference-check.ts --timing <api base URL> [--limit <n>]
+ *   node apps/api/scripts/reference-check.ts --timing <api base URL> [--limit <n>] [--only <tool>] [--key <file>]
  *   node apps/api/scripts/reference-check.ts --auth-overhead <api base URL> --key <file> [--limit <n>]
  *
  * - SC-003 (HTTP Headers): status and header names of the final response, compared with what
@@ -20,9 +20,13 @@
  *
  * `--score` reads a reviewed CSV and prints the agreement and every disagreement.
  *
- * `--timing` (SC-001, 002/T098a) times the five network endpoints of a running API over the
- * SC-003 site list and prints p50, p95 and the share under budget per tool. Unlike the rest, it
- * goes through the API, because SC-001 is the time a visitor waits.
+ * `--timing` (SC-001, 002/T098a and 010/T052) times the network endpoints of a running API over
+ * the SC-003 site list and prints p50, p95 and the share under budget per tool. Unlike the rest,
+ * it goes through the API, because SC-001 is the time a visitor waits. `--only <tool>` measures a
+ * single one, so re-measuring one tool does not spend the quota of the others. `--key <file>` sends
+ * an organization key, whose quota is 100 per hour instead of the anonymous 10, so a ten-sample run
+ * fits in one window; behind a proxy the forwarded client IP is replaced, so without a key the
+ * anonymous limit applies.
  *
  * Snapshots and CSVs go to `--dir` (default `apps/api/scripts/out/<date>`, ignored by git: they
  * hold third-party pages and headers). It uses the production adapters and core tools directly,
@@ -140,8 +144,19 @@ if (scoreArg !== -1) {
 
 // ---------------------------------------------------------------- --timing <api> (SC-001)
 
-/** SC-001 budgets per endpoint, in milliseconds. */
-const BUDGETS = { headers: 5000, metadata: 5000, tls: 5000, dns: 5000, security: 10_000 } as const;
+/**
+ * SC-001 budgets per endpoint, in milliseconds. `reputation` is the 010's own SC-001 (95 % under
+ * 5 s, redirect chain included); it needs `REPUTATION_SOURCES` set on the API, or every request
+ * answers 503 and nothing is measured.
+ */
+const BUDGETS = {
+  headers: 5000,
+  metadata: 5000,
+  tls: 5000,
+  dns: 5000,
+  security: 10_000,
+  reputation: 5000,
+} as const;
 
 const percentile = (sorted: number[], p: number) =>
   sorted[Math.max(0, Math.ceil(p * sorted.length) - 1)] ?? 0;
@@ -155,7 +170,13 @@ const seconds = (ms: number) => `${(ms / 1000).toFixed(2)} s`;
  * started with TRUST_PROXY=1 does not stop the run at 10 per hour; behind Caddy that header is
  * replaced and the quota applies (use `--limit`).
  */
-async function timing(base: string, limit: number): Promise<string> {
+async function timing(
+  base: string,
+  limit: number,
+  only?: string,
+  keyFile?: string,
+): Promise<string> {
+  const key = keyFile ? readFileSync(keyFile, 'utf8').trim() : undefined;
   const { headers: sites } = JSON.parse(
     readFileSync(new URL('./reference-sets.json', import.meta.url), 'utf8'),
   ) as Sets;
@@ -164,6 +185,7 @@ async function timing(base: string, limit: number): Promise<string> {
   const slowest: string[] = [];
   let n = 0;
   for (const [tool, budget] of Object.entries(BUDGETS)) {
+    if (only && tool !== only) continue;
     const samples: Array<{ url: string; ms: number }> = [];
     let refused = 0;
     let errors = 0;
@@ -177,6 +199,7 @@ async function timing(base: string, limit: number): Promise<string> {
           headers: {
             'content-type': 'application/json',
             'x-forwarded-for': `198.51.100.${(n % 254) + 1}`,
+            ...(key ? { authorization: `Bearer ${key}` } : {}),
           },
           body: JSON.stringify(body),
         });
@@ -289,7 +312,12 @@ if (timingArg !== -1) {
   if (!base) throw new Error('--timing needs the base URL of the API, e.g. http://localhost:8788');
   const limitArg = process.argv.indexOf('--limit');
   const limit = limitArg !== -1 ? Number(process.argv[limitArg + 1]) : Infinity;
-  process.stdout.write((await timing(base, limit)) + '\n');
+  const onlyArg = process.argv.indexOf('--only');
+  const only = onlyArg !== -1 ? process.argv[onlyArg + 1] : undefined;
+  if (only && !(only in BUDGETS)) throw new Error(`--only: unknown tool ${only}`);
+  const keyArg = process.argv.indexOf('--key');
+  const keyFile = keyArg !== -1 ? process.argv[keyArg + 1] : undefined;
+  process.stdout.write((await timing(base, limit, only, keyFile)) + '\n');
   process.exit(0);
 }
 
