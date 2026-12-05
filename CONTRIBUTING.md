@@ -42,11 +42,10 @@ pnpm test          # Vitest (núcleo, reglas, contratos, API)
 pnpm test:e2e      # Playwright + axe (accesibilidad AA)
 pnpm size          # JS inicial < 150 KB comprimido por página
 pnpm lhci          # Lighthouse: carga < 1 s en 4G simulado
-pnpm boundaries    # fronteras de dependencia entre paquetes (llega con T013a)
+pnpm boundaries    # fronteras de dependencia entre paquetes
 ```
 
-Mientras el comprobador de fronteras no exista, sus invariantes se revisan a mano; están
-enumeradas en `plan.md`, sección "Grafo de dependencias".
+Las fronteras que comprueba están enumeradas en `plan.md`, sección "Grafo de dependencias".
 
 Las pruebas del núcleo se escriben **primero**: se comprueba que fallan y después se implementa
 (Principio VI).

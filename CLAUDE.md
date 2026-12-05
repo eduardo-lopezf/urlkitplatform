@@ -285,7 +285,8 @@ pnpm vitest run -t "unwraps nested wrappers"
 pnpm --filter @urlkit/core exec vitest run
 ```
 
-La integración continua ejecuta `lint`, `typecheck`, `test`, `test:e2e`, `build`, `size` y `lhci`.
+La integración continua ejecuta `lint`, `typecheck`, `boundaries`, `test`, `test:e2e`, `build`,
+`size` y `lhci`.
 Ningún cambio se integra con alguna de esas puertas en rojo.
 
 ## Arquitectura en una pantalla
@@ -315,8 +316,8 @@ herramientas de la v2, URL Reputation y el envío de métricas cruzan la red.
 ## Reglas que es fácil romper sin darse cuenta
 
 Estas son las que la arquitectura necesita y el código no sugiere por sí mismo. Las de dependencia
-las comprobará `pnpm boundaries` en cuanto exista (tarea T013a); hasta entonces, y para el resto,
-se revisan a mano. El grafo completo está en `plan.md`, sección "Grafo de dependencias".
+las comprueba `pnpm boundaries`, que corre en CI; el resto se revisan a mano. El grafo completo
+está en `plan.md`, sección "Grafo de dependencias".
 
 1. **El núcleo es puro.** Sin DOM, sin red, sin reloj, sin almacenamiento y sin texto para
    personas. Devuelve `{ code, params }`; los textos viven en `packages/i18n`.
