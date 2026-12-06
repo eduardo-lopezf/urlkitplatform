@@ -46,3 +46,9 @@ la lista con `created.key.key.split('_')[2]`, pero el secreto (base64url) puede 
 el trozo comparado es corto y puede coincidir con parte del identificador o la fecha. **No se ha
 tocado** (no es de esta parte); el arreglo sería comparar con el secreto completo
 (`created.key.key.slice(created.key.key.indexOf('_', 3) + 1)`).
+
+**Al día (2026-12-05)**: ya está arreglada, desde el 2026-11-30. La prueba compara con
+`created.key.key.slice(-43)`, que es el secreto completo, y lleva un comentario que dice por qué no se
+parte por `_`. Esta no era la única intermitencia de `pnpm test`: había otra, de causa distinta, en los
+`beforeAll` de las suites de PostgreSQL, descrita en
+[`010-url-reputation/validation/quality-gates.md`](../../010-url-reputation/validation/quality-gates.md).
