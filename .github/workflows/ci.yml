@@ -71,7 +71,12 @@ jobs:
       # GitHub runners are Azure VMs, where the metadata service answers. Without this control,
       # a blocked probe would prove nothing: an address that does not exist also fails.
       - name: Control - the runner itself reaches the cloud metadata service
-        run: curl -sf -m 3 -H 'Metadata:true' 'http://169.254.169.254/metadata/instance?api-version=2021-02-01' >/dev/null
+        # Any HTTP status proves reachability (the probe below is a bare TCP connect); the
+        # service may refuse the request itself (exit 22 with -f). Only 000 means no answer.
+        run: |
+          code=$(curl -s -o /dev/null -m 3 -w '%{http_code}' -H 'Metadata:true' \
+            'http://169.254.169.254/metadata/instance?api-version=2021-02-01' || true)
+          echo "metadata answered HTTP $code"; [ "$code" != 000 ]
       # Not `! probe`: bash -e ignores negated commands, so the step would never fail.
       - name: The API container cannot
         run: |
