@@ -141,7 +141,8 @@ function signals(url: ParsedUrl, catalog: RuleCatalog): Signal[] {
 
   const rawPieces = [url.path.raw, ...url.query.flatMap((p) => [p.rawName, p.rawValue ?? ''])];
   const encoded = rawPieces.find(
-    (piece) => ENCODED_ALNUM.test(piece) || (piece.match(/%[0-9A-Fa-f]{2}/g)?.length ?? 0) >= 10,
+    // Only escapes of ASCII count: text in another script always arrives encoded (UTF-8 bytes).
+    (piece) => ENCODED_ALNUM.test(piece) || (piece.match(/%[0-7][0-9A-Fa-f]/g)?.length ?? 0) >= 10,
   );
   if (encoded) caution('excessive-encoding', encoded);
   const double = rawPieces.map((piece) => DOUBLE.exec(piece)?.[0]).find(Boolean);
@@ -159,7 +160,9 @@ function signals(url: ParsedUrl, catalog: RuleCatalog): Signal[] {
     .find(Boolean);
   if (nested) info('nested-url', nested, { nested });
 
-  const tld = url.host.kind === 'domain' ? (url.host.ascii.split('.').pop() ?? '') : '';
+  // A final dot (`ejemplo.zip.`) names the same domain.
+  const tld =
+    url.host.kind === 'domain' ? (url.host.ascii.replace(/\.$/, '').split('.').pop() ?? '') : '';
   if (tld && catalog.abuseTlds.includes(tld)) info('abuse-tld', tld, { tld });
 
   return found.sort((a, b) => SIGNAL_IDS.indexOf(a.id) - SIGNAL_IDS.indexOf(b.id));

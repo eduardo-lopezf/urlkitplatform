@@ -38,7 +38,7 @@ export interface WrapperRule extends RuleBase {
 
 export interface DomainRule extends RuleBase {
   kind: 'domain-rule';
-  /** Regular expression source, matched against the decoded path. */
+  /** Regular expression source, matched against the path as written (percent-encoded). */
   pathPattern: string;
   /** Replacement path, with `$1`… for capture groups. */
   canonicalPath: string;

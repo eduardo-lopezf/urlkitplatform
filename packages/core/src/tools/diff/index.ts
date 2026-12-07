@@ -101,8 +101,16 @@ function difference(
 }
 
 const shown = (p: QueryParam) => p.value ?? '';
+/** Normalised, a value is what a server reads: `a+b` and `a%20b`, or `a%2Fb` and `a/b`, are one. */
 const keyOf = (p: QueryParam, normalize: boolean) =>
-  p.rawValue === null ? '\u0000' : normalize ? normalizePercentEncoding(p.rawValue) : p.rawValue;
+  p.rawValue === null ? '\u0000' : normalize ? shown(p) : p.rawValue;
+
+/** A real difference, decoded; as written when the decoded values would look the same. */
+function queryDifference(name: string, p?: QueryParam, q?: QueryParam): Difference {
+  if (p && q && shown(p) === shown(q))
+    return difference('query', p.rawValue ?? '', q.rawValue ?? '', name);
+  return difference('query', p ? shown(p) : null, q ? shown(q) : null, name);
+}
 
 function compareQuery(
   a: Side,
@@ -154,7 +162,7 @@ function compareQuery(
           out.cosmetic.push(difference('query', p.rawValue, q.rawValue, name));
         continue;
       }
-      out.real.push(difference('query', p ? shown(p) : null, q ? shown(q) : null, name));
+      out.real.push(queryDifference(name, p, q));
     }
   }
 }

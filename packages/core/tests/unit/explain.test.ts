@@ -89,6 +89,12 @@ describe('explain signals', () => {
     expect(ids('https://ejemplo.com/%6C%6F%67%69%6E')).toContain('excessive-encoding');
     expect(ids('https://ejemplo.com/a?r=%2568%2574%2574%2570')).toContain('double-encoding');
     expect(ids('https://ejemplo.com/buscar?q=caf%C3%A9')).toEqual([]);
+    // Text in another script is encoded by every browser: it is not hiding anything.
+    expect(ids('https://ru.wikipedia.org/wiki/Москва')).toEqual([]);
+    expect(ids('https://ja.wikipedia.org/wiki/%E6%9D%B1%E4%BA%AC%E9%83%BD')).toEqual([]);
+    expect(ids('https://ejemplo.com/%3C%3E%22%27%3C%3E%22%27%3C%3E')).toContain(
+      'excessive-encoding',
+    );
   });
 
   it('dangerous-scheme, unusual-port, nested-url and abuse-tld', () => {
@@ -102,6 +108,7 @@ describe('explain signals', () => {
       )?.evidence,
     ).toBe('https://otro.example/x');
     expect(ids('https://oferta.xyz/')).toContain('abuse-tld');
+    expect(ids('https://oferta.xyz./')).toContain('abuse-tld');
   });
 
   it('never returns a verdict: severity is only info or caution, cautions first', () => {

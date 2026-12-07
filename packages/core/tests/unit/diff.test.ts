@@ -90,6 +90,25 @@ describe('diff', () => {
     expect(r.cosmetic.map((d) => d.component)).toEqual(['host', 'port', 'path', 'query']);
   });
 
+  it('treats spellings of the same query value as cosmetic: + and %20, %2F and /', () => {
+    const r = run('https://ejemplo.com/?q=a+b&r=a%2Fb', 'https://ejemplo.com/?q=a%20b&r=a/b');
+    expect(r.equivalent).toBe(true);
+    expect(r.differences).toEqual([]);
+    expect(r.cosmetic).toEqual([
+      { component: 'query', param: 'q', change: 'modified', before: 'a+b', after: 'a%20b' },
+      { component: 'query', param: 'r', change: 'modified', before: 'a%2Fb', after: 'a/b' },
+    ]);
+  });
+
+  it('shows a real query difference as written when its decoded values look the same', () => {
+    const r = run('https://ejemplo.com/?q=a+b', 'https://ejemplo.com/?q=a%20b', {
+      normalize: false,
+    });
+    expect(r.differences).toEqual([
+      { component: 'query', param: 'q', change: 'modified', before: 'a+b', after: 'a%20b' },
+    ]);
+  });
+
   it('keeps those differences real when normalize is off', () => {
     const r = run('https://EJEMPLO.com/a/', 'https://ejemplo.com/a', { normalize: false });
     expect(r.equivalent).toBe(false);

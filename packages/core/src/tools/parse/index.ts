@@ -28,6 +28,17 @@ function params(url: ParsedUrl): RawParam[] {
   return url.query.map(({ rawName, rawValue }) => ({ rawName, rawValue }));
 }
 
+/**
+ * The user and the password are shown as written, encoded (`us%40er`), so an edit is taken the
+ * same way: an existing `%XX` stays, and whatever else the part cannot hold is encoded.
+ */
+const encodeUserinfo = (text: string) =>
+  text.replace(/%(?![0-9A-Fa-f]{2})|[^A-Za-z0-9\-._~!$&'()*+,;=%]/gu, (c) => encodeURIComponent(c));
+
+/** A host, or an IPv6 address in brackets: never a port, a path or credentials (Principio II). */
+const isHostText = (text: string) =>
+  /^\[[0-9A-Fa-f:.]+\]$/.test(text) || (text !== '' && !/[\s/?#@:\\]/.test(text));
+
 export function setComponent(
   url: ParsedUrl,
   component: EditableComponent,
@@ -40,14 +51,13 @@ export function setComponent(
       parts.scheme = text.toLowerCase();
       break;
     case 'username':
-      parts.username = encodeURIComponent(text);
+      parts.username = encodeUserinfo(text);
       break;
     case 'password':
-      parts.password = encodeURIComponent(text);
+      parts.password = encodeUserinfo(text);
       break;
     case 'host':
-      if (text === '' || /[\s/?#@]/.test(text))
-        return { ok: false, error: toolError('url.invalid', 'host') };
+      if (!isHostText(text)) return { ok: false, error: toolError('url.invalid', 'host') };
       parts.host = text;
       break;
     case 'port':
@@ -55,9 +65,12 @@ export function setComponent(
         return { ok: false, error: toolError('url.invalid', 'port') };
       parts.port = text === '' ? null : Number(text);
       break;
-    case 'path':
-      parts.path = text.startsWith('/') || !parts.hasAuthority ? text : `/${text}`;
+    case 'path': {
+      // A `?` or a `#` typed in the path belongs to the path, not to a new query or fragment.
+      const path = text.replace(/\?/g, '%3F').replace(/#/g, '%23');
+      parts.path = path.startsWith('/') || !parts.hasAuthority ? path : `/${path}`;
       break;
+    }
     case 'fragment':
       parts.fragment = value;
       break;

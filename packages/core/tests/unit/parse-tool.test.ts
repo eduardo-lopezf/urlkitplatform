@@ -88,6 +88,35 @@ describe('parse tool', () => {
     expect(setParam(base, 5, { value: 'x' })).toMatchObject({ ok: false });
   });
 
+  it('keeps an edit inside its part: a host cannot change the port or the path', () => {
+    const base = parsed('https://ejemplo.com/a?x=1');
+    for (const host of ['malo.com:99', 'malo.com\\x', 'malo.com%2F'])
+      expect(setComponent(base, 'host', host), host).toMatchObject({
+        ok: false,
+        error: { part: 'host' },
+      });
+    expect(value(setComponent(base, 'host', '[::1]')).host.ascii).toBe('[::1]');
+  });
+
+  it('keeps an edit inside its part: a path cannot add a query or a fragment', () => {
+    const base = parsed('https://ejemplo.com/a?x=1');
+    expect(value(setComponent(base, 'path', '/buscar?q=2')).href).toBe(
+      'https://ejemplo.com/buscar%3Fq=2?x=1',
+    );
+    expect(value(setComponent(base, 'path', '/p#f')).href).toBe('https://ejemplo.com/p%23f?x=1');
+  });
+
+  it('takes the user and the password as they are shown, encoded, without encoding them twice', () => {
+    const base = parsed('https://us%40er:p%40ss@ejemplo.com/');
+    expect(value(setComponent(base, 'username', base.username)).href).toBe(
+      'https://us%40er:p%40ss@ejemplo.com/',
+    );
+    expect(value(setComponent(base, 'password', 'nueva@cl:ave 100%')).href).toBe(
+      'https://us%40er:nueva%40cl%3Aave%20100%25@ejemplo.com/',
+    );
+    expect(value(setComponent(base, 'username', 'ñ')).username).toBe('%C3%B1');
+  });
+
   it('round-trips after edits', () => {
     const edited = value(addParam(parsed('https://ejemplo.com/?a=%E0%A4%A'), 'b', 'ñ'));
     expect(serializeUrl(toParts(edited))).toEqual({ ok: true, value: edited.href });

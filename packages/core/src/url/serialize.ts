@@ -29,7 +29,7 @@ export interface UrlParts {
 
 export function toParts(url: ParsedUrl): UrlParts {
   const beforeFragment =
-    url.fragment === null ? url.href : url.href.slice(0, url.href.lastIndexOf('#'));
+    url.fragment === null ? url.href : url.href.slice(0, url.href.indexOf('#')); // the first `#` starts it
   return {
     scheme: url.scheme,
     hasAuthority: url.href.startsWith(`${url.scheme}://`),

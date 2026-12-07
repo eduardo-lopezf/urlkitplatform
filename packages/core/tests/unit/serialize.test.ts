@@ -28,6 +28,9 @@ describe('serializeUrl', () => {
       'https://ejemplo.com/?q=%E0%A4%A&x',
       'https://u:p@ejemplo.com:8080/a%20b?x=1#',
       'mailto:alguien@ejemplo.com?subject=hola',
+      // A `#` or a `?` inside the fragment (hash routes) belongs to the fragment.
+      'https://app.ejemplo.com/#/ruta?a=1#ancla',
+      'https://app.ejemplo.com/p#a#b',
     ]) {
       const parsed = parseUrl(input);
       if (!parsed.ok) throw new Error(input);
