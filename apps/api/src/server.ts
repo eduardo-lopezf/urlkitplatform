@@ -7,7 +7,7 @@ import { serve } from '@hono/node-server';
 import { getConnInfo } from '@hono/node-server/conninfo';
 import type { Context } from 'hono';
 import { catalog } from '@urlkit/rules';
-import { createApp } from './app.ts';
+import { createApp, isWebOrigin } from './app.ts';
 import { createFetchHop } from './inspect/fetch-hop.ts';
 import { createSafeFetch, createUndiciTransport, userAgentFor } from './inspect/safe-fetch.ts';
 import { reputationFromEnv } from './probes/reputation/index.ts';
@@ -51,6 +51,14 @@ const secret = env.QUOTA_SECRET ?? (production ? undefined : randomBytes(32).toS
 if (!secret || secret.length < 32) {
   logger.error('config.invalid', {
     code: 'QUOTA_SECRET must be set (32+ characters) in production',
+  });
+  process.exit(1);
+}
+
+const webOrigin = env.WEB_ORIGIN ?? 'http://localhost:4321';
+if (!isWebOrigin(webOrigin)) {
+  logger.error('config.invalid', {
+    code: 'WEB_ORIGIN must be an origin as browsers send it: http or https, host, optional port, no path or trailing slash',
   });
   process.exit(1);
 }
@@ -190,7 +198,7 @@ const billingService = db
         : null,
       keys: keyStore,
       now: Date.now,
-      webOrigin: env.WEB_ORIGIN ?? 'http://localhost:4321',
+      webOrigin,
       logger,
     })
   : null;
@@ -219,7 +227,7 @@ if (db && accountMailer) {
     limiter: createLimiter({ store: new MemoryStore() }),
     usage,
     now: Date.now,
-    webOrigin: env.WEB_ORIGIN ?? 'http://localhost:4321',
+    webOrigin,
     billing: billingService,
   });
   const sweepInactive = () =>
@@ -229,7 +237,7 @@ if (db && accountMailer) {
       mailer: accountMailer,
       service,
       now: new Date(),
-      webOrigin: env.WEB_ORIGIN ?? 'http://localhost:4321',
+      webOrigin,
     })
       .then(({ warned, deleted }) => {
         if (warned + deleted > 0)
@@ -247,7 +255,7 @@ const app = createApp({
   limiter: createLimiter({ store: await quotaStore(), logger }),
   logger,
   metrics: createMetrics(),
-  webOrigin: env.WEB_ORIGIN ?? 'http://localhost:4321',
+  webOrigin,
   inspectFetcher: () => createFetchHop({ safeFetch }),
   chainFetcher: () => createFetchChain({ safeFetch }),
   tlsProber: () => createProbeTls(),

@@ -3,12 +3,14 @@
  * stores and MemoryMailer; every response is validated against packages/contracts/openapi.json.
  */
 import { beforeEach, describe, expect, it } from 'vitest';
+import { TOOL_IDS } from '@urlkit/core';
 import { MemoryAccountStore } from '../../src/account/store.ts';
 import { MemoryMailer } from '../../src/account/mail/mailer.ts';
 import { generateKey, hashSecret } from '../../src/auth/key-format.ts';
 import { MemoryKeyStore } from '../../src/auth/key-store.ts';
 import { createKeyVerifier } from '../../src/auth/verify.ts';
 import type { AppDeps } from '../../src/app.ts';
+import { bucketOf } from '../../src/tools/invoke.ts';
 import { post, T0, testApp } from '../helpers.ts';
 import { conforms } from './published.ts';
 
@@ -163,6 +165,15 @@ describe('the session (006)', () => {
     expect(account?.batch).toMatchObject({ itemsPerBatch: 50, remainingToday: 200 });
   });
 
+  it('shows what is left of the bucket of every tool, so a new tool cannot be left off', async () => {
+    const token = await t.session('d@example.com');
+    const account = await conforms(await t.call('GET', '/v1/account', token), 'get', '/account');
+    for (const tool of TOOL_IDS)
+      expect(account?.limits, tool).toContainEqual(
+        expect.objectContaining({ bucket: bucketOf(tool) }),
+      );
+  });
+
   it('requires a session: 401 auth.missing without one, auth.invalid with a bad one or an API key', async () => {
     const missing = await t.call('GET', '/v1/account');
     expect(missing.status).toBe(401);
@@ -231,5 +242,20 @@ describe('CORS (006, research R6)', () => {
       'authorization',
     );
     expect(tools.headers.get('access-control-allow-methods') ?? '').not.toContain('DELETE');
+  });
+
+  it('lets the web read the quota headers, which a browser hides from another origin otherwise', async () => {
+    const t = setup();
+    for (const path of ['/v1/account', '/v1/clean']) {
+      const res = await t.app.request(path, { headers: { origin: WEB } });
+      const exposed = (res.headers.get('access-control-expose-headers') ?? '').toLowerCase();
+      for (const name of [
+        'ratelimit-limit',
+        'ratelimit-remaining',
+        'ratelimit-reset',
+        'retry-after',
+      ])
+        expect(exposed, `${path} ${name}`).toContain(name);
+    }
   });
 });

@@ -54,16 +54,35 @@ export async function accountFetch<T>(
     return { kind: 'network' };
   }
   const text = await res.text();
-  const value = (text ? JSON.parse(text) : undefined) as
-    (T & { code?: string; message?: { params?: Record<string, number> } }) | undefined;
+  let value:
+    | (T & {
+        code?: string;
+        message?: { params?: Record<string, number> };
+        retryAfterSeconds?: number;
+      })
+    | undefined;
+  try {
+    value = text ? JSON.parse(text) : undefined;
+  } catch {
+    // Something other than the API answered (a captive portal, a proxy's page): no connection.
+    // An error page keeps its status, like accountFile().
+    if (res.ok) return { kind: 'network' };
+  }
   if (res.ok) return { kind: 'ok', status: res.status, value: value as T };
   return {
     kind: 'error',
     status: res.status,
     code: value?.code ?? 'internal.error',
     params: value?.message?.params ?? {},
-    retryAfter: Number(res.headers.get('Retry-After') ?? 60),
+    retryAfter: retryAfterOf(res, value?.retryAfterSeconds),
   };
+}
+
+/** The wait the API asked for: the header, then the body of a refused quota, then a minute. */
+function retryAfterOf(res: Response, fromBody: unknown): number {
+  const header = Number(res.headers.get('Retry-After') ?? NaN);
+  if (Number.isFinite(header) && header >= 0) return header;
+  return typeof fromBody === 'number' ? fromBody : 60;
 }
 
 /**
@@ -86,12 +105,13 @@ export async function accountFile(
   }
   if (res.ok) return { kind: 'ok', blob: await res.blob() };
   const value = (await res.json().catch(() => undefined)) as
-    { code?: string; message?: { params?: Record<string, number> } } | undefined;
+    | { code?: string; message?: { params?: Record<string, number> }; retryAfterSeconds?: number }
+    | undefined;
   return {
     kind: 'error',
     status: res.status,
     code: value?.code ?? 'internal.error',
     params: value?.message?.params ?? {},
-    retryAfter: Number(res.headers.get('Retry-After') ?? 60),
+    retryAfter: retryAfterOf(res, value?.retryAfterSeconds),
   };
 }

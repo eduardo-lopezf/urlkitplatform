@@ -42,6 +42,21 @@ import { registerSecurity } from './routes/v1/security.ts';
 import { registerReputation } from './routes/v1/reputation.ts';
 import { registerTls } from './routes/v1/tls.ts';
 
+/**
+ * Whether `WEB_ORIGIN` is written exactly as a browser sends `Origin`: CORS compares the two as
+ * text, and the links of the mails and of Stripe start with it. A trailing slash, a path, capitals
+ * or a default port would break both without any error. `http:` stays valid: the API can run
+ * before the web has a domain (infrastructure/README.md).
+ */
+export function isWebOrigin(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return (url.protocol === 'https:' || url.protocol === 'http:') && url.origin === value;
+  } catch {
+    return false;
+  }
+}
+
 export interface AppDeps {
   catalog: RuleCatalog;
   /** Server secret for the daily pseudonym key. */
@@ -50,7 +65,7 @@ export interface AppDeps {
   limiter: Limiter;
   logger: Logger;
   metrics: Metrics;
-  /** Origin allowed by CORS (the static web). */
+  /** Origin allowed by CORS (the static web), written as `isWebOrigin()` asks. */
   webOrigin: string;
   /** Returns a network adapter for one inspection (it owns that chain's total deadline). */
   inspectFetcher: () => FetchHop;
@@ -104,10 +119,19 @@ const invalid = (code: 'request.invalid' | 'request.too-large') => ({ code, mess
 export function createApp(deps: AppDeps) {
   const app = new OpenAPIHono();
 
+  // The web reads what is left and how long to wait; from another origin a browser hides every
+  // header that is not listed here.
+  const exposeHeaders = [
+    'RateLimit-Limit',
+    'RateLimit-Remaining',
+    'RateLimit-Reset',
+    'Retry-After',
+  ];
   const toolsCors = cors({
     origin: deps.webOrigin,
     allowMethods: ['GET', 'POST'],
     allowHeaders: ['content-type'],
+    exposeHeaders,
     maxAge: 600,
   });
   // Only the account pages send a session, and only to /v1/account (006, research R6): API keys
@@ -116,6 +140,7 @@ export function createApp(deps: AppDeps) {
     origin: deps.webOrigin,
     allowMethods: ['GET', 'POST', 'DELETE'],
     allowHeaders: ['content-type', 'authorization'],
+    exposeHeaders,
     maxAge: 600,
   });
   app.use('/v1/*', (c, next) =>
