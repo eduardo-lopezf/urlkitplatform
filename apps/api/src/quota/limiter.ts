@@ -18,8 +18,8 @@ import {
 export interface Limiter {
   /**
    * `planId` is the organization's plan for `organization` subjects (003, research R5). With
-   * `amount`, it is a reservation (005, research R7): `amount` uses are added in one step, and if
-   * they do not fit they are undone, so a refused reservation leaves nothing behind.
+   * `amount`, it is a reservation (005, research R7): `amount` uses are added in one step. A use or
+   * reservation that does not fit is undone, so a refused request leaves nothing behind.
    */
   consume(
     subject: Subject,
@@ -103,10 +103,13 @@ export function createLimiter({
         states.push({ key, limit, count, resetSeconds: Math.ceil(resetSeconds) });
       }
       const exhausted = states.filter((s) => s.count > s.limit);
-      if (amount !== undefined && exhausted.length > 0) {
+      // Whatever is refused is undone in every window: only served uses count, so retrying while
+      // one window is full cannot spend the others (10 an hour must still allow 50 a day).
+      if (exhausted.length > 0) {
+        const used = amount ?? 1;
         for (const s of states) {
-          await store.decrement?.(s.key, amount);
-          s.count -= amount;
+          await store.decrement?.(s.key, used);
+          s.count -= used;
         }
       }
       const tightest = [...states].sort(

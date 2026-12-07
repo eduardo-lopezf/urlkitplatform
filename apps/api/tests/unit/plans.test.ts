@@ -63,7 +63,7 @@ describe('plans (003)', () => {
       // 006: asking for access to an account, and the account's own requests.
       account: { hour: 600 },
       'account-sign-in': { hour: 10, day: 30 },
-      'account-sign-in-email': { hour: 5 },
+      'account-sign-in-email': { hour: 5, day: 10 },
       // 007: saving to the history; anonymous visitors have no history, this is only the fallback.
       'history-save': { hour: 60 },
       // 008: generating reports; anonymous visitors have none, this is only the fallback.

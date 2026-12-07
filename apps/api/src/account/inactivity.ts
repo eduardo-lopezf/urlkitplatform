@@ -1,8 +1,9 @@
 /**
  * Deleting unused accounts (006, FR-042, research R10). An account is used when it signs in or one
- * of its keys is used (`usage_daily`). Thirty days before 24 months without use it gets a warning;
- * at 24 months, with no use since the warning, it is deleted like FR-040. The API runs it at
- * start-up and daily; running it twice changes nothing.
+ * of its keys is used (`usage_daily`). Thirty days before 24 months without use it gets a warning,
+ * recorded only once the mail server takes it and retried daily until then; at 24 months, with no
+ * use since the warning, it is deleted like FR-040. The API runs it at start-up and daily; running
+ * it twice changes nothing.
  */
 import type { UsageStore } from '../usage/record.ts';
 import type { Mailer } from './mail/mailer.ts';
@@ -50,7 +51,7 @@ export async function runInactivity({
       account.deletionWarnedAt && account.deletionWarnedAt >= lastActive
         ? account.deletionWarnedAt
         : null;
-    if (warnedAt && now >= deletionDate(lastActive)) {
+    const remove = async () => {
       // A subscription that cannot be cancelled now keeps the account until the next run (009).
       try {
         await service.remove(account);
@@ -58,9 +59,11 @@ export async function runInactivity({
       } catch {
         // Not counted: the result keeps its shape (006), and the next daily run tries again.
       }
+    };
+    if (warnedAt && now >= deletionDate(lastActive)) {
+      await remove();
     } else if (!warnedAt && now >= warningDate(lastActive)) {
-      // A warning that cannot be sent does not stop the deletion: it is a courtesy.
-      await mailer
+      const sent = await mailer
         .send(
           inactivityMail(
             account.email,
@@ -68,9 +71,19 @@ export async function runInactivity({
             `${webOrigin}/es/account/sign-in`,
           ),
         )
-        .catch(() => undefined);
-      await store.markWarned(account.id, now);
-      warned += 1;
+        .then(
+          () => true,
+          () => false,
+        );
+      if (sent) {
+        await store.markWarned(account.id, now);
+        warned += 1;
+      } else if (now >= deletionDate(lastActive)) {
+        // The warning is a courtesy, not a condition: one that never went out does not keep the
+        // address past its date (research R10).
+        await remove();
+      }
+      // Otherwise the server did not take it, and the next daily run sends it again.
     }
   }
   return { warned, deleted };

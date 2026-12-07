@@ -82,9 +82,9 @@ curl -X DELETE http://localhost:8025/api/v1/messages
 Y en el navegador, borra los datos del sitio `localhost:4321` (o usa una ventana privada nueva):
 si queda la sesión del anterior, la persona entraría directamente en su cuenta.
 
-**Límites de entrada**: 10 accesos por hora y 30 al día desde un mismo visitante, y 5 por hora por
-dirección. Con tres participantes no se alcanzan, pero los contadores viven en Valkey y no se
-vacían al reiniciar la API: no ensayes el día de la sesión más de lo necesario.
+**Límites de entrada**: 10 accesos por hora y 30 al día desde un mismo visitante, y 5 por hora y
+10 al día por dirección. Con tres participantes no se alcanzan, pero los contadores viven en Valkey
+y no se vacían al reiniciar la API: no ensayes el día de la sesión más de lo necesario.
 
 **Después de cada participante**, borra su cuenta (la clave deja de valer en menos de un minuto):
 

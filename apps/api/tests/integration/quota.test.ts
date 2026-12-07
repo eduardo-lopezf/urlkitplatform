@@ -42,7 +42,7 @@ describe('quota limiter', () => {
         // 006: asking for access to an account, and the account's own requests.
         account: { hour: 600 },
         'account-sign-in': { hour: 10, day: 30 },
-        'account-sign-in-email': { hour: 5 },
+        'account-sign-in-email': { hour: 5, day: 10 },
         // 007: saving to the history; anonymous has no history, this is only the fallback.
         'history-save': { hour: 60 },
         // 008: generating reports; anonymous has none, this is only the fallback.
@@ -131,6 +131,24 @@ describe('quota limiter', () => {
     expect(denied.retryAfterSeconds).toBe(
       Math.floor(T0 / 86_400_000) * 86_400 + 86_400 - now / 1000,
     );
+  });
+
+  it('does not count refused requests in any window, so retrying cannot spend the day', async () => {
+    let now = T0;
+    const limiter = createLimiter({ store: new MemoryStore(() => now), now: () => now });
+    for (let i = 0; i < 10; i++)
+      expect((await limiter.consume(anon, 'inspect')).allowed).toBe(true);
+    for (let i = 0; i < 50; i++) {
+      const refused = await limiter.consume(anon, 'inspect');
+      expect(refused).toMatchObject({ allowed: false, limit: 10, remaining: 0 });
+    }
+    now += 3600 * 1000;
+    // 10 used, 40 left today: the next hour gets its 10 again.
+    for (let i = 1; i <= 10; i++)
+      expect(await limiter.consume(anon, 'inspect')).toMatchObject({
+        allowed: true,
+        remaining: 10 - i,
+      });
   });
 
   it('expires counters in the memory store', async () => {

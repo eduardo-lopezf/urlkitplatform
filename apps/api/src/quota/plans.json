@@ -47,7 +47,8 @@
         "day": 30
       },
       "account-sign-in-email": {
-        "hour": 5
+        "hour": 5,
+        "day": 10
       },
       "history-save": {
         "hour": 60

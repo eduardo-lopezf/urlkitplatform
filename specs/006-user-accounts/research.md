@@ -147,8 +147,10 @@ y la 005 ([research](../005-batch-analysis/research.md)), que no cambian.
 
 - **Decisión**: dos grupos nuevos del limitador, con el seudónimo diario de la IP de la 001:
   - `account-sign-in`: 10 peticiones de acceso por hora y 30 al día por visitante;
-  - por dirección: 5 correos por hora a una misma dirección, contados con un HMAC diario de la
-    dirección, como el de la IP, para que nadie pueda llenar el buzón de otra persona.
+  - por dirección: 5 correos por hora y 10 al día a una misma dirección, contados con un HMAC
+    diario de la dirección, como el de la IP, para que nadie pueda llenar el buzón de otra persona.
+    El tope diario se añadió el 2026-12-05: sin él eran 120 correos al día, y unos 600 intentos de
+    código contra una cuenta.
   - El resto de operaciones de `/v1/account` cuentan en `account`, 600 por hora por cuenta.
 - **Razón**: FR-006 pide límites separados de los de las herramientas. El HMAC diario permite contar
   por dirección sin guardarla en Valkey.
@@ -168,6 +170,9 @@ y la 005 ([research](../005-batch-analysis/research.md)), que no cambian.
 - **Inactividad** (FR-042): la API revisa una vez al día las cuentas cuya última actividad (último
   acceso o último uso de una de sus claves, según `usage_daily`) tiene más de 23 meses, les envía el
   aviso y anota la fecha; a los 24 meses sin actividad desde entonces, las borra como en FR-040.
+  Solo anota el aviso que el servidor de correo acepta; si no lo acepta, lo reintenta en la revisión
+  del día siguiente. A los 24 meses, la cuenta cuyo aviso nunca salió se borra igual: el aviso es
+  una cortesía y la dirección no se guarda más de lo prometido (precisado el 2026-12-05).
 
 ## R11. Lo que nunca va a un registro
 

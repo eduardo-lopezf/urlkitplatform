@@ -69,6 +69,13 @@ gestionar las claves propias; por último, ver el consumo y borrar la cuenta.
 
 - FR-011, FR-040 y FR-042 precisados por la 009 (planes de pago).
 
+### Session 2026-12-05
+
+- Los correos a una misma dirección tienen también un tope diario (research R9): con solo el
+  horario, cualquiera podía enviar 120 correos al día a otra persona.
+- Un aviso de inactividad que el servidor de correo no acepta se reintenta cada día hasta la fecha
+  del borrado (FR-042, research R10): antes se daba por enviado y la cuenta se borraba sin aviso.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Crear una cuenta y entrar (Priority: P1)
@@ -178,7 +185,8 @@ ya no está en la plataforma.
 - **Cambio de correo con una sesión robada**: la dirección antigua recibe el aviso y puede escribir al
   operador; la persona no pierde la cuenta en silencio (FR-007).
 - **Aviso de inactividad que no llega** (dirección que ya no existe): la cuenta se borra igual en su
-  fecha; el aviso es una cortesía, no una condición.
+  fecha; el aviso es una cortesía, no una condición. Si es el servidor de correo el que no lo
+  acepta, se reintenta cada día hasta esa fecha.
 - **Dirección de correo con mayúsculas o espacios**: dos formas de escribir la misma dirección son la
   misma cuenta.
 

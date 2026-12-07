@@ -88,7 +88,7 @@ Plan
 | Grupo | Sujeto | Límite |
 |---|---|---|
 | `account-sign-in` | Seudónimo diario de la IP (001) | 10/h y 30/día |
-| `account-sign-in-email` | HMAC diario de la dirección, con la clave diaria del seudónimo | 5/h |
+| `account-sign-in-email` | HMAC diario de la dirección, con la clave diaria del seudónimo | 5/h y 10/día |
 | `account` | La cuenta | 600/h |
 
 Ninguna clave de Valkey contiene una dirección ni una IP.

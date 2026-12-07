@@ -93,7 +93,37 @@ describe('inactivity (006, FR-042)', () => {
         now: new Date(now),
         webOrigin: 'http://localhost:4321',
       });
-    expect(await run(warningDate(me.lastActiveAt).getTime())).toEqual({ warned: 1, deleted: 0 });
+    // Not counted and not recorded: every daily run tries again, until the deletion date.
+    expect(await run(warningDate(me.lastActiveAt).getTime())).toEqual({ warned: 0, deleted: 0 });
+    expect(await run(warningDate(me.lastActiveAt).getTime() + 86_400_000)).toEqual({
+      warned: 0,
+      deleted: 0,
+    });
     expect(await run(monthsLater(24))).toEqual({ warned: 0, deleted: 1 });
+    expect(await t.store.findAccountByEmail('gone@example.com')).toBeNull();
+  });
+
+  it('retries a warning the mail server did not take, and keeps the date of the one that went out', async () => {
+    const t = setup();
+    const me = await account(t, 'retry@example.com');
+    const run = (now: number) =>
+      runInactivity({
+        store: t.store,
+        usage: t.usage,
+        mailer: t.mailer,
+        service: t.service,
+        now: new Date(now),
+        webOrigin: 'http://localhost:4321',
+      });
+    t.mailer.failing = true;
+    expect(await run(warningDate(me.lastActiveAt).getTime())).toEqual({ warned: 0, deleted: 0 });
+    expect((await t.store.findAccountByEmail('retry@example.com'))?.deletionWarnedAt).toBeNull();
+    t.mailer.failing = false;
+    const nextDay = warningDate(me.lastActiveAt).getTime() + 86_400_000;
+    expect(await run(nextDay)).toEqual({ warned: 1, deleted: 0 });
+    expect(t.mailer.last('retry@example.com')?.subject).toContain('se borrará');
+    expect((await t.store.findAccountByEmail('retry@example.com'))?.deletionWarnedAt).toEqual(
+      new Date(nextDay),
+    );
   });
 });
