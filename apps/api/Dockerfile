@@ -4,8 +4,9 @@
 # rules catalog is compiled (and validated with ajv) during the build.
 FROM node:24-alpine AS deps
 WORKDIR /repo
-RUN npm install -g pnpm@10
 COPY pnpm-lock.yaml pnpm-workspace.yaml package.json .npmrc ./
+# The exact pnpm of `packageManager` in package.json, the same one as development and CI.
+RUN npm install -g "$(node -p "require('./package.json').packageManager")"
 COPY packages ./packages
 COPY apps/api ./apps/api
 RUN pnpm install --frozen-lockfile --filter @urlkit/api... \
