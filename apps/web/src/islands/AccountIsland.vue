@@ -16,6 +16,7 @@ import type {
 } from '@urlkit/contracts';
 import {
   accountFetch,
+  type AccountResponse,
   forgetSession,
   onSessionChange,
   saveSession,
@@ -127,12 +128,21 @@ async function loadKeys() {
   if (res.kind === 'ok') keys.value = res.value.keys;
 }
 
+/** A session that ended meanwhile (signed out elsewhere, expired) goes back to signing in. */
+function ended(res: AccountResponse<unknown>): boolean {
+  if (res.kind !== 'error' || res.status !== 401) return false;
+  forgetSession();
+  toSignIn();
+  return true;
+}
+
 async function createKey() {
   if (busy.value) return;
   busy.value = true;
   keyProblem.value = null;
   const res = await accountFetch<CreatedKey>('/keys', { method: 'POST' });
   busy.value = false;
+  if (ended(res)) return;
   if (res.kind === 'ok') {
     fresh.value = res.value;
     await loadKeys();
@@ -148,9 +158,17 @@ async function createKey() {
 async function revoke(id: string) {
   if (busy.value) return;
   busy.value = true;
-  await accountFetch(`/keys/${encodeURIComponent(id)}/revoke`, { method: 'POST' });
+  keyProblem.value = null;
+  const res = await accountFetch(`/keys/${encodeURIComponent(id)}/revoke`, { method: 'POST' });
   busy.value = false;
+  if (ended(res)) return;
   confirming.value = null;
+  if (res.kind !== 'ok') {
+    // The key still works: say so instead of closing as if it had been revoked.
+    keyProblem.value =
+      res.kind === 'network' ? 'ui.account.error.network' : 'ui.account.error.unavailable';
+    return;
+  }
   if (fresh.value?.id === id) fresh.value = null;
   await loadKeys();
 }

@@ -50,6 +50,18 @@ test('keeping a removed param recalculates the result', async ({ page }) => {
   await expect(page.locator('#clean-output')).toHaveText('https://ejemplo.com/?utm_source=x&id=1');
 });
 
+test('a shared link keeps its list and mode without changing the visitor’s mode', async ({
+  page,
+}) => {
+  const link = encodeURIComponent('https://ejemplo.com/?utm_source=x&id=1');
+  await page.goto(`/es/clean#u=${link}&m=max&k=utm_source`);
+  await expect(page.locator('#clean-output')).toHaveText('https://ejemplo.com/?utm_source=x&id=1');
+  await expect(page.getByLabel('Conservar utm_source')).toBeChecked();
+  await expect(page.getByRole('switch', { name: 'Limpieza máxima' })).toBeChecked();
+  await page.goto('/es/clean');
+  await expect(page.getByRole('switch', { name: 'Limpieza máxima' })).not.toBeChecked();
+});
+
 test('an already clean URL says so', async ({ page }) => {
   await page.goto('/en/clean');
   await fill(page, 'URL', 'https://ejemplo.com/ruta?id=1');

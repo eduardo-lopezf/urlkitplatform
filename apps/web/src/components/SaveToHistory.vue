@@ -51,13 +51,19 @@ async function confirm() {
   if (state.value === 'saving') return;
   state.value = 'saving';
   id ??= crypto.randomUUID();
-  const { saveToHistory } = await import('../lib/history-save.ts');
-  const outcome = await saveToHistory({
-    id,
-    tool: props.tool,
-    input: props.input,
-    result: props.result,
-  });
+  let outcome: Awaited<ReturnType<typeof import('../lib/history-save.ts').saveToHistory>>;
+  try {
+    const { saveToHistory } = await import('../lib/history-save.ts');
+    outcome = await saveToHistory({
+      id,
+      tool: props.tool,
+      input: props.input,
+      result: props.result,
+    });
+  } catch {
+    // The module did not load (no connection, or a page older than the site's last version).
+    outcome = { kind: 'network' };
+  }
   if (outcome.kind === 'saved') state.value = 'saved';
   else if (outcome.kind === 'no-session') state.value = 'no-session';
   else {

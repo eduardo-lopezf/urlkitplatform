@@ -26,7 +26,11 @@ const url = ref('');
 const max = ref(false);
 const keep = ref<string[]>([]);
 
+/** True while the page fills itself in: that is not the visitor choosing. */
+let restoring = false;
+
 onMounted(() => {
+  restoring = true;
   max.value = readPref(MODE_KEY) === 'max';
   const shared = readFragment<Required<CleanInput>>('clean');
   if (shared) {
@@ -34,10 +38,15 @@ onMounted(() => {
     max.value = shared.mode === 'max';
     keep.value = shared.keep;
   }
+  restoring = false;
 });
 
-watch(max, (value) => writePref(MODE_KEY, value ? 'max' : 'safe'));
-watch(url, () => (keep.value = []));
+// Synchronous, so they see `restoring`: a shared link keeps its list and does not change the
+// visitor's remembered mode.
+watch(max, (value) => restoring || writePref(MODE_KEY, value ? 'max' : 'safe'), {
+  flush: 'sync',
+});
+watch(url, () => restoring || (keep.value = []), { flush: 'sync' });
 
 const mode = computed(() => (max.value ? 'max' : 'safe'));
 const result = computed(() =>
