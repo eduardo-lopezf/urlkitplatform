@@ -343,7 +343,9 @@ export function createBillingService({
     /** When the operator deactivates an organization (FR-051): cancel at period end. */
     async cancelAtPeriodEnd(organizationId: string): Promise<boolean> {
       const row = await store.get(organizationId);
-      if (!provider || !row?.subscriptionId || !KEEPS.includes(row.status)) return false;
+      if (!row?.subscriptionId || !KEEPS.includes(row.status)) return false;
+      // Like a deletion: with payments off, nobody is left paying without being told.
+      if (!provider) throw new ProviderError('network', 'payments are off');
       await provider.cancelAtPeriodEnd(row.subscriptionId);
       await apply(row, await provider.getSubscription(row.subscriptionId));
       return true;

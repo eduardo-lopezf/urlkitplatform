@@ -102,4 +102,5 @@ páginas de las herramientas no cambian (FR-071).
 - `org list` gana la columna `billing`: `—`, `active`, `past_due`, `canceling` o `canceled`.
 - `org set-plan` sobre una organización con suscripción activa advierte y exige `--force`.
 - `org deactivate` sobre una organización con suscripción activa programa su cancelación al final del
-  periodo y lo dice.
+  periodo y lo dice. Si el proveedor no responde, o los pagos están desactivados, no la desactiva:
+  sale con código 2, como `account delete`, para que nadie quede cobrado y desactivado.

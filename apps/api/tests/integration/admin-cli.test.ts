@@ -382,6 +382,19 @@ describe.skipIf(skipUnless(Boolean(DATABASE_URL), 'DATABASE_URL'))('admin CLI (0
       expect(t.provider.subscriptions.get(t.sub)?.cancelAtPeriodEnd).toBe(true);
     });
 
+    it('keeps a paying organization active if the provider cannot schedule the cancellation', async () => {
+      const t = await paying('Paga5');
+      t.provider.failing.add('cancelAtPeriodEnd');
+      const failed = await t.run('org', 'deactivate', 'Paga5');
+      expect(failed.code).toBe(2);
+      expect(failed.err).toContain('no se ha desactivado');
+      expect((await t.run('org', 'list', '--json')).out).toMatch(
+        /"name": "Paga5",[^}]*"status": "active"/,
+      );
+      t.provider.failing.clear();
+      expect((await t.run('org', 'deactivate', 'Paga5')).code).toBe(0);
+    });
+
     it('cancels at once before deleting an account, and keeps it if the provider fails', async () => {
       const t = await paying('Paga4');
       t.provider.failing.add('cancelNow');

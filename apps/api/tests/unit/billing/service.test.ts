@@ -5,6 +5,7 @@
 import { describe, expect, it } from 'vitest';
 import { createBillingService } from '../../../src/billing/service.ts';
 import { billingSetup, T0, WEB } from './harness.ts';
+import { ProviderError } from '../../../src/billing/provider.ts';
 
 describe('billing service: buying (009, US1)', () => {
   it('shows the plan and the offer without calling the provider', async () => {
@@ -218,6 +219,20 @@ describe('billing service: managing (009, US2)', () => {
     expect(t.provider.subscriptions.get(sub)?.cancelAtPeriodEnd).toBe(true);
     const u = await billingSetup();
     expect(await u.service.cancelAtPeriodEnd(u.org.id)).toBe(false);
+  });
+
+  it('refuses to schedule it with payments off, like a deletion, instead of leaving it charging', async () => {
+    const t = await billingSetup();
+    await t.subscribe();
+    const off = createBillingService({
+      store: t.store,
+      provider: null,
+      keys: t.keys,
+      now: Date.now,
+      webOrigin: WEB,
+      logger: { info() {}, warn() {}, error() {} },
+    });
+    await expect(off.cancelAtPeriodEnd(t.org.id)).rejects.toBeInstanceOf(ProviderError);
   });
 });
 

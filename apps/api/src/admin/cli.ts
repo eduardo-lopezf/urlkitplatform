@@ -224,12 +224,20 @@ export async function runCli(argv: string[], deps: CliDeps): Promise<number> {
       case 'org activate': {
         const org = await organization(target);
         const status = action === 'deactivate' ? 'inactive' : 'active';
-        await deps.store.setStatus(org.id, status);
         // A paying organization stops paying at the end of the period it already paid (FR-051).
-        const canceled =
-          status === 'inactive' && deps.billing
-            ? await deps.billing.cancelAtPeriodEnd(org.id)
-            : false;
+        // First, so that one still charged is never left deactivated.
+        let canceled = false;
+        try {
+          if (status === 'inactive' && deps.billing)
+            canceled = await deps.billing.cancelAtPeriodEnd(org.id);
+        } catch (error) {
+          if (!(error instanceof ProviderError)) throw error;
+          deps.err(
+            'No se pudo programar la cancelación de su suscripción de pago; la organización no se ha desactivado. Reintenta más tarde.',
+          );
+          return 2;
+        }
+        await deps.store.setStatus(org.id, status);
         print(
           {
             id: org.id,
