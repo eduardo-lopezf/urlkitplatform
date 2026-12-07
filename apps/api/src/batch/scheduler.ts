@@ -15,6 +15,7 @@ const NETWORK: ReadonlySet<ToolId> = new Set([
   'tls',
   'dns',
   'security',
+  'reputation',
 ]);
 
 /**

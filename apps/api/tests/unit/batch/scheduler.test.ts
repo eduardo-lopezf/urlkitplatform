@@ -3,7 +3,9 @@
  * batches live in `claim()` and are covered by tests/batch-store-behaviour.ts.
  */
 import { describe, expect, it } from 'vitest';
+import { TOOL_IDS } from '@urlkit/core';
 import { createDomainGate, destinationOf } from '../../../src/batch/scheduler.ts';
+import { bucketOf } from '../../../src/tools/invoke.ts';
 import { MemoryBatchStore } from '../../../src/batch/store.ts';
 import { createWorker } from '../../../src/batch/worker.ts';
 import { createLogger } from '../../../src/privacy/logger.ts';
@@ -37,12 +39,24 @@ describe('domain gate (research R6)', () => {
     expect(destinationOf('inspect', { url: 'https://a.b.example.com/' })).toBe('example.com');
     expect(destinationOf('tls', { target: 'mail.example.org:8443' })).toBe('example.org');
     expect(destinationOf('dns', { target: 'www.example.net', scope: 'host' })).toBe('example.net');
+    expect(destinationOf('reputation', { url: 'https://a.example.com/x' })).toBe('example.com');
     expect(destinationOf('headers', { url: 'not a url' })).toBe('not a url');
     for (const tool of ['clean', 'parse', 'explain'] as const)
       expect(destinationOf(tool, { url: 'https://example.com/' })).toBeUndefined();
     expect(
       destinationOf('diff', { a: 'https://example.com/', b: 'https://x.example/' }),
     ).toBeUndefined();
+  });
+
+  it('gives a destination to every tool that reaches the network, so a new one cannot skip the gate', () => {
+    for (const tool of TOOL_IDS) {
+      const destination = destinationOf(tool, {
+        url: 'https://www.example.com/',
+        target: 'www.example.com',
+      });
+      if (bucketOf(tool) === 'local') expect(destination, tool).toBeUndefined();
+      else expect(destination, tool).toBe('example.com');
+    }
   });
 });
 
