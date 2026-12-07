@@ -64,7 +64,7 @@ fi
 
 echo 'Reglas de salida'
 rules=$(compose exec -T egress-guard iptables -S DOCKER-USER 2>/dev/null | grep -c -- "-s $SUBNET")
-if [ "$rules" -eq 16 ]; then ok "16 reglas sobre $SUBNET"; else ko 'reglas' "$rules de 16"; fi
+if [ "$rules" -eq 17 ]; then ok "17 reglas sobre $SUBNET"; else ko 'reglas' "$rules de 17"; fi
 # A rule that exists but is never traversed (another iptables backend, another chain) blocks
 # nothing: the connection must move the DROP counter, not just fail.
 before=$(drops 10.0.0.0/8)

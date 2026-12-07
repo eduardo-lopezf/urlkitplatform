@@ -1,13 +1,14 @@
 #!/bin/sh
 # Egress firewall for the API/inspector network (second barrier, Principio V).
 # Drops traffic from the egress subnet towards internal, loopback, link-local, CGNAT, multicast
-# and reserved ranges. It does not replace the IP validation in apps/api/src/inspect/safe-fetch.ts.
+# and reserved ranges: the same IPv4 ranges as apps/api/src/inspect/ssrf.ts (a test compares them).
+# It does not replace that IP validation.
 set -eu
 SUBNET="$1"
 apk add --no-cache iptables >/dev/null
 for range in 0.0.0.0/8 10.0.0.0/8 100.64.0.0/10 127.0.0.0/8 169.254.0.0/16 172.16.0.0/12 \
-  192.0.0.0/24 192.0.2.0/24 192.168.0.0/16 198.18.0.0/15 198.51.100.0/24 203.0.113.0/24 \
-  224.0.0.0/4 240.0.0.0/4; do
+  192.0.0.0/24 192.0.2.0/24 192.88.99.0/24 192.168.0.0/16 198.18.0.0/15 198.51.100.0/24 \
+  203.0.113.0/24 224.0.0.0/4 240.0.0.0/4; do
   iptables -C DOCKER-USER -s "$SUBNET" -d "$range" -j DROP 2>/dev/null \
     || iptables -I DOCKER-USER -s "$SUBNET" -d "$range" -j DROP
 done

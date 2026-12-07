@@ -155,7 +155,7 @@ Lee `API_DOMAIN` de `.env` y comprueba:
 
 - los seis servicios (con `postgres` y `batch-worker`), que `batch-worker` no publica ningún
   puerto, y el 443/udp;
-- las 16 reglas de salida, y que **bloquean**: la API intenta conectar con `10.255.255.1` y el
+- las 17 reglas de salida, y que **bloquean**: la API intenta conectar con `10.255.255.1` y el
   contador de la regla `DROP` de `10.0.0.0/8` tiene que subir. Una regla que existe pero no se
   recorre, por otro motor de `iptables` u otra cadena, no bloquea nada. Fallar la conexión no basta,
   porque también falla sin reglas. Lo mismo desde `batch-worker`, que hace las mismas peticiones
@@ -197,9 +197,20 @@ nuevos estén en el disco, y la base se queda sin migrar sin un solo error en lo
 comprobar qué se aplicó de verdad, la tabla `kysely_migration`, no los registros de la API, que
 no dicen nada al migrar.
 
+Si la versión cambia `infrastructure/egress/apply-rules.sh`, `up -d` tampoco basta: el script es un
+volumen, así que Compose no recrea `egress-guard`. Las reglas nuevas se aplican con
+`docker compose --profile selfhosted restart egress-guard`, y hasta entonces `check-selfhosted.sh`
+falla en el recuento de reglas.
+
 La API aplica sola las migraciones pendientes de la base de datos al arrancar. Valkey solo guarda
 contadores con caducidad y los certificados de Caddy viven en el volumen `caddy_data`. Lo que hay
 que conservar es `.env` y las copias de PostgreSQL (ver "Copias de seguridad").
+
+**La API corre en una sola instancia.** Las tareas periódicas (recuentos de uso vencidos, lotes
+vencidos, retos caducados, repaso de Stripe y cuentas inactivas) viven dentro del proceso de la API
+(`apps/api/src/server.ts`), así que cada instancia ejecuta las suyas. Casi todas son idempotentes,
+pero con dos instancias el aviso de cuenta inactiva llegaría dos veces. Antes de añadir una segunda
+hay que hacer que cada tarea la ejecute una sola, por ejemplo con un bloqueo de PostgreSQL.
 
 ### Claves de API
 

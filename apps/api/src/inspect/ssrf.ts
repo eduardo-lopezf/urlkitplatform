@@ -13,8 +13,8 @@ export interface Policy {
   isBlocked: (address: string) => boolean;
 }
 
-/** IPv4 ranges that are never public: [network, prefix length]. */
-const IPV4_BLOCKED: Array<[string, number]> = [
+/** IPv4 ranges that are never public: [network, prefix length]. egress-guard drops the same ones. */
+export const IPV4_BLOCKED: ReadonlyArray<[string, number]> = [
   ['0.0.0.0', 8], // this network, unspecified
   ['10.0.0.0', 8], // private
   ['100.64.0.0', 10], // CGNAT
