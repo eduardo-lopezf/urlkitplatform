@@ -86,9 +86,27 @@ equipo de la persona, por internet:
 | `/internal/metrics` desde fuera | ✅ 404 (lo tapa Caddy) |
 | Una ruta que no existe (`/v1/health`) | ✅ 404 `request.invalid`: la API no tiene endpoint de salud, así que ese 404 es la respuesta correcta y no un fallo del despliegue |
 
-Quedan el proyecto de Pages con `PUBLIC_API_URL=https://api.urlpocketknife.com` y los registros del
-ápex (T112). Mientras no exista, `WEB_ORIGIN` apunta al ápex, así que ninguna web desplegada pasa el
-CORS de esta API.
+## Web en Cloudflare Pages (2026-12-07)
+
+Proyecto `urlkitplatform`, creado ese mismo día y desplegado desde el repositorio. El panel ya no
+ofrece Pages por su nombre: el primer intento, dejando que Cloudflare detectara el proyecto, ejecutó
+`wrangler deploy` y falló con «The Cloudflare application detection logic has been run in the root of
+a workspace instead of targeting a specific project», porque la raíz es un workspace de pnpm. Con
+preset de framework `None`, comando de build y directorio de salida, el resultado es un proyecto de
+Pages. Comprobado en `urlkitplatform.pages.dev` desde el equipo de la persona:
+
+| Comprobación | Resultado |
+|---|---|
+| Las siete cabeceras de `_headers` | ✅ `Strict-Transport-Security: max-age=63072000; includeSubDomains` (sin `preload`), `Referrer-Policy`, `Permissions-Policy`, `X-Content-Type-Options`, `Cross-Origin-Opener-Policy`, `X-Frame-Options` y la CSP de `_headers` |
+| CSP de la página | ✅ `connect-src 'self' https://api.urlpocketknife.com`, con los hashes de Astro; ningún otro origen |
+| Páginas | ✅ 200 en `/`, `/es/`, `/en/` y `/es/clean/` |
+| Ruta desconocida | ❌ `/noexiste` y `/es/noexiste` devuelven el `index.html` de la raíz con **estado 200**: la web no generaba `404.html`. Es un 404 blando. Corregido el mismo día con `apps/web/src/pages/404.astro` (T112a), pendiente de volver a desplegar |
+
+`apps/web/wrangler.jsonc` quedó del intento con Workers y Pages no lo usa.
+
+Queda añadir el ápex como dominio personalizado y la regla de rama sobre `production` (T112). Hasta
+que el ápex sirva la web, `urlkitplatform.pages.dev` no pasa el CORS de la API, porque `WEB_ORIGIN`
+es el ápex, y es lo esperado.
 
 ## Copias de seguridad
 

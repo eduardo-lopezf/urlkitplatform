@@ -10,6 +10,7 @@ const PAGES = [
   '/en/api',
   '/es/account/sign-in',
   '/en/account/sign-in',
+  '/404',
 ];
 
 for (const path of PAGES) {
@@ -23,6 +24,17 @@ for (const path of PAGES) {
     expect(scrollWidth).toBeLessThanOrEqual(innerWidth);
   });
 }
+
+test('an unknown path gets the 404 page in both languages (T112a)', async ({ page }) => {
+  const response = await page.goto('/no-existe/en-absoluto');
+  expect(response?.status()).toBe(404);
+  await expect(page.getByRole('heading', { level: 1 })).toHaveText('404');
+  await expect(page.getByRole('link', { name: 'Ir a la portada' })).toHaveAttribute('href', '/es/');
+  await expect(page.getByRole('link', { name: 'Go to the home page' })).toHaveAttribute(
+    'href',
+    '/en/',
+  );
+});
 
 for (const lang of ['es', 'en']) {
   test(`/${lang}/api shows the API of this build, not a fixed domain (T110a)`, async ({ page }) => {

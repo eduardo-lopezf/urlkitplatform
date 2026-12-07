@@ -56,12 +56,12 @@ compartido) y ya no responde.
 El **dominio definitivo ya está decidido**: `urlpocketknife.com`, registrado en Porkbun, con el DNS
 autoritativo en **Cloudflare** desde el 2026-12-07 (delegación replicada y comprobada). `api.urlpocketknife.com`
 ya tiene su registro `A` a la IP del VPS, en **solo DNS**; el ápex y `www` siguen en el aparcamiento
-de Porkbun hasta que exista la aplicación de la web (T112). El `.env` del VPS **ya lleva los valores
+de Porkbun hasta que se añada el dominio al proyecto de Pages (T112). El `.env` del VPS **ya lleva los valores
 definitivos** (`API_DOMAIN=api.urlpocketknife.com`, `WEB_ORIGIN=https://urlpocketknife.com`, los
 mismos de `.env.example`): desde el 2026-12-07 la API responde ahí con certificado de Let's Encrypt
 válido hasta el 2027-03-07, comprobado por internet. **Ojo**: `WEB_ORIGIN` apunta al ápex, que todavía es el aparcamiento de Porkbun,
-así que ninguna web desplegada pasa el CORS hasta que exista la aplicación de la web con
-`PUBLIC_API_URL=https://api.urlpocketknife.com` (T112). La API **no tiene endpoint de salud**: un
+así que la web de `urlkitplatform.pages.dev` no pasa el CORS: lo hará cuando el ápex sirva el
+mismo despliegue (T112). La API **no tiene endpoint de salud**: un
 404 `request.invalid` en `/v1/health` es la respuesta correcta, no un fallo.
 El correo apunta a Mailpit (`smtp://mailpit:1025`) porque la imagen fija `NODE_ENV=production` y la
 API no arranca sin `SMTP_URL`; atrapa el correo y no lo envía, así que no vale para abrir las
@@ -233,11 +233,15 @@ la undécima herramienta, y su parte en Security Analysis:
 
 Despliegue, lo que no se deduce del código:
 
-- La web estática va a **Cloudflare Workers con assets estáticos**, no a Pages: el 2026-12-07
-  Cloudflare ya no deja crear proyectos de Pages. El proveedor del CDN nunca fue parte del plan
-  (001 research R12 dice «cualquier CDN»), así que esto no cambia ningún documento que gobierne;
-  los ajustes y el porqué están en `infrastructure/README.md`, "5. Web en Cloudflare Workers", y la
-  configuración mínima en `apps/web/wrangler.jsonc` (sin código de Worker).
+- La web vive en el proyecto de **Cloudflare Pages** `urlkitplatform`, creado el 2026-12-07
+  (alias `urlkitplatform.pages.dev`). El panel ya no nombra Pages: sale de «Create an application»
+  rellenando preset `None`, comando de build y **directorio de salida**. Si en vez de eso se deja
+  que Cloudflare detecte el proyecto, el build ejecuta `wrangler deploy` y falla en la raíz del
+  monorepo. `apps/web/wrangler.jsonc` quedó de ese intento y **Pages no lo usa**.
+- `apps/web/src/pages/404.astro` existe porque sin `404.html` el alojamiento estático responde a
+  cualquier ruta desconocida con el `index.html` de la raíz y estado 200 (T112a). Es bilingüe y con
+  `noindex` a propósito: la ruta que falla no dice el idioma. `apps/web/scripts/serve-dist.mjs`
+  imita ese comportamiento para que los e2e lo comprueben.
 - `infrastructure/check-selfhosted.sh` comprueba el perfil `selfhosted` igual en local, en el VPS
   y en CI (trabajo `egress-linux`, Docker Engine en Linux). Que las reglas de salida bloquean se
   demuestra con el contador de la regla `DROP`: una conexión fallida no prueba nada, porque

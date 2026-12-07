@@ -34,7 +34,14 @@ function resolve(urlPath) {
 
 createServer((req, res) => {
   const file = resolve(req.url ?? '/');
-  if (!file) return void res.writeHead(404, { 'content-type': 'text/plain' }).end('Not found');
+  // Like the static hosting: an unknown path gets 404.html with status 404, not the root page.
+  if (!file) {
+    const notFound = resolve('/404.html');
+    if (!notFound)
+      return void res.writeHead(404, { 'content-type': 'text/plain' }).end('Not found');
+    res.writeHead(404, { 'content-type': types['.html'], 'cache-control': 'no-store' });
+    return void createReadStream(notFound).pipe(res);
+  }
   res.writeHead(200, {
     'content-type': types[extname(file)] ?? 'application/octet-stream',
     'cache-control': 'no-store',

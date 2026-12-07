@@ -362,7 +362,7 @@ copiarlo.
 
 | Pieza | Quién | Qué recibe de tu visita | Qué registra |
 |---|---|---|---|
-| Web: páginas, código y catálogo de reglas | Cloudflare (Workers con assets estáticos) | Tu IP, tu navegador y la página que abres (`/es/clean`). Nunca la URL que escribes: no sale del navegador, y en un enlace compartido va en el fragmento | Cloudflare trata tu IP y los datos de la conexión para servir la página y proteger su red. Para los registros que pone a nuestra disposición actúa como encargado del tratamiento, con su acuerdo de tratamiento de datos (DPA). No publica cuánto tiempo los guarda. El dominio de la web está en Cloudflare, así que su panel muestra al menos 31 días de analítica de tráfico en el plan gratuito; no la exportamos ni la usamos. No activamos Web Analytics, Bot Fight Mode ni Zaraz |
+| Web: páginas, código y catálogo de reglas | Cloudflare Pages | Tu IP, tu navegador y la página que abres (`/es/clean`). Nunca la URL que escribes: no sale del navegador, y en un enlace compartido va en el fragmento | Cloudflare trata tu IP y los datos de la conexión para servir la página y proteger su red. Para los registros que pone a nuestra disposición actúa como encargado del tratamiento, con su acuerdo de tratamiento de datos (DPA). No publica cuánto tiempo los guarda. El dominio de la web está en Cloudflare, así que su panel muestra al menos 31 días de analítica de tráfico en el plan gratuito; no la exportamos ni la usamos. No activamos Web Analytics, Bot Fight Mode ni Zaraz |
 | Servidor de la API | Hetzner Cloud (un CPX22; ubicación _por confirmar_) | Tráfico cifrado: IPs, puertos y volumen. No ve rutas, consultas ni la URL que inspeccionas, porque el cifrado termina en nuestro Caddy | Actúa como encargado del tratamiento con un DPA. En Falkenstein, Núremberg y Helsinki los datos se guardan y procesan en la UE. Ni su política de privacidad ni su documentación dicen qué registra del tráfico de red de un servidor cloud ni durante cuánto tiempo. _Por confirmar_ con Hetzner |
 | Proxy TLS | Caddy, en nuestro servidor | La petición completa | Nada de la petición. El sitio de la API no tiene registro de accesos, y los errores llevan solo mensaje, estado y duración. Tampoco lo tiene el servidor que redirige de HTTP a HTTPS, que es otro servidor: hasta el 2026-12-02 su registro incluía la ruta y la consulta dentro de la cabecera `Location` de la respuesta, y ese día se corrigió. Comprobado el 2026-12-02 contra el servidor desplegado, y vigilado en cada ejecución de `infrastructure/check-selfhosted.sh`, cuya prueba de redirección lleva ruta y consulta a propósito |
 | Contadores de cuota | Valkey, en nuestro servidor | El seudónimo del día | El contador, que caduca con su ventana |
@@ -404,7 +404,7 @@ Consultadas el 2026-11-12:
   (DPA, ubicación de los datos) y [política de privacidad](https://www.hetzner.com/legal/privacy-policy/).
   Ninguna de las dos trata el tráfico de red de los servidores cloud.
 
-No se encontró documentación oficial sobre cuánto guarda Cloudflare las visitas a la web ni las
+No se encontró documentación oficial sobre cuánto guarda Cloudflare las visitas a Pages ni las
 consultas a su DNS autoritativo. Sustituir las dos marcas _por confirmar_ exige preguntárselo a
 Cloudflare, o declarar en la tabla que no lo publica, como ya se hace.
 
@@ -420,8 +420,7 @@ Cloudflare, o declarar en la tabla que no lo publica, como ya se hace.
   ahora que su DNS ya no sirve la zona.
 - Elegir el proveedor de correo de las cuentas y enlazar qué registra y durante cuánto tiempo,
   **antes de abrir las cuentas al público**.
-- Pedir a Cloudflare los plazos de las visitas a la web y del DNS autoritativo, o aceptar «no lo
-  publica».
+- Pedir a Cloudflare los plazos de Pages y del DNS autoritativo, o aceptar «no lo publica».
 - Repasar las fuentes, porque las políticas cambian, y actualizar la fecha de la cabecera.
 
 ## Cómo verificarlo

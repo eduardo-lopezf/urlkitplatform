@@ -1,0 +1,35 @@
+---
+/**
+ * Not found (T112a). Astro writes this page to dist/404.html, and the static hosting serves it
+ * with status 404 for any path that matches no asset; without it, Cloudflare Pages answered
+ * unknown paths with the root index.html and status 200 (a soft 404).
+ *
+ * The language is unknown here, because the path that failed can be anything, so the page says it
+ * in both languages, like the root page. No meta refresh: a 404 states what happened and offers
+ * the way back, it does not bounce the visitor somewhere else.
+ */
+import '@urlkit/ui/tokens.css';
+---
+
+<!doctype html>
+<html lang="es">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="referrer" content="no-referrer" />
+    <meta name="robots" content="noindex" />
+    <title>404 · URL Pocket Knife</title>
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+  </head>
+  <body>
+    <main>
+      <h1>404</h1>
+      <p lang="es">Esta página no existe. Las once herramientas están en la portada.</p>
+      <p lang="en">This page does not exist. The eleven tools are on the home page.</p>
+      <p>
+        <a href="/es/" hreflang="es" lang="es">Ir a la portada</a> ·
+        <a href="/en/" hreflang="en" lang="en">Go to the home page</a>
+      </p>
+    </main>
+  </body>
+</html>
