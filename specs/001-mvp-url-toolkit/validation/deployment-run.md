@@ -60,6 +60,36 @@ y `sslip.io` es un dominio compartido con terceros. El correo sigue en Mailpit, 
 habilita las cuentas. Al llegar el dominio definitivo solo cambian `API_DOMAIN` y `WEB_ORIGIN` del
 `.env`, el `PUBLIC_API_URL` del build de la web y el registro `A`.
 
+## Dominio definitivo (2026-12-07)
+
+El dominio es **`urlpocketknife.com`** (registrado en Porkbun el 2026-12-06), con el DNS
+autoritativo en **Cloudflare**. DNS comprobado el 2026-12-07 desde el equipo de la persona:
+
+| Comprobación | Resultado |
+|---|---|
+| Delegación en el registro de `.com` (`dig NS @a.gtld-servers.net`) | ✅ `brianna.ns.cloudflare.com` y `coleman.ns.cloudflare.com` |
+| La misma delegación en `1.1.1.1`, `8.8.8.8` y `9.9.9.9` | ✅ idéntica; `SOA` servido por `brianna.ns.cloudflare.com` |
+| `A` de `api.urlpocketknife.com` | ✅ la IP del VPS, y **no** una IP de proxy de Cloudflare: el registro está en solo DNS |
+| `A` del ápex y de `www` | ⏳ aparcamiento de Porkbun (`207.207.210.0/24`); los sustituye el proyecto de Pages (T112) |
+| `DS` de la zona | — sin DNSSEC |
+
+Ese mismo día la persona puso `API_DOMAIN=api.urlpocketknife.com` y
+`WEB_ORIGIN=https://urlpocketknife.com` en el `.env` del VPS y recreó la pila. Comprobado desde el
+equipo de la persona, por internet:
+
+| Comprobación | Resultado |
+|---|---|
+| Certificado de Let's Encrypt del nombre nuevo | ✅ `CN=api.urlpocketknife.com`, emisor `YE2`, válido del 2026-12-07 al 2027-03-07. Desafío HTTP-01 resuelto desde siete validadores |
+| `GET /v1/openapi.json` | ✅ 200, `application/json`, 133 421 bytes |
+| `POST /v1/clean` | ✅ quita `utm_source`, conserva `id` y responde con `catalogVersion` 1.4.0 |
+| HTTP → HTTPS | ✅ 308 a `https://api.urlpocketknife.com/…` |
+| `/internal/metrics` desde fuera | ✅ 404 (lo tapa Caddy) |
+| Una ruta que no existe (`/v1/health`) | ✅ 404 `request.invalid`: la API no tiene endpoint de salud, así que ese 404 es la respuesta correcta y no un fallo del despliegue |
+
+Quedan el proyecto de Pages con `PUBLIC_API_URL=https://api.urlpocketknife.com` y los registros del
+ápex (T112). Mientras no exista, `WEB_ORIGIN` apunta al ápex, así que ninguna web desplegada pasa el
+CORS de esta API.
+
 ## Copias de seguridad
 
 | Qué | Estado |

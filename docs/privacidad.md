@@ -1,6 +1,6 @@
 # Privacidad: qué se guarda, qué no y por qué
 
-**Estado**: vigente | **Fecha**: 2026-11-28
+**Estado**: vigente | **Fecha**: 2026-12-07
 
 Este documento describe los compromisos de privacidad del producto y cómo se materializan. No es
 un texto legal: es la descripción técnica que cualquier persona puede verificar y que el equipo
@@ -362,11 +362,11 @@ copiarlo.
 
 | Pieza | Quién | Qué recibe de tu visita | Qué registra |
 |---|---|---|---|
-| Web: páginas, código y catálogo de reglas | Cloudflare Pages | Tu IP, tu navegador y la página que abres (`/es/clean`). Nunca la URL que escribes: no sale del navegador, y en un enlace compartido va en el fragmento | Cloudflare trata tu IP y los datos de la conexión para servir la página y proteger su red. Para los registros que pone a nuestra disposición actúa como encargado del tratamiento, con su acuerdo de tratamiento de datos (DPA). No publica cuánto tiempo los guarda. Si el dominio de la web está en Cloudflare, su panel muestra al menos 31 días de analítica de tráfico en el plan gratuito; no la exportamos ni la usamos. No activamos Web Analytics, Bot Fight Mode ni Zaraz |
+| Web: páginas, código y catálogo de reglas | Cloudflare (Workers con assets estáticos) | Tu IP, tu navegador y la página que abres (`/es/clean`). Nunca la URL que escribes: no sale del navegador, y en un enlace compartido va en el fragmento | Cloudflare trata tu IP y los datos de la conexión para servir la página y proteger su red. Para los registros que pone a nuestra disposición actúa como encargado del tratamiento, con su acuerdo de tratamiento de datos (DPA). No publica cuánto tiempo los guarda. El dominio de la web está en Cloudflare, así que su panel muestra al menos 31 días de analítica de tráfico en el plan gratuito; no la exportamos ni la usamos. No activamos Web Analytics, Bot Fight Mode ni Zaraz |
 | Servidor de la API | Hetzner Cloud (un CPX22; ubicación _por confirmar_) | Tráfico cifrado: IPs, puertos y volumen. No ve rutas, consultas ni la URL que inspeccionas, porque el cifrado termina en nuestro Caddy | Actúa como encargado del tratamiento con un DPA. En Falkenstein, Núremberg y Helsinki los datos se guardan y procesan en la UE. Ni su política de privacidad ni su documentación dicen qué registra del tráfico de red de un servidor cloud ni durante cuánto tiempo. _Por confirmar_ con Hetzner |
 | Proxy TLS | Caddy, en nuestro servidor | La petición completa | Nada de la petición. El sitio de la API no tiene registro de accesos, y los errores llevan solo mensaje, estado y duración. Tampoco lo tiene el servidor que redirige de HTTP a HTTPS, que es otro servidor: hasta el 2026-12-02 su registro incluía la ruta y la consulta dentro de la cabecera `Location` de la respuesta, y ese día se corrigió. Comprobado el 2026-12-02 contra el servidor desplegado, y vigilado en cada ejecución de `infrastructure/check-selfhosted.sh`, cuya prueba de redirección lleva ruta y consulta a propósito |
 | Contadores de cuota | Valkey, en nuestro servidor | El seudónimo del día | El contador, que caduca con su ventana |
-| DNS de la API | _Por elegir_. Si es Cloudflare, en modo «solo DNS». Mientras el despliegue use el dominio provisional, lo sirve `sslip.io`, que no es una elección definitiva y es una razón más para no abrir la web en él | Las consultas por el nombre de la API, que normalmente hace tu resolvedor y no tu dispositivo | Si es Cloudflare: no publica cuánto tiempo guarda las consultas a su DNS autoritativo. _Por confirmar_. `sslip.io` tampoco publica qué registra de las consultas; _por confirmar_ si el provisional llegara a ser público |
+| DNS de la API | **Cloudflare**, DNS autoritativo de `urlpocketknife.com` desde el 2026-12-07, en modo «solo DNS»: resuelve el nombre, no ve ni una de tus peticiones. El dominio está registrado en **Porkbun**, que ya no sirve su DNS. Mientras el despliegue siga usando el dominio provisional, ese lo sirve `sslip.io`, que no es una elección definitiva y es una razón más para no abrir la web en él | Las consultas por el nombre de la API, que normalmente hace tu resolvedor y no tu dispositivo | Cloudflare no publica cuánto tiempo guarda las consultas a su DNS autoritativo. _Por confirmar_. `sslip.io` tampoco publica qué registra de las consultas; _por confirmar_ si el provisional llegara a ser público |
 | Resolutores de la herramienta DNS | Cloudflare (`1.1.1.1`) y Quad9 (`9.9.9.9`), por DNS sobre HTTPS | El nombre que consultas, desde la IP de nuestro servidor. Nunca tu IP ni la URL completa | Cloudflare se compromete a borrar los registros de `1.1.1.1` en 25 horas y a no guardar la IP de origen salvo en un muestreo de paquetes para diagnóstico; esa IP es la de nuestro servidor. Quad9: lo que establezca su política de privacidad |
 | Certificado TLS | La autoridad que usa Caddy (Let's Encrypt por defecto) | Nada de tus visitas: solo el nombre de la API al emitir el certificado | — |
 | Pagos (si contratas el plan de pago) | Stripe _por confirmar_ (cuenta, región y contrato) | Tu correo y el identificador de tu organización, de nuestro servidor; en sus propias páginas, tu tarjeta, nombre, dirección y NIF, y tu IP y tu navegador mientras las usas | Lo que establezcan su política de privacidad y su acuerdo de tratamiento de datos; _por confirmar_ al abrir los pagos. Sin pagar, nada |
@@ -404,7 +404,7 @@ Consultadas el 2026-11-12:
   (DPA, ubicación de los datos) y [política de privacidad](https://www.hetzner.com/legal/privacy-policy/).
   Ninguna de las dos trata el tráfico de red de los servidores cloud.
 
-No se encontró documentación oficial sobre cuánto guarda Cloudflare las visitas a Pages ni las
+No se encontró documentación oficial sobre cuánto guarda Cloudflare las visitas a la web ni las
 consultas a su DNS autoritativo. Sustituir las dos marcas _por confirmar_ exige preguntárselo a
 Cloudflare, o declarar en la tabla que no lo publica, como ya se hace.
 
@@ -416,10 +416,12 @@ Cloudflare, o declarar en la tabla que no lo publica, como ya se hace.
 - Elegir el destino externo de las copias de seguridad y añadir su fila, aunque reciba las copias
   cifradas: guarda direcciones de cuentas y URLs de historiales. Tiene que borrar a los 30 días como
   mucho.
-- Decidir el DNS de la API.
+- Enlazar la política de privacidad de Porkbun, el registrador del dominio, y decir qué recibe
+  ahora que su DNS ya no sirve la zona.
 - Elegir el proveedor de correo de las cuentas y enlazar qué registra y durante cuánto tiempo,
   **antes de abrir las cuentas al público**.
-- Pedir a Cloudflare los plazos de Pages y del DNS autoritativo, o aceptar «no lo publica».
+- Pedir a Cloudflare los plazos de las visitas a la web y del DNS autoritativo, o aceptar «no lo
+  publica».
 - Repasar las fuentes, porque las políticas cambian, y actualizar la fecha de la cabecera.
 
 ## Cómo verificarlo

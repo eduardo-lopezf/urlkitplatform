@@ -44,21 +44,31 @@ El MVP está **implementado y en validación**: las cinco herramientas, la API `
 funcionan en local con todas las puertas de calidad en verde. En `specs/001-mvp-url-toolkit/tasks.md`
 hay 133 de 137 tareas marcadas. Quedan abiertas T103 (prueba de usabilidad con personas; el
 protocolo está ensayado y se hace en una sesión conjunta con 002/T098b) y
-T112–T114 (despliegue: necesitan el dominio y las cuentas; la guía está en
+T112–T114 (despliegue: el dominio ya está, faltan las cuentas; la guía está en
 `infrastructure/README.md`, "Despliegue autogestionado").
 
 **T111 está hecha** (2026-12-01): la API corre en un **Hetzner CPX22, x86_64 y no Arm**, con Ubuntu
-26.04 y el perfil `selfhosted`, y las copias diarias cifradas están en marcha. Desde el 2026-12-01 responde en un **dominio
-provisional de `sslip.io`** formado con la IP del VPS, con certificado de Let's Encrypt y 80, 443 y
-443/udp abiertos; el definitivo está por decidir y, cuando llegue, solo cambian `API_DOMAIN` y
-`WEB_ORIGIN` del `.env`, el `PUBLIC_API_URL` del build y el registro `A`. Ese provisional **no vale
-para la web**: `_headers` envía HSTS con `includeSubDomains` y `sslip.io` es compartido.
+26.04 y el perfil `selfhosted`, y las copias diarias cifradas están en marcha. Del 2026-12-01 al 2026-12-07 respondió en un **dominio
+provisional de `sslip.io`** formado con la IP del VPS, con 80, 443 y 443/udp abiertos. Ese
+provisional nunca valió para la web (`_headers` envía HSTS con `includeSubDomains` y `sslip.io` es
+compartido) y ya no responde.
+
+El **dominio definitivo ya está decidido**: `urlpocketknife.com`, registrado en Porkbun, con el DNS
+autoritativo en **Cloudflare** desde el 2026-12-07 (delegación replicada y comprobada). `api.urlpocketknife.com`
+ya tiene su registro `A` a la IP del VPS, en **solo DNS**; el ápex y `www` siguen en el aparcamiento
+de Porkbun hasta que exista la aplicación de la web (T112). El `.env` del VPS **ya lleva los valores
+definitivos** (`API_DOMAIN=api.urlpocketknife.com`, `WEB_ORIGIN=https://urlpocketknife.com`, los
+mismos de `.env.example`): desde el 2026-12-07 la API responde ahí con certificado de Let's Encrypt
+válido hasta el 2027-03-07, comprobado por internet. **Ojo**: `WEB_ORIGIN` apunta al ápex, que todavía es el aparcamiento de Porkbun,
+así que ninguna web desplegada pasa el CORS hasta que exista la aplicación de la web con
+`PUBLIC_API_URL=https://api.urlpocketknife.com` (T112). La API **no tiene endpoint de salud**: un
+404 `request.invalid` en `/v1/health` es la respuesta correcta, no un fallo.
 El correo apunta a Mailpit (`smtp://mailpit:1025`) porque la imagen fija `NODE_ENV=production` y la
 API no arranca sin `SMTP_URL`; atrapa el correo y no lo envía, así que no vale para abrir las
 cuentas. El registro está en `specs/001-mvp-url-toolkit/validation/deployment-run.md`. Queda por
 elegir el **destino externo de las copias**: hoy la única vive en el servidor que protege.
 
-Todo lo que se podía preparar en local está hecho: el build de Pages se reprodujo con Node 24 y la tabla de proveedores de
+Todo lo que se podía preparar en local está hecho: el build se reprodujo con Node 24 y la tabla de proveedores de
 `docs/privacidad.md` (T114) solo espera decisiones y respuestas de los proveedores. El registro de
 lo ejecutado está en `specs/001-mvp-url-toolkit/validation/`. La rama de trabajo es `main`. Spec Kit no crea ramas en
 este proyecto: la feature activa la indica `.specify/feature.json`.
@@ -223,6 +233,11 @@ la undécima herramienta, y su parte en Security Analysis:
 
 Despliegue, lo que no se deduce del código:
 
+- La web estática va a **Cloudflare Workers con assets estáticos**, no a Pages: el 2026-12-07
+  Cloudflare ya no deja crear proyectos de Pages. El proveedor del CDN nunca fue parte del plan
+  (001 research R12 dice «cualquier CDN»), así que esto no cambia ningún documento que gobierne;
+  los ajustes y el porqué están en `infrastructure/README.md`, "5. Web en Cloudflare Workers", y la
+  configuración mínima en `apps/web/wrangler.jsonc` (sin código de Worker).
 - `infrastructure/check-selfhosted.sh` comprueba el perfil `selfhosted` igual en local, en el VPS
   y en CI (trabajo `egress-linux`, Docker Engine en Linux). Que las reglas de salida bloquean se
   demuestra con el contador de la regla `DROP`: una conexión fallida no prueba nada, porque
@@ -230,7 +245,7 @@ Despliegue, lo que no se deduce del código:
 - Las copias de PostgreSQL las hace `infrastructure/backup.sh` (cron del servidor), cifradas para un
   certificado cuya clave privada **nunca** está en el servidor, y borra las vencidas aunque la copia
   falle. Si lo cambias, ejecuta `infrastructure/check-backup.sh`. Queda elegir el destino externo.
-- Se publica desde la rama `production`, no desde `main`: Pages y el VPS la siguen, y solo avanza
+- Se publica desde la rama `production`, no desde `main`: la web y el VPS la siguen, y solo avanza
   a commits que ya pasaron CI (`infrastructure/README.md`, "Publicar una versión").
 - La web envía HSTS sin `preload` a propósito; no lo añadas. Sentry y OTLP van vacíos en
   producción: apuntarlos a un **servicio de terceros** exige antes su fila en `docs/privacidad.md`.

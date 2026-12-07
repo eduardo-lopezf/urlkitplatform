@@ -1,0 +1,13 @@
+{
+  // Static assets only: there is no Worker code. Cloudflare serves apps/web/dist as it is,
+  // including dist/_headers (T099). Cloudflare stopped offering new Pages projects, so the web
+  // ships as a Workers static-assets deployment; the CDN provider was never part of the plan
+  // (001 research R12) and nothing in the code depends on it.
+  // The name must match the Worker created in the dashboard, or the build fails.
+  "name": "urlkit-web",
+  "compatibility_date": "2026-12-07",
+  "assets": {
+    // Relative to this file. `pnpm --filter @urlkit/web build` writes it.
+    "directory": "./dist",
+  },
+}

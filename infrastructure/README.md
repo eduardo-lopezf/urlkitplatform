@@ -96,7 +96,8 @@ reenvía la IP de ese proxy y todas sus visitas comparten cuota.
 
 ## Despliegue autogestionado (VPS)
 
-Así se despliega el MVP (research R12): la web en Cloudflare Pages y la API en un VPS con el perfil
+Así se despliega el MVP (research R12): la web en Cloudflare (Workers con assets estáticos) y la
+API en un VPS con el perfil
 `selfhosted`. Los pasos que necesitan cuentas o el VPS son las tareas T111–T114.
 
 ### 1. Servidor
@@ -118,12 +119,28 @@ Así se despliega el MVP (research R12): la web en Cloudflare Pages y la API en 
   Caddy vería las IPs de Cloudflare y todas las visitas compartirían cuota (ver "IP del cliente
   para las cuotas").
 
+**Estado (2026-12-07).** El dominio es **`urlpocketknife.com`**, registrado en Porkbun, y su DNS
+autoritativo está en **Cloudflare**: la delegación del registro de `.com` y los resolutores
+públicos ya devuelven `brianna.ns.cloudflare.com` y `coleman.ns.cloudflare.com`. En esa zona:
+
+| Nombre                       | Estado                                                                                                                                                 |
+| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `api.urlpocketknife.com`     | ✅ registro `A` a la IP del VPS, en **solo DNS**. Es el `API_DOMAIN` del `.env` del VPS desde el 2026-12-07                                            |
+| `urlpocketknife.com` y `www` | ⏳ siguen en el aparcamiento de Porkbun (`207.207.210.0/24`, y un `CNAME` de `www`): los sustituye la aplicación de la web al añadir el dominio (T112) |
+| `MX` y `SPF`                 | ⏳ del reenvío de Porkbun. El remitente de las cuentas (`MAIL_FROM`) depende del proveedor de correo, que está por elegir                              |
+
+La API es un **subdominio del dominio de la web**, así que entra en el HSTS con
+`includeSubDomains` que envía `_headers`; sirve HTTPS, de modo que eso no es un problema, pero
+cualquier subdominio nuevo de `urlpocketknife.com` tendrá que servir HTTPS también (ver "5. Web en
+Cloudflare Workers").
+
 ### 3. Primer despliegue
 
 ```bash
 git clone -b production <repositorio> urlkit && cd urlkit
 cp .env.example .env        # rellenar QUOTA_SECRET (openssl rand -hex 32), POSTGRES_PASSWORD
-                            # (openssl rand -hex 24), API_DOMAIN, WEB_ORIGIN, SMTP_URL y MAIL_FROM
+                            # (openssl rand -hex 24), SMTP_URL y MAIL_FROM; API_DOMAIN y
+                            # WEB_ORIGIN ya vienen con el dominio definitivo (ver "2. DNS")
                             # (y las tres STRIPE_*, solo al abrir los pagos;
                             # REPUTATION_SOURCES, solo al activar las listas)
 docker compose --profile selfhosted up -d --build
@@ -442,7 +459,13 @@ web; ni el código ni la imagen dependen de él ni del proveedor de DNS. Para po
    Compose recrea Caddy y la API con el valor nuevo, y Caddy pide el certificado del nombre nuevo.
 
 4. Si cambia el nombre de la API, la web hay que reconstruirla con el `PUBLIC_API_URL` nuevo, que
-   también fija la CSP (ver "5. Web en Cloudflare Pages").
+   también fija la CSP (ver "5. Web en Cloudflare Workers").
+
+**Hecho el 2026-12-07.** Los pasos 1 a 3 se ejecutaron con los valores de `.env.example`
+(`API_DOMAIN=api.urlpocketknife.com`, `WEB_ORIGIN=https://urlpocketknife.com`): Caddy obtuvo el
+certificado del nombre nuevo y la API responde por internet. Queda el paso 4, la web, que va con la
+aplicación de Workers (T112). El nombre de `sslip.io` ya no se sirve. Registro en
+`specs/001-mvp-url-toolkit/validation/deployment-run.md`.
 
 **Desplegar sin dominio todavía.** Para validar la API antes de elegir el definitivo sirve un
 nombre de `sslip.io` formado con la IP del VPS, escrita **con puntos** (`<ip>.sslip.io`): resuelve
@@ -456,49 +479,122 @@ Cambiar de proveedor de DNS es lo mismo sin tocar `.env`: crear el registro `A` 
 los servidores de nombres del dominio. Lo único propio de Cloudflare es que el registro vaya en
 modo **solo DNS**, y su fila en `docs/privacidad.md`, que hay que actualizar si cambia.
 
-### 5. Web en Cloudflare Pages
+### 5. Web en Cloudflare Workers (assets estáticos)
 
-Proyecto conectado al repositorio de GitHub:
+La web es estática y va a un CDN; el proveedor no es parte del plan (001 research R12, `plan.md` y
+`docs/arquitectura.md` dicen «CDN»). Se eligió Cloudflare por el mismo panel que ya sirve el DNS.
+**El 2026-12-07 Cloudflare ya no ofrece crear proyectos de Pages**: tanto el flujo nuevo como el
+enlace directo al antiguo llevan a «Create an application», que despliega con Wrangler. Así que la
+web se publica como **Workers con assets estáticos**, que sirve los ficheros tal cual y aplica
+`_headers` sin que haya código de Worker. Los proyectos de Pages existentes siguen funcionando;
+este nunca llegó a crearse.
 
-| Ajuste                      | Valor                             |
-| --------------------------- | --------------------------------- |
-| Directorio raíz             | raíz del repositorio              |
-| Comando de build            | `pnpm --filter @urlkit/web build` |
-| Directorio de salida        | `apps/web/dist`                   |
-| Variable `PUBLIC_API_URL`   | `https://<API_DOMAIN>`            |
-| Variable `NODE_VERSION`     | `24`                              |
-| Rama de producción          | `production`                      |
-| Despliegues de vista previa | desactivados                      |
+Hay un `apps/web/wrangler.jsonc` con lo mínimo: `name`, `compatibility_date` y
+`assets.directory: "./dist"`. Sin `main`: no hay Worker. El `name` tiene que coincidir con el del
+panel, o el build falla.
 
-- La rama de producción es `production`, no `main`: Pages publica en cuanto recibe un push, sin
-  esperar a CI. Ver "Publicar una versión".
-- Sin vistas previas: cada rama tendría una copia pública en `*.pages.dev` que llama a la API de
-  producción. CORS solo admite `WEB_ORIGIN`, así que su Redirect Inspector fallaría igualmente.
+Aplicación conectada al repositorio de GitHub:
+
+| Ajuste                      | Valor                               |
+| --------------------------- | ----------------------------------- |
+| Directorio raíz             | `apps/web`                          |
+| Comando de build            | `pnpm --filter @urlkit/web build`   |
+| Comando de despliegue       | `npx wrangler deploy` (el de serie) |
+| Variable `PUBLIC_API_URL`   | `https://api.urlpocketknife.com`    |
+| Variable `NODE_VERSION`     | `24`                                |
+| Rama de producción          | `production`                        |
+| Subdominio `*.workers.dev`  | desactivado                         |
+| Despliegues de vista previa | desactivados                        |
+
+- **El directorio raíz es `apps/web`, no la raíz del repositorio.** Con la raíz, la detección de
+  Wrangler se topa con el workspace de pnpm y falla: «The Cloudflare application detection logic
+  has been run in the root of a workspace instead of targeting a specific project». El directorio
+  raíz es donde se ejecuta el build y donde se busca el `wrangler.jsonc`.
+- El comando de build sigue siendo el del workspace (`pnpm --filter …`), que funciona desde
+  cualquier subdirectorio porque pnpm encuentra la raíz del workspace hacia arriba.
+- El despliegue usa el `wrangler` que baje `npx`, sin versión fijada: no se añade `wrangler` como
+  dependencia del proyecto solo para esto (Principio VII). Si algún día una versión rompe el
+  despliegue, fijarla es una decisión con su línea en el plan.
+- La rama de producción es `production`, no `main`: publica en cuanto recibe un push, sin esperar
+  a CI. Ver "Publicar una versión".
+- Sin vistas previas ni `workers.dev`: serían copias públicas que llaman a la API de producción.
+  CORS solo admite `WEB_ORIGIN`, así que su Redirect Inspector fallaría igualmente.
 - `PUBLIC_API_URL` se fija en el build: decide a qué API llama Redirect Inspector y qué origen
   admite la CSP (`connect-src`). Cambiarla exige volver a desplegar la web.
-- `apps/web/public/_headers` llega a `dist/_headers`, y Pages lo aplica tal cual.
+- `apps/web/public/_headers` llega a `dist/_headers`, y Cloudflare lo aplica a las respuestas de
+  los assets tal cual. Límites: 100 reglas y 2000 caracteres por línea; el fichero tiene una regla
+  con siete cabeceras. Esas cabeceras **no** se aplicarían a respuestas generadas por código de
+  Worker, pero aquí no hay ninguno.
 - HSTS de la web: `max-age=63072000; includeSubDomains`, sin `preload`. Desde la primera visita,
   el navegador exige HTTPS durante dos años en **todos** los subdominios del dominio de la web: el
   dominio tiene que ser solo para URL Pocket Knife, o tener HTTPS en todos sus subdominios. `preload` se
   quitó a propósito: con él, cualquiera puede enviar el dominio a la lista que los navegadores
   traen de serie, y salir de ella tarda meses. Entrar en esa lista es una decisión aparte, más
   adelante.
-- El dominio propio de la web es el que va en `WEB_ORIGIN` del `.env` del VPS (CORS).
+- El dominio propio de la web es el que va en `WEB_ORIGIN` del `.env` del VPS (CORS):
+  `urlpocketknife.com`, el ápex. Hay que añadirlo como dominio personalizado de la aplicación y
+  dejar que Cloudflare sustituya los registros del aparcamiento de Porkbun (ver "2. DNS").
 - **No activar** Web Analytics, Bot Fight Mode ni Zaraz: añaden scripts de terceros o cookies, y
   el MVP no tiene ninguno de los dos (Principio V).
 
-El build de Pages se reprodujo en local en `node:24-bookworm-slim` con pnpm 10.34.9 y desde una
+#### Crear la aplicación, paso a paso (T112)
+
+Lo que ya está: el dominio en Cloudflare y `api.urlpocketknife.com` sirviendo la API (ver "2. DNS"),
+la rama `production`, que existe en el remoto y está al día con `main` (`5b0da1f`), y el
+`apps/web/wrangler.jsonc`. Lo que falta, en este orden:
+
+1. **Regla de rama en GitHub, antes de conectar la aplicación.** En `production`: exigir los dos
+   controles de CI, `quality` y `egress-linux` (los nombres de los trabajos de
+   `.github/workflows/ci.yml`), y prohibir el `push` forzado. Primero esto, porque en cuanto la
+   aplicación esté conectada, cualquier `push` a `production` publica (ver "6. Publicar una
+   versión").
+2. **Aplicación de Workers** conectada al repositorio (Create an application → from Git
+   repository → Begin setup), con los ajustes de la tabla de arriba. Lo que hay que cambiar
+   respecto a lo que propone el panel: **directorio raíz `apps/web`** y las dos variables. Que el
+   nombre de la aplicación sea el `name` del `wrangler.jsonc` (`urlkit-web`). Si el build usa una
+   versión de pnpm distinta de la de `packageManager`, fijar `PNPM_VERSION=10.34.9`.
+3. **Dominio personalizado**: `urlpocketknife.com` (el ápex, que es el `WEB_ORIGIN` de la API) y,
+   si se quiere, `www` redirigiendo al ápex. Al añadirlo, Cloudflare sustituye los registros del
+   aparcamiento de Porkbun. **No borrar los `MX` ni el `SPF`** sin decidir antes el correo: hoy son
+   el reenvío de Porkbun, y el remitente de las cuentas depende del proveedor que se elija.
+4. **Comprobar el primer despliegue**, desde fuera:
+
+   ```bash
+   curl -sI https://urlpocketknife.com/es/ | grep -iE 'strict-transport|referrer-policy|permissions-policy|x-content-type'
+   curl -s https://urlpocketknife.com/es/inspect/ | grep -o "connect-src [^;\"]*"
+   ```
+
+   El primero demuestra que Cloudflare aplica `_headers` (HSTS de dos años con `includeSubDomains`,
+   sin
+   `preload`); el segundo, que la CSP de la página admite la API y ninguna otra. Comprobado en
+   local con `PUBLIC_API_URL=https://api.urlpocketknife.com pnpm --filter @urlkit/web build`:
+   `dist/_headers` se genera y la CSP sale `connect-src 'self' https://api.urlpocketknife.com`, sin
+   rastro de `localhost:8787`.
+
+5. **Redirect Inspector en la web publicada**: si responde, el CORS del ápex y el
+   `PUBLIC_API_URL` concuerdan, y con ello las siete herramientas que cruzan a la API (Redirect
+   Inspector, las cinco de la v2 y URL Reputation). Las otras cuatro se ejecutan en el navegador y
+   no la llaman (FR-006). Hasta que el ápex sirva la web, esa llamada falla por CORS, y es lo
+   esperado.
+6. **Desactivar el subdominio `*.workers.dev`** de la aplicación, una vez el ápex sirva la web.
+7. **Dejar constancia** en `specs/001-mvp-url-toolkit/validation/deployment-run.md`, como se hizo
+   con T111, y seguir con T113 (los escenarios del quickstart contra producción). El texto de T112
+   en `tasks.md` dice «Cloudflare Pages project»: la tarea es la misma, el proveedor del CDN no
+   estaba fijado por ningún documento que gobierne.
+
+El build se reprodujo en local en `node:24-bookworm-slim` con pnpm 10.34.9 y desde una
 copia limpia del repositorio (`specs/001-mvp-url-toolkit/validation/quickstart-run.md`). Da el mismo
 resultado que con Node 26. El aviso de Shiki sobre la CSP no afecta: la web no tiene Markdown ni
 bloques de código.
 
-Sin verificar hasta T112: que la imagen de build de Pages use la versión de pnpm de
+Sin verificar hasta T112: que la imagen de build de Cloudflare use la versión de pnpm de
 `packageManager` en `package.json`. Si usa otra, se fija con la variable `PNPM_VERSION=10.34.9`.
 
 ### 6. Publicar una versión
 
 Ningún cambio se integra con alguna puerta de calidad en rojo, y CI tarda varios minutos en
-`main`. Pages conectado a `main` publicaría antes de que CI termine. Por eso producción es la rama
+`main`. Conectada a `main`, la web se publicaría antes de que CI termine. Por eso producción es la
+rama
 `production`, que solo avanza a un commit que ya pasó CI en `main`:
 
 1. Push a `main` y esperar a que los dos trabajos de CI (`quality` y `egress-linux`) estén en verde.
@@ -508,7 +604,7 @@ Ningún cambio se integra con alguna puerta de calidad en rojo, y CI tarda vario
    git push origin main:production
    ```
 
-   Pages compila y publica la web.
+   Cloudflare compila y publica la web.
 
 3. En el servidor, a continuación, "Actualizar" (sección 4).
 
