@@ -128,6 +128,15 @@ export function parseUrl(input: string, options: ParseOptions = {}): Result<Pars
 }
 
 /** Unicode form of an ASCII host, label by label; labels that are not valid Punycode stay as is. */
+/**
+ * Whether a domain ends in a suffix of the Public Suffix List (ICANN or private). One that does
+ * not, such as `www.gob.mxhttps` or `printer.local`, cannot be reached on the public internet.
+ */
+export function hasKnownSuffix(ascii: string): boolean {
+  const domain = parseDomain(ascii, { allowPrivateDomains: true });
+  return domain.isIcann === true || domain.isPrivate === true;
+}
+
 export function hostToUnicode(ascii: string): string {
   return ascii
     .split('.')

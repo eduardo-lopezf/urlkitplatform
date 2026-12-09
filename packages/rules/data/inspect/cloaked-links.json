@@ -1,0 +1,14 @@
+{
+  "source": "Enlaces encubiertos de Redirect Inspector (001 FR-037a, research R23): sitios cuyos enlaces no llevan el destino en la URL. Brave Search comprobado el 2026-12-08: search.brave.com/go/v1#<token> lleva el destino cifrado en el fragmento, y /go/v1/<token> responde 200 con una página que enlaza al destino con <a class=\"destination\">.",
+  "reviewed": "2026-12-08",
+  "rules": [
+    {
+      "id": "cloaked.brave-search",
+      "platform": "Brave Search",
+      "hosts": ["search.brave.com"],
+      "fragmentPath": "/go/v1",
+      "pagePattern": "^/go/v1/[A-Za-z0-9_-]{40,}$",
+      "exitClass": "destination"
+    }
+  ]
+}

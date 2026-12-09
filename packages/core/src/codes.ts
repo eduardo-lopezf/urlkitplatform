@@ -48,6 +48,7 @@ export const CODES = [
   'clean.reason.affiliate',
   'clean.reason.wrapper',
   'clean.reason.canonical',
+  'clean.notice.cloaked-link',
 
   // Explain URL: one code per explained part
   'explain.part.scheme.https',
@@ -62,7 +63,9 @@ export const CODES = [
   'explain.part.path',
   'explain.part.param.tracking',
   'explain.part.param.functional',
+  'explain.part.param.wrapper-destination',
   'explain.part.fragment',
+  'explain.part.fragment.cloaked',
 
   // Explain URL: signals (informational notices, never a verdict)
   'explain.signal.userinfo-deception',
@@ -75,6 +78,7 @@ export const CODES = [
   'explain.signal.unusual-port',
   'explain.signal.nested-url',
   'explain.signal.abuse-tld',
+  'explain.signal.cloaked-link',
 
   // HTTP Headers (002/T029): one code per finding about a security header or a cookie
   'headers.hsts.missing',
@@ -104,6 +108,7 @@ export const CODES = [
   'metadata.missing-image',
   'metadata.canonical-cross-domain',
   'metadata.image-relative',
+  'metadata.image-invalid-host',
   'metadata.truncated',
   'metadata.not-html',
   'metadata.unknown-encoding',
@@ -137,6 +142,7 @@ export const CODES = [
   'security.part-skipped',
   'security.hop.https-downgrade',
   'security.hop.domain-change',
+  'security.cloaked-link',
   'security.not-checked.reputation',
   'security.not-checked.content',
 

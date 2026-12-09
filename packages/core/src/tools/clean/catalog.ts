@@ -64,6 +64,25 @@ export interface RuleCatalog {
   metadata?: MetadataCriteria;
   /** 010: reputation sources and criteria (010 research R4). */
   reputation?: ReputationCatalog;
+  /** Cloaked-link rules of Redirect Inspector (001 FR-037a, research R23). */
+  cloaked?: CloakedLinkRule[];
+}
+
+/**
+ * A site whose links hide their destination (001 FR-037a, research R23). Data, not code: the
+ * core applies it in `inspect()` without knowing any site.
+ */
+export interface CloakedLinkRule {
+  id: string;
+  platform: string;
+  /** Lower-cased hosts, exact. */
+  hosts: string[];
+  /** A URL with exactly this path and a fragment is requested as `path/fragment`. */
+  fragmentPath?: string;
+  /** Pattern on the path of the exit pages; also gates the `fragmentPath` rewrite. */
+  pagePattern: string;
+  /** Class of the single `<a>` that is the exit link of an exit page. */
+  exitClass: string;
 }
 
 export type Severity = 'high' | 'medium' | 'low' | 'info';

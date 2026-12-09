@@ -4,7 +4,7 @@
  * preview would show. Nothing of the document is executed; every value is returned as text.
  */
 import type { MessageRef } from '../../types.ts';
-import { parseUrl } from '../../url/parse.ts';
+import { hasKnownSuffix, parseUrl } from '../../url/parse.ts';
 import type { MetadataField, MetadataSource, RuleCatalog } from '../clean/catalog.ts';
 import type { ChainObservation } from '../headers/types.ts';
 import type { StopReason } from '../inspect/types.ts';
@@ -118,6 +118,13 @@ export function extractMetadata(
     warnings.push({ code: 'metadata.canonical-cross-domain', params: { canonical } });
   if (rawImage !== undefined && !isAbsolute(rawImage))
     warnings.push({ code: 'metadata.image-relative' });
+  // FR-032 (2026-12-08): a host no one can resolve, judged on the URL, never by fetching it.
+  const image = effective.image ? parseUrl(effective.image.value, { standard: true }) : null;
+  if (image?.ok && image.value.host.kind === 'domain' && !hasKnownSuffix(image.value.host.ascii))
+    warnings.push({
+      code: 'metadata.image-invalid-host',
+      params: { host: image.value.host.unicode },
+    });
   if (truncated) warnings.push({ code: 'metadata.truncated' });
 
   return { ...base, contentType, encoding, truncated, sources, effective, warnings };

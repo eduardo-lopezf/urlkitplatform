@@ -16,6 +16,8 @@ export interface Hop {
   durationMs: number;
   flags: HopFlag[];
   error?: MessageRef;
+  /** Cloaked-link rule of the catalog that decided this hop (FR-037a). */
+  rule?: string;
 }
 
 export interface RedirectChain {
@@ -24,6 +26,8 @@ export interface RedirectChain {
   final: string | null;
   stopReason: StopReason;
   totalMs: number;
+  /** Catalog the chain was resolved with (FR-037a); only when one was injected. */
+  catalogVersion?: string;
 }
 
 /** What the network adapter observed for one request. The core decides what it means. */

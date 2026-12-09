@@ -166,6 +166,28 @@ describe('warnings', () => {
     );
   });
 
+  it('preview image whose host has no known public suffix (FR-032, 2026-12-08)', () => {
+    const warning = (content: string) =>
+      run(`<meta property="og:image" content="${content}">`).warnings.find(
+        (w) => w.code === 'metadata.image-invalid-host',
+      );
+    // As gob.mx published it on 2026-12-08.
+    expect(
+      warning('https://www.gob.mxhttps://www.gob.mx/cms/uploads/article/main_image/34213/acta.jpg'),
+    ).toEqual({ code: 'metadata.image-invalid-host', params: { host: 'www.gob.mxhttps' } });
+    expect(warning('https://printer.local/i.png')).toMatchObject({
+      params: { host: 'printer.local' },
+    });
+    for (const ok of [
+      'https://www.gob.mx/cms/acta.jpg',
+      'https://cdn.example.com/i.png',
+      'https://user.github.io/i.png',
+      'https://93.184.216.34/i.png',
+      '/i.png',
+    ])
+      expect(warning(ok), ok).toBeUndefined();
+  });
+
   it('truncated document', () => {
     expect(codes(run(FULL, { truncated: true }))).toContain('metadata.truncated');
     expect(run(FULL, { truncated: true }).truncated).toBe(true);

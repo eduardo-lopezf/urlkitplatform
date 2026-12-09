@@ -35,7 +35,7 @@ export const metadataTool: ToolDefinition<{ url: string }, PageMetadata> = {
     if (!ctx.fetchChain) throw new Error('metadata needs a network adapter (ctx.fetchChain)');
     if (!ctx.parseHtml) throw new Error('metadata needs an HTML parser (ctx.parseHtml)');
     if (!ctx.catalog) throw new Error('metadata needs the rules catalog (ctx.catalog)');
-    const observed = await ctx.fetchChain(url, { body: 'html' });
+    const observed = await ctx.fetchChain(url, { body: 'html', catalog: ctx.catalog });
     return observed.ok
       ? { ok: true, value: extractMetadata(observed.value, ctx.catalog, ctx.parseHtml) }
       : observed;

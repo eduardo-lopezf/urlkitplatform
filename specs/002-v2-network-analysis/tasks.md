@@ -235,6 +235,8 @@ imagen (quickstart, escenarios 6–7).
 
   Confirm with `pnpm size` that no web page bundle includes `parse5`
   - Done: `pnpm size` 128.44 KB, and no file in `apps/web/dist/_astro` contains `parse5`.
+- [X] T044a [US2] Warn of a preview image whose host has no known public suffix (FR-032, amended 2026-12-08): unit tests first in `packages/core/tests/unit/metadata.test.ts` (gob.mx's real `https://www.gob.mxhttps://…`, a `.local` host, an IP and a normal host do or do not warn), then `metadata.image-invalid-host` with `params.host` in `extract.ts`, the code in `CODES`, es/en texts and the regenerated contract and SDK; check on the local web with the Brave link
+  - Done as (2026-12-08): the Brave link (destination gob.mx) shows «La imagen de vista previa apunta a www.gob.mxhttps, un nombre que no puede existir en internet…» under Avisos. The suffix check uses `tldts`, already a core dependency, through `hasKnownSuffix()` in `packages/core/src/url/parse.ts`. Contract 1.10.0 (unreleased) grows the `MessageCode` enum
 - [X] T045 [P] [US2] Add the `MetadataRequest` and `PageMetadataSchema` Zod schemas in `packages/contracts/src/v1/metadata.ts`, matching [contracts/openapi.yaml](./contracts/openapi.yaml) (`encoding.source` enum `bom | header | meta | default`; `EffectiveValue.from` enum `openGraph | twitter | basic`). Export them and regenerate `openapi.json`
 - [X] T046 [US2] Implement `POST /v1/metadata` in `apps/api/src/routes/v1/metadata.ts` and register it in `apps/api/src/app.ts`, with the same sequence as T033 and the `metadata` quota (makes T038, T039 pass)
 - [X] T047 [US2] Build `apps/web/src/islands/MetadataIsland.vue`:

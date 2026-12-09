@@ -35,6 +35,31 @@ decisiones del MVP, pero cada una tendrá su propia especificación.
   que la propia URL de la página nombra en un parámetro (criterio genérico, no por sitio); si no
   hay coincidencia, informa sin seguir. Nunca ejecuta JavaScript.
 
+### Session 2026-12-08
+
+- Q: El aviso de redirección de Google (`google.com/url?q=…`) enlaza al destino con un `href`
+  relativo propio (`/goto?url=…`) y muestra el destino solo como texto del enlace; ¿debe seguirlo
+  Redirect Inspector? → A: Sí, ampliando FR-037 de forma genérica: también cuenta el enlace cuyo
+  texto visible es idéntico a la URL que nombra un parámetro de la página. Sigue sin haber lista
+  de sitios para los intersticiales.
+- Q: Los enlaces de resultados de Brave Search (`search.brave.com/go/v1#…`) llevan el destino
+  cifrado en el fragmento, que nunca llega al servidor; ningún criterio genérico los resuelve.
+  ¿Se admite una excepción por sitio? → A: Sí, como catálogo de «enlaces encubiertos»: datos
+  versionados en `packages/rules`, nunca código por sitio (FR-037a, research R23). La primera
+  regla es Brave Search.
+- Q: Explain URL describe el token de un enlace de Brave como «una posición dentro de la página»;
+  ¿debe reconocer los enlaces encubiertos? → A: Sí, con las mismas reglas del catálogo y sin red:
+  un aviso informativo de que el destino está oculto y de que Redirect Inspector lo revela, y una
+  descripción propia de ese fragmento (FR-054a).
+- Q: Explain URL describe el `q` de `google.com/url?q=…` como un parámetro cualquiera, aunque el
+  catálogo ya sabe que es el destino del envoltorio; ¿debe decirlo? → A: Sí, con las mismas reglas
+  de envoltorio que usa Smart Cleaner y sin red: el parámetro de destino se describe como tal, con
+  la plataforma de la regla (FR-051a).
+- Q: Smart Cleaner dice «Esta URL ya está limpia» ante un enlace de Brave, cuyo destino no consta
+  en la URL; ¿debe avisar? → A: Sí, con las mismas reglas de enlaces encubiertos y sin red: un
+  aviso de que el destino está oculto, que remite a expandir el enlace (FR-015), en lugar de decir
+  que ya está limpia (FR-015a).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Limpiar una URL antes de compartirla (Smart Cleaner) (Priority: P1)
@@ -124,6 +149,13 @@ destino coinciden con los reales, sin que el navegador de la persona visite ning
    que no redirige sola pero enlaza al destino que nombra su parámetro `url`, **When** se
    inspecciona, **Then** se muestran dos pasos (la página intermedia, de tipo intersticial, y el
    destino) y el destino final es la URL del parámetro, aunque responda 410.
+6. **Given** un aviso de redirección de Google (`google.com/url?q=<destino>`) cuyo enlace de salida
+   apunta a una ruta propia de Google pero muestra `<destino>` como texto, **When** se inspecciona,
+   **Then** se sigue ese enlace (salto intersticial), y la cadena llega a `<destino>`.
+7. **Given** un enlace de resultado de Brave Search (`search.brave.com/go/v1#<token>`), **When** se
+   inspecciona, **Then** el primer salto es la página de Brave con el token en la ruta, de tipo
+   intersticial y con el identificador de la regla del catálogo que lo resolvió, y el destino
+   final es la URL a la que Brave envía; la respuesta declara la versión del catálogo.
 
 ---
 
@@ -211,7 +243,8 @@ de "enviar a" y comprobar que la URL se conserva en cada paso.
 - Redirect Inspector: tiempos de espera, certificados inválidos, respuestas enormes, redirecciones
   por `meta refresh` o JavaScript (estas últimas se detectan y se informan pero no se ejecutan),
   páginas intermedias de salida con un enlace que hay que pulsar (FR-037; sin ese enlace
-  coincidente, se informa sin seguir nada), destinos que requieren autenticación o devuelven
+  coincidente, se informa sin seguir nada), enlaces encubiertos con el destino cifrado en el
+  fragmento (FR-037a; sin regla en el catálogo, la página se trata como cualquier otra), destinos que requieren autenticación o devuelven
   errores 4xx/5xx.
 - Envoltorios de redirección anidados (una URL envuelta dentro de otra).
 - Parámetros que parecen de seguimiento pero son funcionales en un sitio concreto (p. ej., `ref`
@@ -261,6 +294,11 @@ de "enviar a" y comprobar que la URL se conserva en cada paso.
 - **FR-014**: MUST mostrar cada elemento eliminado con su motivo y permitir conservarlo.
 - **FR-015**: MUST ofrecer, como acción explícita, expandir un enlace acortado mediante
   Redirect Inspector y limpiar el destino.
+- **FR-015a** *(2026-12-08)*: Cuando una regla del catálogo de enlaces encubiertos (FR-037a)
+  reconoce la URL que queda tras desenvolver, el resultado MUST incluir el aviso
+  `clean.notice.cloaked-link` con la plataforma de la regla (campo opcional `notice`), y la web
+  MUST mostrarlo en lugar de «ya está limpia», remitiendo a la acción de FR-015. Sin red: MUST NOT
+  intentar averiguar el destino ni cambiar la URL de salida.
 
 **URL Parser**
 
@@ -296,7 +334,25 @@ de "enviar a" y comprobar que la URL se conserva en cada paso.
   de sitios. El salto MUST mostrarse con tipo `intersticial`. En cualquier otro caso MUST NOT
   seguir enlaces de la página. Cada salto de este tipo cuenta para el máximo de FR-031 y se
   valida como cualquier otro salto (FR-032, FR-033); el destino alcanzado es el destino final
-  aunque responda con un error 4xx/5xx.
+  aunque responda con un error 4xx/5xx. *(Ampliado el 2026-12-08)*: también MUST seguir un enlace
+  cuyo `href` no coincide pero cuyo texto visible, sin etiquetas y decodificado, es idéntico a una
+  de esas URLs; se sigue su `href`, resuelto contra la URL de la página, si es `http` o `https`.
+  Una coincidencia por `href` tiene precedencia sobre una por texto.
+- **FR-037a** *(2026-12-08)*: Para los enlaces encubiertos, cuyo destino no consta en la URL y
+  ningún criterio genérico puede resolver, Redirect Inspector MUST aplicar las reglas del catálogo
+  de enlaces encubiertos, que son datos versionados en `packages/rules` y se inyectan en el núcleo
+  como el resto del catálogo. Una regla nombra sus hosts y MAY indicar (a) que una URL con cierta
+  ruta y un fragmento se pide con el fragmento como último segmento de la ruta, porque el
+  fragmento nunca llega al servidor, y (b) qué páginas de ese sitio tienen un único enlace de
+  salida, identificado por una clase del elemento `<a>`; en esas páginas, el enlace de la regla
+  tiene precedencia sobre `meta refresh` y las redirecciones JavaScript, porque la regla describe
+  la página entera. El salto resuelto así MUST mostrarse de
+  tipo `intersticial` con el identificador de la regla, se valida como cualquier otro salto
+  (FR-031 a FR-033) y la respuesta MUST declarar `catalogVersion`. Sin regla aplicable, o si la
+  página no tiene exactamente un enlace de salida con esa clase, MUST NOT seguir nada. MUST NOT
+  leer el destino de la URL sin visitar la página. Las herramientas de la v2 que siguen la cadena
+  (HTTP Headers, Metadata, Security Analysis y URL Reputation) MUST seguirla con las mismas reglas,
+  con el catálogo que ya reciben, para analizar el mismo destino que muestra Redirect Inspector.
 
 **URL Diff**
 
@@ -313,6 +369,10 @@ de "enviar a" y comprobar que la URL se conserva en cada paso.
 - **FR-050**: MUST describir en lenguaje sencillo cada componente de la URL y su función.
 - **FR-051**: MUST identificar el dominio registrable real y la plataforma de cada parámetro de
   seguimiento conocido.
+- **FR-051a** *(2026-12-08)*: Cuando una regla de envoltorio del catálogo (la misma de Smart
+  Cleaner, FR-011) reconoce el host y la ruta, el parámetro que la regla declara como portador del
+  destino MUST describirse como el destino del enlace, con la plataforma de la regla
+  (`explain.part.param.wrapper-destination`), si su valor es una URL http(s) absoluta. Sin red.
 - **FR-052**: MUST señalar como mínimo: credenciales incrustadas o texto engañoso antes de `@`,
   host como dirección IP, homógrafos/IDN mezclando alfabetos, codificación excesiva o doble,
   esquemas peligrosos, puertos inusuales, URLs anidadas y TLDs de uso frecuente en abuso.
@@ -320,6 +380,15 @@ de "enviar a" y comprobar que la URL se conserva en cada paso.
   (la misma URL produce la misma explicación), en el navegador y en ambos idiomas.
 - **FR-054**: Las señales MUST presentarse como avisos informativos y no como un veredicto de
   seguridad (el análisis de seguridad completo es de la versión 2).
+- **FR-054a** *(2026-12-08)*: Cuando una regla del catálogo de enlaces encubiertos (FR-037a)
+  reconoce la URL (su host y, en el fragmento o en la ruta, el formato de su página de salida),
+  Explain URL MUST mostrar el aviso informativo `cloaked-link` con la plataforma de la regla, que
+  dice que el destino no consta en la URL y que Redirect Inspector lo revela, y, si el destino va
+  en el fragmento, MUST describir ese fragmento como el destino oculto y no como una posición
+  dentro de la página. Sigue sin red: MUST NOT intentar averiguar el destino. Security Analysis,
+  que ya sigue la cadena, MUST presentar ese aviso con su propio código, `security.cloaked-link`,
+  que dice que la revisión lo ha seguido y analiza el destino real, y no remitir a Redirect
+  Inspector.
 
 ### Key Entities
 

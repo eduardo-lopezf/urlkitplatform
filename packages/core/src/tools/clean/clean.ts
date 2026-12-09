@@ -8,6 +8,7 @@ import { toolError } from '../../types.ts';
 import { parseUrl } from '../../url/parse.ts';
 import { serializeUrl, toParts } from '../../url/serialize.ts';
 import type { RuleCatalog, RuleMode } from './catalog.ts';
+import { matchCloakedLink } from '../inspect/cloaked.ts';
 import { matchDomainRules, matchParamRule, matchWrapperRules } from './match.ts';
 
 export interface CleanInput {
@@ -36,6 +37,8 @@ export interface CleanResult {
   unwrapped: string[];
   /** In safe mode, what "limpieza máxima" would add; `null` otherwise or when it adds nothing. */
   maxPreview: { output: string; extra: RemovedItem[] } | null;
+  /** FR-015a: the destination is hidden in a cloaked link; only following it reveals it. */
+  notice?: MessageRef;
   catalogVersion: string;
 }
 
@@ -77,6 +80,9 @@ export function clean(input: CleanInput & { catalog: RuleCatalog }): Result<Clea
     if (extra.length > 0) maxPreview = { output: max.value.output, extra: extra.map(untag) };
   }
 
+  const cloaked =
+    current.host.kind === 'domain' ? matchCloakedLink(current.href, catalog.cloaked ?? []) : null;
+
   return {
     ok: true,
     value: {
@@ -87,6 +93,14 @@ export function clean(input: CleanInput & { catalog: RuleCatalog }): Result<Clea
       removed: removed.map(untag),
       unwrapped,
       maxPreview,
+      ...(cloaked
+        ? {
+            notice: {
+              code: 'clean.notice.cloaked-link',
+              params: { platform: cloaked.rule.platform },
+            },
+          }
+        : {}),
       catalogVersion: catalog.version,
     },
   };

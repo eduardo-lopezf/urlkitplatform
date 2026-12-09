@@ -74,6 +74,7 @@ exports[`anonymous use does not change (003, SC-002) > keeps status, response sh
   "/v1/inspect": {
     "authenticate": null,
     "keys": [
+      "catalogVersion",
       "final",
       "hops",
       "input",

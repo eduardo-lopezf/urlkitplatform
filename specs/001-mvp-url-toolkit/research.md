@@ -439,3 +439,40 @@ Alternativas consideradas.
   amplía lo que el servidor visita); leer el destino del parámetro sin visitar la página
   (descartada: eso ya lo hace Smart Cleaner al desenvolver; el inspector informa de lo que el
   servidor observa).
+- **Enmienda (2026-12-08)**: el aviso de Google (`google.com/url?q=…`) enlaza con un `href`
+  relativo propio (`/goto?url=…&gsessionid=…`, que responde 302 al destino) y muestra el destino
+  solo como texto del enlace. Se acepta también el enlace cuyo **texto visible** es idéntico a la
+  URL que nombra un parámetro, y se sigue su `href`. El criterio sigue siendo genérico y
+  determinista: el destino declarado por la URL es el ancla de la coincidencia, y el enlace por
+  `href` gana si los dos existen. Lo que hace el servidor al seguirlo es lo mismo que haría la
+  persona al pulsarlo.
+
+## R23. Enlaces encubiertos por sitio (catálogo)
+
+- **Decisión** (2026-12-08): un catálogo de datos, `packages/rules/data/inspect/cloaked-links.json`,
+  validado contra `criteria.schema.json` y compilado en `RuleCatalog.cloaked`, con reglas por
+  sitio para los enlaces cuyo destino no consta en la URL. Cada regla tiene `id`, `platform`,
+  `hosts`, `pagePattern` (expresión sobre la ruta de las páginas de salida), `exitClass` (clase del
+  único `<a>` de salida) y, opcional, `fragmentPath` (una URL con esa ruta exacta y un fragmento se
+  pide como `ruta/fragmento`, solo si el resultado casa con `pagePattern`). El núcleo la aplica en
+  `inspect()` cuando recibe el catálogo; el salto lleva `rule` y la cadena, `catalogVersion`. La
+  primera regla es Brave Search: `search.brave.com/go/v1#<token>` lleva el destino cifrado en el
+  fragmento; `/go/v1/<token>` responde 200 con una página que enlaza al destino con
+  `<a class="destination">`. En una página de salida de una regla, su enlace se mira antes que
+  `meta refresh` y JavaScript: la de Brave trae un script con una asignación calculada a
+  `location`, que el inspector solo puede informar, y sin esa precedencia la cadena se pararía ahí
+  (hallado al validar contra la red real, T108f).
+- **Razón**: el fragmento nunca sale del navegador y el destino va cifrado; la página de Brave lo
+  descifra con un script y con un identificador de la búsqueda guardado en `localStorage`, así que
+  abierto en otro navegador el enlace no lleva a ninguna parte. Solo saber cómo funciona ese sitio
+  lo resuelve. Que sean datos y no código mantiene el núcleo genérico, versiona cada regla
+  (nueva: MINOR; cambiar su significado: MAJOR) y hace auditable qué regla decidió cada salto.
+- **Alternativas**: código por sitio en el núcleo (descartada: R22 ya rechazó mantener sitios en
+  código, y los datos se versionan); seguir cualquier `<a>` cuyo texto sea igual a su `href`
+  (descartada: demasiadas páginas lo cumplen y ampliaría lo que el servidor visita); descifrar el
+  token (imposible sin la clave de Brave y contrario a «el inspector informa de lo que el
+  servidor observa»); dejar la sonda de cadena de la v2 sin las reglas (descartada el mismo día:
+  HTTP Headers o Security Analysis analizarían la página de Brave y no el destino que muestra
+  Redirect Inspector). Cada herramienta de la v2 pasa a la sonda el catálogo que ya recibe
+  (`FetchChain(url, { body, catalog })`), así que la API y `batch-worker` no pueden divergir. Sus
+  resultados ya declaraban `catalogVersion` y no exponen los saltos, así que su contrato no cambia.

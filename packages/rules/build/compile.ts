@@ -14,6 +14,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Ajv2020 } from 'ajv/dist/2020.js';
 import type {
+  CloakedLinkRule,
   DomainRule,
   MetadataCriteria,
   ParamRule,
@@ -40,6 +41,8 @@ export const CRITERIA_FILES = {
   // 010 research R4: reputation sources and their criteria
   reputationSources: 'reputation/sources.json',
   reputationCriteria: 'reputation/criteria.json',
+  // 001 FR-037a, research R23: cloaked-link rules of Redirect Inspector
+  cloakedLinks: 'inspect/cloaked-links.json',
 } as const;
 
 interface SourceRule {
@@ -188,6 +191,13 @@ export function compile(): RuleCatalog {
     sources,
     criteria: withoutMeta(criteria.reputationCriteria) as unknown as ReputationCatalog['criteria'],
   };
+  const cloaked = (criteria.cloakedLinks as { rules: CloakedLinkRule[] }).rules;
+  for (const rule of cloaked) {
+    if (seen.has(rule.id)) throw new Error(`inspect/cloaked-links.json: duplicate id "${rule.id}"`);
+    seen.add(rule.id);
+    new RegExp(rule.pagePattern); // fails the build on an invalid pattern
+  }
+  catalog.cloaked = cloaked;
   return catalog;
 }
 

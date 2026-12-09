@@ -4,6 +4,10 @@
  * here, never in the API. The network adapter (`fetchHop`) only reports what it observed.
  */
 import type { Result } from '../../types.ts';
+import type { CloakedLinkRule, RuleCatalog } from '../clean/catalog.ts';
+import { cloakedRequestUrl, cloakedRuleFor } from './cloaked.ts';
+
+export { cloakedRequestUrl } from './cloaked.ts';
 import { toolError } from '../../types.ts';
 import { loopKey } from '../../url/normalize.ts';
 import { parseUrl } from '../../url/parse.ts';
@@ -137,9 +141,34 @@ function absoluteHttp(text: string): string | null {
   }
 }
 
+/** `<a …>text</a>`: its attributes and its content. */
+const ANCHOR = /<a\b([^>]*)>([\s\S]*?)<\/a\s*>/gi;
+const HREF = /\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i;
+const CLASS = /\bclass\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i;
+
+const attr = (attributes: string, pattern: RegExp): string | null => {
+  const m = pattern.exec(attributes);
+  return m ? decodeEntities(m[1] ?? m[2] ?? m[3] ?? '') : null;
+};
+
+/** `href` resolved against the page, only if the result is `http(s)` and another page. */
+function resolvedHttp(href: string | null, pageUrl: string): string | null {
+  if (href === null) return null;
+  try {
+    const url = new URL(href.trim(), pageUrl);
+    const page = new URL(pageUrl);
+    url.hash = page.hash = '';
+    return url.href === page.href ? null : absoluteHttp(new URL(href.trim(), pageUrl).href);
+  } catch {
+    return null;
+  }
+}
+
 /**
  * Exit link of an interstitial page (FR-037, research R22): an `<a href>` identical to a URL that
- * one of the page's own query parameters names. Generic on purpose: no list of sites.
+ * one of the page's own query parameters names or, failing that, an `<a>` whose visible text is
+ * that URL, followed through its own `href` (amended 2026-12-08, Google's `/goto?url=…`).
+ * Generic on purpose: no list of sites.
  */
 export function findInterstitialLink(pageUrl: string, html: string | null): string | null {
   if (!html) return null;
@@ -159,7 +188,27 @@ export function findInterstitialLink(pageUrl: string, html: string | null): stri
     const url = absoluteHttp(decodeEntities(match[1] ?? match[2] ?? match[3] ?? ''));
     if (url && named.has(url)) return url;
   }
+  for (const [, attributes = '', content = ''] of html.matchAll(ANCHOR)) {
+    const text = absoluteHttp(decodeEntities(content.replace(/<[^>]*>/g, '')));
+    if (!text || !named.has(text)) continue;
+    const href = resolvedHttp(attr(attributes, HREF), pageUrl);
+    if (href) return href;
+  }
   return null;
+}
+
+/** Exit link of a cloaked-link exit page: its single `<a>` with the rule's class, if `http(s)`. */
+export function findCloakedExit(
+  pageUrl: string,
+  html: string | null,
+  rule: CloakedLinkRule,
+): string | null {
+  if (!html || !new RegExp(rule.pagePattern).test(new URL(pageUrl).pathname)) return null;
+  const exits = [...html.matchAll(ANCHOR)].filter(([, attributes = '']) =>
+    (attr(attributes, CLASS) ?? '').split(/\s+/).includes(rule.exitClass),
+  );
+  if (exits.length !== 1) return null;
+  return resolvedHttp(attr(exits[0]?.[1] ?? '', HREF), pageUrl);
 }
 
 function siteOf(href: string): string | null {
@@ -174,7 +223,11 @@ function flagsFor(from: string, to: string): HopFlag[] {
   return flags;
 }
 
-export async function inspect(input: string, fetchHop: FetchHop): Promise<Result<RedirectChain>> {
+export async function inspect(
+  input: string,
+  fetchHop: FetchHop,
+  catalog?: RuleCatalog,
+): Promise<Result<RedirectChain>> {
   const start = parseUrl(input);
   if (!start.ok) return start;
   if (start.value.scheme !== 'http' && start.value.scheme !== 'https') {
@@ -193,10 +246,14 @@ export async function inspect(input: string, fetchHop: FetchHop): Promise<Result
       final,
       stopReason,
       totalMs: hops.reduce((sum, h) => sum + h.durationMs, 0),
+      ...(catalog ? { catalogVersion: catalog.version } : {}),
     },
   });
 
   for (;;) {
+    const rule = cloakedRuleFor(url, catalog?.cloaked ?? []);
+    const rewritten = rule ? cloakedRequestUrl(url, rule) : null;
+    if (rewritten) url = rewritten;
     seen.add(loopKey(url));
     const response = await fetchHop(url);
     const hop: Hop = {
@@ -207,6 +264,7 @@ export async function inspect(input: string, fetchHop: FetchHop): Promise<Result
       location: null,
       durationMs: Math.round(response.durationMs),
       flags: [],
+      ...(rewritten && rule ? { rule: rule.id } : {}),
     };
     hops.push(hop);
 
@@ -227,9 +285,15 @@ export async function inspect(input: string, fetchHop: FetchHop): Promise<Result
       hop.type = statusType;
       next = response.location;
     } else if (response.status >= 200 && response.status < 300) {
-      const meta = parseMetaRefresh(response.html);
-      const js = meta ? null : detectJsRedirect(response.html);
-      if (meta) {
+      // A catalog rule names the exit of its own pages, ahead of their scripts (FR-037a).
+      const exit = rule ? findCloakedExit(url, response.html, rule) : null;
+      const meta = exit ? null : parseMetaRefresh(response.html);
+      const js = exit || meta ? null : detectJsRedirect(response.html);
+      if (exit && rule) {
+        hop.type = 'interstitial';
+        hop.rule = rule.id;
+        next = exit;
+      } else if (meta) {
         hop.type = 'meta-refresh';
         next = meta;
       } else if (js) {

@@ -85,7 +85,7 @@ export const reputationTool: ToolDefinition<{ url: string }, ReputationCheck> = 
     if ('kind' in lookupReputation([]))
       return { ok: false, error: toolError('reputation.disabled') };
 
-    const observed = await fetchChain(url, { body: 'none' });
+    const observed = await fetchChain(url, { body: 'none', catalog });
     if (!observed.ok) return observed;
     const found = reputationOfChain(url, observed.value.chain, lookupReputation, catalog);
     if (found === 'disabled') return { ok: false, error: toolError('reputation.disabled') };

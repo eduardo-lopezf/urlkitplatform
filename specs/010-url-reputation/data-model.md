@@ -75,7 +75,7 @@ registrable) y `isIp`.
 |---|---|---|
 | `input` | `string` | La URL recibida |
 | `finalUrl` | `string \| null` | Último salto alcanzado |
-| `hops` | `Array<HopReputation>` | En orden; el primero es la entrada |
+| `hops` | `Array<HopReputation>` | En orden; el primero es la entrada, salvo en un enlace encubierto que el catálogo resuelve (001 FR-037a, desde el 2026-12-08): entonces es la URL que el servidor pidió de verdad, p. ej. con el fragmento pasado a la ruta, y la entrada literal sigue en `input` |
 | `chain` | `{ state: 'complete' \| 'incomplete'; reason?: MessageRef }` | Por qué se interrumpió (historia 2) |
 | `sources` | `Array<SourceState>` | Una por fuente activa |
 | `summary` | `MessageRef \| null` | `reputation.not-listed` si se consultó al menos una fuente y ningún salto está listado; si no, `null` |

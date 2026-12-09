@@ -185,3 +185,49 @@ describe('clean', () => {
     });
   });
 });
+
+describe('cloaked links (FR-015a)', () => {
+  const token = 'AfU9R5AGWyjsaxiWBAHS0XEccwzvtpGPLjdoAWqRhACEyxZd_-';
+  const withCloaked = () => ({
+    ...basic(),
+    cloaked: [
+      {
+        id: 'cloaked.synthetic-search',
+        platform: 'Synthetic Search',
+        hosts: ['search.example'],
+        fragmentPath: '/go/v1',
+        pagePattern: '^/go/v1/[A-Za-z0-9_-]{40,}$',
+        exitClass: 'destination',
+      },
+    ],
+  });
+  const notice = {
+    code: 'clean.notice.cloaked-link',
+    params: { platform: 'Synthetic Search' },
+  };
+
+  it('warns that the destination is hidden, in the fragment and in the path form', () => {
+    for (const url of [
+      `https://search.example/go/v1#${token}`,
+      `https://search.example/go/v1/${token}`,
+    ]) {
+      const r = run(url, {}, withCloaked());
+      expect(r, url).toMatchObject({ output: url, changed: false, notice });
+    }
+  });
+
+  it('also inside a wrapper, after unwrapping', () => {
+    const inner = `https://search.example/go/v1/${token}`;
+    const r = run(`https://www.google.com/url?q=${encodeURIComponent(inner)}`, {}, withCloaked());
+    expect(r).toMatchObject({ output: inner, changed: true, notice });
+  });
+
+  it('says nothing on other hosts, on a token of another shape or without rules', () => {
+    for (const url of [
+      `https://elsewhere.example/go/v1#${token}`,
+      'https://search.example/go/v1#abc',
+    ])
+      expect(run(url, {}, withCloaked()), url).not.toHaveProperty('notice');
+    expect(run(`https://search.example/go/v1#${token}`)).not.toHaveProperty('notice');
+  });
+});

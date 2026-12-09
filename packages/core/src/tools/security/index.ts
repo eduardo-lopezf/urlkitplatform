@@ -78,7 +78,7 @@ export const securityTool: ToolDefinition<{ url: string }, SecurityReview> = {
     const scheme = explained.value.url.scheme;
     if (scheme !== 'http' && scheme !== 'https')
       return { ok: false, error: toolError('url.unsupported-scheme', 'scheme') };
-    const observed = await fetchChain(url, { body: 'none' });
+    const observed = await fetchChain(url, { body: 'none', catalog });
     if (!observed.ok) return observed;
 
     const { chain, finalResponse } = observed.value;

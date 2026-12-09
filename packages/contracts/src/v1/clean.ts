@@ -24,6 +24,10 @@ export const CleanResultSchema = z
       .object({ output: z.string(), extra: z.array(RemovedItemSchema) })
       .nullable()
       .optional(),
+    notice: MessageRefSchema.optional().openapi({
+      description:
+        'Present when a cloaked-link rule of the catalog matches the URL left after unwrapping (FR-015a): its destination is hidden and only following it (Redirect Inspector) reveals it. `output` is unchanged.',
+    }),
   })
   .openapi('CleanResult');
 

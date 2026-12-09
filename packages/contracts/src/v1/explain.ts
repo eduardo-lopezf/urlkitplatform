@@ -12,6 +12,7 @@ export const SIGNAL_IDS = [
   'unusual-port',
   'nested-url',
   'abuse-tld',
+  'cloaked-link',
 ] as const;
 
 export const SignalSchema = z

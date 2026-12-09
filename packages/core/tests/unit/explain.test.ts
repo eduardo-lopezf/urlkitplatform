@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { explain, explainTool, type Explanation } from '../../src/tools/explain/index.ts';
-import { catalog, param } from '../fixtures/catalog.ts';
+import { catalog, param, wrapper } from '../fixtures/catalog.ts';
 
 const rules = catalog({
   version: '4.1.0',
@@ -130,5 +130,114 @@ describe('explain signals', () => {
     expect(
       explainTool.share.decode(explainTool.share.encode({ url: 'https://a.example/?x=1' })),
     ).toEqual({ url: 'https://a.example/?x=1' });
+  });
+});
+
+describe('cloaked links (FR-054a)', () => {
+  const cloakedRules = catalog({
+    version: '4.2.0',
+    cloaked: [
+      {
+        id: 'cloaked.synthetic-search',
+        platform: 'Synthetic Search',
+        hosts: ['search.example'],
+        fragmentPath: '/go/v1',
+        pagePattern: '^/go/v1/[A-Za-z0-9_-]{40,}$',
+        exitClass: 'destination',
+      },
+    ],
+  });
+  const token = 'AfU9R5AGWyjsaxiWBAHS0XEccwzvtpGPLjdoAWqRhACEyxZd_-';
+  const explainWith = (url: string, rules = cloakedRules) => {
+    const r = explain({ url, catalog: rules });
+    if (!r.ok) throw new Error(r.error.code);
+    return r.value;
+  };
+
+  it('warns that the destination is hidden and describes the fragment as such', () => {
+    const r = explainWith(`https://search.example/go/v1#${token}`);
+    expect(r.signals).toContainEqual({
+      id: 'cloaked-link',
+      severity: 'info',
+      message: { code: 'explain.signal.cloaked-link', params: { platform: 'Synthetic Search' } },
+      evidence: 'search.example/go/v1',
+    });
+    expect(r.parts.find((p) => p.component === 'fragment')).toEqual({
+      component: 'fragment',
+      value: token,
+      message: {
+        code: 'explain.part.fragment.cloaked',
+        params: { platform: 'Synthetic Search' },
+      },
+      platform: 'Synthetic Search',
+    });
+  });
+
+  it('also warns on the path form, where there is no fragment to describe', () => {
+    const r = explainWith(`https://search.example/go/v1/${token}`);
+    expect(r.signals.map((s) => s.id)).toContain('cloaked-link');
+    expect(r.parts.some((p) => p.component === 'fragment')).toBe(false);
+  });
+
+  it('says nothing on other hosts, on a token of another shape or without rules', () => {
+    for (const url of [
+      `https://elsewhere.example/go/v1#${token}`,
+      'https://search.example/go/v1#abc',
+      'https://search.example/go/v1',
+    ]) {
+      const r = explainWith(url);
+      expect(r.signals.map((s) => s.id)).not.toContain('cloaked-link');
+    }
+    const plain = explainWith(`https://search.example/go/v1#${token}`, rules);
+    expect(plain.signals.map((s) => s.id)).not.toContain('cloaked-link');
+    expect(plain.parts.find((p) => p.component === 'fragment')?.message.code).toBe(
+      'explain.part.fragment',
+    );
+  });
+});
+
+describe('wrapper destination param (FR-051a)', () => {
+  const wrapperRules = catalog({
+    version: '4.3.0',
+    wrappers: { 'www.search.example': [wrapper('w.search', { platform: 'Synthetic Search' })] },
+  });
+  const describeParams = (url: string) => {
+    const r = explain({ url, catalog: wrapperRules });
+    if (!r.ok) throw new Error(r.error.code);
+    return r.value.parts.filter((p) => p.component === 'param').map((p) => p.message);
+  };
+
+  it('describes the param that carries the destination, with the platform of the rule', () => {
+    expect(
+      describeParams('https://www.search.example/url?q=https://dest.example/page&sa=D'),
+    ).toEqual([
+      {
+        code: 'explain.part.param.wrapper-destination',
+        params: { name: 'q', platform: 'Synthetic Search' },
+      },
+      { code: 'explain.part.param.functional', params: { name: 'sa' } },
+    ]);
+    expect(
+      describeParams('https://www.search.example/url?url=http%3A%2F%2Fdest.example%2F'),
+    ).toEqual([
+      {
+        code: 'explain.part.param.wrapper-destination',
+        params: { name: 'url', platform: 'Synthetic Search' },
+      },
+    ]);
+  });
+
+  it('not on another path, another host, a value that is not a URL or an undeclared param', () => {
+    for (const url of [
+      'https://www.search.example/search?q=https://dest.example/',
+      'https://www.elsewhere.example/url?q=https://dest.example/',
+      'https://www.search.example/url?q=cats',
+      'https://www.search.example/url?q=javascript:alert(1)',
+      'https://www.search.example/url?dest=https://dest.example/',
+    ])
+      expect(
+        describeParams(url).map((m) => m.code),
+        url,
+      ).not.toContain('explain.part.param.wrapper-destination');
   });
 });

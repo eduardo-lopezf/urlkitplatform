@@ -30,7 +30,15 @@ const { text } = useText(props.lang);
             text('ui.inspect.status', { status: hop.status })
           }}</span>
           <span class="uk-muted"
-            >{{ text(`ui.inspect.type.${hop.type}`) }} ·
+            >{{
+              hop.rule
+                ? text('ui.inspect.type.interstitial-rule', {
+                    rule: hop.rule,
+                    version: result.catalogVersion ?? '',
+                  })
+                : text(`ui.inspect.type.${hop.type}`)
+            }}
+            ·
             {{ text('ui.inspect.duration', { ms: hop.durationMs }) }}</span
           >
         </div>

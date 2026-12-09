@@ -63,7 +63,7 @@ El valor de la cookie no forma parte del modelo.
 | truncated | boolean | Se leyó 1 MiB sin llegar al final del documento |
 | sources | `{ basic: Record<string,string>, openGraph: Record<string,string[]>, twitter: Record<string,string[]>, links: { canonical?, icon?: string[], alternate?: { hreflang, href }[] }, lang?: string }` | Valores crudos por origen. `og:image` puede repetirse |
 | effective | `{ title?, description?, image?, url?, siteName?, type? }` | Cada valor `{ value, from: 'openGraph' \| 'twitter' \| 'basic' }` (FR-031) |
-| warnings | MessageRef[] | `metadata.missing-title`, `metadata.missing-image`, `metadata.canonical-cross-domain`, `metadata.image-relative`, `metadata.truncated`… (FR-032) |
+| warnings | MessageRef[] | `metadata.missing-title`, `metadata.missing-image`, `metadata.canonical-cross-domain`, `metadata.image-relative`, `metadata.image-invalid-host` (desde el 2026-12-08), `metadata.truncated`… (FR-032) |
 | catalogVersion | string | |
 
 Las URL de `sources` y `effective` se resuelven contra la URL final. Todas son texto: la web las

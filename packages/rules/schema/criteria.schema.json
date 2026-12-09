@@ -170,6 +170,35 @@
         "reviewed": { "$ref": "#/$defs/meta/properties/reviewed" },
         "staleAfterHours": { "type": "integer", "minimum": 1 }
       }
+    },
+    "cloakedLinks": {
+      "description": "Cloaked-link rules of Redirect Inspector (001 FR-037a, research R23). Adding a rule or a host is MINOR; removing a rule, changing its id or changing what its pagePattern, fragmentPath or exitClass select is MAJOR.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "reviewed", "rules"],
+      "properties": {
+        "source": { "$ref": "#/$defs/meta/properties/source" },
+        "reviewed": { "$ref": "#/$defs/meta/properties/reviewed" },
+        "rules": { "type": "array", "items": { "$ref": "#/$defs/cloakedLink" } }
+      }
+    },
+    "cloakedLink": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "platform", "hosts", "pagePattern", "exitClass"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^cloaked\\.[a-z0-9-]+$" },
+        "platform": { "type": "string", "minLength": 1 },
+        "hosts": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[a-z0-9.-]+$" }
+        },
+        "fragmentPath": { "type": "string", "pattern": "^/" },
+        "pagePattern": { "type": "string", "pattern": "^\\^/" },
+        "exitClass": { "type": "string", "pattern": "^[A-Za-z0-9_-]+$" }
+      }
     }
   }
 }

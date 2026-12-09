@@ -83,8 +83,9 @@ aunque coincidan con una regla (FR-014). El resultado es determinista.
 | final | string \| null | Último destino alcanzado |
 | stopReason | `final` \| `loop` \| `max-hops` \| `blocked` \| `error` \| `timeout` | |
 | totalMs | number | |
+| catalogVersion | string, opcional | Versión del catálogo con el que se resolvieron los enlaces encubiertos (FR-037a, R23). Redirect Inspector la declara siempre. La sonda de cadena de la v2 recibe el catálogo de cada herramienta, que ya declara su `catalogVersion` en su propio resultado |
 
-**Hop**: `{ index, url, status: number | null, type: 'permanent' | 'temporary' | 'meta-refresh' | 'javascript' | 'interstitial' | 'final', location: string | null, durationMs, flags: ('https-downgrade' | 'domain-change')[], error?: MessageRef }`.
+**Hop**: `{ index, url, status: number | null, type: 'permanent' | 'temporary' | 'meta-refresh' | 'javascript' | 'interstitial' | 'final', location: string | null, durationMs, flags: ('https-downgrade' | 'domain-change')[], error?: MessageRef, rule?: string }`. `rule` es el identificador de la regla del catálogo de enlaces encubiertos que decidió el salto; un salto `url` reescrito por `fragmentPath` muestra la URL que el servidor pidió de verdad.
 
 **Transiciones**: `pending → fetching → (redirect → fetching)* → final | loop | max-hops | blocked | error | timeout`.
 `loop` se detecta al repetirse una URL normalizada; `blocked` cuando la IP resuelta o el destino
@@ -96,7 +97,9 @@ al pulsar (corregido al validar SC-003 de la 002, 2026-11-13), y un `meta refres
 dentro de `<noscript>` no se sigue, porque un navegador con scripts no lo aplica; las entidades HTML
 del `content` se decodifican (corregido al validar la 002, 2026-11-12). Un salto `interstitial`
 (FR-037, R22) es una respuesta HTML 2xx sin redirección automática que enlaza (`<a href>`) a una
-URL idéntica a la que nombra un parámetro de consulta de la propia URL del salto.
+URL idéntica a la que nombra un parámetro de consulta de la propia URL del salto, o a un enlace
+cuyo texto visible es esa URL (ampliado el 2026-12-08), o una página de salida de una regla del
+catálogo de enlaces encubiertos (FR-037a, R23).
 
 ## UrlComparison (comparación)
 
@@ -120,8 +123,11 @@ URL idéntica a la que nombra un parámetro de consulta de la propia URL del sal
 
 **ExplainedPart**: `{ component, value, message: MessageRef, platform?: string }`.
 
-**Signal**: `{ id: 'userinfo-deception' | 'ip-host' | 'homograph' | 'mixed-scripts' | 'excessive-encoding' | 'double-encoding' | 'dangerous-scheme' | 'unusual-port' | 'nested-url' | 'abuse-tld', severity: 'info' | 'caution', message: MessageRef, evidence: string }`.
-Nunca hay una severidad de "veredicto" (FR-054).
+**Signal**: `{ id: 'userinfo-deception' | 'ip-host' | 'homograph' | 'mixed-scripts' | 'excessive-encoding' | 'double-encoding' | 'dangerous-scheme' | 'unusual-port' | 'nested-url' | 'abuse-tld' | 'cloaked-link', severity: 'info' | 'caution', message: MessageRef, evidence: string }`.
+Nunca hay una severidad de "veredicto" (FR-054). `cloaked-link` (FR-054a, 2026-12-08) es `info`, con
+`params.platform` de la regla del catálogo; en ese caso el fragmento se describe con
+`explain.part.fragment.cloaked` en lugar de `explain.part.fragment`. Security Analysis lo convierte
+en el hallazgo `security.cloaked-link` (`info`, `tool: explain`), con su propio texto.
 
 ## UsageQuota (cuota de uso) — persistida con caducidad
 

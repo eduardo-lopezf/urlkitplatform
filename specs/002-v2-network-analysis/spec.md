@@ -43,6 +43,14 @@ la API pública existente sin romper nada de lo publicado.
   un 10 % del conjunto. El script de referencia comprueba esas causas repitiendo la petición desde
   cada cliente (`validation/reference-sets.md`).
 
+### Session 2026-12-08
+
+- Q: gob.mx publica `og:image` como `https://www.gob.mxhttps://www.gob.mx/…`, una URL absoluta y
+  válida en sintaxis cuyo host (`www.gob.mxhttps`) no puede existir; ¿debe avisar Metadata? → A:
+  Sí, sin descargar la imagen: se avisa cuando el host de la imagen de vista previa termina en un
+  sufijo que no está en la lista pública de sufijos, porque ningún navegador ni red social podrá
+  cargarla (FR-032).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Ver las cabeceras HTTP de una página (HTTP Headers) (Priority: P1)
@@ -265,7 +273,9 @@ aparecen, ordenados por gravedad y enlazados a su herramienta.
   declaran el mismo dato.
 - **FR-032**: MUST avisar, como mínimo, de: falta de título o de imagen de vista previa, URL
   canónica en otro dominio registrable, imagen de vista previa con URL no absoluta y documento
-  truncado.
+  truncado. *(Ampliado el 2026-12-08)*: también de una imagen de vista previa cuyo host termina en
+  un sufijo que no existe en la lista pública de sufijos (`metadata.image-invalid-host`, con el
+  host), sin descargar la imagen: es un criterio sobre la URL, no una comprobación de red.
 - **FR-033**: MUST NOT ejecutar scripts del documento analizado; los metadatos se extraen del
   marcado recibido.
 

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import type { FetchHop, HopResponse } from '../../src/index.ts';
+import type { FetchHop, HopResponse, RuleCatalog } from '../../src/index.ts';
 import {
   classifyStatus,
   detectJsRedirect,
@@ -311,6 +311,161 @@ describe('inspect', () => {
       expect(findInterstitialLink('https://a.example/?to=%2Fx', href('/x'))).toBeNull();
       expect(findInterstitialLink('https://a.example/', href('https://b.example/'))).toBeNull();
       expect(findInterstitialLink(exitPage, null)).toBeNull();
+    });
+
+    describe('exit link named by its visible text (FR-037, amended 2026-12-08)', () => {
+      const notice = `https://www.search.example/url?q=${encodeURIComponent(destination)}&sa=D`;
+      const gotoHref = '/goto?url=CAESeg&amp;gsessionid=nf0J';
+      const gotoUrl = 'https://www.search.example/goto?url=CAESeg&gsessionid=nf0J';
+      const noticeHtml = (href: string, text = destination.replaceAll('&', '&amp;')) =>
+        `<div>La página anterior te envía a <a href="${href}">${text}</a>.<br>` +
+        `<a href="#" id="back">regresar</a></div>`;
+
+      it('follows the href of a link whose text is the named URL', async () => {
+        const fetchHop = server({
+          [notice]: page(noticeHtml(gotoHref)),
+          [gotoUrl]: redirect(302, destination),
+          [destination]: page(null, 200),
+        });
+        const r = await inspect(notice, fetchHop);
+        expect(fetchHop.calls).toEqual([notice, gotoUrl, destination]);
+        expect(r.ok && r.value.hops.map((h) => [h.type, h.location])).toEqual([
+          ['interstitial', gotoUrl],
+          ['temporary', destination],
+          ['final', null],
+        ]);
+        expect(r.ok && r.value.final).toBe(destination);
+      });
+
+      it('compares the text without tags and with entities decoded', () => {
+        const html = noticeHtml(gotoHref, `<b>${destination.replaceAll('&', '&#38;')}</b>`);
+        expect(findInterstitialLink(notice, html)).toBe(gotoUrl);
+      });
+
+      it('prefers a link whose href matches over one whose text matches', () => {
+        const html =
+          noticeHtml(gotoHref) + `<a href="${destination.replaceAll('&', '&amp;')}">x</a>`;
+        expect(findInterstitialLink(notice, html)).toBe(destination);
+      });
+
+      it('does not follow a text match whose href is not http(s)', () => {
+        expect(findInterstitialLink(notice, noticeHtml('javascript:void(0)'))).toBeNull();
+        expect(findInterstitialLink(notice, noticeHtml('#'))).toBeNull();
+      });
+    });
+  });
+
+  describe('cloaked links from the catalog (FR-037a, R23)', () => {
+    const catalog: RuleCatalog = {
+      version: '9.9.0',
+      exact: {},
+      prefixes: [],
+      wrappers: {},
+      domains: {},
+      abuseTlds: [],
+      cloaked: [
+        {
+          id: 'cloaked.synthetic-search',
+          platform: 'Synthetic Search',
+          hosts: ['search.example'],
+          fragmentPath: '/go/v1',
+          pagePattern: '^/go/v1/[A-Za-z0-9_-]{40,}$',
+          exitClass: 'destination',
+        },
+      ],
+    };
+    const token = 'AfU9R5AGWyjsaxiWBAHS0XEccwzvtpGPLjdoAWqRhACEyxZd_-';
+    const cloaked = `https://search.example/go/v1#${token}`;
+    const exitPage = `https://search.example/go/v1/${token}`;
+    const destination = 'https://www.gob.example/tramites/acta?x=1&y=2';
+    const exitHtml = (...anchors: string[]) =>
+      `<p>The link you followed is sending you to <strong>www.gob.example</strong>: ${anchors.join(' ')}</p>` +
+      `<a class="button" href="https://search.example/">Back</a>`;
+    const exitAnchor = (href = destination.replaceAll('&', '&amp;')) =>
+      `<a class="destination svelte-12edz7s" href="${href}">${href}</a>`;
+
+    it('requests the fragment as the path and follows the single exit link', async () => {
+      const fetchHop = server({
+        [exitPage]: page(exitHtml(exitAnchor())),
+        [destination]: page(null, 200),
+      });
+      const r = await inspect(cloaked, fetchHop, catalog);
+      expect(fetchHop.calls).toEqual([exitPage, destination]);
+      expect(r).toMatchObject({
+        ok: true,
+        value: { input: cloaked, final: destination, stopReason: 'final', catalogVersion: '9.9.0' },
+      });
+      expect(r.ok && r.value.hops.map((h) => [h.url, h.type, h.location, h.rule])).toEqual([
+        [exitPage, 'interstitial', destination, 'cloaked.synthetic-search'],
+        [destination, 'final', null, undefined],
+      ]);
+    });
+
+    it('also resolves the exit page when the token is already in the path', async () => {
+      const fetchHop = server({ [exitPage]: page(exitHtml(exitAnchor())) });
+      const r = await inspect(exitPage, fetchHop, catalog);
+      expect(r.ok && r.value.hops[0]).toMatchObject({
+        type: 'interstitial',
+        location: destination,
+        rule: 'cloaked.synthetic-search',
+      });
+    });
+
+    it('lets the rule take precedence over a computed script redirect on its exit page', async () => {
+      const script = '<script>setTimeout(() => { location.href = target; }, 5000);</script>';
+      const fetchHop = server({ [exitPage]: page(script + exitHtml(exitAnchor())) });
+      const r = await inspect(cloaked, fetchHop, catalog);
+      expect(r.ok && r.value.hops[0]).toMatchObject({
+        type: 'interstitial',
+        location: destination,
+        rule: 'cloaked.synthetic-search',
+      });
+    });
+
+    it('does not rewrite a fragment that does not match the page pattern', async () => {
+      const fetchHop = server({});
+      const short = 'https://search.example/go/v1#abc';
+      const r = await inspect(short, fetchHop, catalog);
+      expect(fetchHop.calls).toEqual([short]);
+      expect(r.ok && r.value.hops[0]).toMatchObject({ url: short, type: 'final' });
+      expect(r.ok && r.value.hops[0]?.rule).toBeUndefined();
+    });
+
+    it('stops at the exit page without exactly one exit link', async () => {
+      for (const html of [
+        exitHtml(),
+        exitHtml(exitAnchor(), exitAnchor('https://other.example/')),
+        exitHtml(exitAnchor('javascript:alert(1)')),
+      ]) {
+        const fetchHop = server({ [exitPage]: page(html) });
+        const r = await inspect(cloaked, fetchHop, catalog);
+        expect(fetchHop.calls).toEqual([exitPage]);
+        expect(r.ok && r.value.hops[0]).toMatchObject({ type: 'final', location: null });
+        expect(r.ok && r.value.final).toBe(exitPage);
+      }
+    });
+
+    it('ignores the rule on other hosts and when no catalog is injected', async () => {
+      const other = `https://elsewhere.example/go/v1#${token}`;
+      const a = server({});
+      await inspect(other, a, catalog);
+      expect(a.calls).toEqual([other]);
+
+      const b = server({ [exitPage]: page(exitHtml(exitAnchor())) });
+      const r = await inspect(cloaked, b);
+      expect(b.calls).toEqual([cloaked]);
+      expect(r.ok && 'catalogVersion' in r.value).toBe(false);
+    });
+
+    it('declares the catalog version even when no rule applied', async () => {
+      const r = await inspect('https://a.example/', server({}), catalog);
+      expect(r.ok && r.value.catalogVersion).toBe('9.9.0');
+    });
+
+    it('passes the injected catalog through the tool context', async () => {
+      const fetchHop = server({ [exitPage]: page(exitHtml(exitAnchor())) });
+      const r = await inspectTool.run({ url: cloaked }, { fetchHop, catalog });
+      expect(r.ok && r.value.hops[0]?.rule).toBe('cloaked.synthetic-search');
     });
   });
 

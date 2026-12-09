@@ -78,7 +78,14 @@ function refs(
     for (const s of parts.explain.value.signals)
       out.push({
         tool: 'explain',
-        ref: s.message,
+        // FR-054a: this review already followed the link, so its notice is worded for it.
+        ref:
+          s.id === 'cloaked-link'
+            ? {
+                code: 'security.cloaked-link',
+                ...(s.message.params ? { params: s.message.params } : {}),
+              }
+            : s.message,
         fallback: s.severity === 'caution' ? 'medium' : 'info',
       });
 

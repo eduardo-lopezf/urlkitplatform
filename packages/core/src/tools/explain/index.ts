@@ -7,7 +7,8 @@ import type { MessageRef, ParsedUrl, Result } from '../../types.ts';
 import { hostToUnicode, parseUrl } from '../../url/parse.ts';
 import { splitRaw } from '../../url/raw.ts';
 import type { RuleCatalog } from '../clean/catalog.ts';
-import { matchParamRule } from '../clean/match.ts';
+import { matchParamRule, matchWrapperRules } from '../clean/match.ts';
+import { matchCloakedLink } from '../inspect/cloaked.ts';
 import { decodeFragment, encodeFragment, isRecord } from '../share.ts';
 import { isMixedScript, isWholeScriptConfusable } from './scripts.ts';
 
@@ -22,6 +23,7 @@ export const SIGNAL_IDS = [
   'unusual-port',
   'nested-url',
   'abuse-tld',
+  'cloaked-link',
 ] as const;
 export type SignalId = (typeof SIGNAL_IDS)[number];
 
@@ -87,10 +89,26 @@ function parts(url: ParsedUrl, catalog: RuleCatalog): ExplainedPart[] {
   }
   if (url.path.raw !== '' && url.path.raw !== '/')
     add('path', url.path.decoded, { code: 'explain.part.path' });
+  // FR-051a: the same wrapper rules Smart Cleaner unwraps with.
+  const wrappers =
+    url.host.kind === 'domain' ? matchWrapperRules(url.host.ascii, url.path.raw, catalog) : [];
   for (const p of url.query) {
     const value = p.value === null ? p.name : `${p.name}=${p.value}`;
+    const wrapper = /^https?:\/\/[^/]/i.test(p.value ?? '')
+      ? wrappers.find((w) => w.params.includes(p.name))
+      : undefined;
     const rule = matchParamRule(p.name, url.registrableDomain, catalog);
-    if (rule)
+    if (wrapper)
+      add(
+        'param',
+        value,
+        {
+          code: 'explain.part.param.wrapper-destination',
+          params: { name: p.name, platform: wrapper.platform },
+        },
+        wrapper.platform,
+      );
+    else if (rule)
       add(
         'param',
         value,
@@ -99,7 +117,18 @@ function parts(url: ParsedUrl, catalog: RuleCatalog): ExplainedPart[] {
       );
     else add('param', value, { code: 'explain.part.param.functional', params: { name: p.name } });
   }
-  if (url.fragment !== null) add('fragment', url.fragment, { code: 'explain.part.fragment' });
+  if (url.fragment !== null) {
+    const cloaked = matchCloakedLink(url.href, catalog.cloaked ?? []);
+    if (cloaked?.form === 'fragment') {
+      const { platform } = cloaked.rule;
+      add(
+        'fragment',
+        url.fragment,
+        { code: 'explain.part.fragment.cloaked', params: { platform } },
+        platform,
+      );
+    } else add('fragment', url.fragment, { code: 'explain.part.fragment' });
+  }
   return out;
 }
 
@@ -164,6 +193,14 @@ function signals(url: ParsedUrl, catalog: RuleCatalog): Signal[] {
   const tld =
     url.host.kind === 'domain' ? (url.host.ascii.replace(/\.$/, '').split('.').pop() ?? '') : '';
   if (tld && catalog.abuseTlds.includes(tld)) info('abuse-tld', tld, { tld });
+
+  // FR-054a: the destination is not in the URL; only Redirect Inspector can reveal it.
+  const cloaked =
+    url.host.kind === 'domain' ? matchCloakedLink(url.href, catalog.cloaked ?? []) : null;
+  if (cloaked)
+    info('cloaked-link', `${url.host.unicode}${url.path.decoded}`.replace(/\/[^/]{40,}$/, ''), {
+      platform: cloaked.rule.platform,
+    });
 
   return found.sort((a, b) => SIGNAL_IDS.indexOf(a.id) - SIGNAL_IDS.indexOf(b.id));
 }

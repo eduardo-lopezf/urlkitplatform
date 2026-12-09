@@ -39,6 +39,8 @@ export {
   classifyStatus,
   parseMetaRefresh,
   detectJsRedirect,
+  cloakedRequestUrl,
+  findCloakedExit,
   MAX_HOPS,
 } from './tools/inspect/index.ts';
 export type * from './tools/inspect/types.ts';

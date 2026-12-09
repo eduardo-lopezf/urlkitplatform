@@ -79,7 +79,7 @@ describe('invokeTool (005, research R3)', () => {
       [
         'inspect',
         { url: URL_IN },
-        () => inspectTool.run({ url: URL_IN }, { fetchHop: deps.inspectFetcher() }),
+        () => inspectTool.run({ url: URL_IN }, { fetchHop: deps.inspectFetcher(), catalog }),
       ],
       [
         'headers',

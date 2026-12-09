@@ -83,7 +83,7 @@ export const ReputationCheckSchema = z
     }),
     hops: z.array(HopReputationSchema).openapi({
       description:
-        'En orden; el primero es la entrada. Un destino bloqueado por la protección SSRF no tiene salto: el bloqueo está en chain.reason.',
+        'En orden; el primero es la entrada, salvo en un enlace encubierto que el catálogo resuelve (001 FR-037a): entonces es la URL que el servidor pidió de verdad, p. ej. con el fragmento pasado a la ruta, y la entrada literal sigue en `input`. Un destino bloqueado por la protección SSRF no tiene salto: el bloqueo está en chain.reason.',
     }),
     sources: z.array(ReputationSourceStateSchema),
     // A union, not .nullable(): on a $ref the generator writes an allOf that rejects null.

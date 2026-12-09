@@ -347,6 +347,9 @@ components:
           properties:
             output: { type: string }
             extra: { type: array, items: { $ref: '#/components/schemas/RemovedItem' } }
+        notice:
+          # FR-015a (2026-12-08): a cloaked-link rule matches the URL left after unwrapping.
+          $ref: '#/components/schemas/MessageRef'
 
     Hop:
       type: object
@@ -362,6 +365,7 @@ components:
           type: array
           items: { type: string, enum: [https-downgrade, domain-change] }
         error: { $ref: '#/components/schemas/MessageRef' }
+        rule: { type: string, description: 'Regla del catálogo de enlaces encubiertos que decidió el salto (FR-037a)' }
 
     RedirectChain:
       type: object
@@ -372,6 +376,7 @@ components:
         final: { type: [string, 'null'] }
         stopReason: { type: string, enum: [final, loop, max-hops, blocked, error, timeout] }
         totalMs: { type: integer }
+        catalogVersion: { type: string }
 
     Difference:
       type: object
@@ -411,7 +416,8 @@ components:
         id:
           type: string
           enum: [userinfo-deception, ip-host, homograph, mixed-scripts, excessive-encoding,
-                 double-encoding, dangerous-scheme, unusual-port, nested-url, abuse-tld]
+                 double-encoding, dangerous-scheme, unusual-port, nested-url, abuse-tld,
+                 cloaked-link]
         severity: { type: string, enum: [info, caution] }
         message: { $ref: '#/components/schemas/MessageRef' }
         evidence: { type: string }

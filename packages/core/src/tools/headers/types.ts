@@ -3,6 +3,7 @@
  * Metadata and Security Analysis. The probe only observes; the core decides what it means.
  */
 import type { Result } from '../../types.ts';
+import type { RuleCatalog } from '../clean/catalog.ts';
 import type { RedirectChain } from '../inspect/types.ts';
 
 /** The response of the last hop, as received. */
@@ -24,5 +25,6 @@ export interface ChainObservation {
 
 export type FetchChain = (
   url: string,
-  opts: { body: 'none' | 'html' },
+  /** `catalog`: the tool's own, so cloaked links are followed as in Redirect Inspector (001 FR-037a). */
+  opts: { body: 'none' | 'html'; catalog?: RuleCatalog },
 ) => Promise<Result<ChainObservation>>;

@@ -36,6 +36,55 @@ const CHAIN = {
   totalMs: 120,
 };
 
+test('names the catalog rule on a cloaked-link hop (001 FR-037a)', async ({ page }) => {
+  const destination = 'https://www.gob.example/acta';
+  await page.route('**/v1/inspect', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      headers: { 'Access-Control-Allow-Origin': '*' },
+      body: JSON.stringify({
+        input: 'https://search.brave.com/go/v1#token',
+        hops: [
+          {
+            index: 0,
+            url: 'https://search.brave.com/go/v1/token',
+            status: 200,
+            type: 'interstitial',
+            location: destination,
+            durationMs: 40,
+            flags: ['domain-change'],
+            rule: 'cloaked.brave-search',
+          },
+          {
+            index: 1,
+            url: destination,
+            status: 200,
+            type: 'final',
+            location: null,
+            durationMs: 50,
+            flags: [],
+          },
+        ],
+        final: destination,
+        stopReason: 'final',
+        totalMs: 90,
+        catalogVersion: '1.5.0',
+      }),
+    }),
+  );
+  await page.goto('/es/inspect');
+  await fill(page, 'URL', 'https://search.brave.com/go/v1#token');
+  await page.getByRole('button', { name: 'Inspeccionar' }).click();
+  await expect(
+    page.getByText(
+      'Enlace encubierto: página de salida resuelta con la regla «cloaked.brave-search» del catálogo 1.5.0',
+    ),
+  ).toBeVisible();
+  await expect(page.getByText('se siguió el enlace al destino que nombra')).toHaveCount(0);
+  await expectAccessible(page);
+});
+
 test('renders the chain and "Limpiar destino" opens the cleaner with it', async ({ page }) => {
   let calls = 0;
   await page.route('**/v1/inspect', (route) => {

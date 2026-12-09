@@ -28,7 +28,7 @@ export const inspectTool: ToolDefinition<{ url: string }, RedirectChain> = {
   output,
   run({ url }, ctx) {
     if (!ctx.fetchHop) throw new Error('inspect needs a network adapter (ctx.fetchHop)');
-    return inspect(url, ctx.fetchHop);
+    return inspect(url, ctx.fetchHop, ctx.catalog);
   },
   sendTo: ['clean', 'parse', 'explain', 'diff', 'headers', 'security', 'reputation'],
   share: {

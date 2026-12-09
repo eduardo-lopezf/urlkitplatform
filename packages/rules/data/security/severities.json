@@ -12,6 +12,7 @@
     "explain.signal.unusual-port": "info",
     "explain.signal.nested-url": "info",
     "explain.signal.abuse-tld": "info",
+    "security.cloaked-link": "info",
     "headers.hsts.missing": "medium",
     "headers.hsts.short-max-age": "low",
     "headers.hsts.invalid": "medium",

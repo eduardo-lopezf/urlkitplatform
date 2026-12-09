@@ -31,6 +31,20 @@ test('unwraps a Google redirect (quickstart 2)', async ({ page }) => {
   await expect(page.locator('#clean-output')).toHaveText('https://ejemplo.com/');
 });
 
+test('warns that a cloaked link hides its destination instead of calling it clean (FR-015a)', async ({
+  page,
+}) => {
+  await page.goto('/es/clean');
+  const url = `https://search.brave.com/go/v1#${'A'.repeat(48)}`;
+  await fill(page, 'URL', url);
+  await expect(page.locator('#clean-output')).toHaveText(url);
+  await expect(page.getByRole('status').filter({ hasText: 'Brave Search' })).toContainText(
+    'Es un enlace de Brave Search que oculta su destino',
+  );
+  await expect(page.getByText('Esta URL ya está limpia')).toHaveCount(0);
+  await expect(page.getByRole('link', { name: 'Expandir enlace acortado' })).toBeVisible();
+});
+
 test('"limpieza máxima" shows the preview and persists after reload', async ({ page }) => {
   await page.goto('/es/clean');
   const url = 'https://www.amazon.es/Altavoz/dp/B08N5WRWNW/ref=sr_1_3?crid=2X&qid=1';

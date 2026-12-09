@@ -222,6 +222,37 @@ describe('review', () => {
     ]);
   });
 
+  it('words the cloaked-link notice for this review, not for Explain URL (FR-054a)', () => {
+    const r = review(
+      parts({
+        explain: {
+          state: 'complete',
+          value: explanation([
+            {
+              id: 'cloaked-link',
+              severity: 'info',
+              message: {
+                code: 'explain.signal.cloaked-link',
+                params: { platform: 'Brave Search' },
+              },
+              evidence: 'search.example/go/v1',
+            },
+          ]),
+        },
+      }),
+      CATALOG,
+    );
+    const notice = r.findings.filter((f) => f.tool === 'explain');
+    expect(notice).toEqual([
+      {
+        code: 'security.cloaked-link',
+        severity: 'info',
+        tool: 'explain',
+        params: { platform: 'Brave Search' },
+      },
+    ]);
+  });
+
   it('reports incomplete and skipped parts and still reviews the rest', () => {
     const r = review(
       parts({

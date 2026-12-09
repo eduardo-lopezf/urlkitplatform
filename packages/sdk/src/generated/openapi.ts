@@ -2,7 +2,7 @@
 // run `pnpm --filter @urlkit/sdk generate` after changing the contract.
 
 /** Version of the /v1 contract this SDK was generated from. */
-export const CONTRACT_VERSION = "1.9.1";
+export const CONTRACT_VERSION = "1.10.0";
 /** Every tool operation of the contract: path and whether it accepts `?lang`. */
 export const TOOL_OPERATIONS = {
   "cleanUrl": {
@@ -789,6 +789,7 @@ export interface components {
                 output: string;
                 extra: components["schemas"]["RemovedItem"][];
             } | null;
+            notice?: components["schemas"]["MessageRef"] & unknown;
         };
         /**
          * @description Versión del catálogo de reglas aplicada, en versionado semántico. Permite reproducir y auditar un resultado que depende del catálogo.
@@ -816,7 +817,7 @@ export interface components {
          * @description Stable message code. Part of the public contract: a published code never changes meaning or disappears without deprecation. New codes are added in minor versions: clients MUST accept values they do not know.
          * @enum {string}
          */
-        MessageCode: "url.invalid" | "url.too-long" | "url.unsupported-scheme" | "host.invalid" | "dns.ip-literal" | "dns.special-use" | "inspect.blocked" | "inspect.blocked.private-address" | "inspect.blocked.scheme" | "inspect.blocked.credentials" | "inspect.blocked.port" | "inspect.blocked.unresolvable" | "inspect.timeout" | "inspect.tls" | "inspect.network" | "inspect.invalid-location" | "input.multiple-urls" | "input.scheme-assumed" | "parse.warning.backslash" | "parse.warning.control-chars" | "parse.warning.numeric-ipv4" | "parse.warning.invalid-encoding" | "parse.warning.non-special-scheme" | "clean.reason.campaign" | "clean.reason.ad-click" | "clean.reason.email" | "clean.reason.analytics" | "clean.reason.social" | "clean.reason.affiliate" | "clean.reason.wrapper" | "clean.reason.canonical" | "explain.part.scheme.https" | "explain.part.scheme.http" | "explain.part.scheme.dangerous" | "explain.part.scheme.other" | "explain.part.userinfo" | "explain.part.host" | "explain.part.registrable-domain" | "explain.part.subdomain" | "explain.part.port" | "explain.part.path" | "explain.part.param.tracking" | "explain.part.param.functional" | "explain.part.fragment" | "explain.signal.userinfo-deception" | "explain.signal.ip-host" | "explain.signal.homograph" | "explain.signal.mixed-scripts" | "explain.signal.excessive-encoding" | "explain.signal.double-encoding" | "explain.signal.dangerous-scheme" | "explain.signal.unusual-port" | "explain.signal.nested-url" | "explain.signal.abuse-tld" | "headers.hsts.missing" | "headers.hsts.short-max-age" | "headers.hsts.invalid" | "headers.csp.missing" | "headers.csp.report-only" | "headers.csp.unsafe-inline" | "headers.csp.unsafe-eval" | "headers.csp.unsafe-source" | "headers.csp.no-script-restriction" | "headers.framing.missing" | "headers.framing.invalid" | "headers.nosniff.missing" | "headers.nosniff.invalid" | "headers.referrer.missing" | "headers.referrer.unsafe-url" | "headers.referrer.invalid" | "headers.permissions.missing" | "headers.cookie.not-secure" | "headers.cookie.not-httponly" | "headers.cookie.samesite-none-insecure" | "metadata.missing-title" | "metadata.missing-description" | "metadata.missing-image" | "metadata.canonical-cross-domain" | "metadata.image-relative" | "metadata.truncated" | "metadata.not-html" | "metadata.unknown-encoding" | "tls.expired" | "tls.not-yet-valid" | "tls.self-signed" | "tls.name-mismatch" | "tls.incomplete-chain" | "tls.untrusted-root" | "tls.expiring-soon" | "tls.weak-signature" | "tls.legacy-protocol" | "tls.timeout" | "tls.refused" | "tls.no-tls" | "tls.handshake-failed" | "dns.unavailable" | "dns.nxdomain" | "dns.failed" | "dns.bogus" | "dns.unsigned" | "dns.no-caa" | "dns.no-spf" | "dns.no-dmarc" | "security.part-skipped" | "security.hop.https-downgrade" | "security.hop.domain-change" | "security.not-checked.reputation" | "security.not-checked.content" | "reputation.listed.url" | "reputation.listed.domain" | "reputation.not-listed" | "reputation.stale" | "reputation.source.not-loaded" | "reputation.ip-not-supported" | "reputation.disabled" | "reputation.category.phishing" | "reputation.category.malware" | "reputation.category.scam" | "reputation.category.unwanted" | "reputation.category.other" | "quota.exceeded" | "auth.missing" | "auth.invalid" | "auth.unavailable" | "request.invalid" | "request.too-large" | "internal.error" | "batch.not-found" | "batch.finished" | "batch.unavailable" | "account.code-invalid" | "account.challenge-expired" | "account.key-limit" | "account.key-not-found" | "account.organization-inactive" | "account.confirm-mismatch" | "account.unavailable" | "mail.unavailable" | "history.full" | "history.entry-too-large" | "history.id-conflict" | "history.not-found" | "history.unavailable" | "report.empty" | "report.too-many-entries" | "report.unavailable" | "batch.not-finished" | "billing.unavailable" | "billing.organization-inactive" | "billing.signature-invalid" | "billing.no-subscription";
+        MessageCode: "url.invalid" | "url.too-long" | "url.unsupported-scheme" | "host.invalid" | "dns.ip-literal" | "dns.special-use" | "inspect.blocked" | "inspect.blocked.private-address" | "inspect.blocked.scheme" | "inspect.blocked.credentials" | "inspect.blocked.port" | "inspect.blocked.unresolvable" | "inspect.timeout" | "inspect.tls" | "inspect.network" | "inspect.invalid-location" | "input.multiple-urls" | "input.scheme-assumed" | "parse.warning.backslash" | "parse.warning.control-chars" | "parse.warning.numeric-ipv4" | "parse.warning.invalid-encoding" | "parse.warning.non-special-scheme" | "clean.reason.campaign" | "clean.reason.ad-click" | "clean.reason.email" | "clean.reason.analytics" | "clean.reason.social" | "clean.reason.affiliate" | "clean.reason.wrapper" | "clean.reason.canonical" | "clean.notice.cloaked-link" | "explain.part.scheme.https" | "explain.part.scheme.http" | "explain.part.scheme.dangerous" | "explain.part.scheme.other" | "explain.part.userinfo" | "explain.part.host" | "explain.part.registrable-domain" | "explain.part.subdomain" | "explain.part.port" | "explain.part.path" | "explain.part.param.tracking" | "explain.part.param.functional" | "explain.part.param.wrapper-destination" | "explain.part.fragment" | "explain.part.fragment.cloaked" | "explain.signal.userinfo-deception" | "explain.signal.ip-host" | "explain.signal.homograph" | "explain.signal.mixed-scripts" | "explain.signal.excessive-encoding" | "explain.signal.double-encoding" | "explain.signal.dangerous-scheme" | "explain.signal.unusual-port" | "explain.signal.nested-url" | "explain.signal.abuse-tld" | "explain.signal.cloaked-link" | "headers.hsts.missing" | "headers.hsts.short-max-age" | "headers.hsts.invalid" | "headers.csp.missing" | "headers.csp.report-only" | "headers.csp.unsafe-inline" | "headers.csp.unsafe-eval" | "headers.csp.unsafe-source" | "headers.csp.no-script-restriction" | "headers.framing.missing" | "headers.framing.invalid" | "headers.nosniff.missing" | "headers.nosniff.invalid" | "headers.referrer.missing" | "headers.referrer.unsafe-url" | "headers.referrer.invalid" | "headers.permissions.missing" | "headers.cookie.not-secure" | "headers.cookie.not-httponly" | "headers.cookie.samesite-none-insecure" | "metadata.missing-title" | "metadata.missing-description" | "metadata.missing-image" | "metadata.canonical-cross-domain" | "metadata.image-relative" | "metadata.image-invalid-host" | "metadata.truncated" | "metadata.not-html" | "metadata.unknown-encoding" | "tls.expired" | "tls.not-yet-valid" | "tls.self-signed" | "tls.name-mismatch" | "tls.incomplete-chain" | "tls.untrusted-root" | "tls.expiring-soon" | "tls.weak-signature" | "tls.legacy-protocol" | "tls.timeout" | "tls.refused" | "tls.no-tls" | "tls.handshake-failed" | "dns.unavailable" | "dns.nxdomain" | "dns.failed" | "dns.bogus" | "dns.unsigned" | "dns.no-caa" | "dns.no-spf" | "dns.no-dmarc" | "security.part-skipped" | "security.hop.https-downgrade" | "security.hop.domain-change" | "security.cloaked-link" | "security.not-checked.reputation" | "security.not-checked.content" | "reputation.listed.url" | "reputation.listed.domain" | "reputation.not-listed" | "reputation.stale" | "reputation.source.not-loaded" | "reputation.ip-not-supported" | "reputation.disabled" | "reputation.category.phishing" | "reputation.category.malware" | "reputation.category.scam" | "reputation.category.unwanted" | "reputation.category.other" | "quota.exceeded" | "auth.missing" | "auth.invalid" | "auth.unavailable" | "request.invalid" | "request.too-large" | "internal.error" | "batch.not-found" | "batch.finished" | "batch.unavailable" | "account.code-invalid" | "account.challenge-expired" | "account.key-limit" | "account.key-not-found" | "account.organization-inactive" | "account.confirm-mismatch" | "account.unavailable" | "mail.unavailable" | "history.full" | "history.entry-too-large" | "history.id-conflict" | "history.not-found" | "history.unavailable" | "report.empty" | "report.too-many-entries" | "report.unavailable" | "batch.not-finished" | "billing.unavailable" | "billing.organization-inactive" | "billing.signature-invalid" | "billing.no-subscription";
         ToolError: {
             code: components["schemas"]["ErrorCode"];
             message: components["schemas"]["MessageRef"];
@@ -897,7 +898,7 @@ export interface components {
         };
         Signal: {
             /** @enum {string} */
-            id: "userinfo-deception" | "ip-host" | "homograph" | "mixed-scripts" | "excessive-encoding" | "double-encoding" | "dangerous-scheme" | "unusual-port" | "nested-url" | "abuse-tld";
+            id: "userinfo-deception" | "ip-host" | "homograph" | "mixed-scripts" | "excessive-encoding" | "double-encoding" | "dangerous-scheme" | "unusual-port" | "nested-url" | "abuse-tld" | "cloaked-link";
             /** @enum {string} */
             severity: "info" | "caution";
             message: components["schemas"]["MessageRef"];
@@ -910,6 +911,7 @@ export interface components {
             /** @enum {string} */
             stopReason: "final" | "loop" | "max-hops" | "blocked" | "error" | "timeout";
             totalMs: number;
+            catalogVersion?: string;
         };
         Hop: {
             index: number;
@@ -921,6 +923,7 @@ export interface components {
             durationMs: number;
             flags: ("https-downgrade" | "domain-change")[];
             error?: components["schemas"]["MessageRef"];
+            rule?: string;
         };
         HeadersAnalysis: {
             input: string;
@@ -1134,7 +1137,7 @@ export interface components {
                 stopReason: "final" | "loop" | "max-hops" | "blocked" | "error" | "timeout";
                 reason?: components["schemas"]["MessageRef"];
             };
-            /** @description En orden; el primero es la entrada. Un destino bloqueado por la protección SSRF no tiene salto: el bloqueo está en chain.reason. */
+            /** @description En orden; el primero es la entrada, salvo en un enlace encubierto que el catálogo resuelve (001 FR-037a): entonces es la URL que el servidor pidió de verdad, p. ej. con el fragmento pasado a la ruta, y la entrada literal sigue en `input`. Un destino bloqueado por la protección SSRF no tiene salto: el bloqueo está en chain.reason. */
             hops: components["schemas"]["HopReputation"][];
             sources: components["schemas"]["ReputationSourceState"][];
             /** @description reputation.not-listed si se consultó al menos una lista y ningún salto aparece en ellas; si no, null. Su texto dice siempre que no estar en las listas no garantiza que el enlace sea seguro. */

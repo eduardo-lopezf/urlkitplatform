@@ -42,7 +42,10 @@ const keepable = (item: RemovedItem) => props.interactive && item.kind === 'para
     >
   </ResultBox>
 
-  <p v-if="!result.changed" class="state" role="status">{{ text('ui.clean.alreadyClean') }}</p>
+  <p v-if="result.notice" class="state notice" role="status">{{ text(result.notice) }}</p>
+  <p v-else-if="!result.changed" class="state" role="status">
+    {{ text('ui.clean.alreadyClean') }}
+  </p>
   <p v-if="result.unwrapped.length" class="uk-muted">{{ text('ui.clean.unwrapped') }}</p>
   <p v-if="keep.length" class="uk-muted">
     {{ text('ui.clean.kept', { names: keep.join(', ') }) }}
@@ -143,6 +146,9 @@ const keepable = (item: RemovedItem) => props.interactive && item.kind === 'para
   border-radius: var(--radius);
   background: var(--color-success-soft);
   color: var(--color-text);
+}
+.state.notice {
+  background: var(--color-accent-soft);
 }
 .preview output {
   display: block;

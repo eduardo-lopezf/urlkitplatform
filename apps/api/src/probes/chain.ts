@@ -18,7 +18,7 @@ export function createFetchChain({
   hopTimeoutMs?: number;
   totalTimeoutMs?: number;
 }): FetchChain {
-  return async (url, { body }) => {
+  return async (url, { body, catalog }) => {
     let last: FinalResponse | null = null;
     const fetchHop = createFetchHop({
       safeFetch,
@@ -28,7 +28,8 @@ export function createFetchChain({
         last = response;
       },
     });
-    const result = await inspect(url, fetchHop);
+    // The tool's catalog: cloaked links are followed as in Redirect Inspector (001 FR-037a).
+    const result = await inspect(url, fetchHop, catalog);
     if (!result.ok) return result;
     const chain = result.value;
     const final = chain.stopReason === 'final' ? (last as FinalResponse | null) : null;

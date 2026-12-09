@@ -42,7 +42,7 @@ const TOOLS = {
   explain: (input: In<typeof explainTool>, d: ToolDeps) =>
     explainTool.run(input, { catalog: d.catalog }),
   inspect: (input: In<typeof inspectTool>, d: ToolDeps) =>
-    inspectTool.run(input, { fetchHop: d.inspectFetcher() }),
+    inspectTool.run(input, { fetchHop: d.inspectFetcher(), catalog: d.catalog }),
   headers: (input: In<typeof headersTool>, d: ToolDeps) =>
     headersTool.run(input, { fetchChain: d.chainFetcher(), catalog: d.catalog }),
   metadata: (input: In<typeof metadataTool>, d: ToolDeps) =>

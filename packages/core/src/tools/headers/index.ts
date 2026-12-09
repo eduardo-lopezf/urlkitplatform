@@ -29,7 +29,7 @@ export const headersTool: ToolDefinition<{ url: string }, HeadersAnalysis> = {
   async run({ url }, ctx) {
     if (!ctx.fetchChain) throw new Error('headers needs a network adapter (ctx.fetchChain)');
     if (!ctx.catalog) throw new Error('headers needs the rules catalog (ctx.catalog)');
-    const observed = await ctx.fetchChain(url, { body: 'none' });
+    const observed = await ctx.fetchChain(url, { body: 'none', catalog: ctx.catalog });
     return observed.ok
       ? { ok: true, value: analyzeHeaders(observed.value, ctx.catalog) }
       : observed;
