@@ -1,6 +1,6 @@
 # Despliegue del VPS (T111)
 
-**Fecha**: 2026-12-01 · **Servidor**: Hetzner Cloud CPX22 (x86_64, AMD), Ubuntu 26.04 LTS, Docker
+**Fecha**: 2026-12-01 · **Servidor**: Hetzner Cloud CPX22 (x86_64, AMD) en Helsinki, Ubuntu 26.04 LTS, Docker
 Engine del repositorio oficial · **Rama**: `production`, commit `2fdee22` · **Perfil**:
 `selfhosted` · **Dominio provisional** de `sslip.io`, formado con la IP del VPS (la primera
 comprobación fue sin dominio, con `API_DOMAIN=localhost` y la CA local de Caddy).
@@ -100,13 +100,68 @@ Pages. Comprobado en `urlkitplatform.pages.dev` desde el equipo de la persona:
 | Las siete cabeceras de `_headers` | ✅ `Strict-Transport-Security: max-age=63072000; includeSubDomains` (sin `preload`), `Referrer-Policy`, `Permissions-Policy`, `X-Content-Type-Options`, `Cross-Origin-Opener-Policy`, `X-Frame-Options` y la CSP de `_headers` |
 | CSP de la página | ✅ `connect-src 'self' https://api.urlpocketknife.com`, con los hashes de Astro; ningún otro origen |
 | Páginas | ✅ 200 en `/`, `/es/`, `/en/` y `/es/clean/` |
-| Ruta desconocida | ❌ `/noexiste` y `/es/noexiste` devuelven el `index.html` de la raíz con **estado 200**: la web no generaba `404.html`. Es un 404 blando. Corregido el mismo día con `apps/web/src/pages/404.astro` (T112a), pendiente de volver a desplegar |
+| Ruta desconocida | ✅ tras T112a y un despliegue nuevo, `/noexiste` y `/es/noexiste` devuelven **404** con la página bilingüe (`noindex`, sin redirección) y `/es/clean/` sigue en 200. Antes devolvían el `index.html` de la raíz con estado 200, un 404 blando |
 
 `apps/web/wrangler.jsonc` quedó del intento con Workers y Pages no lo usa.
 
-Queda añadir el ápex como dominio personalizado y la regla de rama sobre `production` (T112). Hasta
-que el ápex sirva la web, `urlkitplatform.pages.dev` no pasa el CORS de la API, porque `WEB_ORIGIN`
-es el ápex, y es lo esperado.
+La regla de rama sobre `production` ya estaba, creada y verificada el 2026-12-02 (`infrastructure/README.md`,
+"Publicar una versión"); el 2026-12-07 se comprobó en _Settings → Rules → Rulesets_ que sigue
+activa, así que ningún `push` a `production` publica sin haber pasado CI. En el panel del proyecto se
+confirmaron ese día la rama de producción (`production`), los despliegues de vista previa
+desactivados, el directorio raíz (la raíz del repositorio) y el de salida (`apps/web/dist`), con lo
+que **T112 queda cerrada**. GitHub Pages, el servicio del repositorio, no se usa y sigue sin
+configurar: no hay sitio publicado ni rastro en el repositorio (ni workflow, ni rama `gh-pages`, ni
+`CNAME`).
+`urlkitplatform.pages.dev` no pasa el CORS de la API, porque `WEB_ORIGIN` es el ápex, y es lo
+esperado.
+
+## Dominio de la web (2026-12-07)
+
+El ápex se añadió como dominio personalizado del proyecto de Pages ese mismo día, y `www` también.
+Comprobado desde el equipo de la persona; su resolutor seguía con los `A` del aparcamiento en caché,
+así que las peticiones van con `curl --resolve` a la IP que da 1.1.1.1.
+
+| Comprobación | Resultado |
+|---|---|
+| DNS del ápex | ✅ `104.21.7.61` y `172.67.187.132` (Cloudflare, con el `CNAME` aplanado); los tres `A` de Porkbun ya no están |
+| DNS de `api` | ✅ un solo `A` a la IP del VPS, en «solo DNS» |
+| Correo | ✅ intactos los `MX` (`fwd1`/`fwd2.porkbun.com`) y el `TXT` del SPF |
+| `http://urlpocketknife.com/` | ✅ 301 a `https://urlpocketknife.com/`; el 302 al aparcamiento (`urlpocketknife-com.l.ink`) ya no está |
+| Las siete cabeceras de `_headers` en el ápex | ✅ las mismas que en `*.pages.dev`, HSTS incluido |
+| CSP de la página en el ápex | ✅ `connect-src 'self' https://api.urlpocketknife.com` con los hashes de Astro |
+| Páginas | ✅ 200 en `/`, `/es/`, `/en/` y las 28 de los dos idiomas (once herramientas, `about`, `api` y `account`); `/es/clean` sin barra final da 308 a `/es/clean/` |
+| Ruta desconocida | ✅ 404 con la página bilingüe de T112a |
+| **Petición real del ápex a la API** | ✅ `OPTIONS` y `POST /v1/inspect` con `Origin: https://urlpocketknife.com` devuelven `access-control-allow-origin: https://urlpocketknife.com`; el `POST` responde 200 con la cadena de dos saltos y las cabeceras `ratelimit-*`. Es la prueba de que el `WEB_ORIGIN` del VPS y el `PUBLIC_API_URL` del build concuerdan |
+| Orígenes que no son el ápex | ✅ el preflight con `Origin` de `urlkitplatform.pages.dev` o de `www.urlpocketknife.com` responde 204 **sin** `access-control-allow-origin`, así que el navegador lo corta |
+
+### `www`, quitado el 2026-12-07
+
+`www` se añadió también como dominio personalizado, así que servía la misma web con 200 en vez de
+redirigir: un segundo origen que la API no admite, donde las siete herramientas que cruzan a ella
+fallaban por CORS. **Decisión del 2026-12-07: se quita**, en vez de redirigirlo; el dominio del
+producto es el ápex y `www` no se usa. Redirigirlo habría exigido ponerlo en modo proxy, y los
+nombres de esta zona que no son el ápex están en «solo DNS».
+
+Al quitar el dominio personalizado, `www` no desapareció: siguió respondiendo con un 302 al
+aparcamiento de Porkbun (`urlpocketknife-com.l.ink`). La causa **no era un registro de `www`**, que
+no existía, sino un **comodín** heredado del aparcamiento, `*.urlpocketknife.com CNAME
+uixie.porkbun.com`, que atrapaba cualquier nombre no declarado. Eso además chocaba con el HSTS de
+`_headers`, que lleva `includeSubDomains`: el navegador exige HTTPS en todo subdominio, y el comodín
+mandaba cualquier nombre inventado a una página de venta ajena. Se borró ese comodín.
+
+| Comprobación | Resultado |
+|---|---|
+| Nombre no declarado (`noexiste-abc123…`) | ✅ NXDOMAIN; el comodín ya no está |
+| `www.urlpocketknife.com` | ✅ NXDOMAIN, visto expirar la caché de los resolutores (TTL 185 → 0 y entonces NXDOMAIN) |
+| Ápex | ✅ 200 en `/es/clean/` desde `104.21.7.61`, con las siete cabeceras de `_headers` |
+| Ruta desconocida | ✅ 404 |
+| `api` | ✅ un solo `A` a la IP del VPS, en «solo DNS» |
+| Correo | ✅ intactos los dos `MX` y el `TXT` del SPF |
+| Ápex → API | ✅ `POST /v1/clean` con `Origin` del ápex responde 200 y quita el `utm_source` |
+
+En la zona quedan dos `TXT` de `_acme-challenge` del ápex, restos de la validación por DNS del
+certificado que Porkbun emitía para el dominio aparcado. No las usa nadie: el VPS valida por HTTP-01
+y Cloudflare gestiona el suyo. Se pueden borrar cuando se quiera.
 
 ## Copias de seguridad
 

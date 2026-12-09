@@ -42,12 +42,23 @@ Si no modificaste ningún fichero, dilo explícitamente.
 
 El MVP está **implementado y en validación**: las cinco herramientas, la API `/v1` y la web
 funcionan en local con todas las puertas de calidad en verde. En `specs/001-mvp-url-toolkit/tasks.md`
-hay 133 de 137 tareas marcadas. Quedan abiertas T103 (prueba de usabilidad con personas; el
-protocolo está ensayado y se hace en una sesión conjunta con 002/T098b) y
-T112–T114 (despliegue: el dominio ya está, faltan las cuentas; la guía está en
-`infrastructure/README.md`, "Despliegue autogestionado").
+hay 150 de 152 tareas marcadas (T108a–T108h, T093a–T093e y T055a, enlaces encubiertos de Brave y aviso de Google en
+Redirect Inspector y en la sonda de cadena de la v2, su etiqueta en la web, su aviso en Explain URL, el parámetro de destino de los envoltorios en Explain URL y el aviso de enlace encubierto en Smart Cleaner, se añadieron y cerraron el 2026-12-08 en local). Quedan abiertas T103 (prueba de usabilidad con personas; el
+protocolo está ensayado y se hace en una sesión conjunta con 002/T098b) y **T114** (la tabla de
+proveedores, que espera decisiones). La guía está en `infrastructure/README.md`, "Despliegue
+autogestionado".
 
-**T111 está hecha** (2026-12-01): la API corre en un **Hetzner CPX22, x86_64 y no Arm**, con Ubuntu
+**T112 y T113 están hechas** (2026-12-07 y 2026-12-08): la web se publica desde Pages en
+`urlpocketknife.com`, con la regla de rama sobre `production` y las vistas previa desactivadas, y
+los escenarios de los dos quickstarts se ejecutaron contra el despliegue, por API y por el
+navegador. El registro está en `specs/001-mvp-url-toolkit/validation/`, en `deployment-run.md` y
+`production-run.md`. De ahí salió una trampa que conviene recordar: **Cloudflare inyecta su baliza
+de analítica por defecto** en los nombres en modo proxy que sirven HTML, aunque no haya nada creado
+en Web Analytics; la CSP la bloqueaba, y se apagó el 2026-12-08 desde _Web Analytics → Manage site_.
+Repásalo con cada nombre nuevo. **GitHub Pages**, el servicio del
+repositorio, no se usa y debe quedar en `Source: None`: se parece en los ajustes, pero no compila.
+
+**T111 está hecha** (2026-12-01): la API corre en un **Hetzner CPX22, x86_64 y no Arm**, en Helsinki, con Ubuntu
 26.04 y el perfil `selfhosted`, y las copias diarias cifradas están en marcha. Del 2026-12-01 al 2026-12-07 respondió en un **dominio
 provisional de `sslip.io`** formado con la IP del VPS, con 80, 443 y 443/udp abiertos. Ese
 provisional nunca valió para la web (`_headers` envía HSTS con `includeSubDomains` y `sslip.io` es
@@ -55,18 +66,24 @@ compartido) y ya no responde.
 
 El **dominio definitivo ya está decidido**: `urlpocketknife.com`, registrado en Porkbun, con el DNS
 autoritativo en **Cloudflare** desde el 2026-12-07 (delegación replicada y comprobada). `api.urlpocketknife.com`
-ya tiene su registro `A` a la IP del VPS, en **solo DNS**; el ápex y `www` siguen en el aparcamiento
-de Porkbun hasta que se añada el dominio al proyecto de Pages (T112). El `.env` del VPS **ya lleva los valores
+ya tiene su registro `A` a la IP del VPS, en **solo DNS**. El `.env` del VPS **ya lleva los valores
 definitivos** (`API_DOMAIN=api.urlpocketknife.com`, `WEB_ORIGIN=https://urlpocketknife.com`, los
 mismos de `.env.example`): desde el 2026-12-07 la API responde ahí con certificado de Let's Encrypt
-válido hasta el 2027-03-07, comprobado por internet. **Ojo**: `WEB_ORIGIN` apunta al ápex, que todavía es el aparcamiento de Porkbun,
-así que la web de `urlkitplatform.pages.dev` no pasa el CORS: lo hará cuando el ápex sirva el
-mismo despliegue (T112). La API **no tiene endpoint de salud**: un
+válido hasta el 2027-03-07, comprobado por internet. El **ápex ya sirve la web** desde el 2026-12-07,
+como dominio personalizado del proyecto de Pages, y una petición real del ápex a la API pasa el CORS
+(`validation/deployment-run.md`, "Dominio de la web"). `urlkitplatform.pages.dev` no lo pasa, porque
+`WEB_ORIGIN` es el ápex, y es lo esperado. **`www` no existe y no se usa**: se añadió por error como
+dominio personalizado y se quitó el 2026-12-07, junto con el comodín `*.urlpocketknife.com` que
+quedaba del aparcamiento de Porkbun y atrapaba cualquier nombre no declarado. El único origen que la
+API admite es el ápex. La API **no
+tiene endpoint de salud**: un
 404 `request.invalid` en `/v1/health` es la respuesta correcta, no un fallo.
 El correo apunta a Mailpit (`smtp://mailpit:1025`) porque la imagen fija `NODE_ENV=production` y la
 API no arranca sin `SMTP_URL`; atrapa el correo y no lo envía, así que no vale para abrir las
-cuentas. El registro está en `specs/001-mvp-url-toolkit/validation/deployment-run.md`. Queda por
-elegir el **destino externo de las copias**: hoy la única vive en el servidor que protege.
+cuentas. El registro está en `specs/001-mvp-url-toolkit/validation/deployment-run.md`. **No hay copias fuera
+del servidor, y es una decisión** (2026-12-08): la única copia vive en la máquina que protege. No
+es un pendiente; no lo trates como tal ni propongas implementarlo. Lo analizado por si algún día se
+decide lo contrario está en `infrastructure/README.md`, "Copias de seguridad".
 
 Todo lo que se podía preparar en local está hecho: el build se reprodujo con Node 24 y la tabla de proveedores de
 `docs/privacidad.md` (T114) solo espera decisiones y respuestas de los proveedores. El registro de
@@ -151,8 +168,11 @@ local** con las puertas de calidad en verde; su despliegue va con el resto (T112
 - `accounts.email` es el único dato personal: se borra con la cuenta, a petición o a los 24 meses sin
   uso. Las copias de seguridad, que sí lo incluyen, se guardan 30 días como mucho.
 - `pnpm size` mide el JS de cada página (`apps/web/.size-limit.mjs`), no la suma de todas.
-- Quedan elegir el proveedor de correo (su fila en `docs/privacidad.md`, antes de abrir las cuentas),
-  el despliegue y la prueba de SC-001 con personas (`validation/usability.md`, primera del grupo B).
+- El proveedor de correo elegido (2026-12-08) es **Scaleway Transactional Email**, región `fr-par`,
+  con envío desde el subdominio `mail.urlpocketknife.com` para no tocar el `MX` del ápex, que es el
+  reenvío de Porkbun. Falta darlo de alta y poner `SMTP_URL`: los pasos están en
+  `infrastructure/README.md`, "Correo de las cuentas". Queda también la prueba de SC-001 con
+  personas (`validation/usability.md`, primera del grupo B).
 
 La v3, quinta parte (`specs/007-analysis-history`, historial personal), está **implementada en
 local** con las puertas de calidad en verde; su despliegue va con el resto (T112–T114):
@@ -193,8 +213,9 @@ puertas de calidad en verde; su despliegue va con el resto (T112–T114):
 La v3, séptima parte (`specs/009-paid-plans`, planes de pago), está **implementada en local**
 y validada contra Stripe en modo de prueba (T047; seis hallazgos, corregidos, en
 `validation/quickstart.md`); su despliegue va con el resto (T112–T114). Las pruebas automáticas usan
-un proveedor en memoria. Antes de abrir los pagos quedan el precio definitivo, las condiciones del
-servicio, la fila de Stripe en `docs/privacidad.md` (por confirmar) y la prueba de SC-007 con personas:
+un proveedor en memoria. La cuenta de Stripe es **mexicana** y su fila de `docs/privacidad.md` ya está cerrada (2026-12-08),
+con lo que implica: el tratamiento de los datos de pago no ocurre en la UE. Antes de abrir los pagos
+quedan el precio definitivo, las condiciones del servicio y la prueba de SC-007 con personas:
 
 - Stripe por su API REST, **sin SDK** (`apps/api/src/billing/stripe.ts`, `Stripe-Version` fijada), con
   Checkout y Customer Portal alojados: la web no carga scripts de Stripe y URL Pocket Knife no recibe datos de

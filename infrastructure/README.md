@@ -122,11 +122,12 @@ Así se despliega el MVP (research R12): la web en Cloudflare Pages y la API en 
 autoritativo está en **Cloudflare**: la delegación del registro de `.com` y los resolutores
 públicos ya devuelven `brianna.ns.cloudflare.com` y `coleman.ns.cloudflare.com`. En esa zona:
 
-| Nombre                       | Estado                                                                                                                                              |
-| ---------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `api.urlpocketknife.com`     | ✅ registro `A` a la IP del VPS, en **solo DNS**. Es el `API_DOMAIN` del `.env` del VPS desde el 2026-12-07                                         |
-| `urlpocketknife.com` y `www` | ⏳ siguen en el aparcamiento de Porkbun (`207.207.210.0/24`, y un `CNAME` de `www`): los sustituye el proyecto de Pages al añadir el dominio (T112) |
-| `MX` y `SPF`                 | ⏳ del reenvío de Porkbun. El remitente de las cuentas (`MAIL_FROM`) depende del proveedor de correo, que está por elegir                           |
+| Nombre                    | Estado                                                                                                                                                                                                                                                                                                    |
+| ------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `api.urlpocketknife.com`  | ✅ registro `A` a la IP del VPS, en **solo DNS**. Es el `API_DOMAIN` del `.env` del VPS desde el 2026-12-07                                                                                                                                                                                               |
+| `urlpocketknife.com`      | ✅ dominio personalizado del proyecto de Pages desde el 2026-12-07: `CNAME` aplanado a `urlkitplatform.pages.dev`, en modo proxy. Es el `WEB_ORIGIN`                                                                                                                                                      |
+| `www` y los demás nombres | ✅ no existen: `www` se añadió por error como dominio personalizado y se quitó el 2026-12-07, y con él el **comodín** `*.urlpocketknife.com CNAME uixie.porkbun.com` que quedaba del aparcamiento y atrapaba cualquier nombre no declarado. No se usa `www`: el único origen que la API admite es el ápex |
+| `MX` y `SPF`              | ✅ del reenvío de Porkbun, y se quedan. El correo de las cuentas saldrá de un subdominio aparte, `mail.urlpocketknife.com`, con sus propios `SPF`, `DKIM` y `MX` de Scaleway (ver "Correo de las cuentas"), para no tocar estos                                                                           |
 
 La API es un **subdominio del dominio de la web**, así que entra en el HSTS con
 `includeSubDomains` que envía `_headers`; sirve HTTPS, de modo que eso no es un problema, pero
@@ -287,6 +288,32 @@ Que los correos no acaben en spam depende del proveedor y del DNS del dominio de
 DKIM y DMARC, que el proveedor indica). El proveedor necesita su fila en la tabla de proveedores de
 `docs/privacidad.md` **antes de abrir las cuentas al público**.
 
+#### El proveedor elegido: Scaleway Transactional Email (2026-12-08)
+
+Por qué: existe solo en la región `fr-par`, así que el tratamiento ocurre en la UE, igual que el
+VPS; tiene relé SMTP, que es lo que usa `nodemailer`, sin pedir un SDK; y su plan Essential incluye
+**300 correos al mes gratis** por organización y después cuesta 0,25 € por cada 1.000, lo que para
+códigos de acceso sobra. Su fila está en `docs/privacidad.md`.
+
+**Envía desde un subdominio, `mail.urlpocketknife.com`, no desde el ápex.** El servicio pide un
+registro `MX` en el dominio remitente, y el `MX` del ápex es el reenvío de correo de Porkbun: si se
+sustituye, se pierde el reenvío. Con un subdominio conviven los dos.
+
+Pasos, cuando toque abrir las cuentas:
+
+1. En Scaleway, Transactional Email: añadir el dominio `mail.urlpocketknife.com` y copiar los
+   registros que pida (`SPF`, `DKIM` y `MX`, y conviene un `DMARC`).
+2. En Cloudflare, en la zona `urlpocketknife.com`, crearlos **en modo «solo DNS»**: son de correo,
+   no de HTTP, y el proxy no pinta nada. **No tocar el `MX` ni el `TXT` del SPF del ápex.**
+3. Esperar a que Scaleway verifique el dominio.
+4. En el `.env` del VPS, `SMTP_URL` con las credenciales SMTP que da Scaleway y
+   `MAIL_FROM=URL Pocket Knife <no-reply@mail.urlpocketknife.com>`; después,
+   `docker compose stop mailpit` y reiniciar la API.
+5. Enviarse un código a uno mismo y comprobar que llega y que no cae en spam.
+
+`SMTP_URL` lleva la contraseña, así que es un secreto: vive en el `.env` del servidor y no se
+commitea.
+
 En desarrollo, `docker compose up -d` arranca **Mailpit**, que recoge todos los correos sin
 enviarlos: su bandeja está en `http://localhost:8025` y la API local usa
 `SMTP_URL=smtp://localhost:1025`. Los códigos se leen ahí; nunca se escriben en un registro.
@@ -403,9 +430,26 @@ El script borra también las copias vencidas, **aunque la copia de ese día fall
 copias. `check-selfhosted.sh` falla si la última tiene más de 26 horas; ejecútalo también de vez en
 cuando, no solo al actualizar. El registro está en `journalctl -t urlkit-backup`.
 
-**Fuera del servidor.** Una copia que solo está en el servidor se pierde con él. El destino está por
-elegir; tiene que borrar también a los 30 días como mucho (por ejemplo, un espejo que propague los
-borrados) y necesita su fila en `docs/privacidad.md`, aunque reciba las copias cifradas.
+**Fuera del servidor: hoy no las hay, y es una decisión.** La copia diaria vive en la misma máquina
+que protege, así que un servidor perdido se lleva los datos y el respaldo. Se asume a sabiendas
+(2026-12-08): no hay todavía datos de personas que justifiquen el coste y la superficie de otro
+proveedor. **No hay nada que hacer hasta que se decida lo contrario.**
+
+Si algún día se decide, esto es lo analizado, para no repetirlo:
+
+- **No puede ser Hetzner**, que es donde corre el VPS: guardar la copia en lo mismo que puede
+  fallar no es una copia. Una cuenta suspendida o perdida se llevaría las dos cosas.
+- **El plazo lo tiene que hacer cumplir el destino**, no nuestro `find`: almacenamiento de objetos
+  con una regla de ciclo de vida que borre a los 29 días cumple los 30 días que promete
+  `docs/privacidad.md` aunque la copia falle o el cron se pare. Scaleway Object Storage en `fr-par`
+  sería el candidato, por estar en la UE y no ser el proveedor del servidor.
+- **Credenciales que suban pero no borren**, para que quien entre en el servidor no pueda destruir
+  el archivo. Por eso **no** sirve un espejo con `--delete`: le daría justo ese poder.
+- Hacerlo exige añadir la subida a `backup.sh`, con una herramienta S3 en el servidor: es una
+  dependencia de infraestructura nueva, que se justifica en el plan antes de añadirla (Principio
+  VII), y obliga a extender `infrastructure/check-backup.sh`.
+- Y el destino necesitaría su fila en `docs/privacidad.md` **antes** de recibir la primera copia,
+  aunque la reciba cifrada: dentro van direcciones de cuentas y URLs de historiales.
 
 Para comprobar el script, en local, en el servidor o en CI:
 
@@ -494,19 +538,20 @@ been run in the root of a workspace instead of targeting a specific project». E
 con assets estáticos) también serviría, poniendo el directorio raíz en `apps/web` y un
 `wrangler.jsonc` ahí, pero no es el que está en uso.
 
-Ajustes del proyecto (por confirmar contra el panel: el directorio de salida es relativo al
-directorio raíz, así que las dos combinaciones de las dos primeras filas son válidas):
+Ajustes del proyecto, confirmados contra el panel el 2026-12-07. El directorio de salida es
+relativo al directorio raíz, así que `apps/web` + `dist` sería igual de válido; no es lo que está
+puesto:
 
-| Ajuste                      | Valor                                              |
-| --------------------------- | -------------------------------------------------- |
-| Directorio raíz             | raíz del repositorio, o `apps/web`                 |
-| Directorio de salida        | `apps/web/dist`, o `dist` si el raíz es `apps/web` |
-| Preset de framework         | `None`                                             |
-| Comando de build            | `pnpm --filter @urlkit/web build`                  |
-| Variable `PUBLIC_API_URL`   | `https://api.urlpocketknife.com`                   |
-| Variable `NODE_VERSION`     | `24`                                               |
-| Rama de producción          | `production`                                       |
-| Despliegues de vista previa | desactivados                                       |
+| Ajuste                      | Valor                             |
+| --------------------------- | --------------------------------- |
+| Directorio raíz             | raíz del repositorio              |
+| Directorio de salida        | `apps/web/dist`                   |
+| Preset de framework         | `None`                            |
+| Comando de build            | `pnpm --filter @urlkit/web build` |
+| Variable `PUBLIC_API_URL`   | `https://api.urlpocketknife.com`  |
+| Variable `NODE_VERSION`     | `24`                              |
+| Rama de producción          | `production`                      |
+| Despliegues de vista previa | desactivados                      |
 
 - La rama de producción es `production`, no `main`: Pages publica en cuanto recibe un push, sin
   esperar a CI. Ver "Publicar una versión".
@@ -514,6 +559,18 @@ directorio raíz, así que las dos combinaciones de las dos primeras filas son v
   producción. CORS solo admite `WEB_ORIGIN`, así que su Redirect Inspector fallaría igualmente.
 - `PUBLIC_API_URL` se fija en el build: decide a qué API llama Redirect Inspector y qué origen
   admite la CSP (`connect-src`). Cambiarla exige volver a desplegar la web.
+- **Cloudflare inyecta su baliza de analítica por defecto** en los nombres en modo proxy que
+  sirven HTML, sin que haya nada creado en Web Analytics: `static.cloudflareinsights.com/beacon.min.js`,
+  solo cuando el `User-Agent` es de un navegador. La CSP lo bloquea, pero el sitio no debe depender
+  de eso. Se apaga dando de alta el nombre en _Analytics & Logs → Web Analytics_ y luego, en
+  _Manage site_, desactivando la inyección del snippet (hecho para el ápex el 2026-12-08;
+  `validation/production-run.md`). **Repasarlo con cada nombre nuevo en modo proxy.**
+- **No confundir con GitHub Pages**, el servicio del repositorio (_Settings → Pages_), que no se
+  usa y debe quedar en `Source: None`. Sus ajustes se parecen (rama de publicación, carpeta), pero
+  no compila: con «Deploy from a branch» y la carpeta raíz serviría el repositorio tal cual en una
+  URL `*.github.io`, sin `_headers`, sin CSP y como un segundo origen que la API no admite. Por eso
+  no ofrece `apps/web/dist`: solo deja elegir la raíz o `/docs`. Los ajustes de este apartado están
+  en el panel de **Cloudflare**, en el proyecto → _Settings → Build_.
 - `apps/web/public/_headers` llega a `dist/_headers`, y Pages lo aplica tal cual. Comprobado en el
   despliegue del 2026-12-07: las siete cabeceras llegan y la CSP de la página lleva
   `connect-src 'self' https://api.urlpocketknife.com`.
@@ -521,8 +578,8 @@ directorio raíz, así que las dos combinaciones de las dos primeras filas son v
   `apps/web/src/pages/404.astro` y Pages lo sirve con estado 404. Antes de existir, Pages
   respondía a cualquier ruta desconocida con el `index.html` de la raíz y estado 200, un 404
   blando que los buscadores indexan. La página es bilingüe y lleva `noindex`, porque la ruta que
-  falló no dice en qué idioma estaba la visita. **Falta volver a desplegar** para que esté en
-  producción.
+  falló no dice en qué idioma estaba la visita. Comprobado en producción el 2026-12-07:
+  `/noexiste` y `/es/noexiste` responden 404.
 - `apps/web/wrangler.jsonc` quedó del intento con Workers y **Pages no lo usa**. Si el proyecto se
   queda en Pages, el fichero se puede borrar; mientras esté, no afecta al build.
 - HSTS de la web: `max-age=63072000; includeSubDomains`, sin `preload`. Desde la primera visita,
@@ -537,40 +594,26 @@ directorio raíz, así que las dos combinaciones de las dos primeras filas son v
 - **No activar** Web Analytics, Bot Fight Mode ni Zaraz: añaden scripts de terceros o cookies, y
   el MVP no tiene ninguno de los dos (Principio V).
 
-#### Lo que falta de T112
+#### T112, cerrada el 2026-12-07
 
 Ya están: el dominio en Cloudflare y `api.urlpocketknife.com` sirviendo la API (ver "2. DNS"), la
-rama `production`, y el proyecto de Pages, creado y desplegado el 2026-12-07 con las cabeceras y la
-CSP correctas. Queda:
+rama `production`, el proyecto de Pages, creado y desplegado el 2026-12-07 con las cabeceras y la
+CSP correctas, y el ápex como dominio personalizado, comprobado desde fuera ese mismo día
+(`validation/deployment-run.md`, "Dominio de la web"): HSTS y las demás cabeceras, la CSP, las 28
+páginas, el 404 y una petición real del ápex a la API, que es la que demuestra que el `WEB_ORIGIN`
+del VPS y el `PUBLIC_API_URL` del build concuerdan. También está quitado `www`, con el comodín del
+aparcamiento que lo sostenía (misma sección, "`www`, quitado el 2026-12-07"). Todo ello queda
+registrado ahí, como se hizo con T111. La **regla de rama** sobre `production` también está: se
+creó y se verificó el 2026-12-02 (ver "6. Publicar una versión") y el 2026-12-07 se comprobó en
+_Settings → Rules → Rulesets_ que sigue activa. Y en el panel del proyecto se confirmaron ese mismo
+día la **rama de producción** (`production`), los **despliegues de vista previa** desactivados y los
+dos directorios de la tabla de arriba. Con eso T112 queda cerrada. Lo que sigue no es suyo:
 
-1. **Regla de rama en GitHub.** En `production`: exigir los dos controles de CI, `quality` y
-   `egress-linux` (los nombres de los trabajos de `.github/workflows/ci.yml`), y prohibir el `push`
-   forzado. Urge, porque el proyecto ya está conectado: cualquier `push` a `production` publica sin
-   esperar a CI (ver "6. Publicar una versión").
-2. **Dominio personalizado**: `urlpocketknife.com` (el ápex, que es el `WEB_ORIGIN` de la API) y,
-   si se quiere, `www` redirigiendo al ápex. Al añadirlo, Cloudflare sustituye los registros del
-   aparcamiento de Porkbun. **No borrar los `MX` ni el `SPF`** sin decidir antes el correo: hoy son
-   el reenvío de Porkbun, y el remitente de las cuentas depende del proveedor que se elija.
-3. **Comprobar el dominio**, desde fuera:
-
-   ```bash
-   curl -sI https://urlpocketknife.com/es/ | grep -iE 'strict-transport|referrer-policy|permissions-policy|x-content-type'
-   curl -s https://urlpocketknife.com/es/inspect/ | grep -o "connect-src [^;\"]*"
-   ```
-
-   Es lo mismo que ya salió bien en `urlkitplatform.pages.dev`: solo confirma que el dominio
-   propio sirve el mismo despliegue.
-
-4. **Redirect Inspector en la web publicada**: si responde, el CORS del ápex y el
-   `PUBLIC_API_URL` concuerdan, y con ello las siete herramientas que cruzan a la API (Redirect
-   Inspector, las cinco de la v2 y URL Reputation). Las otras cuatro se ejecutan en el navegador y
-   no la llaman (FR-006). Hasta que el ápex sirva la web, esa llamada falla por CORS, y es lo
-   esperado.
-5. **Volver a desplegar** para que la página 404 llegue a producción (T112a), y decidir si se
-   borra `apps/web/wrangler.jsonc`.
-6. **Dejar constancia** en `specs/001-mvp-url-toolkit/validation/deployment-run.md`, como se hizo
-   con T111, y seguir con T113 (los escenarios del quickstart contra producción). El texto de T112
-   en `tasks.md` describe esto mismo.
+1. **Decidir si se borran las dos `TXT` de `_acme-challenge`** del ápex, restos de la validación
+   por DNS del certificado que Porkbun emitía para el dominio aparcado: el VPS valida por HTTP-01 y
+   Cloudflare gestiona el suyo, así que no las usa nadie.
+2. **Decidir si se borra `apps/web/wrangler.jsonc`**, que quedó del intento con Workers.
+3. **Seguir con T113** (los escenarios del quickstart contra producción).
 
 El build se reprodujo en local en `node:24-bookworm-slim` con pnpm 10.34.9 y desde una
 copia limpia del repositorio (`specs/001-mvp-url-toolkit/validation/quickstart-run.md`). Da el mismo
@@ -611,7 +654,8 @@ _Settings → Rules_ (o _Branches_):
 En un repositorio privado con el plan gratuito de GitHub estas reglas no están disponibles. Sin
 ellas, el paso 1 es responsabilidad de quien publica.
 
-Verificado el 2026-12-02, en los dos sentidos. La regla rechazó el push del paso 2 cuando el commit
+Creada y verificada el 2026-12-02, en los dos sentidos; el 2026-12-07 se comprobó que sigue activa.
+La regla rechazó el push del paso 2 cuando el commit
 no estaba en `main` (`GH013`, «2 of 2 required status checks are **expected**»: no es que fallaran,
 es que no existían) y también mientras los checks estaban **queued**; lo aceptó en cuanto `quality`
 y `egress-linux` terminaron en verde sobre ese commit. Los nombres de la regla coinciden con los de

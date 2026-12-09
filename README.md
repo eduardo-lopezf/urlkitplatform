@@ -8,12 +8,17 @@ El nombre viene de «navaja de bolsillo»: una multiherramienta para trabajar co
 llamaba **URLkit**; los identificadores del código, los paquetes (`@urlkit/*`) y las especificaciones
 conservan por ahora ese nombre.
 
-> **Estado**: implementado en local y en validación. Las once herramientas, la API `/v1` con
-> claves, cuotas, lotes, cuentas, historial, informes y planes de pago, el SDK de TypeScript y la
-> web funcionan en local; los pagos están validados contra Stripe en modo de prueba. La API ya
-> está desplegada en un servidor propio, con un dominio provisional, y se está validando ahí;
-> faltan el despliegue de la web, el dominio definitivo y las pruebas de usabilidad con personas.
-> No hay versión publicada todavía.
+> **Estado** (2026-12-08): **en línea**. La web está en
+> [urlpocketknife.com](https://urlpocketknife.com) y la API en `api.urlpocketknife.com`, en un
+> servidor propio, y los escenarios de validación ya se han ejecutado contra ese despliegue. Las
+> once herramientas y la API `/v1` anónima funcionan para cualquiera, sin cuenta.
+>
+> Lo que **todavía no está abierto**: las cuentas, porque falta dar de alta el proveedor de correo,
+> y con ellas el historial y los informes personales; y los pagos, que están validados contra
+> Stripe en modo de prueba pero desactivados en producción. Las claves de API, las cuotas por plan,
+> los lotes y el SDK de TypeScript están implementados y desplegados, pero sin cuentas no hay
+> todavía forma de pedir una clave uno mismo. Quedan también las pruebas de usabilidad con
+> personas.
 
 ## Qué resuelve
 
@@ -123,8 +128,8 @@ Guía de contribución y puertas de calidad: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Hoja de ruta
 
-Las tres etapas están implementadas en local. La **API está desplegada** en un servidor propio,
-en un dominio provisional y en validación; la web todavía no.
+Las tres etapas están implementadas, y desde el 2026-12-07 la web y la API están **desplegadas en
+su dominio definitivo**.
 
 - **MVP** ([001](specs/001-mvp-url-toolkit/)) — las cinco herramientas, gratis y sin cuenta, con
   API anónima documentada.
@@ -136,7 +141,11 @@ en un dominio provisional y en validación; la web todavía no.
   ([007](specs/007-analysis-history/)), informes ([008](specs/008-analysis-reports/)), API de pago
   ([009](specs/009-paid-plans/)) y reputación ([010](specs/010-url-reputation/)).
 
-Pendiente: el despliegue y las pruebas de usabilidad con personas.
+Pendiente: abrir las cuentas (falta el proveedor de correo) y los pagos, y las pruebas de
+usabilidad con personas.
+
+Lo siguiente de la v3, que **aún no está especificado** y por tanto no existe en el código:
+equipos con varias cuentas por organización, más de un plan de pago y avisos al terminar un lote.
 
 ## Licencia
 

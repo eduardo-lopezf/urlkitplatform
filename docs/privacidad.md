@@ -1,6 +1,6 @@
 # Privacidad: qué se guarda, qué no y por qué
 
-**Estado**: vigente | **Fecha**: 2026-12-07
+**Estado**: vigente | **Fecha**: 2026-12-08
 
 Este documento describe los compromisos de privacidad del producto y cómo se materializan. No es
 un texto legal: es la descripción técnica que cualquier persona puede verificar y que el equipo
@@ -356,22 +356,24 @@ copiarlo.
 
 ## Proveedores y qué registran
 
-> **Borrador (T114).** Se completa al desplegar (T111 y T112). Lo marcado como _por confirmar_
-> o _por elegir_ todavía no es un compromiso. Lo que dicen los proveedores se consultó el
-> 2026-11-12 (ver [Fuentes](#fuentes-de-los-proveedores)).
+> **Borrador (T114).** El despliegue ya está hecho (T111–T113) y la mayoría de las filas son
+> definitivas. Lo que sigue marcado como _por confirmar_ o _por elegir_ todavía no es un
+> compromiso: qué registra Hetzner y cuánto conserva Scaleway el contenido de los correos. Lo que dicen los proveedores se consultó el 2026-11-12,
+> y Porkbun el 2026-12-08 (ver [Fuentes](#fuentes-de-los-proveedores)).
 
 | Pieza | Quién | Qué recibe de tu visita | Qué registra |
 |---|---|---|---|
-| Web: páginas, código y catálogo de reglas | Cloudflare Pages | Tu IP, tu navegador y la página que abres (`/es/clean`). Nunca la URL que escribes: no sale del navegador, y en un enlace compartido va en el fragmento | Cloudflare trata tu IP y los datos de la conexión para servir la página y proteger su red. Para los registros que pone a nuestra disposición actúa como encargado del tratamiento, con su acuerdo de tratamiento de datos (DPA). No publica cuánto tiempo los guarda. El dominio de la web está en Cloudflare, así que su panel muestra al menos 31 días de analítica de tráfico en el plan gratuito; no la exportamos ni la usamos. No activamos Web Analytics, Bot Fight Mode ni Zaraz |
-| Servidor de la API | Hetzner Cloud (un CPX22; ubicación _por confirmar_) | Tráfico cifrado: IPs, puertos y volumen. No ve rutas, consultas ni la URL que inspeccionas, porque el cifrado termina en nuestro Caddy | Actúa como encargado del tratamiento con un DPA. En Falkenstein, Núremberg y Helsinki los datos se guardan y procesan en la UE. Ni su política de privacidad ni su documentación dicen qué registra del tráfico de red de un servidor cloud ni durante cuánto tiempo. _Por confirmar_ con Hetzner |
+| Web: páginas, código y catálogo de reglas | Cloudflare Pages | Tu IP, tu navegador y la página que abres (`/es/clean`). Nunca la URL que escribes: no sale del navegador, y en un enlace compartido va en el fragmento | Cloudflare trata tu IP y los datos de la conexión para servir la página y proteger su red. Para los registros que pone a nuestra disposición actúa como encargado del tratamiento, con su acuerdo de tratamiento de datos (DPA). No publica cuánto tiempo los guarda. El dominio de la web está en Cloudflare, así que su panel muestra al menos 31 días de analítica de tráfico en el plan gratuito; no la exportamos ni la usamos. No usamos Bot Fight Mode ni Zaraz. **Web Analytics**: Cloudflare inyecta su script de analítica por defecto en los dominios que pasan por su proxy; el 2026-12-08 se desactivó esa inyección, y se comprobó que la página no la lleva y que el navegador no contacta con `static.cloudflareinsights.com`. El sitio figura dado de alta en Web Analytics porque **desactivarla exige darlo de alta**; sin script no recibe nada |
+| Servidor de la API | Hetzner Cloud, un CPX22 en **Helsinki (Finlandia)**, es decir, en la Unión Europea | Tráfico cifrado: IPs, puertos y volumen. No ve rutas, consultas ni la URL que inspeccionas, porque el cifrado termina en nuestro Caddy | Actúa como encargado del tratamiento con un DPA. Su documentación dice que, con una ubicación de producto dentro de la UE, «los datos de tu servidor y los relacionados se guardan y procesan exclusivamente dentro de la UE», que las copias y las instantáneas se quedan también en la UE, y que «en general, no tenemos acceso a los datos procesados y almacenados en tu servidor». Lo que **no** dice, ni ahí ni en su política de privacidad, es qué registra del **tráfico de red** de un servidor cloud ni durante cuánto tiempo. _Por confirmar_ con Hetzner |
 | Proxy TLS | Caddy, en nuestro servidor | La petición completa | Nada de la petición. El sitio de la API no tiene registro de accesos, y los errores llevan solo mensaje, estado y duración. Tampoco lo tiene el servidor que redirige de HTTP a HTTPS, que es otro servidor: hasta el 2026-12-02 su registro incluía la ruta y la consulta dentro de la cabecera `Location` de la respuesta, y ese día se corrigió. Comprobado el 2026-12-02 contra el servidor desplegado, y vigilado en cada ejecución de `infrastructure/check-selfhosted.sh`, cuya prueba de redirección lleva ruta y consulta a propósito |
 | Contadores de cuota | Valkey, en nuestro servidor | El seudónimo del día | El contador, que caduca con su ventana |
-| DNS de la API | **Cloudflare**, DNS autoritativo de `urlpocketknife.com` desde el 2026-12-07, en modo «solo DNS»: resuelve el nombre, no ve ni una de tus peticiones. El dominio está registrado en **Porkbun**, que ya no sirve su DNS. Mientras el despliegue siga usando el dominio provisional, ese lo sirve `sslip.io`, que no es una elección definitiva y es una razón más para no abrir la web en él | Las consultas por el nombre de la API, que normalmente hace tu resolvedor y no tu dispositivo | Cloudflare no publica cuánto tiempo guarda las consultas a su DNS autoritativo. _Por confirmar_. `sslip.io` tampoco publica qué registra de las consultas; _por confirmar_ si el provisional llegara a ser público |
+| DNS del dominio | **Cloudflare**, DNS autoritativo de `urlpocketknife.com` desde el 2026-12-07. El nombre de la API está en modo «solo DNS»: Cloudflare resuelve el nombre y no ve ni una de tus peticiones a la API. El de la web sí pasa por su proxy, porque lo exige el alojamiento, y ya figura en la fila de arriba | Las consultas por el nombre de la API, que normalmente hace tu resolvedor y no tu dispositivo | Cloudflare **no publica** cuánto tiempo guarda las consultas a su DNS autoritativo, y se le ha preguntado sin respuesta publicada: esta tabla lo declara así en vez de prometer un plazo |
+| Registro del dominio | **Porkbun**, registrador de `urlpocketknife.com`. Ya no sirve su DNS ni su aparcamiento | Nada de tu visita: no interviene cuando abres la web ni cuando usas la API | Lo que establezca su [política de privacidad](https://porkbun.com/policy/privacy). Lo que sigue pasando por él es el **reenvío del correo** del dominio (`MX` de `fwd1`/`fwd2.porkbun.com`), que no es el correo de las cuentas |
 | Resolutores de la herramienta DNS | Cloudflare (`1.1.1.1`) y Quad9 (`9.9.9.9`), por DNS sobre HTTPS | El nombre que consultas, desde la IP de nuestro servidor. Nunca tu IP ni la URL completa | Cloudflare se compromete a borrar los registros de `1.1.1.1` en 25 horas y a no guardar la IP de origen salvo en un muestreo de paquetes para diagnóstico; esa IP es la de nuestro servidor. Quad9: lo que establezca su política de privacidad |
 | Certificado TLS | La autoridad que usa Caddy (Let's Encrypt por defecto) | Nada de tus visitas: solo el nombre de la API al emitir el certificado | — |
-| Pagos (si contratas el plan de pago) | Stripe _por confirmar_ (cuenta, región y contrato) | Tu correo y el identificador de tu organización, de nuestro servidor; en sus propias páginas, tu tarjeta, nombre, dirección y NIF, y tu IP y tu navegador mientras las usas | Lo que establezcan su política de privacidad y su acuerdo de tratamiento de datos; _por confirmar_ al abrir los pagos. Sin pagar, nada |
-| Listas de URL Reputation | TweetFeed (`api.tweetfeed.live`, servido por Cloudflare), con licencia CC0 | Nada de tus visitas: nuestro servidor descarga la lista entera cada 30 minutos, con su `User-Agent` y el `ETag` de la descarga anterior. Nunca tu enlace, tu IP ni nada que dependa de lo que compruebas | Sus condiciones (§5) dicen que el tráfico pasa por un Cloudflare Worker y que el abusivo se puede limitar. No publica qué registra de las descargas ni durante cuánto tiempo. _Por confirmar_; lo que vea es la IP de nuestro servidor |
-| Envío de correo de las cuentas | Proveedor de correo _por elegir_ | Si tienes cuenta: tu dirección y el contenido de cada correo (el código o el aviso) | Lo que establezca su política; _por confirmar_ al elegirlo. Sin cuenta, nada |
+| Pagos (si contratas el plan de pago) | **Stripe**, con una cuenta registrada en **México**, que es la que emitirá los cobros | De nuestro servidor, solo tu correo y el identificador de tu organización. En **sus propias páginas** (Checkout y el portal de cliente, que no son nuestras): tu tarjeta, tu nombre, tu dirección, tu identificador fiscal y, mientras las usas, tu IP y tu navegador. Nosotros no vemos ni guardamos ningún dato de pago: de la suscripción solo conservamos identificadores, estado y fechas, y una prueba recorre todas las columnas de esa tabla para que siga siendo verdad | Lo que establecen su [política de privacidad](https://stripe.com/mx/privacy) y su acuerdo de tratamiento de datos. Stripe **no publica un plazo concreto**: dice que conserva los datos «de conformidad con los períodos de limitación y la obligación de retención de registros impuestas por la legislación aplicable», que para registros de pago son años. Y **el tratamiento no ocurre en la UE**: la cuenta es mexicana y Stripe dice que la mayoría de sus proveedores están en la Unión Europea, Estados Unidos e India, así que si pagas desde la UE tus datos de pago salen de ella. Sin pagar, nada de esto ocurre |
+| Listas de URL Reputation | TweetFeed (`api.tweetfeed.live`, servido por Cloudflare), con licencia CC0 | Nada de tus visitas: nuestro servidor descarga la lista entera cada 30 minutos, con su `User-Agent` y el `ETag` de la descarga anterior. Nunca tu enlace, tu IP ni nada que dependa de lo que compruebas | Sus condiciones (§5) dicen que el tráfico pasa por un Cloudflare Worker y que el abusivo se puede limitar. **No publica** qué registra de las descargas ni durante cuánto tiempo; esta tabla lo declara así. Lo único que puede ver es la IP de nuestro servidor, nunca nada tuyo |
+| Envío de correo de las cuentas | **Scaleway Transactional Email**, en su región `fr-par` (Francia), que es la única del servicio. Se envía desde un subdominio propio, para no tocar el correo del dominio | Si tienes cuenta: tu dirección y el contenido de cada correo, que es un código de seis cifras o un enlace de acceso. Nada más: no hay boletines ni seguimiento de aperturas | Su consola guarda la actividad de cada envío —remitente, destinatario, estado e intentos— y permite filtrarla hasta «el último año», así que la dirección es visible ahí al menos ese tiempo. Scaleway **no publica** cuánto conserva el contenido del mensaje. Es una empresa francesa y el servicio solo existe en Francia, así que el tratamiento ocurre en la UE. Sin cuenta, nada |
 
 El repositorio y el build de la web están en GitHub y Cloudflare; ninguno de los dos recibe datos
 de quien visita la web.
@@ -401,26 +403,49 @@ Consultadas el 2026-11-12:
   [README del repositorio](https://github.com/0xDanielLopez/TweetFeed) (licencia CC0 y forma de
   descarga), consultados el 2026-11-27 (`specs/010-url-reputation/validation/sources.md`).
 - Hetzner: [protección de datos en Hetzner](https://docs.hetzner.com/general/company-and-policy/data-protection-at-hetzner/)
-  (DPA, ubicación de los datos) y [política de privacidad](https://www.hetzner.com/legal/privacy-policy/).
-  Ninguna de las dos trata el tráfico de red de los servidores cloud.
+  (DPA, ubicación de los datos, tratamiento exclusivo en la UE y falta de acceso a los datos del
+  servidor; revisada el 2026-12-08) y
+  [política de privacidad](https://www.hetzner.com/legal/privacy-policy/). Ninguna de las dos trata
+  el tráfico de red de los servidores cloud; la pregunta va a `data-protection@hetzner.com`.
 
 No se encontró documentación oficial sobre cuánto guarda Cloudflare las visitas a Pages ni las
-consultas a su DNS autoritativo. Sustituir las dos marcas _por confirmar_ exige preguntárselo a
-Cloudflare, o declarar en la tabla que no lo publica, como ya se hace.
+consultas a su DNS autoritativo, ni TweetFeed sobre las descargas de sus listas. La tabla lo dice
+así, que es lo honesto: declarar que el proveedor no lo publica, en vez de prometer un plazo que
+nadie sostiene o dejar la promesa en suspenso.
+
+- Porkbun: [política de privacidad](https://porkbun.com/policy/privacy), consultada el 2026-12-08.
+- Scaleway: [política de privacidad](https://www.scaleway.com/en/privacy-policy/),
+  [capacidades y límites de Transactional Email](https://www.scaleway.com/en/docs/transactional-email/reference-content/tem-capabilities-and-limits/)
+  (solo región `fr-par`, relé SMTP) y
+  [actividad de los envíos](https://www.scaleway.com/en/docs/transactional-email/how-to/manage-email-activity/)
+  (la consola filtra hasta «el último año»), consultadas el 2026-12-08. No publica cuánto conserva
+  el contenido de los mensajes.
+- Stripe: [política de privacidad](https://stripe.com/mx/privacy), consultada el 2026-12-08. No fija
+  un plazo de conservación; lo liga a las obligaciones legales de retención de registros. Dice que
+  la mayoría de sus proveedores están en la Unión Europea, Estados Unidos e India.
 
 ### Antes de quitar la marca de borrador
 
-- Enlazar la política de privacidad de Hetzner, ya elegido como proveedor del VPS, y preguntarle qué
-  registra del tráfico de red de un servidor cloud y durante cuánto tiempo. Confirmar la ubicación
-  del servidor en la tabla.
-- Elegir el destino externo de las copias de seguridad y añadir su fila, aunque reciba las copias
-  cifradas: guarda direcciones de cuentas y URLs de historiales. Tiene que borrar a los 30 días como
-  mucho.
-- Enlazar la política de privacidad de Porkbun, el registrador del dominio, y decir qué recibe
-  ahora que su DNS ya no sirve la zona.
-- Elegir el proveedor de correo de las cuentas y enlazar qué registra y durante cuánto tiempo,
-  **antes de abrir las cuentas al público**.
-- Pedir a Cloudflare los plazos de Pages y del DNS autoritativo, o aceptar «no lo publica».
+Cerrado el 2026-12-08: la fila de Porkbun, con su política enlazada y qué recibe ahora que su DNS ya
+no sirve la zona; la del DNS, sin el nombre provisional; la ubicación del servidor (Helsinki); la de
+la web, con lo que ocurrió con la analítica de Cloudflare; la del correo, con el proveedor elegido;
+la de Stripe, con la cuenta, el plazo que no publica y el hecho de que el tratamiento no ocurre en
+la UE; y los plazos que Cloudflare y TweetFeed no publican, declarados como tales en vez de dejarlos
+en _por confirmar_. Queda, y **cada punto es una decisión o una respuesta ajena**, no una redacción:
+
+- **Preguntar a Hetzner** qué registra del tráfico de red de un servidor cloud y durante cuánto
+  tiempo. La pregunta está redactada en
+  `specs/001-mvp-url-toolkit/validation/hetzner-question.md` y la envía la persona responsable
+  desde su cuenta. Si no contesta, declararlo como se ha hecho con Cloudflare, TweetFeed y
+  Scaleway.
+- **Decidir si hay copias fuera del servidor.** Hoy **no las hay**: la copia diaria vive en la
+  misma máquina que protege, y por eso no aparece ningún destino externo en la tabla. Es una
+  decisión consciente, no un descuido. Si algún día se guardan fuera, ese destino necesita su fila
+  aquí antes de recibir la primera copia, aunque la reciba cifrada: dentro van direcciones de
+  cuentas y URLs de historiales.
+- **Preguntar a Scaleway cuánto conserva el contenido de los correos** y, si no contesta,
+  declararlo como con los demás. El proveedor ya está elegido y su fila escrita; lo que falta es
+  ese plazo, y **dar de alta el subdominio de envío antes de abrir las cuentas al público**.
 - Repasar las fuentes, porque las políticas cambian, y actualizar la fecha de la cabecera.
 
 ## Cómo verificarlo

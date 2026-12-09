@@ -1,9 +1,11 @@
 # Escenarios contra producción (T113)
 
-**En curso.** T113 pide los escenarios de `specs/001-mvp-url-toolkit/quickstart.md` y los 1–15 y
-las comprobaciones de privacidad de `specs/002-v2-network-analysis/quickstart.md`, contra la API
-desplegada. Esta primera tanda es la parte que **no depende de la web**, que aún no está publicada
-(T112), ni del dominio definitivo: el nombre no cambia el comportamiento de la API.
+T113 pide los escenarios de `specs/001-mvp-url-toolkit/quickstart.md` y los 1–15 y las
+comprobaciones de privacidad de `specs/002-v2-network-analysis/quickstart.md`, contra el despliegue.
+Se hizo en dos tandas: la del 2026-12-02 y siguientes, **por API**, cuando la web aún no estaba
+publicada (el nombre del dominio no cambia el comportamiento de la API), y la del 2026-12-07, **por
+el navegador contra la web publicada** (ver "La web publicada"). De ahí salió un hallazgo, la baliza
+de analítica que Cloudflare inyectaba en el ápex, apagado y comprobado el 2026-12-08.
 
 **Fecha**: 2026-12-02 · **API**: el VPS (Hetzner CPX22, perfil `selfhosted`, detrás de Caddy), por
 el dominio provisional de `sslip.io` · **Desde**: la máquina de desarrollo, por internet.
@@ -556,14 +558,113 @@ la lista por el mismo criterio que el 14 de la v2.
 
 Queda solo el **13**, que es de la web y espera a T112.
 
+## La web publicada (2026-12-07)
+
+Con el ápex sirviendo la web (T112), queda la parte que faltaba: todo lo que pasa por el navegador.
+Ejecutado desde el navegador integrado del equipo de la persona contra
+**`https://urlpocketknife.com`**, con la API en `https://api.urlpocketknife.com`.
+
+### Escenarios de la 001
+
+| # | Qué | Resultado |
+|---|---|---|
+| 1 | Smart Cleaner, `shop.example/p?id=7&utm_source=x&fbclid=y` | ✅ salida `https://shop.example/p?id=7`; los dos parámetros listados con su motivo y su plataforma (UTM, Meta), con botón «Copiar» |
+| 2 | Envoltorio de Google | ✅ `https://ejemplo.com/`, con el aviso «Era una redirección: se ha extraído el destino real» y el `utm_medium` aparte |
+| 3 | Producto de tienda con «Limpieza máxima» | ✅ `https://www.amazon.es/dp/B08N5WRWNW`, con la ruta y los tres parámetros explicados. La preferencia **sobrevive a recargar**: `localStorage` guarda `urlkit.clean.mode=max`, y nada más |
+| 4 | URL Parser, `https://usuario@münchen.de:8080/a%20b/c?x=1&x=2&y=#sec` | ✅ host Unicode `münchen.de` y Punycode `xn--mnchen-3ya.de`, puerto 8080, ruta decodificada `/a b/c`, los dos `x`, la `y` vacía y el fragmento `sec` |
+| 7 | Límite de inspecciones | ✅ ver abajo |
+| 8 | URL Diff, dos URLs que solo difieren en `utm_campaign` y en el orden | ✅ «Diferencias (1)»: solo `utm_campaign` |
+| 9 | Explain URL, `https://paypal.com@ejemplo-malo.xyz/login` | ✅ aviso de que lo que va antes de `@` no es el destino, sitio real `ejemplo-malo.xyz`, y un aviso informativo aparte por el `.xyz`. Sin veredicto |
+| 10 | Navegación entre herramientas | ✅ «Enviar a Explain URL» lleva la URL **en el fragmento** (`/es/explain#u=…`), no en la consulta, así que nunca llega al servidor; abierto en otra pestaña reproduce la entrada |
+
+Los escenarios 5 y 6 ya se cerraron por API el 2026-12-02 y no cambian con la web.
+
+#### Escenario 7: el límite, de verdad
+
+Diez inspecciones agotaron la cuota (`ratelimit-remaining` de 9 a 0) y la **undécima**, hecha desde
+la web, mostró: «Has alcanzado el límite gratuito de inspecciones. Podrás volver a usarlo en 18
+min», con la explicación de las redes compartidas. En ese mismo momento `POST /v1/headers` seguía
+respondiendo 200 con `ratelimit-remaining: 8`: **las demás herramientas no se ven afectadas**, que
+es la otra mitad del escenario.
+
+### Escenarios de la v2 y de la 010
+
+| # | Qué | Resultado |
+|---|---|---|
+| 1 (v2) | HTTP Headers de `https://example.com/` | ✅ estado 200, tabla de seguridad con las seis cabeceras del catálogo (todas «Falta», que es lo que tiene ese sitio) y las cabeceras de la respuesta |
+| 9 (v2) | TLS de un host con certificado válido | ✅ `example.com:443` de confianza, TLSv1.3, `TLS_AES_256_GCM_SHA384`, ALPN `h2`, cadena completa de tres certificados con huellas y 76 días restantes |
+| 10 (v2) | DNS de `https://www.example.com/x` | ✅ consulta `www.example.com`, ofrece «Consultar también example.com», registros `A` y `AAAA` con TTL y el resolutor que respondió (Cloudflare, 1.1.1.1) |
+| 15 (v2) | Headers → TLS → DNS | ✅ la misma entrada en cada paso, por el fragmento; y **nada se lanza solo** al abrir el enlace: la página de destino espera a que se pulse el botón |
+| 13 (010) | Página de URL Reputation | ✅ `/es/reputation` responde con las listas **activas**: «No aparece en las listas consultadas (1)», TweetFeed con su licencia CC0-1.0 y la fecha de los datos (7 dic 2026, 20:15), y el texto que insiste en que no aparecer no es garantía. Sin veredicto |
+
+### Comprobaciones de privacidad en el navegador
+
+| Qué | Resultado |
+|---|---|
+| Las cuatro herramientas locales no llaman a la API | ✅ tras usar Smart Cleaner, URL Parser, URL Diff y Explain URL, **ninguna petición** a `api.urlpocketknife.com` salvo el evento anónimo (abajo); el resto son los `_astro/*` del propio sitio |
+| Cookies | ✅ `document.cookie` vacío |
+| Almacenamiento | ✅ solo `urlkit.clean.mode`; `sessionStorage` vacío. Ninguna URL guardada |
+| El evento de métricas | ✅ un `POST https://api.urlpocketknife.com/v1/metrics/events`, y nada más |
+| La URL en los enlaces de «Enviar a» y de compartir | ✅ siempre en el fragmento (`#u=…`), que el navegador no envía al servidor |
+
+### Hallazgo: Cloudflare inyecta su baliza de analítica en el ápex
+
+El ápex sirve una página que la CSP rechaza en cada carga:
+
+```text
+Loading the script 'https://static.cloudflareinsights.com/beacon.min.js/…' violates the following
+Content Security Policy directive: "script-src 'self' 'sha256-…'". The action has been blocked.
+```
+
+No está en el despliegue: es el **RUM de Cloudflare Web Analytics**, que el borde añade al HTML de
+los nombres en modo proxy. Se reproduce sin navegador, y solo en el ápex:
+
+```bash
+UA='Mozilla/5.0 … Chrome/140.0 Safari/537.36'
+curl -s https://urlpocketknife.com/es/explain/ -H 'accept: text/html' -A "$UA" | grep -c cloudflareinsights   # 1
+curl -s https://urlkitplatform.pages.dev/es/explain/ -H 'accept: text/html' -A "$UA" | grep -c cloudflareinsights   # 0
+```
+
+`urlkitplatform.pages.dev` no pasa por la zona y no la lleva, así que la inyección es **de la zona**,
+no del proyecto.
+
+Qué está bien y qué no:
+
+- **La CSP lo bloquea**, así que hoy no se ejecuta ningún script de terceros y el navegador no habla
+  con `static.cloudflareinsights.com`. El Principio de "sin scripts de terceros" se sostiene, pero
+  por la última defensa, no por la configuración.
+- Lo que no está bien es depender de eso: cualquier relajación futura de la CSP encendería un
+  rastreador de terceros sin que nadie lo decidiera, el HTML servido deja de ser el del build, y la
+  consola de cada visitante lleva un error en cada carga.
+#### Apagado el 2026-12-08
+
+No estaba donde parecía. Cloudflare inyecta esta baliza **por defecto** en los nombres en modo
+proxy, sin que haya sitio creado en Web Analytics, así que la pantalla de la analítica salía como
+«Get started» y no había nada que apagar ahí. Tampoco sirvió el interruptor de la zona. Lo que lo
+apagó fue, contra toda intuición, **dar de alta el ápex en Web Analytics y entonces desactivar la
+inyección**: _Analytics & Logs → Web Analytics → el sitio → Manage site_, donde queda como «The JS
+Snippet will not be injected and has been disabled».
+
+Comprobado después, con `User-Agent` de navegador porque la inyección está condicionada a él:
+
+| Comprobación | Resultado |
+|---|---|
+| HTML de `/`, `/es/explain/`, `/en/clean/` y `/es/reputation/` | ✅ 0 apariciones de `cloudflareinsights`, con `?cb=…` y `cache-control: no-cache` (`cf-cache-status: DYNAMIC`, sin `age`: no es caché) |
+| En el navegador, `/es/clean/` | ✅ el único host de todos los recursos es `urlpocketknife.com`; la baliza no está en el DOM |
+| Consola | ✅ **sin errores**; el aviso de CSP en cada carga ha desaparecido |
+| Cookies | ✅ ninguna |
+
+Con esto la web no intenta cargar nada de terceros, y la frase de `docs/privacidad.md` («No hay
+analítica de terceros de ningún tipo») se sostiene sin matices. **Ojo al añadir nombres nuevos a la
+zona**: la inyección es el comportamiento por defecto de Cloudflare, así que cada nombre en modo
+proxy que sirva HTML hay que revisarlo.
+
 ## Pendiente
 
 | Qué | Por qué espera |
 |---|---|
-| Escenario 13 de la 010 (páginas `/es/reputation` y `/en/reputation`) | Es de la web, que no está desplegada hasta T112; ya validado en local por la e2e con axe |
-| Escenarios 2, 3, 4, 7, 8, 9, 10 de la 001 y 15 de la v2, y las comprobaciones del panel de red | Son de la web, que no está desplegada hasta T112 |
+| Escenarios de la v2 que necesitan sitios concretos: 2, 3, 6, 7, 8, 11, 12, 13 | Ya ejecutados por API el 2026-12-02 contra el despliegue; no cambian por pasar ahora por el navegador |
 | Trazas por el colector OTel | `OTEL_EXPORTER_OTLP_ENDPOINT` va vacía; activarla es opcional y ya no depende de ninguna fila. Si se activa, hay que extender a la vez la revisión de logs de `check-selfhosted.sh` |
 
-Lo que se ejecute contra el dominio provisional **no hay que repetirlo** con el definitivo: la API
-se comporta igual, y el certificado ya se validó. Lo que sí hay que hacer con el definitivo es todo
-lo que pase por la web, porque `PUBLIC_API_URL` se fija en el build.
+Lo que se ejecutó contra el dominio provisional **no hay que repetirlo** con el definitivo: la API
+se comporta igual, y el certificado ya se validó.

@@ -104,6 +104,15 @@ Por qué una API propia y no `pnpm dev` ni el perfil `selfhosted`:
 - el móvil necesita la dirección de la red, no `localhost`, tanto en la web como en el CORS de la
   API.
 
+**Y por qué tampoco producción** (2026-12-08): desde el 2026-12-07 la web está publicada en
+`https://urlpocketknife.com` y la tentación es usarla, pero no sirve para esta sesión. La cuota
+anónima es de 10 análisis por hora **por IP**, no por dispositivo: con varios participantes
+seguidos en la misma red, el tercero se encuentra el límite, y no hay forma de vaciar el contador
+porque vive en Valkey. Una clave de API lo evitaría, pero entonces la persona no usaría la web
+como la usa cualquiera, que es lo que se está midiendo. Esta sesión se hace con la API propia y la
+web compilada en la red local; producción ya está comprobada aparte
+(`specs/001-mvp-url-toolkit/validation/production-run.md`).
+
 Explain URL no llama a la API: funciona aunque la API esté parada.
 
 ## Enlaces
