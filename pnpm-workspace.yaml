@@ -13,6 +13,9 @@ onlyBuiltDependencies:
 overrides:
   # GHSA-3924-r96c-gp9w (eslint > minimatch). Remove once eslint pulls >= 11.0.10 itself.
   'minimatch@>=11.0.6 <11.0.10': ^11.0.10
+  # GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff (astro > svgo > css-select >
+  # css-what@7). css-select 6 asks for ^7; remove once it accepts >= 8.1.0 itself.
+  'css-what@<8.1.0': ^8.1.0
 auditConfig:
   ignoreGhsas:
     # glob@7 via @lhci/cli > chrome-launcher@0.13 > rimraf@3: no patched glob 7, and rimraf 3

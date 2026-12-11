@@ -21,6 +21,12 @@
       "port": 8787
     },
     {
+      "name": "api-8788",
+      "runtimeExecutable": "env",
+      "runtimeArgs": ["PORT=8788", "REPUTATION_SOURCES=tweetfeed", "pnpm", "--filter", "@urlkit/api", "dev"],
+      "port": 8788
+    },
+    {
       "name": "web-reputation",
       "runtimeExecutable": "env",
       "runtimeArgs": ["PUBLIC_API_URL=http://localhost:8788", "pnpm", "--filter", "@urlkit/web", "dev"],
