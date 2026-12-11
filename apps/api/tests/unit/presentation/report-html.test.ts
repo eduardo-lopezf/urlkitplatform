@@ -3,7 +3,7 @@
  * and inert. Every hostile vector of report-vectors.json, in every field, shows as text only.
  */
 import { describe, expect, it } from 'vitest';
-import { TOOL_IDS, type ToolId } from '@urlkit/core';
+import { STORABLE_TOOL_IDS, type StorableToolId } from '@urlkit/core';
 import { hasReportText } from '@urlkit/i18n/report';
 import vectorsFile from '../../fixtures/report-vectors.json' with { type: 'json' };
 import { reportHtml } from '../../../src/presentation/report-html.ts';
@@ -46,7 +46,7 @@ const row = (over: Partial<Row> = {}): Row => ({
 
 /** A row of each tool with every value cell set to `value` and a hostile URL and domain. */
 function hostileRows(value: string): Row[] {
-  return TOOL_IDS.map((tool, i) =>
+  return STORABLE_TOOL_IDS.map((tool, i) =>
     row({
       position: i + 1,
       tool,
@@ -150,7 +150,7 @@ describe('report document (008)', () => {
   });
 
   it('has a text for every column and highlight in both languages', () => {
-    for (const tool of TOOL_IDS as readonly ToolId[])
+    for (const tool of STORABLE_TOOL_IDS as readonly StorableToolId[])
       for (const { name } of ROW_COLUMNS[tool])
         expect(hasReportText(`cell.${tool}.${name}`), `${tool}.${name}`).toBe(true);
     const all = summarize(hostileRows('x'), 'history');

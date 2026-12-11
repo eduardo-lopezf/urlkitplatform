@@ -3,12 +3,12 @@
  * at most 2 items with the same registrable domain run at once, so a batch can never be used to
  * flood a third party. The turns between batches are in `claim()` of the stores.
  */
-import { analyzeHost, parseUrl, type ToolId } from '@urlkit/core';
+import { analyzeHost, parseUrl, type StorableToolId } from '@urlkit/core';
 
 export const PER_DESTINATION = 2;
 
 /** Tools that reach the network; the local ones never touch a destination. */
-const NETWORK: ReadonlySet<ToolId> = new Set([
+const NETWORK: ReadonlySet<StorableToolId> = new Set([
   'inspect',
   'headers',
   'metadata',
@@ -22,7 +22,10 @@ const NETWORK: ReadonlySet<ToolId> = new Set([
  * The destination an item reaches: its registrable domain, as the traces record it. An input
  * the core cannot read falls back to itself, which only groups identical inputs; it fails fast.
  */
-export function destinationOf(tool: ToolId, input: Record<string, unknown>): string | undefined {
+export function destinationOf(
+  tool: StorableToolId,
+  input: Record<string, unknown>,
+): string | undefined {
   if (!NETWORK.has(tool)) return undefined;
   const raw = String(input.url ?? input.target ?? '');
   if (/^[a-z][a-z0-9+.-]*:\/\//i.test(raw)) {

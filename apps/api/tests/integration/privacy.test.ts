@@ -203,6 +203,32 @@ describe('URL Reputation never reaches the logs (010, FR-022, SC-006)', () => {
   });
 });
 
+describe('Smart Check never reaches the logs (011, FR-051)', () => {
+  it('logs no URL, query, IP or result while checking', async () => {
+    const { app, lines } = testApp();
+    for (const body of [
+      { url: 'https://paypal.com@ejemplo.com/secret-path?utm_source=x' },
+      { url: 'https://bit.ly/secret-path', follow: false },
+      { url: 'https://ejemplo.com/secret-path', follow: true },
+    ]) {
+      await post(app, '/v1/check', body, { 'x-test-ip': '203.0.113.7' });
+    }
+    expect(lines.length).toBeGreaterThan(0);
+    const out = lines.join('\n');
+    for (const needle of [...SENSITIVE, 'paypal.com', 'bit.ly']) expect(out).not.toContain(needle);
+  });
+
+  it('caches nothing by URL: the same link gives a fresh result each time', async () => {
+    const { app } = testApp();
+    const url = 'https://ejemplo.com/secret-path';
+    const first = await post(app, '/v1/check', { url });
+    const second = await post(app, '/v1/check', { url });
+    expect(first.headers.get('etag')).toBeNull();
+    expect(second.headers.get('age')).toBeNull();
+    expect(await second.json()).toEqual(await first.json());
+  });
+});
+
 describe('subjectHash', () => {
   const day1 = new Date(T0);
   const day2 = new Date(T0 + 24 * 3600 * 1000);

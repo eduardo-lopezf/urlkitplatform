@@ -14,8 +14,10 @@ import {
   metadataTool,
   parseTool,
   reputationTool,
+  checkTool,
   securityTool,
   tlsTool,
+  STORABLE_TOOL_IDS,
   TOOL_IDS,
 } from '@urlkit/core';
 import { parseHtml } from '@urlkit/core/html';
@@ -124,6 +126,8 @@ describe('invokeTool (005, research R3)', () => {
             },
           ),
       ],
+      // 011: phase 1 of Smart Check needs only the catalog
+      ['check', { url: URL_IN }, () => checkTool.run({ url: URL_IN }, { catalog })],
     ] as const;
     expect(cases.map(([tool]) => tool).sort()).toEqual([...TOOL_IDS].sort());
     for (const [tool, input, direct] of cases)
@@ -143,6 +147,7 @@ describe('invokeTool (005, research R3)', () => {
       dns: { dnsQuerier: 1 },
       security: { securityAdapters: 1 },
       reputation: { chainFetcher: 1 },
+      check: {},
     };
     const inputs = {
       clean: { url: URL_IN, mode: 'safe', keep: [] },
@@ -160,6 +165,7 @@ describe('invokeTool (005, research R3)', () => {
       dns: { target: 'shop.example', scope: 'host' },
       security: { url: URL_IN },
       reputation: { url: URL_IN },
+      check: { url: URL_IN },
     };
     for (const tool of TOOL_IDS) {
       const { calls, deps } = countingDeps();
@@ -169,7 +175,7 @@ describe('invokeTool (005, research R3)', () => {
   });
 
   it('charges the bucket each route charges', () => {
-    expect(Object.fromEntries(TOOL_IDS.map((tool) => [tool, bucketOf(tool)]))).toEqual({
+    expect(Object.fromEntries(STORABLE_TOOL_IDS.map((tool) => [tool, bucketOf(tool)]))).toEqual({
       clean: 'local',
       parse: 'local',
       diff: 'local',

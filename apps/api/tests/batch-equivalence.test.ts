@@ -4,7 +4,7 @@
  * including `catalogVersion` where the tool declares it.
  */
 import { describe, expect, it } from 'vitest';
-import { TOOL_IDS } from '@urlkit/core';
+import { STORABLE_TOOL_IDS } from '@urlkit/core';
 import { generateKey, hashSecret } from '../src/auth/key-format.ts';
 import { MemoryKeyStore } from '../src/auth/key-store.ts';
 import { createKeyVerifier } from '../src/auth/verify.ts';
@@ -39,10 +39,10 @@ const CASES: Record<
 
 describe('a batch item equals its endpoint (SC-002)', () => {
   it('covers the eleven tools', () => {
-    expect(Object.keys(CASES).sort()).toEqual([...TOOL_IDS].sort());
+    expect(Object.keys(CASES).sort()).toEqual([...STORABLE_TOOL_IDS].sort());
   });
 
-  for (const tool of TOOL_IDS)
+  for (const tool of STORABLE_TOOL_IDS)
     it(tool, async () => {
       const keys = new MemoryKeyStore(() => T0);
       const org = await keys.createOrganization({ name: 'Eq', planId: 'organization' });

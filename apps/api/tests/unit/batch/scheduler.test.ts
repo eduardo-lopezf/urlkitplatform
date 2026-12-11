@@ -3,7 +3,7 @@
  * batches live in `claim()` and are covered by tests/batch-store-behaviour.ts.
  */
 import { describe, expect, it } from 'vitest';
-import { TOOL_IDS } from '@urlkit/core';
+import { STORABLE_TOOL_IDS } from '@urlkit/core';
 import { createDomainGate, destinationOf } from '../../../src/batch/scheduler.ts';
 import { bucketOf } from '../../../src/tools/invoke.ts';
 import { MemoryBatchStore } from '../../../src/batch/store.ts';
@@ -49,7 +49,7 @@ describe('domain gate (research R6)', () => {
   });
 
   it('gives a destination to every tool that reaches the network, so a new one cannot skip the gate', () => {
-    for (const tool of TOOL_IDS) {
+    for (const tool of STORABLE_TOOL_IDS) {
       const destination = destinationOf(tool, {
         url: 'https://www.example.com/',
         target: 'www.example.com',

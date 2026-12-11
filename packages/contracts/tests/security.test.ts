@@ -53,7 +53,7 @@ describe('API key responses (003, contracts/api-auth.md)', () => {
   );
 
   it('every tool endpoint declares 401 auth.invalid and 503 auth.unavailable', () => {
-    expect(tools.length).toBe(11); // the ten tools of 001–002 and URL Reputation (010)
+    expect(tools.length).toBe(12); // the ten tools of 001–002, URL Reputation (010) and Smart Check (011)
     for (const [path, ops] of tools) {
       const responses = (ops.post as unknown as { responses: Record<string, unknown> }).responses;
       expect(responses, path).toHaveProperty('401');

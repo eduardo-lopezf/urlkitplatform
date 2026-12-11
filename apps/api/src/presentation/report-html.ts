@@ -3,7 +3,7 @@
  * or saves as PDF from the browser. Inert by construction: no scripts, no links, no images, no
  * external resources, a CSP of its own, and every value from a result goes through `text()`.
  */
-import type { ToolId } from '@urlkit/core';
+import type { StorableToolId } from '@urlkit/core';
 import { t, type Lang } from '@urlkit/i18n';
 import { rt, type ReportTextKey } from '@urlkit/i18n/report';
 import { ROW_COLUMNS, type Cell, type CodeRef } from '../reports/rows.ts';
@@ -20,7 +20,7 @@ function text(value: unknown): string {
     .replace(/'/g, '&#39;');
 }
 
-const toolName = (tool: ToolId, lang: Lang) => t(`ui.tool.${tool}.name` as never, lang);
+const toolName = (tool: StorableToolId, lang: Lang) => t(`ui.tool.${tool}.name` as never, lang);
 
 /** One formatter per language: building one per row made a 1 000-entry document ~20 times slower. */
 const DATES: Record<Lang, Intl.DateTimeFormat> = {

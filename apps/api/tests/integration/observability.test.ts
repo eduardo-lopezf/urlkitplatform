@@ -104,6 +104,17 @@ describe('trace attributes', () => {
     ).toEqual({ 'urlkit.tool': 'reputation', 'url.registrable_domain': 'ejemplo.com' });
   });
 
+  it('keep the tool of a Smart Check and nothing of its result (011/T016)', () => {
+    expect(
+      safeAttributes({
+        'urlkit.tool': 'check',
+        'url.registrable_domain': 'ejemplo.com',
+        'check.level': 'red',
+        'check.cleaned': 'https://ejemplo.com/secret-path',
+      }),
+    ).toEqual({ 'urlkit.tool': 'check', 'url.registrable_domain': 'ejemplo.com' });
+  });
+
   it('drop allowed keys whose value looks like a URL or a path', () => {
     expect(safeAttributes({ 'url.registrable_domain': 'https://ejemplo.com/secret-path' })).toEqual(
       {},

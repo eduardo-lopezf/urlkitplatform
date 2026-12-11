@@ -17,4 +17,10 @@ export const ANALYSIS_TOOLS: readonly ToolId[] = [
   'reputation',
 ];
 
-export const PUBLISHED_TOOLS: readonly ToolId[] = [...MVP_TOOLS, ...ANALYSIS_TOOLS];
+/**
+ * 011: Smart Check, the door to the other tools. It leads the navigation and lives at the top of
+ * the home page, so the two tool grids below stay as they were (FR-062).
+ */
+export const ENTRY_TOOLS: readonly ToolId[] = ['check'];
+
+export const PUBLISHED_TOOLS: readonly ToolId[] = [...ENTRY_TOOLS, ...MVP_TOOLS, ...ANALYSIS_TOOLS];

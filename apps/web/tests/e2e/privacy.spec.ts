@@ -2,6 +2,7 @@ import { expect, expectNoUrlLeak, fill, test } from './fixtures.ts';
 
 const PAGES = [
   '/es/',
+  '/es/check',
   '/es/clean',
   '/es/parse',
   '/es/inspect',

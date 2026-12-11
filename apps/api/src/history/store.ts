@@ -3,12 +3,12 @@
  * interface; production uses PostgreSQL (`db/history-store.ts`), tests use `MemoryHistoryStore`.
  * Both pass `tests/history-store-behaviour.ts`. Entries are never updated: only created or deleted.
  */
-import type { ToolId } from '@urlkit/core';
+import type { StorableToolId } from '@urlkit/core';
 
 export interface HistoryEntry {
   id: string;
   accountId: string;
-  tool: ToolId;
+  tool: StorableToolId;
   domain: string | null;
   primaryUrl: string;
   input: Record<string, unknown>;
@@ -28,7 +28,7 @@ export interface HistoryCursor {
 }
 
 export interface HistoryFilter {
-  tool?: ToolId;
+  tool?: StorableToolId;
   domain?: string;
   /** Saved at or after. */
   from?: Date;

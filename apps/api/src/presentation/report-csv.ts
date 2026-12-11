@@ -3,7 +3,7 @@
  * cell a spreadsheet could read as a formula gains a leading apostrophe (FR-024). Column names are
  * public contract (contracts/api-reports.md «CSV»).
  */
-import { TOOL_IDS } from '@urlkit/core';
+import { STORABLE_TOOL_IDS } from '@urlkit/core';
 import { t, type Lang } from '@urlkit/i18n';
 import { ROW_COLUMNS, csvColumnsOf, type Cell, type CodeRef } from '../reports/rows.ts';
 import type { Report, Row } from '../reports/summary.ts';
@@ -32,7 +32,7 @@ export function csvCell(value: unknown): string {
 const codesOf = (refs: CodeRef[]) => refs.map((r) => r.code).join('; ');
 const textsOf = (refs: CodeRef[], lang: Lang) => refs.map((r) => t(r as never, lang)).join('; ');
 
-function toolCells(row: Row, tool: (typeof TOOL_IDS)[number], lang: Lang): unknown[] {
+function toolCells(row: Row, tool: (typeof STORABLE_TOOL_IDS)[number], lang: Lang): unknown[] {
   const own = row.tool === tool && row.status === 'done' ? (row.cells ?? {}) : null;
   return ROW_COLUMNS[tool].flatMap(({ name, kind }) => {
     const cell: Cell | undefined = own?.[name];
@@ -53,7 +53,7 @@ function selectionOf(report: Report): string {
 }
 
 export function reportCsv(report: Report, lang: Lang): string {
-  const present = TOOL_IDS.filter((tool) => report.rows.some((r) => r.tool === tool));
+  const present = STORABLE_TOOL_IDS.filter((tool) => report.rows.some((r) => r.tool === tool));
   const head = [...COMMON, ...present.flatMap(csvColumnsOf), ...TRAILING];
   const source = report.source.kind === 'history' ? 'history' : `batch:${report.source.id}`;
   const trailing = [source, selectionOf(report), report.generatedAt, report.format];

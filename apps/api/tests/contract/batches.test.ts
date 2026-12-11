@@ -88,6 +88,8 @@ describe('creating a batch (005)', () => {
       { tool: 'parse', items: [] },
       { tool: 'parse', items: urls(1001) },
       { tool: 'nope', items: urls(1) },
+      // 011 (research R8): Smart Check is not a batch tool
+      { tool: 'check', items: urls(1) },
       { tool: 'clean', options: { mode: 'extreme' }, items: urls(1) },
       { items: urls(1) },
       'not json',

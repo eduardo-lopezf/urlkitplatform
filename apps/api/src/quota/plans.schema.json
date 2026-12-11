@@ -29,6 +29,7 @@
             "dns",
             "security",
             "reputation",
+            "check",
             "batches",
             "batch",
             "account",

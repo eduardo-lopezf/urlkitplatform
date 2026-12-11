@@ -7,7 +7,7 @@
  * Every read and change of a batch takes the organization: a batch of another organization is
  * simply not there (FR-025).
  */
-import type { ToolId } from '@urlkit/core';
+import type { StorableToolId } from '@urlkit/core';
 import type { BatchItemStatus, BatchStatus } from '../db/schema.ts';
 
 export type { BatchItemStatus, BatchStatus };
@@ -16,7 +16,7 @@ export interface BatchRecord {
   id: string;
   organizationId: string;
   keyId: string;
-  tool: ToolId;
+  tool: StorableToolId;
   status: BatchStatus;
   itemCount: number;
   doneCount: number;
@@ -48,7 +48,7 @@ export interface ClaimedItem {
   batchId: string;
   position: number;
   attempt: number;
-  tool: ToolId;
+  tool: StorableToolId;
   organizationId: string;
   keyId: string;
   input: Record<string, unknown>;
@@ -80,7 +80,7 @@ export interface BatchStore {
   create(input: {
     organizationId: string;
     keyId: string;
-    tool: ToolId;
+    tool: StorableToolId;
     options: Record<string, unknown>;
     items: NewItem[];
     now: Date;

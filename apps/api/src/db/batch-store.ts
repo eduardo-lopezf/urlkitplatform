@@ -5,7 +5,7 @@
  * written only by the holder of the item's current attempt.
  */
 import { sql, type Kysely, type Transaction } from 'kysely';
-import type { ToolId } from '@urlkit/core';
+import type { StorableToolId } from '@urlkit/core';
 import {
   EXHAUSTED,
   LEASE_MS,
@@ -44,7 +44,7 @@ const toRecord = (row: BatchRow): BatchRecord => ({
   id: row.id,
   organizationId: row.organization_id,
   keyId: row.key_id,
-  tool: row.tool as ToolId,
+  tool: row.tool as StorableToolId,
   status: row.status,
   itemCount: row.item_count,
   doneCount: row.done_count,
@@ -266,7 +266,7 @@ export function createPgBatchStore(db: Kysely<Database>): BatchStore {
             batchId: chosen.id,
             position: row.position,
             attempt: row.attempt,
-            tool: chosen.tool as ToolId,
+            tool: chosen.tool as StorableToolId,
             organizationId: chosen.organization_id,
             keyId: chosen.key_id,
             input: row.input,

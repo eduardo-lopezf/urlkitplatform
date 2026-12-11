@@ -27,6 +27,8 @@ const BUCKETS: LimitBucket[] = [
   'security',
   // 010: URL Reputation, with the limits of Redirect Inspector (research R10)
   'reputation',
+  // 011: phase 2 of Smart Check, with the limits of Redirect Inspector (research R7)
+  'check',
   'batches',
   'account',
   'account-sign-in',
@@ -58,6 +60,7 @@ describe('plans (003)', () => {
       dns: { hour: 10, day: 50 },
       security: { hour: 10, day: 50 },
       reputation: { hour: 10, day: 50 },
+      check: { hour: 10, day: 50 },
       // 005: requests to /v1/batches other than creating one; anonymous only pays bad keys there.
       batches: { hour: 60 },
       // 006: asking for access to an account, and the account's own requests.
@@ -86,6 +89,7 @@ describe('plans (003)', () => {
       'dns',
       'security',
       'reputation',
+      'check',
     ] as const)
       expect(plan.limits[bucket]).toEqual({ hour: 100, day: 1000 });
     expect(plan.limits.local).toEqual({ hour: 6000 });
@@ -164,6 +168,7 @@ describe('the trial plan and the key limit (006, research R8)', () => {
       'dns',
       'security',
       'reputation',
+      'check',
     ] as const)
       expect(plan.limits[bucket]).toEqual({ hour: 30, day: 150 });
     expect(plan.limits.local).toEqual({ hour: 1200 });

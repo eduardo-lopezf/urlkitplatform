@@ -2,7 +2,7 @@
 // run `pnpm --filter @urlkit/sdk generate` after changing the contract.
 
 /** Version of the /v1 contract this SDK was generated from. */
-export const CONTRACT_VERSION = "1.10.0";
+export const CONTRACT_VERSION = "1.11.0";
 /** Every tool operation of the contract: path and whether it accepts `?lang`. */
 export const TOOL_OPERATIONS = {
   "cleanUrl": {
@@ -47,6 +47,10 @@ export const TOOL_OPERATIONS = {
   },
   "checkReputation": {
     "path": "/reputation",
+    "lang": true
+  },
+  "smartCheck": {
+    "path": "/check",
     "lang": true
   }
 } as const;
@@ -254,6 +258,26 @@ export interface paths {
          * @description Sigue las redirecciones con las reglas de Redirect Inspector y busca cada salto y su dominio en listas públicas de phishing y malware descargadas por el servidor: nada del enlace se envía a las listas. No hay veredicto: no aparecer en las listas no significa que el enlace sea seguro. Límite sin cuenta: 10 por hora y 50 por día por visitante.
          */
         post: operations["checkReputation"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/check": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Smart Check
+         * @description Con follow false (por defecto) analiza el propio enlace sin red: dominio real, señales de engaño, seguimiento y destino oculto, con el nivel red, yellow o pending y las herramientas recomendadas. Cuenta en el grupo de las herramientas locales. Con follow true (fase 2) sigue además el enlace tal como llega, con las reglas de Redirect Inspector, y busca cada salto alcanzado en las listas de URL Reputation, sin enviarles nada; el nivel puede ser también incomplete o no-signals, y cuenta en el grupo check. Con la reputación desactivada responde 200 con reputation null y el nivel incomplete.
+         */
+        post: operations["smartCheck"];
         delete?: never;
         options?: never;
         head?: never;
@@ -817,7 +841,7 @@ export interface components {
          * @description Stable message code. Part of the public contract: a published code never changes meaning or disappears without deprecation. New codes are added in minor versions: clients MUST accept values they do not know.
          * @enum {string}
          */
-        MessageCode: "url.invalid" | "url.too-long" | "url.unsupported-scheme" | "host.invalid" | "dns.ip-literal" | "dns.special-use" | "inspect.blocked" | "inspect.blocked.private-address" | "inspect.blocked.scheme" | "inspect.blocked.credentials" | "inspect.blocked.port" | "inspect.blocked.unresolvable" | "inspect.timeout" | "inspect.tls" | "inspect.network" | "inspect.invalid-location" | "input.multiple-urls" | "input.scheme-assumed" | "parse.warning.backslash" | "parse.warning.control-chars" | "parse.warning.numeric-ipv4" | "parse.warning.invalid-encoding" | "parse.warning.non-special-scheme" | "clean.reason.campaign" | "clean.reason.ad-click" | "clean.reason.email" | "clean.reason.analytics" | "clean.reason.social" | "clean.reason.affiliate" | "clean.reason.wrapper" | "clean.reason.canonical" | "clean.notice.cloaked-link" | "explain.part.scheme.https" | "explain.part.scheme.http" | "explain.part.scheme.dangerous" | "explain.part.scheme.other" | "explain.part.userinfo" | "explain.part.host" | "explain.part.registrable-domain" | "explain.part.subdomain" | "explain.part.port" | "explain.part.path" | "explain.part.param.tracking" | "explain.part.param.functional" | "explain.part.param.wrapper-destination" | "explain.part.fragment" | "explain.part.fragment.cloaked" | "explain.signal.userinfo-deception" | "explain.signal.ip-host" | "explain.signal.homograph" | "explain.signal.mixed-scripts" | "explain.signal.excessive-encoding" | "explain.signal.double-encoding" | "explain.signal.dangerous-scheme" | "explain.signal.unusual-port" | "explain.signal.nested-url" | "explain.signal.abuse-tld" | "explain.signal.cloaked-link" | "headers.hsts.missing" | "headers.hsts.short-max-age" | "headers.hsts.invalid" | "headers.csp.missing" | "headers.csp.report-only" | "headers.csp.unsafe-inline" | "headers.csp.unsafe-eval" | "headers.csp.unsafe-source" | "headers.csp.no-script-restriction" | "headers.framing.missing" | "headers.framing.invalid" | "headers.nosniff.missing" | "headers.nosniff.invalid" | "headers.referrer.missing" | "headers.referrer.unsafe-url" | "headers.referrer.invalid" | "headers.permissions.missing" | "headers.cookie.not-secure" | "headers.cookie.not-httponly" | "headers.cookie.samesite-none-insecure" | "metadata.missing-title" | "metadata.missing-description" | "metadata.missing-image" | "metadata.canonical-cross-domain" | "metadata.image-relative" | "metadata.image-invalid-host" | "metadata.truncated" | "metadata.not-html" | "metadata.unknown-encoding" | "tls.expired" | "tls.not-yet-valid" | "tls.self-signed" | "tls.name-mismatch" | "tls.incomplete-chain" | "tls.untrusted-root" | "tls.expiring-soon" | "tls.weak-signature" | "tls.legacy-protocol" | "tls.timeout" | "tls.refused" | "tls.no-tls" | "tls.handshake-failed" | "dns.unavailable" | "dns.nxdomain" | "dns.failed" | "dns.bogus" | "dns.unsigned" | "dns.no-caa" | "dns.no-spf" | "dns.no-dmarc" | "security.part-skipped" | "security.hop.https-downgrade" | "security.hop.domain-change" | "security.cloaked-link" | "security.not-checked.reputation" | "security.not-checked.content" | "reputation.listed.url" | "reputation.listed.domain" | "reputation.not-listed" | "reputation.stale" | "reputation.source.not-loaded" | "reputation.ip-not-supported" | "reputation.disabled" | "reputation.category.phishing" | "reputation.category.malware" | "reputation.category.scam" | "reputation.category.unwanted" | "reputation.category.other" | "quota.exceeded" | "auth.missing" | "auth.invalid" | "auth.unavailable" | "request.invalid" | "request.too-large" | "internal.error" | "batch.not-found" | "batch.finished" | "batch.unavailable" | "account.code-invalid" | "account.challenge-expired" | "account.key-limit" | "account.key-not-found" | "account.organization-inactive" | "account.confirm-mismatch" | "account.unavailable" | "mail.unavailable" | "history.full" | "history.entry-too-large" | "history.id-conflict" | "history.not-found" | "history.unavailable" | "report.empty" | "report.too-many-entries" | "report.unavailable" | "batch.not-finished" | "billing.unavailable" | "billing.organization-inactive" | "billing.signature-invalid" | "billing.no-subscription";
+        MessageCode: "url.invalid" | "url.too-long" | "url.unsupported-scheme" | "host.invalid" | "dns.ip-literal" | "dns.special-use" | "inspect.blocked" | "inspect.blocked.private-address" | "inspect.blocked.scheme" | "inspect.blocked.credentials" | "inspect.blocked.port" | "inspect.blocked.unresolvable" | "inspect.timeout" | "inspect.tls" | "inspect.network" | "inspect.invalid-location" | "input.multiple-urls" | "input.scheme-assumed" | "parse.warning.backslash" | "parse.warning.control-chars" | "parse.warning.numeric-ipv4" | "parse.warning.invalid-encoding" | "parse.warning.non-special-scheme" | "clean.reason.campaign" | "clean.reason.ad-click" | "clean.reason.email" | "clean.reason.analytics" | "clean.reason.social" | "clean.reason.affiliate" | "clean.reason.wrapper" | "clean.reason.canonical" | "clean.notice.cloaked-link" | "explain.part.scheme.https" | "explain.part.scheme.http" | "explain.part.scheme.dangerous" | "explain.part.scheme.other" | "explain.part.userinfo" | "explain.part.host" | "explain.part.registrable-domain" | "explain.part.subdomain" | "explain.part.port" | "explain.part.path" | "explain.part.param.tracking" | "explain.part.param.functional" | "explain.part.param.wrapper-destination" | "explain.part.fragment" | "explain.part.fragment.cloaked" | "explain.signal.userinfo-deception" | "explain.signal.ip-host" | "explain.signal.homograph" | "explain.signal.mixed-scripts" | "explain.signal.excessive-encoding" | "explain.signal.double-encoding" | "explain.signal.dangerous-scheme" | "explain.signal.unusual-port" | "explain.signal.nested-url" | "explain.signal.abuse-tld" | "explain.signal.cloaked-link" | "headers.hsts.missing" | "headers.hsts.short-max-age" | "headers.hsts.invalid" | "headers.csp.missing" | "headers.csp.report-only" | "headers.csp.unsafe-inline" | "headers.csp.unsafe-eval" | "headers.csp.unsafe-source" | "headers.csp.no-script-restriction" | "headers.framing.missing" | "headers.framing.invalid" | "headers.nosniff.missing" | "headers.nosniff.invalid" | "headers.referrer.missing" | "headers.referrer.unsafe-url" | "headers.referrer.invalid" | "headers.permissions.missing" | "headers.cookie.not-secure" | "headers.cookie.not-httponly" | "headers.cookie.samesite-none-insecure" | "metadata.missing-title" | "metadata.missing-description" | "metadata.missing-image" | "metadata.canonical-cross-domain" | "metadata.image-relative" | "metadata.image-invalid-host" | "metadata.truncated" | "metadata.not-html" | "metadata.unknown-encoding" | "tls.expired" | "tls.not-yet-valid" | "tls.self-signed" | "tls.name-mismatch" | "tls.incomplete-chain" | "tls.untrusted-root" | "tls.expiring-soon" | "tls.weak-signature" | "tls.legacy-protocol" | "tls.timeout" | "tls.refused" | "tls.no-tls" | "tls.handshake-failed" | "dns.unavailable" | "dns.nxdomain" | "dns.failed" | "dns.bogus" | "dns.unsigned" | "dns.no-caa" | "dns.no-spf" | "dns.no-dmarc" | "security.part-skipped" | "security.hop.https-downgrade" | "security.hop.domain-change" | "security.cloaked-link" | "security.not-checked.reputation" | "security.not-checked.content" | "reputation.listed.url" | "reputation.listed.domain" | "reputation.not-listed" | "reputation.stale" | "reputation.source.not-loaded" | "reputation.ip-not-supported" | "reputation.disabled" | "reputation.category.phishing" | "reputation.category.malware" | "reputation.category.scam" | "reputation.category.unwanted" | "reputation.category.other" | "check.level.red" | "check.level.yellow" | "check.level.pending" | "check.level.incomplete" | "check.level.no-signals" | "check.reason.dangerous-scheme" | "check.reason.homograph" | "check.reason.mixed-scripts" | "check.reason.userinfo-deception" | "check.reason.ip-host" | "check.reason.excessive-encoding" | "check.reason.double-encoding" | "check.reason.abuse-tld" | "check.reason.unusual-port" | "check.reason.nested-url" | "check.reason.shortener" | "check.reason.wrapper" | "check.reason.cloaked-link" | "check.reason.tracking" | "check.reason.listed-url" | "check.reason.listed-domain" | "check.reason.listed-domain-shared" | "check.reason.reputation-not-consulted" | "check.reason.final-http" | "check.reason.https-downgrade" | "check.reason.tls-invalid" | "check.reason.chain-blocked" | "check.reason.chain-loop" | "check.reason.chain-max-hops" | "check.reason.chain-timeout" | "check.reason.chain-network" | "check.reason.chain-unresolvable" | "check.item.real-domain.ok" | "check.item.real-domain.warn" | "check.item.real-domain.problem" | "check.item.real-domain.not-checked" | "check.item.deception.ok" | "check.item.deception.warn" | "check.item.deception.problem" | "check.item.deception.not-checked" | "check.item.tracking.ok" | "check.item.tracking.warn" | "check.item.tracking.problem" | "check.item.tracking.not-checked" | "check.item.hidden-destination.ok" | "check.item.hidden-destination.warn" | "check.item.hidden-destination.problem" | "check.item.hidden-destination.not-checked" | "check.item.destination.ok" | "check.item.destination.warn" | "check.item.destination.problem" | "check.item.destination.not-checked" | "check.item.encryption.ok" | "check.item.encryption.warn" | "check.item.encryption.problem" | "check.item.encryption.not-checked" | "check.item.reputation.ok" | "check.item.reputation.warn" | "check.item.reputation.problem" | "check.item.reputation.not-checked" | "check.recommend.clean" | "check.recommend.inspect" | "check.recommend.explain" | "check.recommend.reputation" | "check.recommend.security" | "check.recommend.diff" | "check.advice.red.1" | "check.advice.red.2" | "check.advice.red.3" | "check.advice.red.4" | "check.advice.yellow.1" | "check.advice.yellow.2" | "check.advice.yellow.3" | "check.advice.pending.1" | "check.advice.pending.2" | "check.advice.pending.3" | "check.advice.incomplete.1" | "check.advice.incomplete.2" | "check.advice.incomplete.3" | "check.advice.no-signals.1" | "check.advice.no-signals.2" | "check.disclaimer.no-signals" | "check.no-links" | "check.follow-unavailable" | "quota.exceeded" | "auth.missing" | "auth.invalid" | "auth.unavailable" | "request.invalid" | "request.too-large" | "internal.error" | "batch.not-found" | "batch.finished" | "batch.unavailable" | "account.code-invalid" | "account.challenge-expired" | "account.key-limit" | "account.key-not-found" | "account.organization-inactive" | "account.confirm-mismatch" | "account.unavailable" | "mail.unavailable" | "history.full" | "history.entry-too-large" | "history.id-conflict" | "history.not-found" | "history.unavailable" | "report.empty" | "report.too-many-entries" | "report.unavailable" | "batch.not-finished" | "billing.unavailable" | "billing.organization-inactive" | "billing.signature-invalid" | "billing.no-subscription";
         ToolError: {
             code: components["schemas"]["ErrorCode"];
             message: components["schemas"]["MessageRef"];
@@ -825,7 +849,7 @@ export interface components {
             retryAfterSeconds?: number;
         };
         /** @enum {string} */
-        ErrorCode: "url.invalid" | "url.too-long" | "url.unsupported-scheme" | "host.invalid" | "dns.ip-literal" | "dns.special-use" | "dns.unavailable" | "reputation.disabled" | "quota.exceeded" | "auth.missing" | "auth.invalid" | "auth.unavailable" | "request.invalid" | "request.too-large" | "internal.error" | "batch.not-found" | "batch.finished" | "batch.unavailable" | "account.code-invalid" | "account.challenge-expired" | "account.key-limit" | "account.key-not-found" | "account.organization-inactive" | "account.confirm-mismatch" | "account.unavailable" | "mail.unavailable" | "history.full" | "history.entry-too-large" | "history.id-conflict" | "history.not-found" | "history.unavailable" | "report.empty" | "report.too-many-entries" | "report.unavailable" | "batch.not-finished" | "billing.unavailable" | "billing.organization-inactive" | "billing.signature-invalid" | "billing.no-subscription";
+        ErrorCode: "url.invalid" | "url.too-long" | "url.unsupported-scheme" | "host.invalid" | "dns.ip-literal" | "dns.special-use" | "dns.unavailable" | "reputation.disabled" | "check.follow-unavailable" | "quota.exceeded" | "auth.missing" | "auth.invalid" | "auth.unavailable" | "request.invalid" | "request.too-large" | "internal.error" | "batch.not-found" | "batch.finished" | "batch.unavailable" | "account.code-invalid" | "account.challenge-expired" | "account.key-limit" | "account.key-not-found" | "account.organization-inactive" | "account.confirm-mismatch" | "account.unavailable" | "mail.unavailable" | "history.full" | "history.entry-too-large" | "history.id-conflict" | "history.not-found" | "history.unavailable" | "report.empty" | "report.too-many-entries" | "report.unavailable" | "batch.not-finished" | "billing.unavailable" | "billing.organization-inactive" | "billing.signature-invalid" | "billing.no-subscription";
         UrlInput: string;
         ParsedUrl: {
             input: string;
@@ -1208,10 +1232,71 @@ export interface components {
             version: string | null;
             stale: boolean;
         };
+        /** @description Sin campo de veredicto distinto de level (FR-036). */
+        SmartCheck: {
+            input: string;
+            /** @enum {string} */
+            phase: "local" | "full";
+            /**
+             * @description pending solo con phase local; incomplete y no-signals solo con full. Ningún valor significa «seguro».
+             * @enum {string}
+             */
+            level: "red" | "yellow" | "pending" | "incomplete" | "no-signals";
+            reasons: components["schemas"]["CheckCondition"][];
+            info: components["schemas"]["CheckCondition"][];
+            items: components["schemas"]["CheckItem"][];
+            realDomain: string | null;
+            apparentDomain: string | null;
+            tracking: {
+                removed: number;
+                platforms: string[];
+                cleaned: string;
+            } | null;
+            wrapped: {
+                destination: string;
+                domain: string | null;
+                platform: string;
+            } | null;
+            destination: {
+                final: string | null;
+                finalDomain: string | null;
+                hops: number;
+                /** @enum {string} */
+                stopReason: "final" | "loop" | "max-hops" | "blocked" | "error" | "timeout";
+            } | null;
+            reputation: components["schemas"]["ReputationCheck"] | null;
+            recommendations: {
+                tool: components["schemas"]["ToolId"];
+                reason: components["schemas"]["MessageRef"];
+            }[];
+            advice: components["schemas"]["MessageRef"][];
+            disclaimer: components["schemas"]["MessageRef"] | null;
+            catalogVersion: components["schemas"]["CatalogVersion"];
+        };
+        CheckCondition: {
+            id: string;
+            /** @enum {string} */
+            effect: "red" | "yellow" | "incomplete" | "info";
+            item: string;
+            tool: components["schemas"]["ToolId"] | null;
+            reason: components["schemas"]["MessageRef"];
+        };
+        /**
+         * @description Tool identifier. New tools are added in minor versions: clients MUST accept values they do not know.
+         * @enum {string}
+         */
+        ToolId: "clean" | "parse" | "inspect" | "diff" | "explain" | "headers" | "metadata" | "tls" | "dns" | "security" | "reputation" | "check";
+        CheckItem: {
+            /** @enum {string} */
+            id: "real-domain" | "deception" | "tracking" | "hidden-destination" | "destination" | "encryption" | "reputation";
+            /** @enum {string} */
+            state: "ok" | "warn" | "problem" | "not-checked";
+            message: components["schemas"]["MessageRef"];
+        };
         Batch: {
             /** Format: uuid */
             id: string;
-            tool: components["schemas"]["ToolId"];
+            tool: components["schemas"]["StorableToolId"];
             status: components["schemas"]["BatchStatus"];
             counts: {
                 total: number;
@@ -1230,14 +1315,14 @@ export interface components {
             expiresAt: string;
         };
         /**
-         * @description Tool identifier. New tools are added in minor versions: clients MUST accept values they do not know.
+         * @description Tool identifier accepted by batches, history and reports. New tools may be added in minor versions: clients MUST accept values they do not know.
          * @enum {string}
          */
-        ToolId: "clean" | "parse" | "inspect" | "diff" | "explain" | "headers" | "metadata" | "tls" | "dns" | "security" | "reputation";
+        StorableToolId: "clean" | "parse" | "inspect" | "diff" | "explain" | "headers" | "metadata" | "tls" | "dns" | "security" | "reputation";
         /** @enum {string} */
         BatchStatus: "queued" | "running" | "completed" | "cancelled";
         BatchCreateRequest: {
-            tool: components["schemas"]["ToolId"];
+            tool: components["schemas"]["StorableToolId"];
             /** @description Campos de la herramienta que no son de cada entrada, comunes a todo el lote: `mode` y `keep` en clean, `options` en diff, `scope` en dns. Se validan con el esquema de petición de la herramienta. */
             options?: {
                 [key: string]: unknown;
@@ -1376,7 +1461,7 @@ export interface components {
         HistoryEntrySummary: {
             /** Format: uuid */
             id: string;
-            tool: components["schemas"]["ToolId"];
+            tool: components["schemas"]["StorableToolId"];
             /** @description Dominio registrable de la URL principal, o su host si no tiene; null si la URL no se puede analizar. */
             domain: string | null;
             /** @description La URL principal de la entrada: `url`; `a` en diff; `target` en tls y dns. */
@@ -2631,6 +2716,85 @@ export interface operations {
             };
         };
     };
+    smartCheck: {
+        parameters: {
+            query?: {
+                /** @description Si se indica, cada MessageRef incluye también el texto traducido. */
+                lang?: "es" | "en";
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": {
+                    url: components["schemas"]["UrlInput"];
+                    /**
+                     * @description true pide la fase 2: seguir el enlace desde el servidor y consultar las listas de reputación. Cuenta en el grupo check.
+                     * @default false
+                     */
+                    follow?: boolean;
+                };
+            };
+        };
+        responses: {
+            /** @description Comprobación en lenguaje llano, con un nivel que nunca significa «seguro». */
+            200: {
+                headers: {
+                    "RateLimit-Limit"?: string;
+                    "RateLimit-Remaining"?: string;
+                    "RateLimit-Reset"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SmartCheck"];
+                };
+            };
+            /** @description Entrada inválida */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+            /** @description Cabecera `Authorization` presente pero no válida: vacía, con otro esquema, mal formada, inexistente, revocada o de una organización desactivada (auth.invalid). El cuerpo es el mismo en todos los casos. Cada respuesta 401 consume un uso de la cuota anónima de quien la envía. */
+            401: {
+                headers: {
+                    "WWW-Authenticate"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+            /** @description Límite de uso alcanzado */
+            429: {
+                headers: {
+                    "Retry-After"?: number;
+                    "RateLimit-Limit"?: string;
+                    "RateLimit-Remaining"?: string;
+                    "RateLimit-Reset"?: string;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+            /** @description No se pudo comprobar la clave porque su almacenamiento no responde (auth.unavailable). Reintenta pasados los segundos de Retry-After. Las peticiones sin clave no se ven afectadas. */
+            503: {
+                headers: {
+                    "Retry-After"?: number;
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ToolError"];
+                };
+            };
+        };
+    };
     listBatches: {
         parameters: {
             query?: {
@@ -3779,8 +3943,8 @@ export interface operations {
     listHistory: {
         parameters: {
             query?: {
-                /** @description Tool identifier. New tools are added in minor versions: clients MUST accept values they do not know. */
-                tool?: components["schemas"]["ToolId"];
+                /** @description Tool identifier accepted by batches, history and reports. New tools may be added in minor versions: clients MUST accept values they do not know. */
+                tool?: components["schemas"]["StorableToolId"];
                 /** @description Un dominio o una URL; se compara por su dominio registrable. */
                 domain?: string;
                 /** @description Primer día, incluido (UTC). */
@@ -4200,8 +4364,8 @@ export interface operations {
     getHistoryReport: {
         parameters: {
             query: {
-                /** @description Tool identifier. New tools are added in minor versions: clients MUST accept values they do not know. */
-                tool?: components["schemas"]["ToolId"];
+                /** @description Tool identifier accepted by batches, history and reports. New tools may be added in minor versions: clients MUST accept values they do not know. */
+                tool?: components["schemas"]["StorableToolId"];
                 /** @description Un dominio o una URL; se compara por su dominio registrable. */
                 domain?: string;
                 /** @description Primer día, incluido (UTC). */

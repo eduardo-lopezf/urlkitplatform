@@ -5,12 +5,12 @@
  */
 import { beforeAll, describe, expect, it } from 'vitest';
 import { TOOL_RESULTS } from '@urlkit/contracts';
-import type { ToolId } from '@urlkit/core';
+import type { StorableToolId } from '@urlkit/core';
 import { ROW_COLUMNS, csvColumnsOf, rowOf } from '../../../src/reports/rows.ts';
 import { historySetup, TOOLS } from '../../contract/history-harness.ts';
 
 type Result = Record<string, unknown>;
-const results = {} as Record<ToolId, Result>;
+const results = {} as Record<StorableToolId, Result>;
 
 beforeAll(async () => {
   const h = await historySetup();

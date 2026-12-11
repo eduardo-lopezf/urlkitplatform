@@ -14,6 +14,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Ajv2020 } from 'ajv/dist/2020.js';
 import type {
+  CheckCatalog,
   CloakedLinkRule,
   DomainRule,
   MetadataCriteria,
@@ -43,6 +44,9 @@ export const CRITERIA_FILES = {
   reputationCriteria: 'reputation/criteria.json',
   // 001 FR-037a, research R23: cloaked-link rules of Redirect Inspector
   cloakedLinks: 'inspect/cloaked-links.json',
+  // 011 research R5: Smart Check level table and shared platforms
+  checkLevels: 'check/levels.json',
+  checkSharedPlatforms: 'check/shared-platforms.json',
 } as const;
 
 interface SourceRule {
@@ -198,6 +202,21 @@ export function compile(): RuleCatalog {
     new RegExp(rule.pagePattern); // fails the build on an invalid pattern
   }
   catalog.cloaked = cloaked;
+  const levels = (criteria.checkLevels as { rules: CheckCatalog['levels'] }).rules;
+  const levelIds = new Set<string>();
+  for (const { id } of levels) {
+    if (levelIds.has(id)) throw new Error(`check/levels.json: duplicate rule id "${id}"`);
+    levelIds.add(id);
+  }
+  const sharedPlatforms = (
+    criteria.checkSharedPlatforms as { platforms: CheckCatalog['sharedPlatforms'] }
+  ).platforms;
+  const shared = new Set<string>();
+  for (const { domain } of sharedPlatforms) {
+    if (shared.has(domain)) throw new Error(`check/shared-platforms.json: duplicate "${domain}"`);
+    shared.add(domain);
+  }
+  catalog.check = { levels, sharedPlatforms };
   return catalog;
 }
 

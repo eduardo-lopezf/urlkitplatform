@@ -2,8 +2,8 @@
   "openapi": "3.1.0",
   "info": {
     "title": "URL Pocket Knife API",
-    "version": "1.10.0",
-    "description": "API v1 de URL Pocket Knife. Anónima y gratuita con limitación de tasa por IP seudonimizada. Las URLs enviadas a las herramientas no se almacenan ni se registran. El esquema `apiKey` está declarado desde esta versión y es opcional. La 1.1.0 añade, de forma compatible, las herramientas de análisis técnico de la v2 del producto. La 1.2.0 activa, de forma compatible, las claves de API de organizaciones: sin clave nada cambia. La 1.3.0 añade, de forma compatible, el análisis por lotes para organizaciones con clave. La 1.4.0 añade, de forma compatible, las cuentas de la web (`/v1/account`), con su propia sesión. La 1.5.0 añade, de forma compatible, el historial personal (`/v1/account/history`): solo se guarda lo que la persona pide guardar. La 1.6.0 añade, de forma compatible, los informes del historial y de los lotes, que se generan al pedirlos y no se guardan. La 1.7.0 añade, de forma compatible, los planes de pago por autoservicio (`/v1/account/billing`); el pago se hace en las páginas del proveedor. La 1.8.0 añade, de forma compatible, URL Reputation (`/v1/reputation`): listas públicas consultadas en el servidor, sin enviar el enlace a nadie. La 1.9.0 añade, de forma compatible, `endedReason` al estado del plan de pago (`/v1/account/billing`). La 1.9.1 declara el servidor relativo a quien sirve el contrato; ninguna operación cambia. La 1.10.0 añade, de forma compatible, `rule` a cada salto y `catalogVersion` a la cadena de Redirect Inspector, para los enlaces encubiertos que resuelve el catálogo, y precisa que en ese caso el primer salto de URL Reputation es la URL pedida de verdad; Explain URL añade el aviso `cloaked-link` y sus dos códigos de mensaje, y Security Analysis, el hallazgo `security.cloaked-link`. Metadata añade el aviso `metadata.image-invalid-host`, y Explain URL, la descripción `explain.part.param.wrapper-destination`. Smart Cleaner añade el campo opcional `notice` (`clean.notice.cloaked-link`)."
+    "version": "1.11.0",
+    "description": "API v1 de URL Pocket Knife. Anónima y gratuita con limitación de tasa por IP seudonimizada. Las URLs enviadas a las herramientas no se almacenan ni se registran. El esquema `apiKey` está declarado desde esta versión y es opcional. La 1.1.0 añade, de forma compatible, las herramientas de análisis técnico de la v2 del producto. La 1.2.0 activa, de forma compatible, las claves de API de organizaciones: sin clave nada cambia. La 1.3.0 añade, de forma compatible, el análisis por lotes para organizaciones con clave. La 1.4.0 añade, de forma compatible, las cuentas de la web (`/v1/account`), con su propia sesión. La 1.5.0 añade, de forma compatible, el historial personal (`/v1/account/history`): solo se guarda lo que la persona pide guardar. La 1.6.0 añade, de forma compatible, los informes del historial y de los lotes, que se generan al pedirlos y no se guardan. La 1.7.0 añade, de forma compatible, los planes de pago por autoservicio (`/v1/account/billing`); el pago se hace en las páginas del proveedor. La 1.8.0 añade, de forma compatible, URL Reputation (`/v1/reputation`): listas públicas consultadas en el servidor, sin enviar el enlace a nadie. La 1.9.0 añade, de forma compatible, `endedReason` al estado del plan de pago (`/v1/account/billing`). La 1.9.1 declara el servidor relativo a quien sirve el contrato; ninguna operación cambia. La 1.10.0 añade, de forma compatible, `rule` a cada salto y `catalogVersion` a la cadena de Redirect Inspector, para los enlaces encubiertos que resuelve el catálogo, y precisa que en ese caso el primer salto de URL Reputation es la URL pedida de verdad; Explain URL añade el aviso `cloaked-link` y sus dos códigos de mensaje, y Security Analysis, el hallazgo `security.cloaked-link`. Metadata añade el aviso `metadata.image-invalid-host`, y Explain URL, la descripción `explain.part.param.wrapper-destination`. Smart Cleaner añade el campo opcional `notice` (`clean.notice.cloaked-link`). La 1.11.0 añade, de forma compatible, Smart Check (`/v1/check`) y el valor `check` en `ToolId`; los lotes y el historial pasan a declarar `StorableToolId`, con los mismos valores que aceptaban."
   },
   "servers": [
     {
@@ -323,6 +323,90 @@
           "reputation.category.scam",
           "reputation.category.unwanted",
           "reputation.category.other",
+          "check.level.red",
+          "check.level.yellow",
+          "check.level.pending",
+          "check.level.incomplete",
+          "check.level.no-signals",
+          "check.reason.dangerous-scheme",
+          "check.reason.homograph",
+          "check.reason.mixed-scripts",
+          "check.reason.userinfo-deception",
+          "check.reason.ip-host",
+          "check.reason.excessive-encoding",
+          "check.reason.double-encoding",
+          "check.reason.abuse-tld",
+          "check.reason.unusual-port",
+          "check.reason.nested-url",
+          "check.reason.shortener",
+          "check.reason.wrapper",
+          "check.reason.cloaked-link",
+          "check.reason.tracking",
+          "check.reason.listed-url",
+          "check.reason.listed-domain",
+          "check.reason.listed-domain-shared",
+          "check.reason.reputation-not-consulted",
+          "check.reason.final-http",
+          "check.reason.https-downgrade",
+          "check.reason.tls-invalid",
+          "check.reason.chain-blocked",
+          "check.reason.chain-loop",
+          "check.reason.chain-max-hops",
+          "check.reason.chain-timeout",
+          "check.reason.chain-network",
+          "check.reason.chain-unresolvable",
+          "check.item.real-domain.ok",
+          "check.item.real-domain.warn",
+          "check.item.real-domain.problem",
+          "check.item.real-domain.not-checked",
+          "check.item.deception.ok",
+          "check.item.deception.warn",
+          "check.item.deception.problem",
+          "check.item.deception.not-checked",
+          "check.item.tracking.ok",
+          "check.item.tracking.warn",
+          "check.item.tracking.problem",
+          "check.item.tracking.not-checked",
+          "check.item.hidden-destination.ok",
+          "check.item.hidden-destination.warn",
+          "check.item.hidden-destination.problem",
+          "check.item.hidden-destination.not-checked",
+          "check.item.destination.ok",
+          "check.item.destination.warn",
+          "check.item.destination.problem",
+          "check.item.destination.not-checked",
+          "check.item.encryption.ok",
+          "check.item.encryption.warn",
+          "check.item.encryption.problem",
+          "check.item.encryption.not-checked",
+          "check.item.reputation.ok",
+          "check.item.reputation.warn",
+          "check.item.reputation.problem",
+          "check.item.reputation.not-checked",
+          "check.recommend.clean",
+          "check.recommend.inspect",
+          "check.recommend.explain",
+          "check.recommend.reputation",
+          "check.recommend.security",
+          "check.recommend.diff",
+          "check.advice.red.1",
+          "check.advice.red.2",
+          "check.advice.red.3",
+          "check.advice.red.4",
+          "check.advice.yellow.1",
+          "check.advice.yellow.2",
+          "check.advice.yellow.3",
+          "check.advice.pending.1",
+          "check.advice.pending.2",
+          "check.advice.pending.3",
+          "check.advice.incomplete.1",
+          "check.advice.incomplete.2",
+          "check.advice.incomplete.3",
+          "check.advice.no-signals.1",
+          "check.advice.no-signals.2",
+          "check.disclaimer.no-signals",
+          "check.no-links",
+          "check.follow-unavailable",
           "quota.exceeded",
           "auth.missing",
           "auth.invalid",
@@ -389,6 +473,7 @@
           "dns.special-use",
           "dns.unavailable",
           "reputation.disabled",
+          "check.follow-unavailable",
           "quota.exceeded",
           "auth.missing",
           "auth.invalid",
@@ -2127,6 +2212,317 @@
         ],
         "additionalProperties": false
       },
+      "SmartCheck": {
+        "type": "object",
+        "properties": {
+          "input": {
+            "type": "string"
+          },
+          "phase": {
+            "type": "string",
+            "enum": [
+              "local",
+              "full"
+            ]
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "red",
+              "yellow",
+              "pending",
+              "incomplete",
+              "no-signals"
+            ],
+            "description": "pending solo con phase local; incomplete y no-signals solo con full. Ningún valor significa «seguro»."
+          },
+          "reasons": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CheckCondition"
+            }
+          },
+          "info": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CheckCondition"
+            }
+          },
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CheckItem"
+            }
+          },
+          "realDomain": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "apparentDomain": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "tracking": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "removed": {
+                "type": "integer"
+              },
+              "platforms": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              },
+              "cleaned": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "removed",
+              "platforms",
+              "cleaned"
+            ],
+            "additionalProperties": false
+          },
+          "wrapped": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "destination": {
+                "type": "string"
+              },
+              "domain": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "platform": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "destination",
+              "domain",
+              "platform"
+            ],
+            "additionalProperties": false
+          },
+          "destination": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "final": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "finalDomain": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "hops": {
+                "type": "integer"
+              },
+              "stopReason": {
+                "type": "string",
+                "enum": [
+                  "final",
+                  "loop",
+                  "max-hops",
+                  "blocked",
+                  "error",
+                  "timeout"
+                ]
+              }
+            },
+            "required": [
+              "final",
+              "finalDomain",
+              "hops",
+              "stopReason"
+            ],
+            "additionalProperties": false
+          },
+          "reputation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ReputationCheck"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "recommendations": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "tool": {
+                  "$ref": "#/components/schemas/ToolId"
+                },
+                "reason": {
+                  "$ref": "#/components/schemas/MessageRef"
+                }
+              },
+              "required": [
+                "tool",
+                "reason"
+              ],
+              "additionalProperties": false
+            }
+          },
+          "advice": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/MessageRef"
+            }
+          },
+          "disclaimer": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/MessageRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "catalogVersion": {
+            "$ref": "#/components/schemas/CatalogVersion"
+          }
+        },
+        "required": [
+          "input",
+          "phase",
+          "level",
+          "reasons",
+          "info",
+          "items",
+          "realDomain",
+          "apparentDomain",
+          "tracking",
+          "wrapped",
+          "destination",
+          "reputation",
+          "recommendations",
+          "advice",
+          "disclaimer",
+          "catalogVersion"
+        ],
+        "additionalProperties": false,
+        "description": "Sin campo de veredicto distinto de level (FR-036)."
+      },
+      "CheckCondition": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string"
+          },
+          "effect": {
+            "type": "string",
+            "enum": [
+              "red",
+              "yellow",
+              "incomplete",
+              "info"
+            ]
+          },
+          "item": {
+            "type": "string"
+          },
+          "tool": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ToolId"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "reason": {
+            "$ref": "#/components/schemas/MessageRef"
+          }
+        },
+        "required": [
+          "id",
+          "effect",
+          "item",
+          "tool",
+          "reason"
+        ],
+        "additionalProperties": false
+      },
+      "ToolId": {
+        "type": "string",
+        "enum": [
+          "clean",
+          "parse",
+          "inspect",
+          "diff",
+          "explain",
+          "headers",
+          "metadata",
+          "tls",
+          "dns",
+          "security",
+          "reputation",
+          "check"
+        ],
+        "description": "Tool identifier. New tools are added in minor versions: clients MUST accept values they do not know."
+      },
+      "CheckItem": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "enum": [
+              "real-domain",
+              "deception",
+              "tracking",
+              "hidden-destination",
+              "destination",
+              "encryption",
+              "reputation"
+            ]
+          },
+          "state": {
+            "type": "string",
+            "enum": [
+              "ok",
+              "warn",
+              "problem",
+              "not-checked"
+            ]
+          },
+          "message": {
+            "$ref": "#/components/schemas/MessageRef"
+          }
+        },
+        "required": [
+          "id",
+          "state",
+          "message"
+        ],
+        "additionalProperties": false
+      },
       "Batch": {
         "type": "object",
         "properties": {
@@ -2135,7 +2531,7 @@
             "format": "uuid"
           },
           "tool": {
-            "$ref": "#/components/schemas/ToolId"
+            "$ref": "#/components/schemas/StorableToolId"
           },
           "status": {
             "$ref": "#/components/schemas/BatchStatus"
@@ -2186,7 +2582,7 @@
           "expiresAt"
         ]
       },
-      "ToolId": {
+      "StorableToolId": {
         "type": "string",
         "enum": [
           "clean",
@@ -2201,7 +2597,7 @@
           "security",
           "reputation"
         ],
-        "description": "Tool identifier. New tools are added in minor versions: clients MUST accept values they do not know."
+        "description": "Tool identifier accepted by batches, history and reports. New tools may be added in minor versions: clients MUST accept values they do not know."
       },
       "BatchStatus": {
         "type": "string",
@@ -2216,7 +2612,7 @@
         "type": "object",
         "properties": {
           "tool": {
-            "$ref": "#/components/schemas/ToolId"
+            "$ref": "#/components/schemas/StorableToolId"
           },
           "options": {
             "type": "object",
@@ -2706,7 +3102,7 @@
             "format": "uuid"
           },
           "tool": {
-            "$ref": "#/components/schemas/ToolId"
+            "$ref": "#/components/schemas/StorableToolId"
           },
           "domain": {
             "type": [
@@ -5669,6 +6065,160 @@
         }
       }
     },
+    "/check": {
+      "post": {
+        "tags": [
+          "tools"
+        ],
+        "operationId": "smartCheck",
+        "summary": "Smart Check",
+        "description": "Con follow false (por defecto) analiza el propio enlace sin red: dominio real, señales de engaño, seguimiento y destino oculto, con el nivel red, yellow o pending y las herramientas recomendadas. Cuenta en el grupo de las herramientas locales. Con follow true (fase 2) sigue además el enlace tal como llega, con las reglas de Redirect Inspector, y busca cada salto alcanzado en las listas de URL Reputation, sin enviarles nada; el nivel puede ser también incomplete o no-signals, y cuenta en el grupo check. Con la reputación desactivada responde 200 con reputation null y el nivel incomplete.",
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "es",
+                "en"
+              ],
+              "description": "Si se indica, cada MessageRef incluye también el texto traducido."
+            },
+            "required": false,
+            "description": "Si se indica, cada MessageRef incluye también el texto traducido.",
+            "name": "lang",
+            "in": "query"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "properties": {
+                  "url": {
+                    "$ref": "#/components/schemas/UrlInput"
+                  },
+                  "follow": {
+                    "type": "boolean",
+                    "default": false,
+                    "description": "true pide la fase 2: seguir el enlace desde el servidor y consultar las listas de reputación. Cuenta en el grupo check."
+                  }
+                },
+                "required": [
+                  "url"
+                ]
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Comprobación en lenguaje llano, con un nivel que nunca significa «seguro».",
+            "headers": {
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SmartCheck"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Entrada inválida",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Cabecera `Authorization` presente pero no válida: vacía, con otro esquema, mal formada, inexistente, revocada o de una organización desactivada (auth.invalid). El cuerpo es el mismo en todos los casos. Cada respuesta 401 consume un uso de la cuota anónima de quien la envía.",
+            "headers": {
+              "WWW-Authenticate": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Límite de uso alcanzado",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              },
+              "RateLimit-Limit": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Remaining": {
+                "schema": {
+                  "type": "string"
+                }
+              },
+              "RateLimit-Reset": {
+                "schema": {
+                  "type": "string"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "No se pudo comprobar la clave porque su almacenamiento no responde (auth.unavailable). Reintenta pasados los segundos de Retry-After. Las peticiones sin clave no se ven afectadas.",
+            "headers": {
+              "Retry-After": {
+                "schema": {
+                  "type": "integer"
+                }
+              }
+            },
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ToolError"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/batches": {
       "post": {
         "tags": [
@@ -7834,10 +8384,10 @@
         "parameters": [
           {
             "schema": {
-              "$ref": "#/components/schemas/ToolId"
+              "$ref": "#/components/schemas/StorableToolId"
             },
             "required": false,
-            "description": "Tool identifier. New tools are added in minor versions: clients MUST accept values they do not know.",
+            "description": "Tool identifier accepted by batches, history and reports. New tools may be added in minor versions: clients MUST accept values they do not know.",
             "name": "tool",
             "in": "query"
           },
@@ -8431,10 +8981,10 @@
         "parameters": [
           {
             "schema": {
-              "$ref": "#/components/schemas/ToolId"
+              "$ref": "#/components/schemas/StorableToolId"
             },
             "required": false,
-            "description": "Tool identifier. New tools are added in minor versions: clients MUST accept values they do not know.",
+            "description": "Tool identifier accepted by batches, history and reports. New tools may be added in minor versions: clients MUST accept values they do not know.",
             "name": "tool",
             "in": "query"
           },

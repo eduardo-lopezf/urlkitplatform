@@ -24,7 +24,9 @@ export type ToolId =
   | 'dns'
   | 'security'
   // 010: `runsOn: 'server'` (010 contracts/tool-registry.md)
-  | 'reputation';
+  | 'reputation'
+  // 011: Smart Check, `runsOn: 'client'` (011 contracts/tool-registry.md)
+  | 'check';
 
 export const TOOL_IDS: readonly ToolId[] = [
   'clean',
@@ -38,7 +40,14 @@ export const TOOL_IDS: readonly ToolId[] = [
   'dns',
   'security',
   'reputation',
+  'check',
 ];
+
+/** 011 (research R8): the tools batches, history and reports accept. */
+export type StorableToolId = Exclude<ToolId, 'check'>;
+export const STORABLE_TOOL_IDS: readonly StorableToolId[] = TOOL_IDS.filter(
+  (tool): tool is StorableToolId => tool !== 'check',
+);
 
 /**
  * Minimal structural schema. Zod schemas satisfy it, but the core does not depend on Zod: the

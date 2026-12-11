@@ -210,6 +210,8 @@ vuelve a consultar las listas.
 - **FR-004**: Un resultado sin coincidencias MUST nombrar las listas consultadas y decir que no estar
   en ellas no garantiza que el enlace sea seguro. MUST NOT existir un veredicto global, ni «seguro» ni
   «peligroso» (002, FR-064).
+  *Precisión (2026-12-10, sin cambiar el requisito)*: Smart Check (011) es la única excepción,
+  acotada por su FR-063; esta herramienta sigue sin veredicto.
 - **FR-005**: Las URLs MUST consultarse en la forma canónica que exija cada lista, de modo que las
   variantes equivalentes (mayúsculas en el host, IDN, fragmento, barra final) den el mismo resultado.
 - **FR-006**: La comprobación MUST seguir las redirecciones con las mismas reglas, límites y protección

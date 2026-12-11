@@ -137,7 +137,7 @@ con las puertas de calidad en verde; su despliegue va con el resto (T112–T114)
 
 - `/v1/batches` exige clave. Las entradas las analiza `batch-worker`, otro proceso de la imagen de la
   API (`apps/api/src/batch/worker.ts`; `pnpm dev` lo arranca junto a la API), llamando a
-  `invokeTool()` (`apps/api/src/tools/invoke.ts`), el mismo punto por el que pasan las once rutas.
+  `invokeTool()` (`apps/api/src/tools/invoke.ts`), el mismo punto por el que pasan las doce rutas.
   El contexto de cada herramienta se arma solo ahí.
 - La cola es la tabla `batch_items` de PostgreSQL, sin BullMQ (005 research R1). Es una de las
   **dos tablas con URLs** (la otra es `history_entries`, de la 007): se borran con su lote 24 h
@@ -252,6 +252,37 @@ la undécima herramienta, y su parte en Security Analysis:
 - Un destino bloqueado por la protección SSRF no se busca; uno que ya no resuelve sí, porque la
   búsqueda es local.
 
+**Smart Check** (`specs/011-smart-check`) está **implementada en local** en sus dos entregas, con las
+puertas de calidad en verde; su despliegue va con el resto (T112–T114). Es la duodécima herramienta,
+para personas no técnicas: está en la página de inicio (en lugar de la antigua tarjeta de sugerencia)
+y en `/[lang]/check`, y dice en lenguaje llano qué señales tiene un enlace recibido por un mensaje:
+
+- **Es la única herramienta con nivel**, y la excepción está acotada por su FR-063: Security Analysis
+  y URL Reputation siguen sin veredicto (nota en 002 FR-064 y 010 FR-004). Los niveles son rojo,
+  amarillo, «falta comprobar a dónde lleva» (solo fase 1), «incompleto» (solo fase 2) y «sin señales
+  de alarma». **Ninguno significa «seguro»**: «sin señales» va siempre con su aviso, y una prueba de
+  los catálogos impide «seguro», «fiable» y sus equivalentes en los textos `check.*`.
+- **Fase 1, sin red**: en el navegador (`runsOn: 'client'`), compone las señales de Explain URL,
+  Smart Cleaner en modo `safe` y los acortadores. La web no llama a la API para ella.
+- **Fase 2, solo al pulsar «Comprobar a dónde lleva»**, con el aviso de FR-021 siempre al lado:
+  `POST /v1/check` con `follow: true`, que sigue el enlace **tal como llegó** con `fetchChain` y lo
+  busca con `reputationOfChain` de la 010. Sin sonda TLS aparte: el certificado lo valida la propia
+  cadena. La web envía solo `{ url, follow: true }` del enlace elegido, nunca el resto del texto ni la
+  sesión. `invokeTool()` solo inyecta los adaptadores de red cuando `follow` es `true`.
+- **Qué decide el nivel es dato del catálogo**: `packages/rules/data/check/levels.json` (cada
+  condición con su efecto, su punto de la lista y su herramienta) y `shared-platforms.json` (dominios
+  donde cualquiera publica, que convierten una coincidencia solo por dominio en amarilla). Catálogo
+  1.6.0. Las cabeceras, los metadatos y el DNS no deciden nada.
+- Una lista no consultada o una cadena que no llega nunca dan «sin señales»: dan «incompleto». Con la
+  reputación desactivada, `/v1/check` responde 200 con `reputation: null`, no 503.
+- **No se guarda**: `StorableToolId` (`ToolId` sin `check`) es lo que aceptan lotes, historial e
+  informes, y en OpenAPI es su propio esquema. La fase 1 cuenta en el grupo `local`; la fase 2, en
+  `check`, con los límites de `inspect`.
+- `CheckResult.vue` pinta la caja del nivel y el sitio real en el primer fotograma y el resto dos
+  fotogramas después: así se cumple SC-001 (p95 72 ms con CPU ×4). Quitarlo lo vuelve a romper.
+- Quedan la prueba con personas (`validation/usability.md`, grupo A, tras URL Reputation) y la cifra de
+  producción de SC-002 (en local, p95 2,22 s).
+
 Despliegue, lo que no se deduce del código:
 
 - La web vive en el proyecto de **Cloudflare Pages** `urlkitplatform`, creado el 2026-12-07
@@ -349,9 +380,10 @@ isla Vue ──► core (TS)          ruta /v1 (Hono)
                                   └─► sondas de red (v2: cabeceras, TLS, DNS)
 ```
 
-Cuatro de las once herramientas (Smart Cleaner, URL Parser, URL Diff y Explain URL) se ejecutan en
-el navegador y **la web no llama a la API** para ellas (FR-006). Redirect Inspector, las cinco
-herramientas de la v2, URL Reputation y el envío de métricas cruzan la red.
+Cuatro de las doce herramientas (Smart Cleaner, URL Parser, URL Diff y Explain URL), y la fase 1 de
+Smart Check, se ejecutan en el navegador y **la web no llama a la API** para ellas (FR-006). Redirect
+Inspector, las cinco herramientas de la v2, URL Reputation, la fase 2 de Smart Check y el envío de
+métricas cruzan la red.
 
 ## Reglas que es fácil romper sin darse cuenta
 

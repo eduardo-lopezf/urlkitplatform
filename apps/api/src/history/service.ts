@@ -6,7 +6,7 @@
  * The input and the result are stored as they arrive, so the key order of the tool's response is
  * kept; the tool's own schemas only decide whether they are acceptable.
  */
-import { analyzeHost, type ToolId } from '@urlkit/core';
+import { analyzeHost, type StorableToolId } from '@urlkit/core';
 import { ITEM_FIELDS, TOOL_REQUESTS, TOOL_RESULTS } from '@urlkit/contracts';
 import { z } from '@urlkit/contracts';
 import type { Account } from '../account/store.ts';
@@ -20,8 +20,8 @@ import type {
   HistorySummary,
 } from './store.ts';
 
-const TOOLS = Object.keys(TOOL_REQUESTS) as ToolId[];
-const isTool = (value: unknown): value is ToolId => TOOLS.includes(value as ToolId);
+const TOOLS = Object.keys(TOOL_REQUESTS) as StorableToolId[];
+const isTool = (value: unknown): value is StorableToolId => TOOLS.includes(value as StorableToolId);
 const Envelope = z.object({
   id: z.uuid(),
   tool: z.string(),
@@ -41,14 +41,14 @@ export type SaveOutcome =
 
 export interface SummaryView {
   id: string;
-  tool: ToolId;
+  tool: StorableToolId;
   domain: string | null;
   primaryUrl: string;
   savedAt: string;
 }
 
 export interface ListQuery {
-  tool?: ToolId | undefined;
+  tool?: StorableToolId | undefined;
   domain?: string | undefined;
   /** `YYYY-MM-DD`, included (UTC). */
   from?: string | undefined;
@@ -90,7 +90,7 @@ export function createHistoryService({
   now: () => number;
 }) {
   /** `url`; `a` in diff; `target` in tls and dns: the first item field of the tool (005). */
-  const primaryUrlOf = (tool: ToolId, input: Record<string, unknown>) =>
+  const primaryUrlOf = (tool: StorableToolId, input: Record<string, unknown>) =>
     String(input[ITEM_FIELDS[tool][0]] ?? '');
 
   /** Registrable domain, or the ASCII host without one; null if the URL does not parse. */

@@ -3,7 +3,7 @@
  * with a minimal RFC 4180 parser written here and compared cell by cell.
  */
 import { describe, expect, it } from 'vitest';
-import { TOOL_IDS } from '@urlkit/core';
+import { STORABLE_TOOL_IDS } from '@urlkit/core';
 import vectorsFile from '../../fixtures/report-vectors.json' with { type: 'json' };
 import { reportCsv } from '../../../src/presentation/report-csv.ts';
 import { ROW_COLUMNS, csvColumnsOf } from '../../../src/reports/rows.ts';
@@ -105,7 +105,7 @@ describe('report CSV (008)', () => {
       ...csvColumnsOf('security'),
       ...TRAILING,
     ]);
-    expect(TOOL_IDS.indexOf('clean')).toBeLessThan(TOOL_IDS.indexOf('security'));
+    expect(STORABLE_TOOL_IDS.indexOf('clean')).toBeLessThan(STORABLE_TOOL_IDS.indexOf('security'));
   });
 
   it('writes one record per row with codes and text, lists joined with "; "', () => {
@@ -151,7 +151,7 @@ describe('report CSV (008)', () => {
   });
 
   it.each(vectorsFile.vectors)('neutralizes $id in every cell', ({ value }) => {
-    const rows = TOOL_IDS.map((tool, i) =>
+    const rows = STORABLE_TOOL_IDS.map((tool, i) =>
       row({
         position: i + 1,
         tool,

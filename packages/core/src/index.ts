@@ -10,6 +10,7 @@ export {
 } from './url/parse.ts';
 export { analyzeHost, isSpecialUseName, type HostInfo } from './url/host.ts';
 export type * from './tools/clean/catalog.ts';
+export * from './tools/check/types.ts';
 export type * from './tools/headers/types.ts';
 export * from './url/serialize.ts';
 export * from './url/normalize.ts';
@@ -63,6 +64,11 @@ export {
   type SignalId,
 } from './tools/explain/index.ts';
 export { suggestTool, SHORTENER_HOSTS } from './tools/suggest.ts';
+export { checkTool } from './tools/check/index.ts';
+export { extractLinks, MAX_LINKS } from './tools/check/extract.ts';
+export { checkLocal, type LocalCheck } from './tools/check/local.ts';
+export { checkLevel, checkItems, splitConditions } from './tools/check/level.ts';
+export { recommendationsOf, adviceOf } from './tools/check/result.ts';
 export {
   analyzeHeaders,
   headersTool,

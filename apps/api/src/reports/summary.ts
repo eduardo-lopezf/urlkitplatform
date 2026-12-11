@@ -2,7 +2,7 @@
  * The summary of a report (008, FR-011, FR-013, research R3). Pure: every figure is a count or a sum
  * over the rows, so the summary can never disagree with the table below it.
  */
-import { TOOL_IDS, type ToolId } from '@urlkit/core';
+import { STORABLE_TOOL_IDS, type StorableToolId } from '@urlkit/core';
 import type { Cells, CodeRef } from './rows.ts';
 
 export type RowStatus = 'done' | 'error' | 'skipped';
@@ -10,7 +10,7 @@ export type RowStatus = 'done' | 'error' | 'skipped';
 /** One entry of a report (data-model.md «Fila»). `cells` only when `status` is `done`. */
 export interface Row {
   position: number;
-  tool: ToolId;
+  tool: StorableToolId;
   at: string;
   url: string | null;
   domain: string | null;
@@ -26,14 +26,14 @@ export interface Highlight {
 }
 
 export interface Summary {
-  byTool: Array<{ tool: ToolId; count: number }>;
+  byTool: Array<{ tool: StorableToolId; count: number }>;
   byDomain: { top: Array<{ domain: string; count: number }>; others: number; none: number };
   /** Batches only. */
   byStatus?: Record<RowStatus, number>;
   /** Batches only: the error codes, most frequent first (ties alphabetical). */
   errors?: Array<{ code: string; count: number }>;
   /** Per present tool, the figures of research R3. */
-  highlights: Partial<Record<ToolId, Highlight[]>>;
+  highlights: Partial<Record<StorableToolId, Highlight[]>>;
   /** The distinct catalog versions, in order. */
   versions: string[];
 }
@@ -54,7 +54,7 @@ const flag = (cells: Cells, name: string) =>
     .includes(name);
 
 /** What the summary counts for each tool (research R3, «Lo que cuenta el resumen»). */
-const HIGHLIGHTS: Record<ToolId, Array<[string, (rows: Cells[]) => number]>> = {
+const HIGHLIGHTS: Record<StorableToolId, Array<[string, (rows: Cells[]) => number]>> = {
   clean: [
     ['changed', (rs) => rs.filter((c) => c.changed === true).length],
     ['removed', (rs) => rs.reduce((a, c) => a + num(c, 'removed'), 0)],
@@ -111,7 +111,7 @@ const byCountThenName =
     b.count - a.count || name(a).localeCompare(name(b));
 
 export function summarize(rows: readonly Row[], source: 'history' | 'batch'): Summary {
-  const byTool = TOOL_IDS.map((tool) => ({
+  const byTool = STORABLE_TOOL_IDS.map((tool) => ({
     tool,
     count: rows.filter((r) => r.tool === tool).length,
   })).filter((t) => t.count > 0);
@@ -156,7 +156,7 @@ export function summarize(rows: readonly Row[], source: 'history' | 'batch'): Su
 
 /** The filters of a history report, already normalized, as the list applies them. */
 export interface HistorySelection {
-  tool?: ToolId;
+  tool?: StorableToolId;
   domain?: string;
   from?: string;
   to?: string;
@@ -165,7 +165,7 @@ export interface HistorySelection {
 /** A report, in memory only (data-model.md «Informe»). Never stored. */
 export interface Report {
   format: string;
-  source: { kind: 'history' } | { kind: 'batch'; id: string; tool: ToolId; status: string };
+  source: { kind: 'history' } | { kind: 'batch'; id: string; tool: StorableToolId; status: string };
   selection: HistorySelection | 'all';
   generatedAt: string;
   count: number;

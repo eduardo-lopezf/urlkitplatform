@@ -10,6 +10,7 @@ import type {
   DnsLookupSchema,
   ReputationCheckSchema,
   SecurityReviewSchema,
+  SmartCheckSchema,
   RedirectChainSchema,
   ToolErrorSchema,
   z,
@@ -43,6 +44,7 @@ export interface ServerTools {
   };
   security: { request: { url: string }; response: z.infer<typeof SecurityReviewSchema> };
   reputation: { request: { url: string }; response: z.infer<typeof ReputationCheckSchema> };
+  check: { request: { url: string; follow: true }; response: z.infer<typeof SmartCheckSchema> };
 }
 
 export type ServerTool = keyof ServerTools;
@@ -95,6 +97,14 @@ export async function callTool<K extends ServerTool>(
     // Unreadable body: treated as a network problem below.
   }
   return { kind: 'network' };
+}
+
+/**
+ * Smart Check phase 2 (011/T039): only the chosen link and `follow: true` (FR-052), never the rest
+ * of the pasted text and never the account session. Phase 1 never calls the API.
+ */
+export function checkFollow(url: string, fetchImpl: typeof fetch = fetch) {
+  return callTool('check', { url, follow: true }, fetchImpl);
 }
 
 /** Redirect Inspector, on top of callTool. Same outcomes as before 002/T023. */

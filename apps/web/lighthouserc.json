@@ -4,6 +4,7 @@
       "staticDistDir": "./dist",
       "url": [
         "/es/",
+        "/es/check/",
         "/es/clean/",
         "/es/parse/",
         "/es/inspect/",

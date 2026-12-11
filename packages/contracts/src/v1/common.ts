@@ -13,24 +13,33 @@ export const MessageCodeSchema = z.enum(MESSAGE_CODES).openapi('MessageCode', {
 
 export const ErrorCodeSchema = z.enum(TOOL_ERROR_CODES).openapi('ErrorCode');
 
-export const ToolIdSchema = z
-  .enum([
-    'clean',
-    'parse',
-    'inspect',
-    'diff',
-    'explain',
-    'headers',
-    'metadata',
-    'tls',
-    'dns',
-    'security',
-    'reputation',
-  ])
-  .openapi('ToolId', {
-    description:
-      'Tool identifier. New tools are added in minor versions: clients MUST accept values they do not know.',
-  });
+const STORABLE_TOOL_IDS = [
+  'clean',
+  'parse',
+  'inspect',
+  'diff',
+  'explain',
+  'headers',
+  'metadata',
+  'tls',
+  'dns',
+  'security',
+  'reputation',
+] as const;
+
+export const ToolIdSchema = z.enum([...STORABLE_TOOL_IDS, 'check']).openapi('ToolId', {
+  description:
+    'Tool identifier. New tools are added in minor versions: clients MUST accept values they do not know.',
+});
+
+/**
+ * 011 (research R8): the tools batches, history and reports accept. Smart Check is not one of them:
+ * it is a door to the other tools, not an analysis to keep.
+ */
+export const StorableToolIdSchema = z.enum(STORABLE_TOOL_IDS).openapi('StorableToolId', {
+  description:
+    'Tool identifier accepted by batches, history and reports. New tools may be added in minor versions: clients MUST accept values they do not know.',
+});
 
 /** Severity of a Security Analysis finding (002 data-model.md). */
 export const SeveritySchema = z.enum(['high', 'medium', 'low', 'info']).openapi('Severity');

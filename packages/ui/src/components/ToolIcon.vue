@@ -12,7 +12,8 @@ defineProps<{
     | 'tls'
     | 'dns'
     | 'security'
-    | 'reputation';
+    | 'reputation'
+    | 'check';
 }>();
 </script>
 
@@ -67,6 +68,10 @@ defineProps<{
     <template v-else-if="tool === 'dns'">
       <circle cx="12" cy="12" r="8" />
       <path d="M4 12h16M12 4c2.5 2.2 2.5 13.8 0 16M12 4c-2.5 2.2-2.5 13.8 0 16" />
+    </template>
+    <template v-else-if="tool === 'check'">
+      <path d="M4 5h16v10H9l-5 4z" />
+      <path d="M10 8.5a2 2 0 1 1 2.6 1.9c-.4.2-.6.5-.6.9v.2M12 13.2v.3" />
     </template>
     <template v-else-if="tool === 'reputation'">
       <path d="M5 21V4" />

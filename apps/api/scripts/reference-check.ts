@@ -147,7 +147,8 @@ if (scoreArg !== -1) {
 /**
  * SC-001 budgets per endpoint, in milliseconds. `reputation` is the 010's own SC-001 (95 % under
  * 5 s, redirect chain included); it needs `REPUTATION_SOURCES` set on the API, or every request
- * answers 503 and nothing is measured.
+ * answers 503 and nothing is measured. `check` is Smart Check's phase 2 (011 SC-002, 95 % under
+ * 5 s, chain included), sent with `follow: true`.
  */
 const BUDGETS = {
   headers: 5000,
@@ -156,6 +157,7 @@ const BUDGETS = {
   dns: 5000,
   security: 10_000,
   reputation: 5000,
+  check: 5000,
 } as const;
 
 const percentile = (sorted: number[], p: number) =>
@@ -191,7 +193,12 @@ async function timing(
     let errors = 0;
     for (const url of targets) {
       n++;
-      const body = tool === 'tls' || tool === 'dns' ? { target: url } : { url };
+      const body =
+        tool === 'tls' || tool === 'dns'
+          ? { target: url }
+          : tool === 'check'
+            ? { url, follow: true }
+            : { url };
       const t0 = performance.now();
       try {
         const res = await fetch(`${base}/v1/${tool}`, {

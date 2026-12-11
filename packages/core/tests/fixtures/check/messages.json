@@ -1,0 +1,376 @@
+[
+  {
+    "id": "sms-trailing-dot",
+    "text": "Su paquete está retenido. Pague las tasas aquí: https://envios-correo.example/pago.",
+    "expected": {
+      "kind": "one",
+      "link": {
+        "url": "https://envios-correo.example/pago",
+        "schemeAssumed": false
+      }
+    }
+  },
+  {
+    "id": "sms-trailing-question",
+    "text": "¿Ha recibido el aviso? https://banco-avisos.test/verificar?",
+    "expected": {
+      "kind": "one",
+      "link": {
+        "url": "https://banco-avisos.test/verificar",
+        "schemeAssumed": false
+      }
+    }
+  },
+  {
+    "id": "whatsapp-exclamation",
+    "text": "Mira esto!! https://ofertas.example/regalo!!",
+    "expected": {
+      "kind": "one",
+      "link": {
+        "url": "https://ofertas.example/regalo",
+        "schemeAssumed": false
+      }
+    }
+  },
+  {
+    "id": "trailing-ellipsis",
+    "text": "Última oportunidad https://premios.test/ganador…",
+    "expected": {
+      "kind": "one",
+      "link": {
+        "url": "https://premios.test/ganador",
+        "schemeAssumed": false
+      }
+    }
+  },
+  {
+    "id": "trailing-comma-semicolon",
+    "text": "Entra en https://a.example/x, o en la app; gracias",
+    "expected": {
+      "kind": "one",
+      "link": {
+        "url": "https://a.example/x",
+        "schemeAssumed": false
+      }
+    }
+  },
+  {
+    "id": "wikipedia-parens",
+    "text": "Lee https://es.wikipedia.example/wiki/Phishing_(seguridad) antes de abrir nada",
+    "expected": {
+      "kind": "one",
+      "link": {
+        "url": "https://es.wikipedia.example/wiki/Phishing_(seguridad)",
+        "schemeAssumed": false
+      }
+    }
+  },
+  {
+    "id": "inside-parens",
+    "text": "Su factura (https://facturas.example/f/123) está disponible",
+    "expected": {
+      "kind": "one",
+      "link": {
+        "url": "https://facturas.example/f/123",
+        "schemeAssumed": false
+      }
+    }
+  },
+  {
+    "id": "inside-guillemets",
+    "text": "El enlace es «https://pagos.example/confirmar» y caduca hoy",
+    "expected": {
+      "kind": "one",
+      "link": {
+        "url": "https://pagos.example/confirmar",
+        "schemeAssumed": false
+      }
+    }
+  },
+  {
+    "id": "inside-curly-quotes",
+    "text": "Pulse “https://cuenta.test/acceso” para continuar",
+    "expected": {
+      "kind": "one",
+      "link": {
+        "url": "https://cuenta.test/acceso",
+        "schemeAssumed": false
+      }
+    }
+  },
+  {
+    "id": "inside-angle",
+    "text": "Correo: <https://boletin.example/baja?id=7>",
+    "expected": {
+      "kind": "one",
+      "link": {
+        "url": "https://boletin.example/baja?id=7",
+        "schemeAssumed": false
+      }
+    }
+  },
+  {
+    "id": "end-of-line",
+    "text": "Hola, te paso el enlace:\nhttps://fotos.example/album/9\nUn saludo",
+    "expected": {
+      "kind": "one",
+      "link": {
+        "url": "https://fotos.example/album/9",
+        "schemeAssumed": false
+      }
+    }
+  },
+  {
+    "id": "www-no-scheme",
+    "text": "Actualice sus datos en www.banco-seguro.example/datos hoy mismo",
+    "expected": {
+      "kind": "one",
+      "link": {
+        "url": "https://www.banco-seguro.example/datos",
+        "schemeAssumed": true
+      }
+    }
+  },
+  {
+    "id": "www-trailing-dot",
+    "text": "Visite www.tienda.example.",
+    "expected": {
+      "kind": "one",
+      "link": {
+        "url": "https://www.tienda.example",
+        "schemeAssumed": true
+      }
+    }
+  },
+  {
+    "id": "http-uppercase",
+    "text": "AVISO: HTTPS://MULTAS.EXAMPLE/PAGAR",
+    "expected": {
+      "kind": "one",
+      "link": {
+        "url": "HTTPS://MULTAS.EXAMPLE/PAGAR",
+        "schemeAssumed": false
+      }
+    }
+  },
+  {
+    "id": "bare-domain-whole-input",
+    "text": "ejemplo.xyz/pago",
+    "expected": {
+      "kind": "one",
+      "link": {
+        "url": "ejemplo.xyz/pago",
+        "schemeAssumed": false
+      }
+    }
+  },
+  {
+    "id": "bare-domain-in-sentence",
+    "text": "Pague en ejemplo.xyz/pago antes del lunes",
+    "expected": {
+      "kind": "none"
+    }
+  },
+  {
+    "id": "single-token-scheme",
+    "text": "javascript:alert(1)",
+    "expected": {
+      "kind": "one",
+      "link": {
+        "url": "javascript:alert(1)",
+        "schemeAssumed": false
+      }
+    }
+  },
+  {
+    "id": "single-token-www",
+    "text": "www.ejemplo.example/a",
+    "expected": {
+      "kind": "one",
+      "link": {
+        "url": "https://www.ejemplo.example/a",
+        "schemeAssumed": true
+      }
+    }
+  },
+  {
+    "id": "pair",
+    "text": "https://a.example/x https://b.example/x",
+    "expected": {
+      "kind": "pair",
+      "a": "https://a.example/x",
+      "b": "https://b.example/x"
+    }
+  },
+  {
+    "id": "pair-newline",
+    "text": "https://a.example/x\nhttps://a.example/x?utm_source=y",
+    "expected": {
+      "kind": "pair",
+      "a": "https://a.example/x",
+      "b": "https://a.example/x?utm_source=y"
+    }
+  },
+  {
+    "id": "two-with-text",
+    "text": "Compara https://a.example/x con https://b.example/y por favor",
+    "expected": {
+      "kind": "many",
+      "links": [
+        {
+          "url": "https://a.example/x",
+          "schemeAssumed": false
+        },
+        {
+          "url": "https://b.example/y",
+          "schemeAssumed": false
+        }
+      ],
+      "truncated": false
+    }
+  },
+  {
+    "id": "three-links",
+    "text": "Opciones: https://uno.example/ , https://dos.example/ y www.tres.example/",
+    "expected": {
+      "kind": "many",
+      "links": [
+        {
+          "url": "https://uno.example/",
+          "schemeAssumed": false
+        },
+        {
+          "url": "https://dos.example/",
+          "schemeAssumed": false
+        },
+        {
+          "url": "https://www.tres.example/",
+          "schemeAssumed": true
+        }
+      ],
+      "truncated": false
+    }
+  },
+  {
+    "id": "repeated-link",
+    "text": "https://a.example/x y otra vez https://a.example/x",
+    "expected": {
+      "kind": "one",
+      "link": {
+        "url": "https://a.example/x",
+        "schemeAssumed": false
+      }
+    }
+  },
+  {
+    "id": "no-links",
+    "text": "Hola, ¿quedamos mañana a las cinco?",
+    "expected": {
+      "kind": "none"
+    }
+  },
+  {
+    "id": "empty",
+    "text": "   ",
+    "expected": {
+      "kind": "none"
+    }
+  },
+  {
+    "id": "not-www-prefix",
+    "text": "Escribe a soporte@empresawww.example o llama",
+    "expected": {
+      "kind": "none"
+    }
+  },
+  {
+    "id": "more-than-20",
+    "text": "Mira https://l1.example/ https://l2.example/ https://l3.example/ https://l4.example/ https://l5.example/ https://l6.example/ https://l7.example/ https://l8.example/ https://l9.example/ https://l10.example/ https://l11.example/ https://l12.example/ https://l13.example/ https://l14.example/ https://l15.example/ https://l16.example/ https://l17.example/ https://l18.example/ https://l19.example/ https://l20.example/ https://l21.example/ https://l22.example/ https://l23.example/ https://l24.example/ https://l25.example/",
+    "expected": {
+      "kind": "many",
+      "links": [
+        {
+          "url": "https://l1.example/",
+          "schemeAssumed": false
+        },
+        {
+          "url": "https://l2.example/",
+          "schemeAssumed": false
+        },
+        {
+          "url": "https://l3.example/",
+          "schemeAssumed": false
+        },
+        {
+          "url": "https://l4.example/",
+          "schemeAssumed": false
+        },
+        {
+          "url": "https://l5.example/",
+          "schemeAssumed": false
+        },
+        {
+          "url": "https://l6.example/",
+          "schemeAssumed": false
+        },
+        {
+          "url": "https://l7.example/",
+          "schemeAssumed": false
+        },
+        {
+          "url": "https://l8.example/",
+          "schemeAssumed": false
+        },
+        {
+          "url": "https://l9.example/",
+          "schemeAssumed": false
+        },
+        {
+          "url": "https://l10.example/",
+          "schemeAssumed": false
+        },
+        {
+          "url": "https://l11.example/",
+          "schemeAssumed": false
+        },
+        {
+          "url": "https://l12.example/",
+          "schemeAssumed": false
+        },
+        {
+          "url": "https://l13.example/",
+          "schemeAssumed": false
+        },
+        {
+          "url": "https://l14.example/",
+          "schemeAssumed": false
+        },
+        {
+          "url": "https://l15.example/",
+          "schemeAssumed": false
+        },
+        {
+          "url": "https://l16.example/",
+          "schemeAssumed": false
+        },
+        {
+          "url": "https://l17.example/",
+          "schemeAssumed": false
+        },
+        {
+          "url": "https://l18.example/",
+          "schemeAssumed": false
+        },
+        {
+          "url": "https://l19.example/",
+          "schemeAssumed": false
+        },
+        {
+          "url": "https://l20.example/",
+          "schemeAssumed": false
+        }
+      ],
+      "truncated": true
+    }
+  }
+]

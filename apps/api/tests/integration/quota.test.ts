@@ -37,6 +37,7 @@ describe('quota limiter', () => {
         security: { hour: 10, day: 50 },
         // 010: URL Reputation (research R10)
         reputation: { hour: 10, day: 50 },
+        check: { hour: 10, day: 50 },
         // 005: requests to /v1/batches other than creating one.
         batches: { hour: 60 },
         // 006: asking for access to an account, and the account's own requests.

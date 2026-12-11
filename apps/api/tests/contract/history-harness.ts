@@ -3,7 +3,7 @@
  * endpoint, as the web would save it.
  */
 import { randomUUID } from 'node:crypto';
-import type { ToolId } from '@urlkit/core';
+import type { StorableToolId } from '@urlkit/core';
 import { RECORD_TYPES, type DnsAnswer, type DnsObservation } from '@urlkit/core';
 import { MemoryAccountStore } from '../../src/account/store.ts';
 import { MemoryMailer } from '../../src/account/mail/mailer.ts';
@@ -35,7 +35,7 @@ function observation(name: string): DnsObservation {
 }
 
 /** The input each tool gets in these tests. */
-export const INPUTS: Record<ToolId, Record<string, unknown>> = {
+export const INPUTS: Record<StorableToolId, Record<string, unknown>> = {
   clean: { url: 'https://www.example.com/a?utm_source=x', mode: 'safe', keep: [] },
   parse: { url: 'https://www.example.com/a?b=1' },
   inspect: { url: 'https://www.example.com/' },
@@ -48,7 +48,7 @@ export const INPUTS: Record<ToolId, Record<string, unknown>> = {
   security: { url: 'https://www.example.com/' },
   reputation: { url: 'https://www.example.com/' },
 };
-export const TOOLS = Object.keys(INPUTS) as ToolId[];
+export const TOOLS = Object.keys(INPUTS) as StorableToolId[];
 
 export const err = (code: string, params?: Record<string, number>) => ({
   code,
@@ -82,12 +82,12 @@ export async function historySetup(overrides: Partial<AppDeps> = {}) {
   const { auth, accountId } = await signIn('h@example.com');
 
   /** The 200 body of the tool's own endpoint for its test input. */
-  async function resultOf(tool: ToolId) {
+  async function resultOf(tool: StorableToolId) {
     const res = await post(harness.app, `/v1/${tool}`, INPUTS[tool]);
     if (res.status !== 200) throw new Error(`${tool}: ${res.status}`);
     return (await res.json()) as Record<string, unknown>;
   }
-  async function entry(tool: ToolId = 'clean') {
+  async function entry(tool: StorableToolId = 'clean') {
     return { id: randomUUID(), tool, input: INPUTS[tool], result: await resultOf(tool) };
   }
   const save = (body: unknown, headers: Record<string, string> = auth) =>

@@ -3,7 +3,7 @@
  * The migration and the Kysely `Database` interface must not diverge: the expected columns below
  * are typed against the interface, and the test compares them with the migrated schema.
  */
-import { TOOL_IDS } from '@urlkit/core';
+import { STORABLE_TOOL_IDS } from '@urlkit/core';
 import pg from 'pg';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { createDb, type Db } from '../../src/db/client.ts';
@@ -304,7 +304,7 @@ describe.skipIf(skipUnless(Boolean(DATABASE_URL), 'DATABASE_URL'))('database sch
     const created = await raw.query<{ id: string }>(batch('', ''), [orgId]);
     const batchId = created.rows[0]?.id;
     // Same guard as history_entries: the CHECK must hold every tool of the registry (010/T113).
-    for (const tool of TOOL_IDS)
+    for (const tool of STORABLE_TOOL_IDS)
       await raw.query(batch('', '').replace("'clean'", `'${tool}'`), [orgId]);
     // Removed again: the `down` of 0006 narrows the CHECK back to ten tools and PostgreSQL
     // refuses it while a `reputation` row exists, which the rollback tests below exercise.
@@ -411,7 +411,7 @@ describe.skipIf(skipUnless(Boolean(DATABASE_URL), 'DATABASE_URL'))('database sch
     await reject(entry, [accountId, 'clean', 'example.com', null, 10]);
     // Every tool of the registry, not a copy of the list: a new tool must be added to the CHECK
     // of this column in a migration, or saving its result to the history fails (010/T113).
-    for (const tool of TOOL_IDS)
+    for (const tool of STORABLE_TOOL_IDS)
       await raw.query(entry, [accountId, tool, 'example.com', 'https://example.com/', 10]);
     await raw.query(`DELETE FROM history_entries WHERE tool = 'reputation'`); // see batches above
     await raw.query(entry, [accountId, 'parse', null, 'mailto:x', 10]);

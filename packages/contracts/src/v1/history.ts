@@ -4,7 +4,7 @@
  * 200 response it gave, validated with that tool's own schemas.
  */
 import { TOOL_REQUESTS, TOOL_RESULTS } from './batches.ts';
-import { ToolIdSchema, z } from './common.ts';
+import { StorableToolIdSchema, z } from './common.ts';
 
 type ToolKey = keyof typeof TOOL_REQUESTS;
 const TOOLS = Object.keys(TOOL_REQUESTS) as ToolKey[];
@@ -29,7 +29,7 @@ export const HistorySaveRequest = z
 
 const SummaryShape = {
   id: z.uuid(),
-  tool: ToolIdSchema,
+  tool: StorableToolIdSchema,
   domain: z.string().nullable().openapi({
     description:
       'Dominio registrable de la URL principal, o su host si no tiene; null si la URL no se puede analizar.',
@@ -60,7 +60,7 @@ export const HistoryEntrySchema = z
 const Day = z.string().regex(/^\d{4}-\d{2}-\d{2}$/);
 
 export const HistoryListQuery = z.object({
-  tool: ToolIdSchema.optional(),
+  tool: StorableToolIdSchema.optional(),
   domain: z.string().trim().min(1).max(2048).optional().openapi({
     description: 'Un dominio o una URL; se compara por su dominio registrable.',
   }),

@@ -6,6 +6,7 @@
  * Every lookup structure is a plain record so the compiled module is serialisable data.
  */
 import type { ReputationCatalog } from '../reputation/types.ts';
+import type { CheckCatalog } from '../check/types.ts';
 import type { MessageCode } from '../../codes.ts';
 
 export type RuleMode = 'safe' | 'max';
@@ -66,6 +67,8 @@ export interface RuleCatalog {
   reputation?: ReputationCatalog;
   /** Cloaked-link rules of Redirect Inspector (001 FR-037a, research R23). */
   cloaked?: CloakedLinkRule[];
+  /** 011: Smart Check level table and shared platforms (011 research R5). */
+  check?: CheckCatalog;
 }
 
 /**

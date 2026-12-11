@@ -40,6 +40,7 @@ import { registerMetrics } from './routes/v1/metrics.ts';
 import { registerParse } from './routes/v1/parse.ts';
 import { registerSecurity } from './routes/v1/security.ts';
 import { registerReputation } from './routes/v1/reputation.ts';
+import { registerCheck } from './routes/v1/check.ts';
 import { registerTls } from './routes/v1/tls.ts';
 
 /**
@@ -189,6 +190,7 @@ export function createApp(deps: AppDeps) {
   registerDns(v1, deps);
   registerSecurity(v1, deps);
   registerReputation(v1, deps);
+  registerCheck(v1, deps);
   registerMetrics(v1, deps);
   registerBatches(v1, deps);
   registerAccount(v1, deps);

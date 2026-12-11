@@ -270,6 +270,40 @@ Object.assign(designed.components.schemas, {
   ]),
 });
 
+/**
+ * 011 additions (specs/011-smart-check/contracts/api-check.md): Smart Check, a tool operation like
+ * the others, and `StorableToolId`, the tools batches and history accept (research R8).
+ */
+designed.paths['/check'] = {
+  post: {
+    requestBody: { content: { 'application/json': { schema: props(['url', 'follow'], ['url']) } } },
+    responses: r(200, 400, 401, 429, 503),
+  },
+};
+Object.assign(designed.components.schemas, {
+  StorableToolId: {},
+  CheckCondition: props(['id', 'effect', 'item', 'tool', 'reason']),
+  CheckItem: props(['id', 'state', 'message']),
+  SmartCheck: props([
+    'input',
+    'phase',
+    'level',
+    'reasons',
+    'info',
+    'items',
+    'realDomain',
+    'apparentDomain',
+    'tracking',
+    'wrapped',
+    'destination',
+    'reputation',
+    'recommendations',
+    'advice',
+    'disclaimer',
+    'catalogVersion',
+  ]),
+});
+
 /** Schemas that only exist in the generated document because they are derived from code. */
 const GENERATED_ONLY = new Set(['MessageCode', 'ErrorCode']);
 

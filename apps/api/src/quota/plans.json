@@ -1,5 +1,5 @@
 {
-  "$comment": "Plans of the API (003, research R4). Versioned with the code and reviewed like it (Principio X). A bucket missing from a plan falls back to `anonymous`; no plan is ever unlimited. The optional `batch` section (005, research R7) allows API batches; a plan without it allows none, with no fallback. `maxActiveKeys` (006) caps the active keys of an organization; a plan without it allows none. `trial` is the plan of organizations created with an account (006, research R8). The optional `history` section (007, research R5) caps the personal history of the account that owns the organization: `maxEntries` and `maxEntryBytes`; a plan without it has no history, with no fallback. `history-save` limits saving to it, per account. The optional `report` section (008, research R7) caps the entries of one report, `maxEntries`; a plan without it has no reports, with no fallback. `reports` limits generating them, per account (history) or organization (batch). The optional `selfService` section (009, research R6) offers a plan by self-service: `monthlyPrice` in minor units and `currency`; it must match the Stripe price of STRIPE_PRICE_ORGANIZATION or payments stay off. THE PRICE OF `organization` IS PROVISIONAL until the person responsible sets it. `billing` limits opening Checkout or the Customer Portal, per organization. `billing-webhook` limits the payment provider's webhook per IP, generously: it is public, and its credential is the signature. `reputation` (010, research R10) is URL Reputation, with the limits of `inspect` in every plan, because it follows redirect chains too.",
+  "$comment": "Plans of the API (003, research R4). Versioned with the code and reviewed like it (Principio X). A bucket missing from a plan falls back to `anonymous`; no plan is ever unlimited. The optional `batch` section (005, research R7) allows API batches; a plan without it allows none, with no fallback. `maxActiveKeys` (006) caps the active keys of an organization; a plan without it allows none. `trial` is the plan of organizations created with an account (006, research R8). The optional `history` section (007, research R5) caps the personal history of the account that owns the organization: `maxEntries` and `maxEntryBytes`; a plan without it has no history, with no fallback. `history-save` limits saving to it, per account. The optional `report` section (008, research R7) caps the entries of one report, `maxEntries`; a plan without it has no reports, with no fallback. `reports` limits generating them, per account (history) or organization (batch). The optional `selfService` section (009, research R6) offers a plan by self-service: `monthlyPrice` in minor units and `currency`; it must match the Stripe price of STRIPE_PRICE_ORGANIZATION or payments stay off. THE PRICE OF `organization` IS PROVISIONAL until the person responsible sets it. `billing` limits opening Checkout or the Customer Portal, per organization. `billing-webhook` limits the payment provider's webhook per IP, generously: it is public, and its credential is the signature. `reputation` (010, research R10) is URL Reputation, with the limits of `inspect` in every plan, because it follows redirect chains too. `check` (011, research R7) is phase 2 of Smart Check, with the limits of `inspect` in every plan for the same reason; its phase 1 counts in `local`.",
   "plans": {
     "anonymous": {
       "inspect": {
@@ -33,6 +33,10 @@
         "day": 50
       },
       "reputation": {
+        "hour": 10,
+        "day": 50
+      },
+      "check": {
         "hour": 10,
         "day": 50
       },
@@ -95,6 +99,10 @@
         "hour": 100,
         "day": 1000
       },
+      "check": {
+        "hour": 100,
+        "day": 1000
+      },
       "batch": {
         "itemsPerDay": 10000,
         "itemsPerBatch": 1000,
@@ -154,6 +162,10 @@
         "day": 150
       },
       "reputation": {
+        "hour": 30,
+        "day": 150
+      },
+      "check": {
         "hour": 30,
         "day": 150
       },

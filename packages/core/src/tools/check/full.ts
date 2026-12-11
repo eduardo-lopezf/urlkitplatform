@@ -1,0 +1,109 @@
+/**
+ * Phase 2 of Smart Check (011 research R4, FR-020–FR-027): follow the link with Redirect
+ * Inspector's rules, look the reached hops up in the reputation lists (010) and turn both into
+ * conditions of the level table. The adapters observe; every decision is here.
+ */
+import type { RedirectChain } from '../inspect/types.ts';
+import type { ChainObservation } from '../headers/types.ts';
+import { reputationOfChain } from '../reputation/index.ts';
+import type { LookupReputation, ReputationCheck } from '../reputation/types.ts';
+import type { RuleCatalog } from '../clean/catalog.ts';
+import { hostToUnicode, parseUrl } from '../../url/parse.ts';
+import { conditionOf, type LocalCheck } from './local.ts';
+import type { ChainCondition, CheckCondition, ReputationCondition, SmartCheck } from './types.ts';
+
+/** What the chain says, as the conditions of R4's table. */
+export function chainConditions(chain: RedirectChain): ChainCondition[] {
+  const found = new Set<ChainCondition>();
+  if (chain.hops.some((h) => h.flags.includes('https-downgrade'))) found.add('https-downgrade');
+  if (chain.stopReason === 'final') {
+    const final = chain.final ? parseUrl(chain.final) : null;
+    if (final?.ok && final.value.scheme === 'http') found.add('final-http');
+    return [...found];
+  }
+  const code = chain.hops.at(-1)?.error?.code;
+  if (chain.stopReason === 'loop') found.add('loop');
+  else if (chain.stopReason === 'max-hops') found.add('max-hops');
+  else if (code === 'inspect.tls') found.add('tls-invalid');
+  else if (code === 'inspect.blocked.unresolvable') found.add('unresolvable');
+  else if (code?.startsWith('inspect.blocked') || chain.stopReason === 'blocked')
+    found.add('blocked');
+  else if (code === 'inspect.timeout' || chain.stopReason === 'timeout') found.add('timeout');
+  // Any other way of not arriving is a network failure: a chain that did not end on a page can
+  // never leave the destination unexplained (FR-025).
+  else found.add('network');
+  return [...found];
+}
+
+const onDomain = (host: string, domain: string) => host === domain || host.endsWith(`.${domain}`);
+
+/** What the lists say (FR-032): the shared-platform test only softens a domain match. */
+export function reputationConditions(
+  reputation: ReputationCheck | null,
+  catalog: RuleCatalog,
+): ReputationCondition[] {
+  // Nothing consulted, or nothing looked up, is never «not listed» (010 FR-004).
+  if (!reputation || reputation.scope.consulted.length === 0 || reputation.hops.length === 0)
+    return ['not-consulted'];
+  const shared = catalog.check?.sharedPlatforms ?? [];
+  const found = new Set<ReputationCondition>();
+  for (const hop of reputation.hops)
+    for (const state of hop.sources) {
+      if (state.state !== 'listed') continue;
+      if (state.match === 'url') found.add('url');
+      else
+        found.add(
+          shared.some((p) => onDomain(state.matchedDomain, p.domain)) ? 'domain-shared' : 'domain',
+        );
+    }
+  return [...found];
+}
+
+export interface FullCheck {
+  conditions: CheckCondition[];
+  destination: NonNullable<SmartCheck['destination']>;
+  reputation: ReputationCheck | null;
+  /** The chain ended on a page: only then can the encryption be said to be fine. */
+  arrived: boolean;
+}
+
+export function checkFull(
+  input: string,
+  local: LocalCheck,
+  observed: ChainObservation,
+  lookupReputation: LookupReputation | undefined,
+  catalog: RuleCatalog,
+): FullCheck {
+  if (!catalog.check) throw new Error('check needs the level table in its catalog');
+  const { chain } = observed;
+  const found = lookupReputation
+    ? reputationOfChain(input, chain, lookupReputation, catalog)
+    : 'disabled';
+  const reputation = found === 'disabled' ? null : found;
+
+  const chainFound = new Set(chainConditions(chain));
+  const reputationFound = new Set(reputationConditions(reputation, catalog));
+  const phase2 = catalog.check.levels
+    .filter((rule) => rule.phase === 2)
+    .filter((rule) =>
+      'chain' in rule.when
+        ? chainFound.has(rule.when.chain)
+        : 'reputation' in rule.when && reputationFound.has(rule.when.reputation),
+    )
+    .map(conditionOf);
+
+  const final = chain.stopReason === 'final' ? chain.final : null;
+  const parsed = final ? parseUrl(final) : null;
+  const domain = parsed?.ok ? parsed.value.registrableDomain : null;
+  return {
+    conditions: [...local.conditions, ...phase2],
+    destination: {
+      final,
+      finalDomain: domain ? hostToUnicode(domain) : null,
+      hops: Math.max(chain.hops.length - 1, 0),
+      stopReason: chain.stopReason,
+    },
+    reputation,
+    arrived: chain.stopReason === 'final',
+  };
+}

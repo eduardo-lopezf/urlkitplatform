@@ -3,12 +3,12 @@
  * property test recomputes each one from the rows of random mixes.
  */
 import { describe, expect, it } from 'vitest';
-import type { ToolId } from '@urlkit/core';
-import { TOOL_IDS } from '@urlkit/core';
+import type { StorableToolId } from '@urlkit/core';
+import { STORABLE_TOOL_IDS } from '@urlkit/core';
 import { summarize, type Row } from '../../../src/reports/summary.ts';
 
 let n = 0;
-function row(tool: ToolId, cells: Row['cells'], over: Partial<Row> = {}): Row {
+function row(tool: StorableToolId, cells: Row['cells'], over: Partial<Row> = {}): Row {
   n += 1;
   return {
     position: n,
@@ -33,7 +33,7 @@ describe('report summary (008)', () => {
       { tool: 'clean', count: 1 },
       { tool: 'security', count: 2 },
     ]);
-    expect(TOOL_IDS.indexOf('clean')).toBeLessThan(TOOL_IDS.indexOf('security'));
+    expect(STORABLE_TOOL_IDS.indexOf('clean')).toBeLessThan(STORABLE_TOOL_IDS.indexOf('security'));
   });
 
   it('keeps the ten domains with most entries, ties alphabetical, and the rest as others', () => {

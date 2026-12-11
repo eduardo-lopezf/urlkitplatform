@@ -10,7 +10,15 @@ export interface Windows {
 }
 
 export type PublicBucket =
-  'local' | 'inspect' | 'headers' | 'metadata' | 'tls' | 'dns' | 'security' | 'reputation';
+  | 'local'
+  | 'inspect'
+  | 'headers'
+  | 'metadata'
+  | 'tls'
+  | 'dns'
+  | 'security'
+  | 'reputation'
+  | 'check';
 
 export const API_LIMITS: Record<
   'anonymous' | 'trial' | 'organization',
@@ -25,6 +33,7 @@ export const API_LIMITS: Record<
     dns: { hour: 10, day: 50 },
     security: { hour: 10, day: 50 },
     reputation: { hour: 10, day: 50 },
+    check: { hour: 10, day: 50 },
   },
   /** The plan of organizations created with an account (006, research R8). */
   trial: {
@@ -36,6 +45,7 @@ export const API_LIMITS: Record<
     dns: { hour: 30, day: 150 },
     security: { hour: 30, day: 150 },
     reputation: { hour: 30, day: 150 },
+    check: { hour: 30, day: 150 },
   },
   organization: {
     local: { hour: 6000 },
@@ -46,12 +56,13 @@ export const API_LIMITS: Record<
     dns: { hour: 100, day: 1000 },
     security: { hour: 100, day: 1000 },
     reputation: { hour: 100, day: 1000 },
+    check: { hour: 100, day: 1000 },
   },
 };
 
 /** The rows of the limits table, in the order of the tools. */
 export const LIMIT_ROWS: Array<{ bucket: PublicBucket; tools: string }> = [
-  { bucket: 'local', tools: 'Smart Cleaner, URL Parser, URL Diff, Explain URL' },
+  { bucket: 'local', tools: 'Smart Check, Smart Cleaner, URL Parser, URL Diff, Explain URL' },
   { bucket: 'inspect', tools: 'Redirect Inspector' },
   { bucket: 'headers', tools: 'HTTP Headers' },
   { bucket: 'metadata', tools: 'Metadata' },
@@ -59,6 +70,8 @@ export const LIMIT_ROWS: Array<{ bucket: PublicBucket; tools: string }> = [
   { bucket: 'dns', tools: 'DNS' },
   { bucket: 'security', tools: 'Security Analysis' },
   { bucket: 'reputation', tools: 'URL Reputation' },
+  // 011: phase 2 of Smart Check (`follow: true`), which follows the link from the server
+  { bucket: 'check', tools: 'Smart Check (follow)' },
 ];
 
 /**

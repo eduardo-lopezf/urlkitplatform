@@ -20,6 +20,7 @@ historial, o un lote de tu organización mientras se analiza.
 | URL Parser | **No** | Análisis local con el analizador del propio navegador |
 | URL Diff | **No** | Comparación local |
 | Explain URL | **No** | Reglas fijas, sin IA, ejecutadas localmente |
+| Smart Check | **No**, salvo que pulses «Comprobar a dónde lleva» | La comprobación del propio enlace usa las reglas locales de Explain URL y Smart Cleaner; el botón sigue el enlace desde nuestro servidor, como Redirect Inspector, y lo busca en las listas de URL Reputation |
 | Redirect Inspector | **Sí** | Alguien tiene que seguir los saltos; si lo hiciera tu navegador, visitarías cada destino |
 | HTTP Headers | **Sí** | Hay que pedir la página para ver qué responde el servidor |
 | Metadata | **Sí** | Hay que leer el documento para extraer sus metadatos |
@@ -28,7 +29,7 @@ historial, o un lote de tu organización mientras se analiza.
 | URL Reputation | **Sí** | Hay que seguir los saltos; las listas se consultan en nuestro servidor, sin enviarles nada |
 | Security Analysis | **Sí** | Reúne HTTP Headers, Metadata, TLS, DNS, las listas de URL Reputation y Explain URL |
 
-Que las cuatro primeras sean locales no es una optimización: es el motivo por el que el producto
+Que las cinco primeras sean locales (Smart Check, mientras no pulses el botón) no es una optimización: es el motivo por el que el producto
 puede ser gratuito, instantáneo y privado a la vez.
 
 ### Qué gana Redirect Inspector siendo remoto
@@ -77,6 +78,25 @@ salto en listas públicas de phishing y malware. **Tu enlace no se envía a esas
   siempre junto al resultado.
 - Mientras no se active ninguna lista (`REPUTATION_SOURCES`), la herramienta está desactivada y no se
   descarga nada.
+
+### Smart Check: primero sin red, y la red solo si la pides
+
+Smart Check está en la página de inicio y en su propia página. Explica en lenguaje llano qué dice un
+enlace que te han enviado:
+
+- **La comprobación del propio enlace se hace en tu navegador** y no envía nada: ni el enlace ni el
+  texto que pegues. Usa las mismas reglas que Explain URL y Smart Cleaner.
+- **Seguir el enlace desde nuestro servidor** para ver a dónde lleva y consultarlo en las listas de
+  URL Reputation solo ocurre al pulsar «Comprobar a dónde lleva». Antes de pulsarlo, la página avisa
+  de lo que implica: un enlace de un solo uso podría gastarse, y quien lo envió podría saber que se
+  visitó. Se aplica entonces todo lo dicho para Redirect Inspector y URL Reputation: las listas no
+  reciben nada.
+- Al pulsarlo, **solo sale el enlace elegido**, tal como llegó: nunca el resto del texto que pegaste,
+  ni la versión limpia, ni la sesión de tu cuenta.
+- **No se guarda ni se registra** ni el enlace ni el resultado. Smart Check no entra en los lotes, el
+  historial ni los informes.
+
+No añade ningún proveedor.
 
 ## Qué no se guarda nunca
 

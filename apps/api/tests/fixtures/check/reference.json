@@ -1,0 +1,911 @@
+{
+  "$comment": "Conjunto de referencia de SC-003 (011/T002 y T032, research R10). Comprueba la tabla de niveles REAL del catálogo, por eso vive con las pruebas de la API: las del núcleo solo usan catálogos sintéticos (CLAUDE.md, regla 2). Forma de cada caso: { id, input, phase (1 o 2), chain?, reputation?, expectedLevel, expectedReasons (ids de las condiciones rojas, amarillas e incompletas, en orden de efecto), expectedInfo (ids de las informativas) }. Fase 2, en forma compacta que la prueba convierte en adaptadores sintéticos: chain = { hops: [{ url, status?, flags?, error? }], stop } (el último salto es el final; error es un código inspect.*; stop es el stopReason); reputation = \"disabled\" | \"not-loaded\" | { urls?: [claves de URL listadas], domains?: [dominios listados] } con una fuente cargada; sin reputation, una fuente cargada que no lista nada. Ningún caso usa la red. Cada fila nueva de levels.json añade al menos un caso.",
+  "cases": [
+    {
+      "id": "javascript-scheme",
+      "input": "javascript:alert(1)",
+      "phase": 1,
+      "expectedLevel": "red",
+      "expectedReasons": ["dangerous-scheme"],
+      "expectedInfo": []
+    },
+    {
+      "id": "data-scheme",
+      "input": "data:text/html,x",
+      "phase": 1,
+      "expectedLevel": "red",
+      "expectedReasons": ["dangerous-scheme"],
+      "expectedInfo": []
+    },
+    {
+      "id": "vbscript-scheme",
+      "input": "vbscript:msgbox(1)",
+      "phase": 1,
+      "expectedLevel": "red",
+      "expectedReasons": ["dangerous-scheme"],
+      "expectedInfo": []
+    },
+    {
+      "id": "userinfo-brand",
+      "input": "https://paypal.com@pagos.example/",
+      "phase": 1,
+      "expectedLevel": "red",
+      "expectedReasons": ["userinfo-deception"],
+      "expectedInfo": []
+    },
+    {
+      "id": "userinfo-credentials",
+      "input": "https://usuario:clave@banco.example/",
+      "phase": 1,
+      "expectedLevel": "red",
+      "expectedReasons": ["userinfo-deception"],
+      "expectedInfo": []
+    },
+    {
+      "id": "homograph-whole-script",
+      "input": "https://xn--80ak6aa92e.com/",
+      "phase": 1,
+      "expectedLevel": "red",
+      "expectedReasons": ["homograph"],
+      "expectedInfo": []
+    },
+    {
+      "id": "mixed-scripts",
+      "input": "https://xn--pypal-4ve.com/",
+      "phase": 1,
+      "expectedLevel": "red",
+      "expectedReasons": ["mixed-scripts"],
+      "expectedInfo": []
+    },
+    {
+      "id": "ipv4-host",
+      "input": "https://192.0.2.10/login",
+      "phase": 1,
+      "expectedLevel": "yellow",
+      "expectedReasons": ["ip-host"],
+      "expectedInfo": []
+    },
+    {
+      "id": "ipv4-private-host",
+      "input": "https://192.168.1.1/",
+      "phase": 1,
+      "expectedLevel": "yellow",
+      "expectedReasons": ["ip-host"],
+      "expectedInfo": []
+    },
+    {
+      "id": "ipv6-host",
+      "input": "https://[2001:db8::1]/",
+      "phase": 1,
+      "expectedLevel": "yellow",
+      "expectedReasons": ["ip-host"],
+      "expectedInfo": []
+    },
+    {
+      "id": "excessive-encoding",
+      "input": "https://a.example/%70%61%67%6F",
+      "phase": 1,
+      "expectedLevel": "yellow",
+      "expectedReasons": ["excessive-encoding"],
+      "expectedInfo": []
+    },
+    {
+      "id": "double-encoding",
+      "input": "https://a.example/?r=%252F",
+      "phase": 1,
+      "expectedLevel": "yellow",
+      "expectedReasons": ["double-encoding"],
+      "expectedInfo": []
+    },
+    {
+      "id": "abuse-tld-xyz",
+      "input": "https://premios.xyz/ganador",
+      "phase": 1,
+      "expectedLevel": "yellow",
+      "expectedReasons": ["abuse-tld"],
+      "expectedInfo": []
+    },
+    {
+      "id": "abuse-tld-top",
+      "input": "https://correos-envio.top/pago",
+      "phase": 1,
+      "expectedLevel": "yellow",
+      "expectedReasons": ["abuse-tld"],
+      "expectedInfo": []
+    },
+    {
+      "id": "unusual-port",
+      "input": "https://a.example:8888/",
+      "phase": 1,
+      "expectedLevel": "pending",
+      "expectedReasons": [],
+      "expectedInfo": ["unusual-port"]
+    },
+    {
+      "id": "shortener-bitly",
+      "input": "https://bit.ly/abc",
+      "phase": 1,
+      "expectedLevel": "pending",
+      "expectedReasons": [],
+      "expectedInfo": ["shortener"]
+    },
+    {
+      "id": "shortener-tco",
+      "input": "https://t.co/xyz",
+      "phase": 1,
+      "expectedLevel": "pending",
+      "expectedReasons": [],
+      "expectedInfo": ["shortener"]
+    },
+    {
+      "id": "wrapper-facebook",
+      "input": "https://l.facebook.com/l.php?u=https%3A%2F%2Fdestino.example%2F",
+      "phase": 1,
+      "expectedLevel": "pending",
+      "expectedReasons": [],
+      "expectedInfo": ["wrapper"]
+    },
+    {
+      "id": "cloaked-brave",
+      "input": "https://search.brave.com/go/v1#AbCdEfGhIjKlMnOpQrStUvWxYz0123456789_-AbCdEfGh",
+      "phase": 1,
+      "expectedLevel": "pending",
+      "expectedReasons": [],
+      "expectedInfo": ["cloaked-link"]
+    },
+    {
+      "id": "tracking-utm",
+      "input": "https://tienda.example/?utm_source=sms&utm_medium=x",
+      "phase": 1,
+      "expectedLevel": "pending",
+      "expectedReasons": [],
+      "expectedInfo": ["tracking"]
+    },
+    {
+      "id": "clean-link",
+      "input": "https://www.example.com/",
+      "phase": 1,
+      "expectedLevel": "pending",
+      "expectedReasons": [],
+      "expectedInfo": []
+    },
+    {
+      "id": "deceptive-subdomain",
+      "input": "https://banco.ejemplo-pagos.example/login",
+      "phase": 1,
+      "expectedLevel": "pending",
+      "expectedReasons": [],
+      "expectedInfo": []
+    },
+    {
+      "id": "plain-http",
+      "input": "http://plain.example/",
+      "phase": 1,
+      "expectedLevel": "pending",
+      "expectedReasons": [],
+      "expectedInfo": []
+    },
+    {
+      "id": "www-assumed",
+      "input": "www.correos.example",
+      "phase": 1,
+      "expectedLevel": "pending",
+      "expectedReasons": [],
+      "expectedInfo": []
+    },
+    {
+      "id": "red-and-yellow",
+      "input": "https://paypal.com@192.0.2.1/",
+      "phase": 1,
+      "expectedLevel": "red",
+      "expectedReasons": ["userinfo-deception", "ip-host"],
+      "expectedInfo": []
+    },
+    {
+      "id": "yellow-and-tracking",
+      "input": "https://premios.xyz/?utm_source=sms",
+      "phase": 1,
+      "expectedLevel": "yellow",
+      "expectedReasons": ["abuse-tld"],
+      "expectedInfo": ["tracking"]
+    },
+    {
+      "id": "red-yellow-tracking",
+      "input": "https://user@premios.top/?fbclid=1",
+      "phase": 1,
+      "expectedLevel": "red",
+      "expectedReasons": ["userinfo-deception", "abuse-tld"],
+      "expectedInfo": ["tracking"]
+    },
+    {
+      "id": "shortener-and-tracking",
+      "input": "https://bit.ly/abc?utm_source=x",
+      "phase": 1,
+      "expectedLevel": "pending",
+      "expectedReasons": [],
+      "expectedInfo": ["shortener", "tracking"]
+    },
+    {
+      "id": "nested-url",
+      "input": "https://a.example/salir?next=https://b.example/",
+      "phase": 1,
+      "expectedLevel": "pending",
+      "expectedReasons": [],
+      "expectedInfo": ["nested-url"]
+    },
+    {
+      "id": "mailto",
+      "input": "mailto:a@ejemplo.example",
+      "phase": 1,
+      "expectedLevel": "pending",
+      "expectedReasons": [],
+      "expectedInfo": []
+    },
+    {
+      "id": "port-and-abuse",
+      "input": "https://premios.click:8081/",
+      "phase": 1,
+      "expectedLevel": "yellow",
+      "expectedReasons": ["abuse-tld"],
+      "expectedInfo": ["unusual-port"]
+    },
+    {
+      "id": "p2-clean-https",
+      "input": "https://shop.example/",
+      "phase": 2,
+      "chain": {
+        "hops": [
+          {
+            "url": "https://shop.example/"
+          }
+        ],
+        "stop": "final"
+      },
+      "expectedLevel": "no-signals",
+      "expectedReasons": [],
+      "expectedInfo": []
+    },
+    {
+      "id": "p2-clean-www",
+      "input": "https://www.example.com/",
+      "phase": 2,
+      "chain": {
+        "hops": [
+          {
+            "url": "https://www.example.com/"
+          }
+        ],
+        "stop": "final"
+      },
+      "expectedLevel": "no-signals",
+      "expectedReasons": [],
+      "expectedInfo": []
+    },
+    {
+      "id": "p2-redirect-other-domain",
+      "input": "https://shop.example/go",
+      "phase": 2,
+      "chain": {
+        "hops": [
+          {
+            "url": "https://shop.example/go",
+            "status": 301
+          },
+          {
+            "url": "https://www.other.example/x"
+          }
+        ],
+        "stop": "final"
+      },
+      "expectedLevel": "no-signals",
+      "expectedReasons": [],
+      "expectedInfo": []
+    },
+    {
+      "id": "p2-shortener-clean",
+      "input": "https://bit.ly/abc",
+      "phase": 2,
+      "chain": {
+        "hops": [
+          {
+            "url": "https://bit.ly/abc",
+            "status": 301
+          },
+          {
+            "url": "https://shop.example/"
+          }
+        ],
+        "stop": "final"
+      },
+      "expectedLevel": "no-signals",
+      "expectedReasons": [],
+      "expectedInfo": ["shortener"]
+    },
+    {
+      "id": "p2-shortener-listed-url",
+      "input": "https://bit.ly/abc",
+      "phase": 2,
+      "chain": {
+        "hops": [
+          {
+            "url": "https://bit.ly/abc",
+            "status": 301
+          },
+          {
+            "url": "https://phish.example/login"
+          }
+        ],
+        "stop": "final"
+      },
+      "reputation": {
+        "urls": ["phish.example/login"]
+      },
+      "expectedLevel": "red",
+      "expectedReasons": ["listed-url"],
+      "expectedInfo": ["shortener"]
+    },
+    {
+      "id": "p2-listed-domain",
+      "input": "https://login.phish.example/a",
+      "phase": 2,
+      "chain": {
+        "hops": [
+          {
+            "url": "https://login.phish.example/a"
+          }
+        ],
+        "stop": "final"
+      },
+      "reputation": {
+        "domains": ["phish.example"]
+      },
+      "expectedLevel": "red",
+      "expectedReasons": ["listed-domain"],
+      "expectedInfo": []
+    },
+    {
+      "id": "p2-shared-google",
+      "input": "https://docs.google.com/forms/d/abc",
+      "phase": 2,
+      "chain": {
+        "hops": [
+          {
+            "url": "https://docs.google.com/forms/d/abc"
+          }
+        ],
+        "stop": "final"
+      },
+      "reputation": {
+        "domains": ["docs.google.com"]
+      },
+      "expectedLevel": "yellow",
+      "expectedReasons": ["listed-domain-shared"],
+      "expectedInfo": []
+    },
+    {
+      "id": "p2-shared-dropbox",
+      "input": "https://www.dropbox.com/s/abc/f.pdf",
+      "phase": 2,
+      "chain": {
+        "hops": [
+          {
+            "url": "https://www.dropbox.com/s/abc/f.pdf"
+          }
+        ],
+        "stop": "final"
+      },
+      "reputation": {
+        "domains": ["dropbox.com"]
+      },
+      "expectedLevel": "yellow",
+      "expectedReasons": ["listed-domain-shared"],
+      "expectedInfo": []
+    },
+    {
+      "id": "p2-shared-but-url-listed",
+      "input": "https://docs.google.com/forms/d/bad",
+      "phase": 2,
+      "chain": {
+        "hops": [
+          {
+            "url": "https://docs.google.com/forms/d/bad"
+          }
+        ],
+        "stop": "final"
+      },
+      "reputation": {
+        "urls": ["docs.google.com/forms/d/bad"],
+        "domains": ["docs.google.com"]
+      },
+      "expectedLevel": "red",
+      "expectedReasons": ["listed-url"],
+      "expectedInfo": []
+    },
+    {
+      "id": "p2-reputation-disabled",
+      "input": "https://shop.example/",
+      "phase": 2,
+      "chain": {
+        "hops": [
+          {
+            "url": "https://shop.example/"
+          }
+        ],
+        "stop": "final"
+      },
+      "reputation": "disabled",
+      "expectedLevel": "incomplete",
+      "expectedReasons": ["reputation-not-consulted"],
+      "expectedInfo": []
+    },
+    {
+      "id": "p2-reputation-not-loaded",
+      "input": "https://shop.example/",
+      "phase": 2,
+      "chain": {
+        "hops": [
+          {
+            "url": "https://shop.example/"
+          }
+        ],
+        "stop": "final"
+      },
+      "reputation": "not-loaded",
+      "expectedLevel": "incomplete",
+      "expectedReasons": ["reputation-not-consulted"],
+      "expectedInfo": []
+    },
+    {
+      "id": "p2-shortener-disabled",
+      "input": "https://bit.ly/abc",
+      "phase": 2,
+      "chain": {
+        "hops": [
+          {
+            "url": "https://bit.ly/abc",
+            "status": 301
+          },
+          {
+            "url": "https://shop.example/"
+          }
+        ],
+        "stop": "final"
+      },
+      "reputation": "disabled",
+      "expectedLevel": "incomplete",
+      "expectedReasons": ["reputation-not-consulted"],
+      "expectedInfo": ["shortener"]
+    },
+    {
+      "id": "p2-final-http",
+      "input": "http://plain.example/",
+      "phase": 2,
+      "chain": {
+        "hops": [
+          {
+            "url": "http://plain.example/"
+          }
+        ],
+        "stop": "final"
+      },
+      "expectedLevel": "yellow",
+      "expectedReasons": ["final-http"],
+      "expectedInfo": []
+    },
+    {
+      "id": "p2-https-downgrade",
+      "input": "https://a.example/",
+      "phase": 2,
+      "chain": {
+        "hops": [
+          {
+            "url": "https://a.example/",
+            "status": 301,
+            "flags": ["https-downgrade"]
+          },
+          {
+            "url": "http://b.example/"
+          }
+        ],
+        "stop": "final"
+      },
+      "expectedLevel": "yellow",
+      "expectedReasons": ["final-http", "https-downgrade"],
+      "expectedInfo": []
+    },
+    {
+      "id": "p2-tls-invalid",
+      "input": "https://shop.example/",
+      "phase": 2,
+      "chain": {
+        "hops": [
+          {
+            "url": "https://shop.example/",
+            "status": null,
+            "error": "inspect.tls"
+          }
+        ],
+        "stop": "error"
+      },
+      "expectedLevel": "yellow",
+      "expectedReasons": ["tls-invalid"],
+      "expectedInfo": []
+    },
+    {
+      "id": "p2-redirect-private",
+      "input": "https://intranet.example/",
+      "phase": 2,
+      "chain": {
+        "hops": [
+          {
+            "url": "https://intranet.example/",
+            "status": 301
+          },
+          {
+            "url": "http://10.0.0.1/",
+            "status": null,
+            "error": "inspect.blocked.private-address"
+          }
+        ],
+        "stop": "blocked"
+      },
+      "expectedLevel": "yellow",
+      "expectedReasons": ["chain-blocked"],
+      "expectedInfo": []
+    },
+    {
+      "id": "p2-first-hop-private",
+      "input": "https://10.0.0.5/",
+      "phase": 2,
+      "chain": {
+        "hops": [
+          {
+            "url": "https://10.0.0.5/",
+            "status": null,
+            "error": "inspect.blocked.private-address"
+          }
+        ],
+        "stop": "blocked"
+      },
+      "expectedLevel": "yellow",
+      "expectedReasons": ["ip-host", "chain-blocked", "reputation-not-consulted"],
+      "expectedInfo": []
+    },
+    {
+      "id": "p2-loop",
+      "input": "https://a.example/1",
+      "phase": 2,
+      "chain": {
+        "hops": [
+          {
+            "url": "https://a.example/1",
+            "status": 301
+          },
+          {
+            "url": "https://a.example/2",
+            "status": 301
+          }
+        ],
+        "stop": "loop"
+      },
+      "expectedLevel": "yellow",
+      "expectedReasons": ["chain-loop"],
+      "expectedInfo": []
+    },
+    {
+      "id": "p2-max-hops",
+      "input": "https://a.example/1",
+      "phase": 2,
+      "chain": {
+        "hops": [
+          {
+            "url": "https://a.example/1",
+            "status": 301
+          },
+          {
+            "url": "https://a.example/2",
+            "status": 301
+          }
+        ],
+        "stop": "max-hops"
+      },
+      "expectedLevel": "yellow",
+      "expectedReasons": ["chain-max-hops"],
+      "expectedInfo": []
+    },
+    {
+      "id": "p2-timeout",
+      "input": "https://shop.example/",
+      "phase": 2,
+      "chain": {
+        "hops": [
+          {
+            "url": "https://shop.example/",
+            "status": null,
+            "error": "inspect.timeout"
+          }
+        ],
+        "stop": "timeout"
+      },
+      "expectedLevel": "incomplete",
+      "expectedReasons": ["chain-timeout"],
+      "expectedInfo": []
+    },
+    {
+      "id": "p2-network",
+      "input": "https://shop.example/",
+      "phase": 2,
+      "chain": {
+        "hops": [
+          {
+            "url": "https://shop.example/",
+            "status": null,
+            "error": "inspect.network"
+          }
+        ],
+        "stop": "error"
+      },
+      "expectedLevel": "incomplete",
+      "expectedReasons": ["chain-network"],
+      "expectedInfo": []
+    },
+    {
+      "id": "p2-unresolvable",
+      "input": "https://gone.example/",
+      "phase": 2,
+      "chain": {
+        "hops": [
+          {
+            "url": "https://gone.example/",
+            "status": null,
+            "error": "inspect.blocked.unresolvable"
+          }
+        ],
+        "stop": "blocked"
+      },
+      "expectedLevel": "incomplete",
+      "expectedReasons": ["chain-unresolvable"],
+      "expectedInfo": []
+    },
+    {
+      "id": "p2-unresolvable-listed",
+      "input": "https://gone.phish.example/",
+      "phase": 2,
+      "chain": {
+        "hops": [
+          {
+            "url": "https://gone.phish.example/",
+            "status": null,
+            "error": "inspect.blocked.unresolvable"
+          }
+        ],
+        "stop": "blocked"
+      },
+      "reputation": {
+        "domains": ["phish.example"]
+      },
+      "expectedLevel": "red",
+      "expectedReasons": ["listed-domain", "chain-unresolvable"],
+      "expectedInfo": []
+    },
+    {
+      "id": "p2-timeout-disabled",
+      "input": "https://shop.example/",
+      "phase": 2,
+      "chain": {
+        "hops": [
+          {
+            "url": "https://shop.example/",
+            "status": null,
+            "error": "inspect.timeout"
+          }
+        ],
+        "stop": "timeout"
+      },
+      "reputation": "disabled",
+      "expectedLevel": "incomplete",
+      "expectedReasons": ["reputation-not-consulted", "chain-timeout"],
+      "expectedInfo": []
+    },
+    {
+      "id": "p2-userinfo-clean",
+      "input": "https://paypal.com@pagos.example/",
+      "phase": 2,
+      "chain": {
+        "hops": [
+          {
+            "url": "https://pagos.example/"
+          }
+        ],
+        "stop": "final"
+      },
+      "expectedLevel": "red",
+      "expectedReasons": ["userinfo-deception"],
+      "expectedInfo": []
+    },
+    {
+      "id": "p2-userinfo-listed",
+      "input": "https://paypal.com@pagos.example/v",
+      "phase": 2,
+      "chain": {
+        "hops": [
+          {
+            "url": "https://pagos.example/v"
+          }
+        ],
+        "stop": "final"
+      },
+      "reputation": {
+        "urls": ["pagos.example/v"]
+      },
+      "expectedLevel": "red",
+      "expectedReasons": ["userinfo-deception", "listed-url"],
+      "expectedInfo": []
+    },
+    {
+      "id": "p2-homograph-disabled",
+      "input": "https://xn--80ak6aa92e.com/",
+      "phase": 2,
+      "chain": {
+        "hops": [
+          {
+            "url": "https://xn--80ak6aa92e.com/"
+          }
+        ],
+        "stop": "final"
+      },
+      "reputation": "disabled",
+      "expectedLevel": "red",
+      "expectedReasons": ["homograph", "reputation-not-consulted"],
+      "expectedInfo": []
+    },
+    {
+      "id": "p2-ip-clean",
+      "input": "https://192.0.2.10/login",
+      "phase": 2,
+      "chain": {
+        "hops": [
+          {
+            "url": "https://192.0.2.10/login"
+          }
+        ],
+        "stop": "final"
+      },
+      "expectedLevel": "yellow",
+      "expectedReasons": ["ip-host"],
+      "expectedInfo": []
+    },
+    {
+      "id": "p2-abuse-tld-clean",
+      "input": "https://correos-envio.top/pago",
+      "phase": 2,
+      "chain": {
+        "hops": [
+          {
+            "url": "https://correos-envio.top/pago"
+          }
+        ],
+        "stop": "final"
+      },
+      "expectedLevel": "yellow",
+      "expectedReasons": ["abuse-tld"],
+      "expectedInfo": []
+    },
+    {
+      "id": "p2-ip-timeout",
+      "input": "https://192.0.2.10/",
+      "phase": 2,
+      "chain": {
+        "hops": [
+          {
+            "url": "https://192.0.2.10/",
+            "status": null,
+            "error": "inspect.timeout"
+          }
+        ],
+        "stop": "timeout"
+      },
+      "expectedLevel": "yellow",
+      "expectedReasons": ["ip-host", "chain-timeout"],
+      "expectedInfo": []
+    },
+    {
+      "id": "p2-tracking-clean",
+      "input": "https://tienda.example/?utm_source=sms",
+      "phase": 2,
+      "chain": {
+        "hops": [
+          {
+            "url": "https://tienda.example/?utm_source=sms"
+          }
+        ],
+        "stop": "final"
+      },
+      "expectedLevel": "no-signals",
+      "expectedReasons": [],
+      "expectedInfo": ["tracking"]
+    },
+    {
+      "id": "p2-listed-url-final-http",
+      "input": "http://phish.example/login",
+      "phase": 2,
+      "chain": {
+        "hops": [
+          {
+            "url": "http://phish.example/login"
+          }
+        ],
+        "stop": "final"
+      },
+      "reputation": {
+        "urls": ["phish.example/login"]
+      },
+      "expectedLevel": "red",
+      "expectedReasons": ["listed-url", "final-http"],
+      "expectedInfo": []
+    },
+    {
+      "id": "p2-shared-final-http",
+      "input": "http://linktr.ee/someone",
+      "phase": 2,
+      "chain": {
+        "hops": [
+          {
+            "url": "http://linktr.ee/someone"
+          }
+        ],
+        "stop": "final"
+      },
+      "reputation": {
+        "domains": ["linktr.ee"]
+      },
+      "expectedLevel": "yellow",
+      "expectedReasons": ["listed-domain-shared", "final-http"],
+      "expectedInfo": []
+    },
+    {
+      "id": "p2-wrapper-clean",
+      "input": "https://l.facebook.com/l.php?u=https%3A%2F%2Fdestino.example%2F",
+      "phase": 2,
+      "chain": {
+        "hops": [
+          {
+            "url": "https://l.facebook.com/l.php?u=https%3A%2F%2Fdestino.example%2F",
+            "status": 301
+          },
+          {
+            "url": "https://destino.example/"
+          }
+        ],
+        "stop": "final"
+      },
+      "expectedLevel": "no-signals",
+      "expectedReasons": [],
+      "expectedInfo": ["wrapper"]
+    },
+    {
+      "id": "p2-max-hops-listed",
+      "input": "https://a.example/1",
+      "phase": 2,
+      "chain": {
+        "hops": [
+          {
+            "url": "https://a.example/1",
+            "status": 301
+          },
+          {
+            "url": "https://phish.example/login",
+            "status": 301
+          }
+        ],
+        "stop": "max-hops"
+      },
+      "reputation": {
+        "urls": ["phish.example/login"]
+      },
+      "expectedLevel": "red",
+      "expectedReasons": ["listed-url", "chain-max-hops"],
+      "expectedInfo": []
+    }
+  ]
+}

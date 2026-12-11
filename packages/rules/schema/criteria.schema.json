@@ -199,6 +199,179 @@
         "pagePattern": { "type": "string", "pattern": "^\\^/" },
         "exitClass": { "type": "string", "pattern": "^[A-Za-z0-9_-]+$" }
       }
+    },
+    "checkLevels": {
+      "description": "Smart Check level table (011 research R5, contracts/levels-catalog.md). Adding a row is MINOR; changing its id, its effect or its when is MAJOR; changing its tool is MINOR.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "reviewed", "rules"],
+      "properties": {
+        "source": {
+          "$ref": "#/$defs/meta/properties/source"
+        },
+        "reviewed": {
+          "$ref": "#/$defs/meta/properties/reviewed"
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/checkLevelRule"
+          }
+        }
+      }
+    },
+    "checkLevelRule": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "when", "effect", "item", "tool", "phase"],
+      "properties": {
+        "id": {
+          "type": "string",
+          "pattern": "^[a-z0-9-]+$"
+        },
+        "when": {
+          "oneOf": [
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["finding"],
+              "properties": {
+                "finding": {
+                  "type": "string",
+                  "pattern": "^[a-z0-9.-]+$"
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["local"],
+              "properties": {
+                "local": {
+                  "enum": ["shortener", "wrapper", "tracking"]
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["chain"],
+              "properties": {
+                "chain": {
+                  "enum": [
+                    "final-http",
+                    "https-downgrade",
+                    "tls-invalid",
+                    "blocked",
+                    "loop",
+                    "max-hops",
+                    "timeout",
+                    "network",
+                    "unresolvable"
+                  ]
+                }
+              }
+            },
+            {
+              "type": "object",
+              "additionalProperties": false,
+              "required": ["reputation"],
+              "properties": {
+                "reputation": {
+                  "enum": ["url", "domain", "domain-shared", "not-consulted"]
+                }
+              }
+            }
+          ]
+        },
+        "effect": {
+          "enum": ["red", "yellow", "incomplete", "info"]
+        },
+        "item": {
+          "enum": [
+            "real-domain",
+            "deception",
+            "tracking",
+            "hidden-destination",
+            "destination",
+            "encryption",
+            "reputation"
+          ]
+        },
+        "tool": {
+          "oneOf": [
+            {
+              "enum": [
+                "clean",
+                "parse",
+                "inspect",
+                "diff",
+                "explain",
+                "headers",
+                "metadata",
+                "tls",
+                "dns",
+                "security",
+                "reputation"
+              ]
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "phase": {
+          "enum": [1, 2]
+        }
+      },
+      "if": {
+        "properties": {
+          "effect": {
+            "const": "incomplete"
+          }
+        },
+        "required": ["effect"]
+      },
+      "then": {
+        "properties": {
+          "phase": {
+            "const": 2
+          }
+        }
+      },
+      "description": "FR-037: «Incompleto» never comes from phase 1."
+    },
+    "checkSharedPlatforms": {
+      "description": "Platforms where third parties publish their own pages under one registrable domain (011 FR-038). Adding one is MINOR; removing one is MAJOR.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "reviewed", "platforms"],
+      "properties": {
+        "source": {
+          "$ref": "#/$defs/meta/properties/source"
+        },
+        "reviewed": {
+          "$ref": "#/$defs/meta/properties/reviewed"
+        },
+        "platforms": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["domain", "reason"],
+            "properties": {
+              "domain": {
+                "type": "string",
+                "pattern": "^[a-z0-9-]+(\\.[a-z0-9-]+)+$"
+              },
+              "reason": {
+                "type": "string",
+                "minLength": 1
+              }
+            }
+          }
+        }
+      }
     }
   }
 }

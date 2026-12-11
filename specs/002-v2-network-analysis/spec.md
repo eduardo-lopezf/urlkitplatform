@@ -316,6 +316,8 @@ aparecen, ordenados por gravedad y enlazados a su herramienta.
 - **FR-064**: El resultado MUST ser una lista de hallazgos ordenados por gravedad, sin nota,
   puntuación ni veredicto global (ni de conjunto ni por categoría). Los hallazgos son avisos
   informativos, en la línea de FR-054 del MVP.
+  *Precisión (2026-12-10, sin cambiar el requisito)*: Smart Check (011) es la única excepción,
+  acotada por su FR-063; esta herramienta sigue sin veredicto.
 - **FR-065**: Un análisis de Security Analysis MUST contar como un único uso de su propio límite,
   aunque ejecute varias comprobaciones.
 

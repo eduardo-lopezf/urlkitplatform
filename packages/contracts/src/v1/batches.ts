@@ -4,7 +4,7 @@
  * response (or the error) of that tool's endpoint.
  */
 import { CleanRequest, CleanResultSchema } from './clean.ts';
-import { ToolErrorSchema, ToolIdSchema, z } from './common.ts';
+import { ToolErrorSchema, StorableToolIdSchema, z } from './common.ts';
 import { DiffRequest, UrlComparisonSchema } from './diff.ts';
 import { DnsLookupSchema, DnsRequest } from './dns.ts';
 import { ExplainRequest, ExplanationSchema } from './explain.ts';
@@ -66,7 +66,7 @@ export const ITEM_FIELDS = {
 
 export const BatchCreateRequest = z
   .object({
-    tool: ToolIdSchema,
+    tool: StorableToolIdSchema,
     options: z.record(z.string(), z.unknown()).optional().openapi({
       description:
         'Campos de la herramienta que no son de cada entrada, comunes a todo el lote: `mode` y `keep` en clean, `options` en diff, `scope` en dns. Se validan con el esquema de petición de la herramienta.',
@@ -85,7 +85,7 @@ export const BatchStatusSchema = z
 export const BatchSchema = z
   .object({
     id: z.uuid(),
-    tool: ToolIdSchema,
+    tool: StorableToolIdSchema,
     status: BatchStatusSchema,
     counts: z.object({
       total: z.number().int(),

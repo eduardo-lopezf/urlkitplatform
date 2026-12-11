@@ -132,7 +132,8 @@ function parts(url: ParsedUrl, catalog: RuleCatalog): ExplainedPart[] {
   return out;
 }
 
-function signals(url: ParsedUrl, catalog: RuleCatalog): Signal[] {
+/** Exported for Smart Check (011 research R2): the same signals, never a second implementation. */
+export function signals(url: ParsedUrl, catalog: RuleCatalog): Signal[] {
   const found: Signal[] = [];
   const caution = (id: SignalId, evidence: string, params?: MessageRef['params']) =>
     found.push({

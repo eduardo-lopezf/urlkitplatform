@@ -19,7 +19,7 @@ import {
   ref,
   type Component,
 } from 'vue';
-import type { ToolId } from '@urlkit/core';
+import type { StorableToolId } from '@urlkit/core';
 import ErrorMessage from '@urlkit/ui/components/ErrorMessage.vue';
 import type { HistoryEntrySummarySchema, HistoryListSchema, z } from '@urlkit/contracts';
 import type { TextKey } from '@urlkit/i18n';
@@ -39,7 +39,7 @@ type Page = z.infer<typeof HistoryListSchema>;
 type Entry = Summary & { input: Record<string, unknown>; result: Record<string, unknown> };
 
 /** Each tool's result component, imported only when an entry of that tool is opened. */
-const RESULTS: Record<ToolId, Component> = {
+const RESULTS: Record<StorableToolId, Component> = {
   clean: defineAsyncComponent(() => import('../results/CleanResult.vue')),
   parse: defineAsyncComponent(() => import('../results/ParseResult.vue')),
   inspect: defineAsyncComponent(() => import('../results/InspectResult.vue')),
@@ -67,9 +67,9 @@ const entry = ref<Entry | null>(null);
 const opening = ref(false);
 let stop: (() => void) | undefined;
 
-const TOOLS = Object.keys(RESULTS) as ToolId[];
+const TOOLS = Object.keys(RESULTS) as StorableToolId[];
 const FILTERS_KEY = 'urlkit.history.filters';
-type Filters = { tool: ToolId | ''; domain: string; from: string; to: string };
+type Filters = { tool: StorableToolId | ''; domain: string; from: string; to: string };
 const empty = (): Filters => ({ tool: '', domain: '', from: '', to: '' });
 /** The filters being typed, and the ones the list shows. */
 const form = reactive<Filters>(empty());

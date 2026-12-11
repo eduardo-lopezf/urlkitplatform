@@ -24,6 +24,8 @@ export type LimitBucket =
   | 'security'
   /** URL Reputation (010, research R10), with the limits of `inspect`. */
   | 'reputation'
+  /** Phase 2 of Smart Check (011, research R7), with the limits of `inspect`. */
+  | 'check'
   /**
    * Requests to /v1/batches other than creating one (reading, collecting, cancelling, deleting),
    * and the anonymous charge of a bad key there (005, research R7; Principio V).

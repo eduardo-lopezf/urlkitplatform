@@ -5,7 +5,7 @@
  * through the same `invokeTool()` as the endpoints.
  */
 import { ITEM_FIELDS, TOOL_REQUESTS } from '@urlkit/contracts';
-import { TOOL_IDS, type ToolId } from '@urlkit/core';
+import { STORABLE_TOOL_IDS, type StorableToolId } from '@urlkit/core';
 import { localize } from '../presentation/localize.ts';
 import type { BatchLimits } from '../quota/types.ts';
 import type { BatchRecord, BatchStore, NewItem } from './store.ts';
@@ -13,7 +13,7 @@ import type { BatchRecord, BatchStore, NewItem } from './store.ts';
 /** `Batch` of the contract. */
 export interface BatchView {
   id: string;
-  tool: ToolId;
+  tool: StorableToolId;
   status: BatchRecord['status'];
   counts: { total: number; done: number; error: number; pending: number };
   createdAt: string;
@@ -48,13 +48,14 @@ export function view(batch: BatchRecord): BatchView {
   };
 }
 
-const isTool = (tool: string): tool is ToolId => (TOOL_IDS as readonly string[]).includes(tool);
+const isTool = (tool: string): tool is StorableToolId =>
+  (STORABLE_TOOL_IDS as readonly string[]).includes(tool);
 
 /**
  * The common options of a batch, validated by the tool's request schema without the item fields.
  * Unknown fields are refused: in a batch they would apply to every item (research R4).
  */
-function validOptions(tool: ToolId, options: Record<string, unknown>) {
+function validOptions(tool: StorableToolId, options: Record<string, unknown>) {
   const mask = Object.fromEntries(ITEM_FIELDS[tool].map((field) => [field, true as const]));
   const parsed = (
     TOOL_REQUESTS[tool] as unknown as {
@@ -70,7 +71,7 @@ function validOptions(tool: ToolId, options: Record<string, unknown>) {
 }
 
 function newItem(
-  tool: ToolId,
+  tool: StorableToolId,
   options: Record<string, unknown>,
   item: Record<string, unknown>,
 ): NewItem {
@@ -117,7 +118,7 @@ export function createBatchService({ store, now }: { store: BatchStore; now: () 
 
     /** Stores a prepared batch; the store checks the concurrent limit atomically (research R7). */
     async save(
-      prepared: { tool: ToolId; options: Record<string, unknown>; items: NewItem[] },
+      prepared: { tool: StorableToolId; options: Record<string, unknown>; items: NewItem[] },
       who: { organizationId: string; keyId: string },
       limits: BatchLimits,
     ) {

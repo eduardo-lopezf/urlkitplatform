@@ -46,14 +46,22 @@ for (const [tool, fragment, check] of [
   });
 }
 
-test('the home input suggests the right tool', async ({ page }) => {
+// 011/T017: Smart Check replaces the suggestion card; its recommendations lead to the same tools.
+test('the home input checks the link and recommends the right tool', async ({ page }) => {
   await page.goto('/es/');
-  await fill(page, /Pega una URL/, 'https://bit.ly/3abc');
-  await expect(page.getByRole('link', { name: 'Abrir Redirect Inspector' })).toBeVisible();
-  await fill(page, /Pega una URL/, 'https://a.example/1 https://a.example/2');
+  await fill(page, /Pega el enlace o el mensaje/, 'https://bit.ly/3abc');
+  await expect(
+    page
+      .getByRole('region', { name: 'Para saber más' })
+      .getByRole('link', { name: 'Redirect Inspector' }),
+  ).toBeVisible();
+  await fill(page, /Pega el enlace o el mensaje/, 'https://a.example/1 https://a.example/2');
   await expect(page.getByRole('link', { name: 'Abrir URL Diff' })).toBeVisible();
-  await fill(page, /Pega una URL/, 'https://a.example/?utm_source=x');
-  await page.getByRole('link', { name: 'Abrir Smart Cleaner' }).click();
+  await fill(page, /Pega el enlace o el mensaje/, 'https://a.example/?utm_source=x');
+  await page
+    .getByRole('region', { name: 'Para saber más' })
+    .getByRole('link', { name: 'Smart Cleaner' })
+    .click();
   await expect(page.locator('#clean-output')).toHaveText('https://a.example/');
   await expectAccessible(page);
 });

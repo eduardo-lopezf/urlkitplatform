@@ -4,7 +4,7 @@
  * the summary. It never runs a tool and never writes anything: a report lives only in memory while
  * the response is written.
  */
-import { analyzeHost, type ToolId } from '@urlkit/core';
+import { analyzeHost, type StorableToolId } from '@urlkit/core';
 import { ITEM_FIELDS, REPORT_FORMAT_VERSION } from '@urlkit/contracts';
 import type { Account } from '../account/store.ts';
 import type { KeyStore } from '../auth/key-store.ts';
@@ -24,7 +24,7 @@ export type ReportOutcome =
   | { kind: 'not-finished' };
 
 export interface HistoryReportQuery {
-  tool?: ToolId | undefined;
+  tool?: StorableToolId | undefined;
   domain?: string | undefined;
   from?: string | undefined;
   to?: string | undefined;

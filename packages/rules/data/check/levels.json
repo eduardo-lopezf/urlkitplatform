@@ -1,0 +1,276 @@
+{
+  "source": "Tabla de niveles de Smart Check (011, research R5, contracts/levels-catalog.md). Solo afecta a Smart Check: Security Analysis y URL Reputation siguen sin nivel (011 FR-063). Filas de la fase 1, de las Clarifications del 2026-12-10.",
+  "reviewed": "2026-12-10",
+  "rules": [
+    {
+      "id": "dangerous-scheme",
+      "when": {
+        "finding": "explain.signal.dangerous-scheme"
+      },
+      "effect": "red",
+      "item": "deception",
+      "tool": "explain",
+      "phase": 1
+    },
+    {
+      "id": "homograph",
+      "when": {
+        "finding": "explain.signal.homograph"
+      },
+      "effect": "red",
+      "item": "deception",
+      "tool": "explain",
+      "phase": 1
+    },
+    {
+      "id": "mixed-scripts",
+      "when": {
+        "finding": "explain.signal.mixed-scripts"
+      },
+      "effect": "red",
+      "item": "deception",
+      "tool": "explain",
+      "phase": 1
+    },
+    {
+      "id": "userinfo-deception",
+      "when": {
+        "finding": "explain.signal.userinfo-deception"
+      },
+      "effect": "red",
+      "item": "deception",
+      "tool": "explain",
+      "phase": 1
+    },
+    {
+      "id": "ip-host",
+      "when": {
+        "finding": "explain.signal.ip-host"
+      },
+      "effect": "yellow",
+      "item": "deception",
+      "tool": "explain",
+      "phase": 1
+    },
+    {
+      "id": "excessive-encoding",
+      "when": {
+        "finding": "explain.signal.excessive-encoding"
+      },
+      "effect": "yellow",
+      "item": "deception",
+      "tool": "explain",
+      "phase": 1
+    },
+    {
+      "id": "double-encoding",
+      "when": {
+        "finding": "explain.signal.double-encoding"
+      },
+      "effect": "yellow",
+      "item": "deception",
+      "tool": "explain",
+      "phase": 1
+    },
+    {
+      "id": "abuse-tld",
+      "when": {
+        "finding": "explain.signal.abuse-tld"
+      },
+      "effect": "yellow",
+      "item": "deception",
+      "tool": "explain",
+      "phase": 1
+    },
+    {
+      "id": "unusual-port",
+      "when": {
+        "finding": "explain.signal.unusual-port"
+      },
+      "effect": "info",
+      "item": "deception",
+      "tool": "explain",
+      "phase": 1
+    },
+    {
+      "id": "nested-url",
+      "when": {
+        "finding": "explain.signal.nested-url"
+      },
+      "effect": "info",
+      "item": "hidden-destination",
+      "tool": "inspect",
+      "phase": 1
+    },
+    {
+      "id": "shortener",
+      "when": {
+        "local": "shortener"
+      },
+      "effect": "info",
+      "item": "hidden-destination",
+      "tool": "inspect",
+      "phase": 1
+    },
+    {
+      "id": "wrapper",
+      "when": {
+        "local": "wrapper"
+      },
+      "effect": "info",
+      "item": "hidden-destination",
+      "tool": "inspect",
+      "phase": 1
+    },
+    {
+      "id": "cloaked-link",
+      "when": {
+        "finding": "explain.signal.cloaked-link"
+      },
+      "effect": "info",
+      "item": "hidden-destination",
+      "tool": "inspect",
+      "phase": 1
+    },
+    {
+      "id": "tracking",
+      "when": {
+        "local": "tracking"
+      },
+      "effect": "info",
+      "item": "tracking",
+      "tool": "clean",
+      "phase": 1
+    },
+    {
+      "id": "listed-url",
+      "when": {
+        "reputation": "url"
+      },
+      "effect": "red",
+      "item": "reputation",
+      "tool": "reputation",
+      "phase": 2
+    },
+    {
+      "id": "listed-domain",
+      "when": {
+        "reputation": "domain"
+      },
+      "effect": "red",
+      "item": "reputation",
+      "tool": "reputation",
+      "phase": 2
+    },
+    {
+      "id": "listed-domain-shared",
+      "when": {
+        "reputation": "domain-shared"
+      },
+      "effect": "yellow",
+      "item": "reputation",
+      "tool": "reputation",
+      "phase": 2
+    },
+    {
+      "id": "reputation-not-consulted",
+      "when": {
+        "reputation": "not-consulted"
+      },
+      "effect": "incomplete",
+      "item": "reputation",
+      "tool": null,
+      "phase": 2
+    },
+    {
+      "id": "final-http",
+      "when": {
+        "chain": "final-http"
+      },
+      "effect": "yellow",
+      "item": "encryption",
+      "tool": "inspect",
+      "phase": 2
+    },
+    {
+      "id": "https-downgrade",
+      "when": {
+        "chain": "https-downgrade"
+      },
+      "effect": "yellow",
+      "item": "encryption",
+      "tool": "inspect",
+      "phase": 2
+    },
+    {
+      "id": "tls-invalid",
+      "when": {
+        "chain": "tls-invalid"
+      },
+      "effect": "yellow",
+      "item": "encryption",
+      "tool": "inspect",
+      "phase": 2
+    },
+    {
+      "id": "chain-blocked",
+      "when": {
+        "chain": "blocked"
+      },
+      "effect": "yellow",
+      "item": "destination",
+      "tool": "inspect",
+      "phase": 2
+    },
+    {
+      "id": "chain-loop",
+      "when": {
+        "chain": "loop"
+      },
+      "effect": "yellow",
+      "item": "destination",
+      "tool": "inspect",
+      "phase": 2
+    },
+    {
+      "id": "chain-max-hops",
+      "when": {
+        "chain": "max-hops"
+      },
+      "effect": "yellow",
+      "item": "destination",
+      "tool": "inspect",
+      "phase": 2
+    },
+    {
+      "id": "chain-timeout",
+      "when": {
+        "chain": "timeout"
+      },
+      "effect": "incomplete",
+      "item": "destination",
+      "tool": "inspect",
+      "phase": 2
+    },
+    {
+      "id": "chain-network",
+      "when": {
+        "chain": "network"
+      },
+      "effect": "incomplete",
+      "item": "destination",
+      "tool": "inspect",
+      "phase": 2
+    },
+    {
+      "id": "chain-unresolvable",
+      "when": {
+        "chain": "unresolvable"
+      },
+      "effect": "incomplete",
+      "item": "destination",
+      "tool": "inspect",
+      "phase": 2
+    }
+  ]
+}

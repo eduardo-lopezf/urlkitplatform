@@ -1,0 +1,16 @@
+---
+import { t, LANGS, type Lang } from '@urlkit/i18n';
+import CheckIsland from '../../islands/CheckIsland.vue';
+import Base from '../../layouts/Base.astro';
+
+export const getStaticPaths = () => LANGS.map((lang) => ({ params: { lang } }));
+const lang = Astro.params.lang as Lang;
+const name = t('ui.tool.check.name', lang);
+const summary = t('ui.tool.check.summary', lang);
+---
+
+<Base lang={lang} page="check" title={`${name} · URL Pocket Knife`} description={summary}>
+  <h1>{name}</h1>
+  <p class="lede">{summary}</p>
+  <CheckIsland client:load lang={lang} />
+</Base>

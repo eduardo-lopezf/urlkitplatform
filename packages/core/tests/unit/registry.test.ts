@@ -39,7 +39,7 @@ describe('tool registry', () => {
     expect(() => createRegistry().getTool('explain')).toThrow(/explain/);
   });
 
-  it('lists the v2 tool ids after the MVP ones, and reputation last (002/T006, 010/T007)', () => {
+  it('lists the v2 tool ids after the MVP ones, then reputation and check (002/T006, 010/T007, 011/T006)', () => {
     expect(TOOL_IDS).toEqual([
       'clean',
       'parse',
@@ -52,6 +52,7 @@ describe('tool registry', () => {
       'dns',
       'security',
       'reputation',
+      'check',
     ]);
   });
 

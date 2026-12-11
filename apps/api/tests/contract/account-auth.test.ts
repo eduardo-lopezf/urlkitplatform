@@ -3,7 +3,7 @@
  * stores and MemoryMailer; every response is validated against packages/contracts/openapi.json.
  */
 import { beforeEach, describe, expect, it } from 'vitest';
-import { TOOL_IDS } from '@urlkit/core';
+import { STORABLE_TOOL_IDS } from '@urlkit/core';
 import { MemoryAccountStore } from '../../src/account/store.ts';
 import { MemoryMailer } from '../../src/account/mail/mailer.ts';
 import { generateKey, hashSecret } from '../../src/auth/key-format.ts';
@@ -168,7 +168,7 @@ describe('the session (006)', () => {
   it('shows what is left of the bucket of every tool, so a new tool cannot be left off', async () => {
     const token = await t.session('d@example.com');
     const account = await conforms(await t.call('GET', '/v1/account', token), 'get', '/account');
-    for (const tool of TOOL_IDS)
+    for (const tool of STORABLE_TOOL_IDS)
       expect(account?.limits, tool).toContainEqual(
         expect.objectContaining({ bucket: bucketOf(tool) }),
       );

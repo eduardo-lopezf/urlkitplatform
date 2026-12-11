@@ -9,6 +9,7 @@ después a sus tablas.
 | Explain URL (001/T103, SC-007) | [`001 validation/usability.md`](../../001-mvp-url-toolkit/validation/usability.md) | Grupo A | ~10 min | ≥ 9 de 10 aciertan las URLs 1 a 4 |
 | Security Analysis (002/T098b, SC-007) | [`usability.md`](./usability.md) | Grupo A, la misma sesión | ~15 min | ≥ 9 de 10 aciertan las dos preguntas en cada enlace |
 | Saber si un enlace está en una lista (010, SC-007) | [`010 validation/usability.md`](../../010-url-reputation/validation/usability.md) | Grupo A, justo después de Security Analysis | ~4 min | ≥ 9 de 10 aciertan R1 y R2 |
+| Saber si abrir un enlace recibido (011, SC-006 y SC-007) | [`011 validation/usability.md`](../../011-smart-check/validation/usability.md) | Grupo A, después de URL Reputation | ~5 min | ≥ 9 de 10 aciertan cada enlace; ≥ 8 de 10 dan el nivel del mensaje en menos de 30 s |
 | Encontrar un análisis guardado (007, SC-007) | [`007 validation/usability.md`](../../007-analysis-history/validation/usability.md) | Grupo A, al final de la misma sesión | ~5 min | ≥ 9 de 10 lo abren en menos de 1 min |
 | Leer un informe (008, SC-007) | [`008 validation/usability.md`](../../008-analysis-reports/validation/usability.md) | Grupo A, después del historial | ~3 min | ≥ 9 de 10 responden bien en menos de 1 min |
 | Primera llamada con clave propia (006, SC-001) | [`006 validation/usability.md`](../../006-user-accounts/validation/usability.md) | Grupo B, la primera | ~10 min | cada una lo consigue en menos de 5 min |
@@ -31,9 +32,10 @@ Antes de la sesión real se hizo una simulación con diez personas ficticias, co
 
 ## Calendario
 
-- **Grupo A**: bloques de 45 minutos (42 de sesión, con los 4 de URL Reputation de la 010, los 5 del
+- **Grupo A**: bloques de 50 minutos (47 de sesión, con los 4 de URL Reputation de la 010, los 5 de
+  Smart Check de la 011, los 5 del
   historial de la 007 y los 3 del informe de la 008, y 7 para anotar, reiniciar la API y sembrar el historial siguiente). Diez
-  personas son unas 7 horas y media: mejor dos medias jornadas de cinco. El informe de la 008 se
+  personas son unas 8 horas y media: mejor dos medias jornadas de cinco. El informe de la 008 se
   genera una vez antes del día, no por participante.
 - **Dispositivo**: alterna. Participantes impares en el móvil, pares en el portátil, de modo que
   cada idioma tenga los dos dispositivos. Cada participante usa uno solo.

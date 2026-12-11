@@ -3,7 +3,7 @@
  * counts what the tool already said in its 200 response, with the same codes. No new findings, no
  * verdicts, no text (texts live in presentation/, the only module that may import packages/i18n).
  */
-import type { ToolId } from '@urlkit/core';
+import type { StorableToolId } from '@urlkit/core';
 
 /** A message as the result carries it: code and params, never text. */
 export interface CodeRef {
@@ -25,7 +25,7 @@ const v = (name: string): Column => ({ name, kind: 'value' });
 const c = (name: string): Column => ({ name, kind: 'codes' });
 
 /** The columns of each tool, in their fixed order. Adding one is MINOR; removing one is MAJOR. */
-export const ROW_COLUMNS: Record<ToolId, Column[]> = {
+export const ROW_COLUMNS: Record<StorableToolId, Column[]> = {
   clean: [v('output'), v('changed'), v('removed'), v('unwrapped'), v('mode')],
   parse: [v('registrable_domain'), v('scheme'), v('host'), v('params'), c('warnings')],
   inspect: [v('final'), v('hops'), v('stop'), v('flags')],
@@ -41,7 +41,7 @@ export const ROW_COLUMNS: Record<ToolId, Column[]> = {
 };
 
 /** The CSV column names of a tool, with its prefix (contracts/api-reports.md «CSV»). */
-export function csvColumnsOf(tool: ToolId): string[] {
+export function csvColumnsOf(tool: StorableToolId): string[] {
   return ROW_COLUMNS[tool].flatMap(({ name, kind }) =>
     kind === 'value' ? [`${tool}_${name}`] : [`${tool}_${name}_codes`, `${tool}_${name}_text`],
   );
@@ -59,7 +59,7 @@ const refs = (list: unknown): CodeRef[] =>
   );
 const SEVERITIES = ['high', 'medium', 'low', 'info'] as const;
 
-const ROWS: Record<ToolId, (r: R) => Cells> = {
+const ROWS: Record<StorableToolId, (r: R) => Cells> = {
   clean: (r) => ({
     output: orNull(r.output),
     changed: Boolean(r.changed),
@@ -146,6 +146,6 @@ const ROWS: Record<ToolId, (r: R) => Cells> = {
 };
 
 /** The cells of one result of `tool`, in the columns of ROW_COLUMNS. Pure. */
-export function rowOf(tool: ToolId, result: Record<string, unknown>): Cells {
+export function rowOf(tool: StorableToolId, result: Record<string, unknown>): Cells {
   return ROWS[tool](result as R);
 }

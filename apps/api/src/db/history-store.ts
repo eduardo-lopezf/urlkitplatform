@@ -4,7 +4,7 @@
  * one transaction, so two tabs can never pass the maximum together (research R5).
  */
 import { sql, type Kysely } from 'kysely';
-import type { ToolId } from '@urlkit/core';
+import type { StorableToolId } from '@urlkit/core';
 import type {
   HistoryEntry,
   HistoryFilter,
@@ -36,7 +36,7 @@ interface EntryRow extends SummaryRow {
 
 const summaryOf = (r: SummaryRow): HistorySummary => ({
   id: r.id,
-  tool: r.tool as ToolId,
+  tool: r.tool as StorableToolId,
   domain: r.domain,
   primaryUrl: r.primary_url,
   savedAt: r.saved_at,

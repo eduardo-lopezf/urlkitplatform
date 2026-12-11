@@ -1,0 +1,42 @@
+{
+  "source": "Plataformas donde terceros publican sus propias páginas bajo un único dominio registrable (011 FR-038, research R5). Solo convierte en amarilla una coincidencia de reputación por dominio en Smart Check. Revisión de cada candidata en specs/011-smart-check/validation/shared-platforms.md.",
+  "reviewed": "2026-12-10",
+  "platforms": [
+    {
+      "domain": "google.com",
+      "reason": "Docs, Forms, Sites y Drive publican páginas de cualquiera bajo google.com"
+    },
+    {
+      "domain": "microsoft.com",
+      "reason": "Forms y SharePoint publican formularios y documentos de cualquiera bajo microsoft.com"
+    },
+    {
+      "domain": "office.com",
+      "reason": "Microsoft Forms publica formularios de cualquiera en forms.office.com"
+    },
+    {
+      "domain": "live.com",
+      "reason": "OneDrive comparte ficheros de cualquiera bajo live.com"
+    },
+    {
+      "domain": "dropbox.com",
+      "reason": "Dropbox comparte ficheros y páginas de cualquiera bajo dropbox.com"
+    },
+    {
+      "domain": "weebly.com",
+      "reason": "Weebly publica sitios de cualquiera como subdominios de weebly.com, que no está en la sección privada de la PSL"
+    },
+    {
+      "domain": "linktr.ee",
+      "reason": "Linktree publica páginas de enlaces de cualquiera bajo linktr.ee"
+    },
+    {
+      "domain": "typeform.com",
+      "reason": "Typeform publica formularios de cualquiera bajo typeform.com"
+    },
+    {
+      "domain": "jotform.com",
+      "reason": "Jotform publica formularios de cualquiera bajo jotform.com"
+    }
+  ]
+}

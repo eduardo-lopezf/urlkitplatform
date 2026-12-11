@@ -4,6 +4,7 @@
  * can never diverge. This is wiring, not product logic: the tools themselves live in the core.
  */
 import {
+  checkTool,
   cleanTool,
   diffTool,
   dnsTool,
@@ -15,6 +16,7 @@ import {
   reputationTool,
   securityTool,
   tlsTool,
+  type StorableToolId,
   type ToolId,
 } from '@urlkit/core';
 import { parseHtml } from '@urlkit/core/html';
@@ -58,6 +60,19 @@ const TOOLS = {
       lookupReputation: d.reputation.lookup,
       catalog: d.catalog,
     }),
+  // 011: phase 1 needs only the catalog; only phase 2 (follow) gets the chain and the lists, so a
+  // phase-1 request can never reach the network.
+  check: (input: In<typeof checkTool>, d: ToolDeps) =>
+    checkTool.run(
+      input,
+      input.follow === true
+        ? {
+            fetchChain: d.chainFetcher(),
+            lookupReputation: d.reputation.lookup,
+            catalog: d.catalog,
+          }
+        : { catalog: d.catalog },
+    ),
 } satisfies Record<ToolId, (input: never, deps: ToolDeps) => unknown>;
 
 type Tools = typeof TOOLS;
@@ -72,7 +87,7 @@ export async function invokeTool<T extends ToolId>(
   return await run(input, deps);
 }
 
-const BUCKETS: Record<ToolId, QuotaBucket> = {
+const BUCKETS: Record<StorableToolId, QuotaBucket> = {
   clean: 'local',
   parse: 'local',
   diff: 'local',
@@ -87,6 +102,6 @@ const BUCKETS: Record<ToolId, QuotaBucket> = {
 };
 
 /** The quota bucket each tool's route charges, also used to count batch items (research R8). */
-export function bucketOf(tool: ToolId): QuotaBucket {
+export function bucketOf(tool: StorableToolId): QuotaBucket {
   return BUCKETS[tool];
 }

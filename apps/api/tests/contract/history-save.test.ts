@@ -52,6 +52,8 @@ describe('POST and GET /v1/account/history (007)', () => {
     const body = await t.entry();
     for (const bad of [
       { ...body, tool: 'nope' },
+      // 011 (research R8): Smart Check results are not kept
+      { ...body, tool: 'check' },
       { ...body, tool: 'parse' },
       { ...body, result: { output: 1 } },
       { ...body, id: 'x' },
