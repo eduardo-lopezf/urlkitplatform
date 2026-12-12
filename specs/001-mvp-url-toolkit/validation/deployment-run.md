@@ -163,6 +163,33 @@ En la zona quedan dos `TXT` de `_acme-challenge` del ápex, restos de la validac
 certificado que Porkbun emitía para el dominio aparcado. No las usa nadie: el VPS valida por HTTP-01
 y Cloudflare gestiona el suyo. Se pueden borrar cuando se quiera.
 
+## Smart Check en el VPS y la regla 17 de `egress-guard` (2026-12-12)
+
+`production` avanzó a `c93d1ad`, con la 011 completa en `38b84e3`: enlaces de paso, acortadores en el
+catálogo 1.7.0 y contrato 1.12.0. La web la publicó Pages; la API se actualizó en el VPS con «4.
+Actualizar».
+
+**Hallazgo previo**: antes de actualizar el VPS, la web publicada ya tenía Smart Check, pero
+`POST /v1/check` respondía **404** (`/v1/explain` y `/v1/reputation` daban 200). «Comprobar a dónde
+lleva» mostraba que no estaba disponible. Es el intervalo entre los pasos 2 y 3 de «6. Publicar una
+versión», que duró más de lo previsto. Una herramienta nueva solo funciona en producción cuando el
+VPS va a la par de Pages.
+
+| Comprobación | Resultado |
+|---|---|
+| `POST /v1/check` sin `follow` con `https://lili.ly/1a93d519`, el caso de 011/T048a | ✅ 200, `phase: "local"`, `pending`, `catalogVersion: "1.7.0"`, condición `shortener` y destino oculto en `warn` |
+| El mismo enlace con `follow: true` | ✅ 200, `phase: "full"`, **`incomplete`** por `chain-unresolvable`: lili.ly redirige a un subdominio de un sitio de encuestas que no existe (NXDOMAIN, comprobado con `dig`); TweetFeed consultada y ningún salto listado. Es el nivel correcto para una cadena que no llega (FR-037) |
+| `/v1/clean` y `/v1/check` con `follow: true` desde fuera, tras el reinicio de `egress-guard` | ✅ 200 |
+| Primera `infrastructure/check-selfhosted.sh` tras actualizar | ✗ «reglas: 16 de 17», con todo lo demás en verde |
+| `docker compose --profile selfhosted restart egress-guard` y de nuevo `check-selfhosted.sh` | ✅ «17 reglas sobre 172.30.0.0/24», contador de `DROP` 54 → 57 y 57 → 60, `Todo correcto.` |
+
+**La regla que faltaba era `192.88.99.0/24`**, añadida a `infrastructure/egress/apply-rules.sh` el
+2026-12-06 (`b340242`). El script se monta como volumen, así que `up -d --build` no recrea
+`egress-guard` y la regla no se aplicó hasta el reinicio. Es el caso que ya describe «4.
+Actualizar». Ese rango lo bloqueaba también la validación SSRF del código
+(`apps/api/src/inspect/ssrf.ts`): lo que faltaba era la segunda barrera para ese rango, no la
+protección.
+
 ## Copias de seguridad
 
 | Qué | Estado |
