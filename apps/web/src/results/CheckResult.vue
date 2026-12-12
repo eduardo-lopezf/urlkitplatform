@@ -12,7 +12,7 @@
  * (011 Edge Cases, as URL Reputation shows it), which is the list's own site, never the link.
  */
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
-import type { SmartCheck } from '@urlkit/core';
+import type { SmartCheck, ToolId } from '@urlkit/core';
 import CopyButton from '@urlkit/ui/components/CopyButton.vue';
 import { useText, type Lang } from '../lib/i18n.ts';
 import { track } from '../lib/metrics.ts';
@@ -22,9 +22,63 @@ import { PUBLISHED_TOOLS } from '../lib/tools.ts';
 const props = defineProps<{ result: SmartCheck; lang: Lang }>();
 const { text } = useText(props.lang);
 
+/** FR-027a: the chain stopped because the destination does not respond. */
+const DOWN = new Set(['chain-unresolvable', 'chain-network', 'chain-timeout']);
+const down = computed(
+  () =>
+    props.result.destination !== null &&
+    props.result.destination.final === null &&
+    props.result.reasons.some((c) => DOWN.has(c.id)),
+);
+/** FR-044 and FR-027a: two titles that say more than the level, without changing it. */
+const title = computed(() => {
+  const r = props.result;
+  if (down.value) return text('ui.check.title.down');
+  const shortener = [...r.reasons, ...r.info].some(
+    (c) => c.id === 'shortener' && c.where === 'link',
+  );
+  if (r.phase === 'local' && r.level === 'pending' && shortener)
+    return text('ui.check.title.shortener');
+  return text(`check.level.${r.level}` as never);
+});
+/**
+ * FR-045: when the chain arrived, «Comprobar seguridad» opens Security Analysis with the final
+ * address; with no signals, Smart Cleaner on the final address and Redirect Inspector on the
+ * received link. Each opens its page with the input filled in, and runs nothing (FR-042).
+ */
+const nextSteps = computed(() => {
+  const r = props.result;
+  const final = r.destination?.final;
+  if (!final) return [];
+  const steps: Array<{ tool: ToolId; label: string; href: string; primary: boolean }> = [
+    {
+      tool: 'security',
+      label: text('ui.check.checkSecurity'),
+      href: toolHref(props.lang, 'security', toolInput('security', final)),
+      primary: true,
+    },
+  ];
+  if (r.level === 'no-signals') {
+    steps.push({
+      tool: 'clean',
+      label: text('ui.tool.clean.name'),
+      href: toolHref(props.lang, 'clean', toolInput('clean', final)),
+      primary: false,
+    });
+    if ((r.destination?.hops ?? 0) > 0)
+      steps.push({
+        tool: 'inspect',
+        label: text('ui.tool.inspect.name'),
+        href: toolHref(props.lang, 'inspect', toolInput('inspect', r.input)),
+        primary: false,
+      });
+  }
+  return steps.filter((s) => PUBLISHED_TOOLS.includes(s.tool));
+});
 const recommendations = computed(() =>
   props.result.recommendations
     .filter((r) => PUBLISHED_TOOLS.includes(r.tool))
+    .filter((r) => !nextSteps.value.some((s) => s.tool === r.tool))
     .map((r) => ({
       ...r,
       href: toolHref(props.lang, r.tool, toolInput(r.tool, props.result.input)),
@@ -139,7 +193,7 @@ onBeforeUnmount(() => cancelAnimationFrame(frame));
       </template>
     </svg>
     <div class="level-text">
-      <h2 class="level-title">{{ text(`check.level.${result.level}` as never) }}</h2>
+      <h2 class="level-title">{{ title }}</h2>
       <p class="domain">
         <span class="uk-label">{{ text('ui.check.realDomain') }}</span>
         <strong v-if="result.realDomain" class="mono">{{ result.realDomain }}</strong>
@@ -155,6 +209,9 @@ onBeforeUnmount(() => cancelAnimationFrame(frame));
       <p v-if="result.destination" class="domain goes-to">
         <strong v-if="result.destination.finalDomain">
           {{ text('ui.check.goesTo', { domain: result.destination.finalDomain }) }}
+        </strong>
+        <strong v-else-if="down && result.destination.hops > 0 && result.destination.lastDomain">
+          {{ text('ui.check.wentTo', { domain: result.destination.lastDomain }) }}
         </strong>
         <span v-else>{{ text('ui.check.goesToNone') }}</span>
       </p>
@@ -200,8 +257,16 @@ onBeforeUnmount(() => cancelAnimationFrame(frame));
         <p class="note">{{ text('ui.check.finalUrl') }}</p>
         <span class="mono url" data-testid="check-final">{{ result.destination.final }}</span>
       </template>
+      <template v-else-if="result.destination.last !== result.input">
+        <p class="note">{{ text('ui.check.lastUrl') }}</p>
+        <span class="mono url" data-testid="check-last">{{ result.destination.last }}</span>
+      </template>
       <p v-if="result.destination.hops > 0" class="note">
-        {{ text('ui.check.hops', { count: result.destination.hops }) }}
+        {{
+          text(result.destination.final ? 'ui.check.hops' : 'ui.check.hopsStopped', {
+            count: result.destination.hops,
+          })
+        }}
       </p>
       <p class="note" data-testid="check-lists">
         <template v-if="lists && lists.consulted.length > 0">
@@ -223,6 +288,21 @@ onBeforeUnmount(() => cancelAnimationFrame(frame));
           }}</a>
         </li>
       </ul>
+    </section>
+
+    <section v-if="nextSteps.length > 0" aria-labelledby="check-next">
+      <h2 id="check-next" class="uk-label">{{ text('ui.check.next') }}</h2>
+      <div class="uk-row">
+        <a
+          v-for="s in nextSteps"
+          :key="s.tool"
+          :href="s.href"
+          class="uk-button"
+          :data-variant="s.primary ? 'primary' : undefined"
+          @click="track('check', 'sent-to')"
+          >{{ s.label }}</a
+        >
+      </div>
     </section>
 
     <section aria-labelledby="check-items">

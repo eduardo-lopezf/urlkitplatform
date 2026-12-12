@@ -78,6 +78,8 @@ export const SmartCheckSchema = z
       .strictObject({
         final: z.string().nullable(),
         finalDomain: z.string().nullable(),
+        last: z.string(),
+        lastDomain: z.string().nullable(),
         hops: z.number().int(),
         stopReason: StopReasonSchema,
       })

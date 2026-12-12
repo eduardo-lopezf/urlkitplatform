@@ -34,7 +34,8 @@ const CASES = [
   {
     text: 'https://bit.ly/abc',
     level: 'pending',
-    title: 'Falta comprobar a dónde lleva',
+    // FR-044: a known shortener says so; other pending links keep the general title.
+    title: 'Enlace acortado. Falta comprobar la dirección de destino',
     domain: 'bit.ly',
   },
   {
@@ -99,6 +100,10 @@ test('a shortener: pending, the follow button with its warning, and Redirect Ins
   await page.goto('/es/');
   await paste(page, 'https://bit.ly/abc');
   await expect(level(page)).toHaveAttribute('data-level', 'pending');
+  // FR-044: a known shortener says so in the title.
+  await expect(level(page)).toContainText(
+    'Enlace acortado. Falta comprobar la dirección de destino',
+  );
   // FR-021: the warning is visible before pressing, next to the button.
   await expect(page.getByRole('button', { name: 'Comprobar a dónde lleva' })).toBeVisible();
   await expect(page.getByText('Nuestro servidor visitará el enlace')).toBeVisible();
@@ -407,6 +412,61 @@ test('phase 2: an unresolvable domain is incomplete, never no signals', async ({
   await followButton(page).click();
   await expect(level(page)).toHaveAttribute('data-level', 'incomplete');
   await expect(level(page)).toContainText('No llegamos a ninguna página');
+});
+
+test('phase 2: a shortener whose destination does not respond says so and where it went (FR-027a)', async ({
+  page,
+}) => {
+  const last = 'https://s.gone.example/MEX?CN=1';
+  mockCheck(
+    page,
+    200,
+    await phase2('https://bit.ly/abc', ['https://bit.ly/abc', last], {
+      error: 'inspect.blocked.unresolvable',
+    }),
+  );
+  await page.goto('/es/check');
+  await paste(page, 'https://bit.ly/abc');
+  await followButton(page).click();
+  await expect(level(page)).toHaveAttribute('data-level', 'incomplete');
+  await expect(level(page)).toContainText('El destino no responde');
+  await expect(level(page)).toContainText('Iba a gone.example');
+  await expect(page.getByTestId('check-last')).toHaveText(last);
+  const destination = page.getByTestId('check-destination');
+  await expect(destination).toContainText('Redirecciones seguidas: 1.');
+  await expect(destination).not.toContainText('antes de llegar');
+  await expect(page.getByRole('link', { name: 'Comprobar seguridad' })).toHaveCount(0);
+});
+
+test('phase 2: an arrived destination offers «Comprobar seguridad» with the final address (FR-045)', async ({
+  page,
+  requests,
+}) => {
+  const final = 'https://tienda.example/encuesta?id=7';
+  mockCheck(page, 200, await phase2('https://bit.ly/abc', ['https://bit.ly/abc', final]));
+  await page.goto('/es/check');
+  await paste(page, 'https://bit.ly/abc');
+  await followButton(page).click();
+  await expect(level(page)).toHaveAttribute('data-level', 'no-signals');
+  const next = page.getByRole('region', { name: 'Siguiente paso' });
+  const target = async (name: string) => {
+    const href = (await next.getByRole('link', { name }).getAttribute('href')) ?? '';
+    return [href.split('#')[0], new URLSearchParams(href.split('#')[1]).get('u')];
+  };
+  expect(await target('Smart Cleaner')).toEqual(['/es/clean', final]);
+  expect(await target('Redirect Inspector')).toEqual(['/es/inspect', 'https://bit.ly/abc']);
+  // FR-036: «Comprobar seguridad» checks; nothing says the link is safe.
+  await expect(next).not.toContainText(/\bsegur[oa]s?\b/i);
+  // FR-045: a tool offered as a button is not repeated under «Para saber más».
+  const more = page.getByRole('region', { name: 'Para saber más' });
+  await expect(more.getByRole('link', { name: 'Security Analysis' })).toHaveCount(0);
+  await expect(more.getByRole('link', { name: 'Redirect Inspector' })).toHaveCount(0);
+  await next.getByRole('link', { name: 'Comprobar seguridad' }).click();
+  await expect(page).toHaveURL(/\/es\/security#u=/);
+  await expect(page.getByLabel('URL')).toHaveValue(final);
+  // FR-042: Security Analysis does not run until the person asks.
+  expect(requests.filter((r) => /\/v1\/security/.test(r.url()))).toEqual([]);
+  await expectAccessible(page);
 });
 
 test('phase 2: with the quota used up, phase 1 stays and the wait is shown (FR-026)', async ({

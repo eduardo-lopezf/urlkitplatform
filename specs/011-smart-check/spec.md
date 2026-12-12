@@ -131,6 +131,25 @@ lleva»:
   mismo efecto que tendrían en el enlace pegado, y el motivo dice que están en el destino (FR-015).
   Si no, envolver un enlace malo en uno de Google bastaba para que no saliera ningún aviso.
 
+### Session 2026-12-12
+
+Surgidas al probar `https://lili.ly/1a93d519`, un acortador que lleva a un sitio de encuestas cuyo
+subdominio ya no existe. La fase 1 no decía en el título que era un acortador; la fase 2 decía «No
+llegamos a ninguna página» y «Pasa por 1 redirecciones antes de llegar», sin decir a qué dirección
+llevaba, cuando Redirect Inspector sí la mostraba:
+
+- Q: ¿Qué título lleva la fase 1 de un acortador conocido? → A: «Enlace acortado. Falta comprobar la
+  dirección de destino», en lugar del título general de «falta comprobar» (FR-044). El nivel no
+  cambia.
+- Q: Si la cadena se corta porque el destino no responde, ¿qué se muestra? → A: «El destino no
+  responde» como título, el dominio y la última dirección a la que llevaba la cadena, como en
+  Redirect Inspector, y el nivel sigue siendo «incompleto» (FR-027a).
+- Q: ¿Qué se ofrece cuando el destino sí responde? → A: Un botón «Comprobar seguridad» que abre
+  Security Analysis con la dirección final ya escrita, sin ejecutarlo hasta que la persona lo pulse
+  (FR-042). Security Analysis no gana un color ni un veredicto (FR-063). Con «sin señales de
+  alarma», además, botones a Smart Cleaner con la dirección final y a Redirect Inspector con el
+  enlace recibido (FR-045).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Saber al instante qué dice el propio enlace (Priority: P1)
@@ -362,6 +381,10 @@ Son textos fijos por nivel, así que se entregan con la fase 1 y crecen con la f
   herramientas.
 - **FR-027**: Si la fase 2 falla o no está disponible, MUST mantenerse el resultado de la fase 1 y
   decirse qué no se pudo comprobar y por qué.
+- **FR-027a**: Si la cadena se corta porque el destino no responde (el nombre no existe, no se pudo
+  conectar o tardó demasiado), el título MUST ser «El destino no responde» y MUST mostrarse el
+  dominio y la última dirección a la que llevaba la cadena, como texto (FR-050). El nivel sigue
+  siendo «incompleto» (FR-025). El número de redirecciones MUST NOT decir que llegó.
 
 **Niveles**
 
@@ -417,6 +440,14 @@ Son textos fijos por nivel, así que se entregan con la fase 1 y crecen con la f
   herramienta de red abierta así MUST NOT ejecutarse hasta que la persona lo pida.
 - **FR-043**: Cada nivel MUST mostrar sus consejos fijos (historia 4), iguales para todos los enlaces
   de ese nivel, en español e inglés.
+- **FR-044**: En la fase 1, si el enlace recibido es un acortador conocido, el título MUST ser
+  «Enlace acortado. Falta comprobar la dirección de destino». Es un texto, no un nivel nuevo.
+- **FR-045**: Si la fase 2 llega a un destino final, MUST mostrarse bajo «Dónde termina» un botón
+  «Comprobar seguridad» que abre Security Analysis con la dirección final (FR-042). Con el nivel «sin
+  señales de alarma» MUST mostrarse además botones a Smart Cleaner, con la dirección final, y a
+  Redirect Inspector, con el enlace recibido si hubo redirecciones. Una herramienta ofrecida como
+  botón no se repite en «Para saber más». Ningún botón dice ni da a entender que el enlace es
+  seguro (FR-036).
 
 **Privacidad y seguridad** (Principio V)
 

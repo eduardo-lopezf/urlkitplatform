@@ -136,6 +136,8 @@ describe('phase 2: the chain', () => {
     expect(r.destination).toEqual({
       final: OK,
       finalDomain: 'shop.example',
+      last: OK,
+      lastDomain: 'shop.example',
       hops: 0,
       stopReason: 'final',
     });
@@ -300,5 +302,29 @@ describe('phase 2: the level', () => {
       'check.advice.no-signals.1',
       'check.advice.no-signals.2',
     ]);
+  });
+
+  it('says the last address of the chain, arrived or not (FR-027a)', async () => {
+    const gone = 'https://s.gone.example/MEX?CN=1';
+    const stopped = await full(
+      'https://bit.ly/abc',
+      [redirect(0, 'https://bit.ly/abc'), failed(1, gone, 'inspect.blocked.unresolvable')],
+      { stop: 'blocked' },
+    );
+    expect(stopped.level).toBe('incomplete');
+    expect(stopped.destination).toEqual({
+      final: null,
+      finalDomain: null,
+      last: gone,
+      lastDomain: 'gone.example',
+      hops: 1,
+      stopReason: 'blocked',
+    });
+    const arrived = await full(OK, [redirect(0, OK), hop(1, 'https://www.other.example/x')]);
+    expect(arrived.destination).toMatchObject({
+      final: 'https://www.other.example/x',
+      last: 'https://www.other.example/x',
+      lastDomain: 'other.example',
+    });
   });
 });

@@ -38,6 +38,9 @@ señales rojas ni amarillas, el nivel `incomplete` (FR-037). Smart Check sigue s
   `reasons` e `info`.
 - **Niveles**: `pending` solo con `phase: 'local'`; `incomplete` y `no-signals` solo con `phase:
   'full'`; `disclaimer` presente si y solo si `level` es `no-signals`.
+- **Última dirección** (1.13.0): con `phase: 'full'`, `destination.last` es la última dirección de la
+  cadena, haya llegado o no, y `lastDomain` su dominio registrable. Cuando la cadena llega, `last`
+  es igual a `final` (FR-027a).
 - **Sin veredicto**: ningún campo ni código dice «seguro». La prueba de SC-005 recorre los textos.
 - **Privacidad**: ni la URL, ni la cadena, ni el resultado se guardan o se registran. Las trazas
   llevan como mucho el dominio registrable. Las fuentes de reputación no reciben nada (010, FR-020).

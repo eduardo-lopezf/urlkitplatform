@@ -93,13 +93,19 @@ export function checkFull(
     .map((rule) => conditionOf(rule));
 
   const final = chain.stopReason === 'final' ? chain.final : null;
-  const parsed = final ? parseUrl(final) : null;
-  const domain = parsed?.ok ? parsed.value.registrableDomain : null;
+  const last = chain.hops.at(-1)?.url ?? chain.input;
+  const domainOf = (url: string | null) => {
+    const parsed = url ? parseUrl(url) : null;
+    const domain = parsed?.ok ? parsed.value.registrableDomain : null;
+    return domain ? hostToUnicode(domain) : null;
+  };
   return {
     conditions: [...local.conditions, ...phase2],
     destination: {
       final,
-      finalDomain: domain ? hostToUnicode(domain) : null,
+      finalDomain: domainOf(final),
+      last,
+      lastDomain: domainOf(last),
       hops: Math.max(chain.hops.length - 1, 0),
       stopReason: chain.stopReason,
     },

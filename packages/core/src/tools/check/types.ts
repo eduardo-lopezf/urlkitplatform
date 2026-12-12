@@ -129,6 +129,9 @@ export interface SmartCheck {
   destination: {
     final: string | null;
     finalDomain: string | null;
+    /** The last address of the chain, arrived or not, and its registrable domain (FR-027a). */
+    last: string;
+    lastDomain: string | null;
     hops: number;
     stopReason: StopReason;
   } | null;
