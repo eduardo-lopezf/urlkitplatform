@@ -117,14 +117,15 @@ Guía de contribución y puertas de calidad: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Documentación
 
-| Documento                                                          | Para qué                                                          |
-| ------------------------------------------------------------------ | ----------------------------------------------------------------- |
-| [.specify/memory/constitution.md](.specify/memory/constitution.md) | Los principios irrenunciables del proyecto                        |
-| [docs/arquitectura.md](docs/arquitectura.md)                       | Arquitectura, pila por etapas y fronteras                         |
-| [docs/privacidad.md](docs/privacidad.md)                           | Qué se mide, qué se guarda, qué no y por qué                      |
-| [infrastructure/README.md](infrastructure/README.md)               | Despliegue autogestionado y publicación de versiones              |
-| [specs/](specs/)                                                   | Especificación, plan, decisiones y tareas de cada parte (001–010) |
-| [SECURITY.md](SECURITY.md)                                         | Cómo reportar una vulnerabilidad                                  |
+| Documento                                                          | Para qué                                                               |
+| ------------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| [.specify/memory/constitution.md](.specify/memory/constitution.md) | Los principios irrenunciables del proyecto                             |
+| [docs/arquitectura.md](docs/arquitectura.md)                       | Arquitectura, pila por etapas y fronteras                              |
+| [docs/privacidad.md](docs/privacidad.md)                           | Qué se mide, qué se guarda, qué no y por qué                           |
+| [docs/compendio-ataques-url.md](docs/compendio-ataques-url.md)     | Técnicas de ataque por URL, qué mitiga el ecosistema y qué el producto |
+| [infrastructure/README.md](infrastructure/README.md)               | Despliegue autogestionado y publicación de versiones                   |
+| [specs/](specs/)                                                   | Especificación, plan, decisiones y tareas de cada parte (001–010)      |
+| [SECURITY.md](SECURITY.md)                                         | Cómo reportar una vulnerabilidad                                       |
 
 ## Hoja de ruta
 
@@ -140,9 +141,16 @@ su dominio definitivo**.
   ([005](specs/005-batch-analysis/)), cuentas ([006](specs/006-user-accounts/)), historial
   ([007](specs/007-analysis-history/)), informes ([008](specs/008-analysis-reports/)), API de pago
   ([009](specs/009-paid-plans/)) y reputación ([010](specs/010-url-reputation/)).
+- **Smart Check** ([011](specs/011-smart-check/)) — la duodécima herramienta: comprobación en
+  lenguaje llano de un enlace recibido por un mensaje, en la página de inicio.
 
 Pendiente: abrir las cuentas (falta el proveedor de correo) y los pagos, y las pruebas de
 usabilidad con personas.
+
+Especificado y **sin implementar**: señales nuevas de URL ([012](specs/012-url-signals/)), los
+huecos del catálogo que salieron de cruzar las señales actuales con las técnicas de ataque conocidas
+([docs/compendio-ataques-url.md](docs/compendio-ataques-url.md)): nueve señales en tres etapas,
+según lo que necesita cada una.
 
 Lo siguiente de la v3, que **aún no está especificado** y por tanto no existe en el código:
 equipos con varias cuentas por organización, más de un plan de pago y avisos al terminar un lote.
