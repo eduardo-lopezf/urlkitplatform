@@ -5,8 +5,13 @@ import { checkTool } from '../../../src/tools/check/index.ts';
 import { CHECK_ITEM_IDS, CODES, type CheckCondition } from '../../../src/index.ts';
 import { catalog, checkTable, param } from '../../fixtures/catalog.ts';
 
-const cond = (id: string, effect: CheckCondition['effect'], item: CheckCondition['item']) =>
-  ({ id, effect, item, tool: null, reason: { code: 'check.no-links' } }) as CheckCondition;
+const cond = (
+  id: string,
+  effect: CheckCondition['effect'],
+  item: CheckCondition['item'],
+  where: CheckCondition['where'] = 'link',
+) =>
+  ({ id, effect, item, tool: null, where, reason: { code: 'check.no-links' } }) as CheckCondition;
 const red = cond('r', 'red', 'deception');
 const yellow = cond('y', 'yellow', 'deception');
 const info = cond('i', 'info', 'hidden-destination');
@@ -30,6 +35,19 @@ describe('splitConditions (FR-035)', () => {
       reasons: [red, yellow],
       info: [info, tracking],
     });
+  });
+});
+
+describe('link before destination (FR-015, research R11)', () => {
+  it('puts the link conditions before the destination ones within each effect', () => {
+    const yellowThere = cond('y', 'yellow', 'deception', 'destination');
+    const redThere = cond('r', 'red', 'deception', 'destination');
+    expect(splitConditions([yellowThere, redThere, yellow, red]).reasons).toEqual([
+      red,
+      redThere,
+      yellow,
+      yellowThere,
+    ]);
   });
 });
 
@@ -69,6 +87,21 @@ describe('checkItems (FR-040)', () => {
     );
   });
 
+  it('says the pass-through platform when the real domain comes from a wrapper (FR-011)', () => {
+    const wrapped = { destination: 'https://d.example/', domain: 'd.example', platform: 'Google' };
+    expect(checkItems([], 'local', { ...facts, wrapped })[0]).toEqual({
+      id: 'real-domain',
+      state: 'ok',
+      message: {
+        code: 'check.item.real-domain.wrapped',
+        params: { domain: 'ejemplo.com', platform: 'Google' },
+      },
+    });
+    expect(
+      checkItems([], 'local', { ...facts, wrapped, apparentDomain: 'bbva.es' })[0]?.message.code,
+    ).toBe('check.item.real-domain.warn');
+  });
+
   it('marks tracking as warn with the count when something can be removed', () => {
     const items = checkItems([tracking], 'local', {
       ...facts,
@@ -85,6 +118,10 @@ describe('checkItems (FR-040)', () => {
     const items = [
       ...checkItems([red, tracking], 'local', facts),
       ...checkItems([], 'local', facts),
+      ...checkItems([], 'local', {
+        ...facts,
+        wrapped: { destination: 'https://d.example/', domain: 'd.example', platform: 'G' },
+      }),
     ];
     for (const { message } of items) expect(CODES).toContain(message.code);
   });

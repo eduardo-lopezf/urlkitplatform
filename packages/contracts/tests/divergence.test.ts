@@ -282,7 +282,7 @@ designed.paths['/check'] = {
 };
 Object.assign(designed.components.schemas, {
   StorableToolId: {},
-  CheckCondition: props(['id', 'effect', 'item', 'tool', 'reason']),
+  CheckCondition: props(['id', 'effect', 'item', 'tool', 'where', 'reason']), // where: 011 research R11
   CheckItem: props(['id', 'state', 'message']),
   SmartCheck: props([
     'input',

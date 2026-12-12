@@ -271,8 +271,10 @@ y en `/[lang]/check`, y dice en lenguaje llano qué señales tiene un enlace rec
   sesión. `invokeTool()` solo inyecta los adaptadores de red cuando `follow` es `true`.
 - **Qué decide el nivel es dato del catálogo**: `packages/rules/data/check/levels.json` (cada
   condición con su efecto, su punto de la lista y su herramienta) y `shared-platforms.json` (dominios
-  donde cualquiera publica, que convierten una coincidencia solo por dominio en amarilla). Catálogo
-  1.6.0. Las cabeceras, los metadatos y el DNS no deciden nada.
+  donde cualquiera publica, que convierten una coincidencia solo por dominio en amarilla). Los
+  acortadores conocidos también son datos: `packages/rules/data/inspect/shorteners.json`, que llega
+  al núcleo en `RuleCatalog.shorteners` (011 research R12). Catálogo 1.7.0. Las cabeceras, los
+  metadatos y el DNS no deciden nada.
 - Una lista no consultada o una cadena que no llega nunca dan «sin señales»: dan «incompleto». Con la
   reputación desactivada, `/v1/check` responde 200 con `reputation: null`, no 503.
 - **No se guarda**: `StorableToolId` (`ToolId` sin `check`) es lo que aceptan lotes, historial e

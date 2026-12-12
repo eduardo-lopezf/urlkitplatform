@@ -65,6 +65,20 @@ contenedor de Docker; web con `web-reputation`, que apunta al 8788. Navegador de
 3. **La guía estaba desfasada** en dos puntos de la entrega 1 (paso 6 y la fila del acortador), de
    antes de la entrega 2. Corregida.
 
+## Enlaces de paso (T025j, 2026-12-11)
+
+Tras las Clarifications del 2026-12-11 (FR-011, FR-015), la fila del enlace de paso de la guía pasa a
+ser el caso que las originó. En local, con `pnpm dev` (configuración `web`) y el navegador del panel
+de la app:
+
+| Pegar | Esperado | Obtenido |
+|---|---|---|
+| `https://www.google.com/url?q=https%3A%2F%2Fcorreos-entrega.xyz%2Fpago%3Fref%3D123&sa=D` | Amarillo; sitio real `correos-entrega.xyz` «a través de un enlace de paso de Google»; `.xyz` como motivo del destino | ✅ «Ten cuidado», «Sitio real correos-entrega.xyz», «a través de un enlace de paso de Google», y bajo «Por qué», «En la dirección de destino: Termina en una extensión que se usa mucho en enlaces fraudulentos». `google.com` ya no aparece como sitio real |
+
+Antes del cambio, el mismo enlace daba «Falta comprobar a dónde lleva» con «Sitio real google.com».
+Los demás casos con enlace de paso (homógrafo, texto antes de `@`, acortador, anidados y sin señales)
+están en `check-reference.test.ts`; 375 px y axe, en `check.spec.ts`.
+
 ## Lo que no cubre
 
 - La medida con personas (SC-006 y SC-007), en `usability.md`.

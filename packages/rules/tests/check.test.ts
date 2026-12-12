@@ -119,3 +119,36 @@ describe('compiled check catalog', () => {
     expect(new Set(domains).size).toBe(domains.length);
   });
 });
+
+describe('shorteners (research R12)', () => {
+  const validate = validator('shorteners');
+  const file = (hosts: unknown) => ({ source: 's', reviewed: '2026-12-12', hosts });
+
+  it('validates the real file', () => {
+    expect(validate(read('inspect/shorteners.json')), JSON.stringify(validate.errors)).toBe(true);
+  });
+
+  it.each([
+    ['an upper-case host', ['Bit.ly']],
+    ['a host without a dot', ['localhost']],
+    ['a repeated host', ['bit.ly', 'bit.ly']],
+    ['an empty list', []],
+  ])('rejects %s', (_name, hosts) => {
+    expect(validate(file(hosts))).toBe(false);
+  });
+
+  it('compiles the list, with the shorteners found in messages', () => {
+    const hosts = catalog.shorteners ?? [];
+    expect(new Set(hosts).size).toBe(hosts.length);
+    for (const host of [
+      'bit.ly',
+      't.co',
+      'tinyurl.com',
+      'wa.me',
+      'lili.ly',
+      'acortar.link',
+      'surl.li',
+    ])
+      expect(hosts).toContain(host);
+  });
+});

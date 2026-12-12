@@ -1,5 +1,10 @@
 import { describe, expect, it } from 'vitest';
-import { suggestTool } from '../../src/tools/suggest.ts';
+import { suggestTool as suggest } from '../../src/tools/suggest.ts';
+import { catalog } from '../fixtures/catalog.ts';
+
+// Synthetic shorteners: the real list is catalog data (011 research R12).
+const rules = catalog({ shorteners: ['bit.ly', 't.co', 'tinyurl.com', 'lnkd.in', 'bitly.com'] });
+const suggestTool = (text: string) => suggest(text, rules);
 
 describe('suggestTool (home input)', () => {
   it('suggests the cleaner for one URL', () => {
@@ -26,6 +31,7 @@ describe('suggestTool (home input)', () => {
       expect(suggestTool(url)?.tool, url).toBe('inspect');
     }
     expect(suggestTool('https://bitly.com.ejemplo.com/x')?.tool).toBe('clean');
+    expect(suggest('https://bit.ly/3abc', catalog())?.tool).toBe('clean');
   });
 
   it('returns null for empty input and keeps unparseable input for the cleaner to explain', () => {

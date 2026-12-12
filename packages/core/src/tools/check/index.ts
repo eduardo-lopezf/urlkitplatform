@@ -54,7 +54,7 @@ async function followed(
 
 export const checkTool: ToolDefinition<CheckInput, SmartCheck> = {
   id: 'check',
-  version: '1.0.0',
+  version: '1.1.0',
   runsOn: 'client',
   input: schemaIn,
   output: schemaOut,

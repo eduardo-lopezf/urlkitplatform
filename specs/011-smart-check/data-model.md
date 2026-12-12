@@ -49,6 +49,7 @@ y, si la hay, de la fase 2.
 | `reason` | `MessageRef` | `check.reason.<id>` con sus parámetros; `finding` lleva el código técnico original |
 | `item` | `CheckItemId` | El punto de la lista breve al que afecta |
 | `tool` | `ToolId \| null` | Herramienta recomendada |
+| `where` | `'link' \| 'destination'` | Si la condición está en el enlace pegado o en el destino de su enlace de paso (FR-015, research R11) |
 
 ### Fila de la tabla de niveles (`LevelRule`, en `levels.json`)
 
@@ -97,8 +98,8 @@ La respuesta 200 de `POST /v1/check` y lo que pinta `CheckResult.vue`.
 | `reasons` | `CheckCondition[]` | Todas las condiciones rojas, amarillas e incompletas, en orden de efecto (FR-035) |
 | `info` | `CheckCondition[]` | Las informativas (puerto inusual, URL anidada, acortador…) |
 | `items` | `CheckItem[]` | Siempre los siete, en orden fijo |
-| `realDomain` | string \| null | Dominio registrable en Unicode; `null` para una IP o un esquema sin host |
-| `apparentDomain` | string \| null | Lo que aparenta el enlace cuando difiere del real (texto antes de `@`, por ejemplo) |
+| `realDomain` | string \| null | Dominio registrable en Unicode (el del destino, si `wrapped` no es `null`; FR-011, research R11); `null` para una IP o un esquema sin host |
+| `apparentDomain` | string \| null | Lo que aparenta el enlace cuando difiere del real (texto antes de `@`, por ejemplo); el del destino, si `wrapped` no es `null` |
 | `tracking` | `{ removed: number; platforms: string[]; cleaned: string } \| null` | De Smart Cleaner en modo `safe`; `null` si no hay nada que quitar |
 | `wrapped` | `{ destination: string; domain: string \| null; platform: string } \| null` | Destino que lleva un envoltorio del catálogo, sin red (FR-013); `null` si no lo es |
 | `destination` | `{ final: string \| null; finalDomain: string \| null; hops: number; stopReason: StopReason } \| null` | Solo con `full` |

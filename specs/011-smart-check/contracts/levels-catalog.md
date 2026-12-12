@@ -57,8 +57,10 @@ Sale de las Clarifications del 2026-12-10.
 
 Notas:
 
+- Las filas de la fase 1 se aplican al enlace pegado y, si es un enlace de paso del catálogo, a su
+  destino (`where: 'destination'`), salvo `wrapper`, que solo se aplica al enlace (FR-015, research R11).
 - `{ local }` son condiciones propias de la fase 1, no hallazgos de otras herramientas, y por eso no
-  son códigos: el acortador sale de `SHORTENER_HOSTS`, el envoltorio de las reglas `wrappers` (con su
+  son códigos: el acortador sale de `shorteners` del catálogo (`inspect/shorteners.json`, research R12), el envoltorio de las reglas `wrappers` (con su
   destino en `wrapped`, FR-013) y el seguimiento de la limpieza `safe`. Un `{ finding }` es siempre un
   código publicado.
 - La redirección a otro dominio (`domain-change`) **no** está en la tabla (spec, Assumptions): se

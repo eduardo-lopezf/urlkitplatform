@@ -63,7 +63,7 @@ export {
   type Signal,
   type SignalId,
 } from './tools/explain/index.ts';
-export { suggestTool, SHORTENER_HOSTS } from './tools/suggest.ts';
+export { suggestTool, isShortener } from './tools/suggest.ts';
 export { checkTool } from './tools/check/index.ts';
 export { extractLinks, MAX_LINKS } from './tools/check/extract.ts';
 export { checkLocal, type LocalCheck } from './tools/check/local.ts';

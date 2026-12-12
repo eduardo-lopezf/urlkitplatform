@@ -101,7 +101,7 @@ describe('POST /v1/reputation contract', () => {
       summary: null,
       catalogVersion: catalog.version,
     });
-    expect(catalog.version).toBe('1.6.0');
+    expect(catalog.version).toBe('1.7.0');
   });
 
   it('200: a domain match and a link that no list holds', async () => {

@@ -20,6 +20,7 @@ const rules: RuleCatalog = catalog({
   version: '7.0.0-test',
   prefixes: [{ prefix: 'utm_', rule: param('t.utm', { platform: 'UTM' }) }],
   check: checkTable(),
+  shorteners: ['bit.ly'],
   reputation: { sources: [], criteria: { staleAfterHours: 24 } },
 });
 

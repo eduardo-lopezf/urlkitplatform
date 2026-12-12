@@ -90,7 +90,7 @@ export function checkFull(
         ? chainFound.has(rule.when.chain)
         : 'reputation' in rule.when && reputationFound.has(rule.when.reputation),
     )
-    .map(conditionOf);
+    .map((rule) => conditionOf(rule));
 
   const final = chain.stopReason === 'final' ? chain.final : null;
   const parsed = final ? parseUrl(final) : null;

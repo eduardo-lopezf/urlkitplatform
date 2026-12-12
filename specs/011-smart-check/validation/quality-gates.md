@@ -47,6 +47,26 @@ real, y el resto dos fotogramas después (`CheckResult.vue`, `detail`). Mismo m�
 y 243 ms en `/es/check`; SC-001 mide el nivel, que es lo que la persona busca primero. La caja del
 nivel lleva `aria-live`, así que un lector de pantalla anuncia el nivel en cuanto aparece.
 
+### Nueva medida tras los enlaces de paso (T025j, 2026-12-11)
+
+La fase 1 analiza ahora también el destino de un enlace de paso (FR-015), así que se volvió a medir
+con el mismo método (Chrome instalado, Moto G4, CPU ×4, pegado real, primer fotograma con la caja
+del nivel, 20 muestras por página nueva), sobre la web compilada de esta rama. Además del mensaje de
+prueba, se midió el enlace de paso de Google hacia `correos-entrega.xyz`, el caso que hace el trabajo
+nuevo.
+
+| Página | Texto | Mediana | p95 | Máximo |
+|---|---|---|---|---|
+| `/es/` | Mensaje de prueba | 67 ms | 84 ms | 87 ms |
+| `/es/` | Enlace de paso | 64 ms | 78 ms | 85 ms |
+| `/es/check` | Mensaje de prueba | 70 ms | 85 ms | 87 ms |
+| `/es/check` | Enlace de paso | 65 ms | 77 ms | 78 ms |
+
+**Resultado: se cumple.** El p95 del mensaje sube de 72 a 84–85 ms respecto a la medida del
+2026-12-10; puede deberse a la máquina, porque el caso que hace más trabajo (el enlace de paso) da
+menos. **SC-009**: `pnpm size` da 147,1 KB en `/es/` (antes 146,62) y 145,52 KB en `/es/check`, por
+debajo de 150 KB.
+
 ## SC-002: tiempo de la fase 2 (T040, entrega 2)
 
 **Fecha**: 2026-12-11, en local, con la red real.

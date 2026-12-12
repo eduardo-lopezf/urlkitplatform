@@ -197,6 +197,7 @@ export const CODES = [
   'check.item.real-domain.warn',
   'check.item.real-domain.problem',
   'check.item.real-domain.not-checked',
+  'check.item.real-domain.wrapped',
   'check.item.deception.ok',
   'check.item.deception.warn',
   'check.item.deception.problem',

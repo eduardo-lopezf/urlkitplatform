@@ -75,6 +75,13 @@ const listings = computed(() => {
     }),
   );
 });
+/** FR-015 (research R11): what is in the pasted link, and what is in the destination it carries. */
+const split = (conditions: SmartCheck['reasons']) => ({
+  link: conditions.filter((c) => c.where === 'link'),
+  destination: conditions.filter((c) => c.where === 'destination'),
+});
+const reasons = computed(() => split(props.result.reasons));
+const info = computed(() => split(props.result.info));
 const STATE_MARK = { ok: '✓', warn: '!', problem: '✕', 'not-checked': '–' } as const;
 
 /*
@@ -138,6 +145,9 @@ onBeforeUnmount(() => cancelAnimationFrame(frame));
         <strong v-if="result.realDomain" class="mono">{{ result.realDomain }}</strong>
         <span v-else>{{ text('ui.check.noDomain') }}</span>
       </p>
+      <p v-if="result.wrapped && result.realDomain" class="via">
+        {{ text('ui.check.viaWrapper', { platform: result.wrapped.platform }) }}
+      </p>
       <p v-if="result.apparentDomain" class="domain">
         <span class="uk-label">{{ text('ui.check.apparentDomain') }}</span>
         <span class="mono">{{ result.apparentDomain }}</span>
@@ -156,17 +166,25 @@ onBeforeUnmount(() => cancelAnimationFrame(frame));
   <template v-if="detail">
     <section v-if="result.reasons.length > 0" aria-labelledby="check-reasons">
       <h2 id="check-reasons" class="uk-label">{{ text('ui.check.reasons') }}</h2>
-      <ul class="list">
-        <li v-for="r in result.reasons" :key="r.id" :data-effect="r.effect">
+      <ul v-if="reasons.link.length > 0" class="list">
+        <li v-for="r in reasons.link" :key="`${r.where}:${r.id}`" :data-effect="r.effect">
           {{ text(r.reason) }}
         </li>
       </ul>
+      <section v-if="reasons.destination.length > 0" aria-labelledby="check-reasons-destination">
+        <h3 id="check-reasons-destination" class="uk-label">
+          {{ text('ui.check.inDestination') }}
+        </h3>
+        <ul class="list">
+          <li v-for="r in reasons.destination" :key="`${r.where}:${r.id}`" :data-effect="r.effect">
+            {{ text(r.reason) }}
+          </li>
+        </ul>
+      </section>
     </section>
 
     <section v-if="result.wrapped" class="uk-card" aria-labelledby="check-wrapped">
-      <h2 id="check-wrapped" class="uk-label">
-        {{ text('ui.check.wrapped', { domain: result.wrapped.domain ?? '—' }) }}
-      </h2>
+      <h2 id="check-wrapped" class="uk-label">{{ text('ui.check.wrapped') }}</h2>
       <p class="note">{{ text('ui.check.wrappedVia', { platform: result.wrapped.platform }) }}</p>
       <span class="mono url" data-testid="check-wrapped">{{ result.wrapped.destination }}</span>
     </section>
@@ -235,9 +253,15 @@ onBeforeUnmount(() => cancelAnimationFrame(frame));
 
     <section v-if="result.info.length > 0" aria-labelledby="check-info">
       <h2 id="check-info" class="uk-label">{{ text('ui.check.info') }}</h2>
-      <ul class="list">
-        <li v-for="r in result.info" :key="r.id">{{ text(r.reason) }}</li>
+      <ul v-if="info.link.length > 0" class="list">
+        <li v-for="r in info.link" :key="`${r.where}:${r.id}`">{{ text(r.reason) }}</li>
       </ul>
+      <section v-if="info.destination.length > 0" aria-labelledby="check-info-destination">
+        <h3 id="check-info-destination" class="uk-label">{{ text('ui.check.inDestination') }}</h3>
+        <ul class="list">
+          <li v-for="r in info.destination" :key="`${r.where}:${r.id}`">{{ text(r.reason) }}</li>
+        </ul>
+      </section>
     </section>
 
     <section v-if="result.advice.length > 0" aria-labelledby="check-advice">
@@ -309,6 +333,10 @@ onBeforeUnmount(() => cancelAnimationFrame(frame));
   align-items: baseline;
   margin: 0;
   word-break: break-all;
+}
+.via {
+  margin: 0;
+  color: var(--color-muted);
 }
 .url {
   display: block;

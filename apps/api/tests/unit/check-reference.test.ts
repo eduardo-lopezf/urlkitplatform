@@ -34,6 +34,21 @@ interface Case {
   expectedLevel: string;
   expectedReasons: string[];
   expectedInfo: string[];
+  /** `where:id` of the reasons, then of the info (research R11). */
+  expectedWhere?: string[];
+  expectedRealDomain?: string;
+  expectedApparentDomain?: string;
+}
+
+/** The optional assertions of a wrapped destination (FR-011, FR-015, research R11). */
+function expectWrapped(c: Case, value: SmartCheck) {
+  if (c.expectedWhere)
+    expect([...value.reasons, ...value.info].map((x) => `${x.where}:${x.id}`)).toEqual(
+      c.expectedWhere,
+    );
+  if (c.expectedRealDomain !== undefined) expect(value.realDomain).toBe(c.expectedRealDomain);
+  if (c.expectedApparentDomain !== undefined)
+    expect(value.apparentDomain).toBe(c.expectedApparentDomain);
 }
 const cases = reference.cases as Case[];
 const phase1 = cases.filter((c) => c.phase === 1);
@@ -117,6 +132,11 @@ describe('Smart Check reference set, phase 1 (SC-003)', () => {
     expect(value.level).toBe(c.expectedLevel);
     expect(value.reasons.map((x) => x.id)).toEqual(c.expectedReasons);
     expect(value.info.map((x) => x.id)).toEqual(c.expectedInfo);
+    expectWrapped(c, value);
+  });
+
+  it('has at least six wrapped-destination cases (SC-003, research R11)', () => {
+    expect(phase1.filter((c) => c.expectedWhere).length).toBeGreaterThanOrEqual(6);
   });
 
   it('covers every phase-1 row of the table at least once', () => {
@@ -144,6 +164,7 @@ describe('Smart Check reference set, phase 2 (SC-003, T032)', () => {
     expect(r.value.level).toBe(c.expectedLevel);
     expect(r.value.reasons.map((x) => x.id)).toEqual(c.expectedReasons);
     expect(r.value.info.map((x) => x.id)).toEqual(c.expectedInfo);
+    expectWrapped(c, r.value);
   });
 
   it('covers every phase-2 row of the table at least once', () => {

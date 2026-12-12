@@ -112,11 +112,35 @@ test('a shortener: pending, the follow button with its warning, and Redirect Ins
   expect(requests.filter((r) => /\/v1\/(inspect|check)/.test(r.url()))).toEqual([]);
 });
 
-test('a wrapper shows the destination it carries, as text', async ({ page }) => {
+const WRAPPED =
+  'https://www.google.com/url?q=https%3A%2F%2Fcorreos-entrega.xyz%2Fpago%3Fref%3D123&sa=D';
+
+test('a pass-through link shows its destination as the real site, with its signals (FR-011, FR-015)', async ({
+  page,
+}) => {
   await page.goto('/es/');
-  await paste(page, 'https://www.google.com/url?q=https://destino.example/oferta');
-  await expect(page.getByTestId('check-wrapped')).toHaveText('https://destino.example/oferta');
-  await expect(page.getByText('Te lleva a destino.example')).toBeVisible();
+  await paste(page, WRAPPED);
+  await expect(level(page)).toHaveAttribute('data-level', 'yellow');
+  await expect(level(page).locator('.domain strong')).toHaveText('correos-entrega.xyz');
+  await expect(level(page).getByText('a través de un enlace de paso de Google')).toBeVisible();
+  await expect(level(page)).not.toContainText('google.com');
+  const destination = page.getByRole('region', { name: 'En la dirección de destino' });
+  await expect(destination).toContainText('extensión');
+  await expect(page.getByTestId('check-wrapped')).toHaveText(
+    'https://correos-entrega.xyz/pago?ref=123',
+  );
+  await expectAccessible(page);
+});
+
+test('at 375 px a pass-through link shows the level and its destination without scrolling (FR-072)', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await page.goto('/es/check');
+  await paste(page, WRAPPED);
+  await expect(level(page)).toBeInViewport();
+  await expect(level(page).locator('.domain strong')).toHaveText('correos-entrega.xyz');
+  await expect(level(page).locator('.domain strong')).toBeInViewport();
 });
 
 test('a www link says https:// was added', async ({ page }) => {
@@ -408,7 +432,8 @@ test('phase 2: with the API down, phase 1 still works and the check is unavailab
   await page.goto('/es/');
   await paste(page, 'https://bit.ly/abc');
   await followButton(page).click();
-  await expect(page.getByRole('alert')).toContainText('Ahora mismo no podemos comprobar');
+  await expect(page.getByRole('alert')).toContainText('No hemos podido seguir el enlace');
+  await expect(page.getByRole('alert')).toContainText('Sigues sin saber a dónde lleva');
   await expect(level(page)).toHaveAttribute('data-level', 'pending');
 });
 

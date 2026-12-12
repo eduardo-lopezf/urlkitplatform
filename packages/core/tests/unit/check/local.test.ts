@@ -13,6 +13,7 @@ const rules: RuleCatalog = catalog({
     'l.wrap.example': [wrapper('w.test', { platform: 'Wrap', path: '/l', params: ['u'] })],
   },
   abuseTlds: ['xyz'],
+  shorteners: ['bit.ly', 'corto.example'],
   cloaked: [
     {
       id: 'cloaked.test',
@@ -58,11 +59,21 @@ describe('checkLocal conditions', () => {
       effect,
       item: row?.item,
       tool: row?.tool,
+      where: 'link',
       reason:
         row && 'finding' in row.when
           ? { code: `check.reason.${id}`, params: { finding: row.when.finding } }
           : { code: `check.reason.${id}` },
     });
+  });
+
+  it('takes the shorteners from the catalog (research R12)', () => {
+    expect(ids('https://corto.example/1a93d519')).toEqual(['shortener']);
+    expect(ids('https://www.corto.example/1a93d519')).toEqual(['shortener']);
+    expect(ids('https://lili.ly/1a93d519')).toEqual([]);
+    const { shorteners: _shorteners, ...withoutList } = rules;
+    const none = checkLocal('https://bit.ly/abc', withoutList);
+    expect(none.ok && none.value.conditions).toEqual([]);
   });
 
   it('gives nothing for a plain link and never applies a phase-2 row', () => {
@@ -119,6 +130,99 @@ describe('checkLocal facts', () => {
       ok: false,
       error: { code: 'url.invalid' },
     });
+  });
+});
+
+describe('wrapped destination (FR-011, FR-015, research R11)', () => {
+  const wrap = (destination: string) =>
+    `https://l.wrap.example/l?u=${encodeURIComponent(destination)}`;
+  const at = (url: string) => run(url).conditions.map((c) => `${c.where}:${c.id}`);
+
+  it('marks every condition of a link without wrapper as link', () => {
+    for (const c of run('https://user@premios.xyz/?fbclid=1').conditions)
+      expect(c.where).toBe('link');
+  });
+
+  it('applies the phase-1 rows to the destination with where: destination', () => {
+    expect(at(wrap('https://correos-entrega.xyz/pago?ref=1'))).toEqual([
+      'destination:abuse-tld',
+      'link:wrapper',
+    ]);
+    expect(at(wrap('https://xn--80ak6aa92e.com/'))).toContain('destination:homograph');
+    expect(at(wrap('https://xn--pypal-4ve.com/'))).toContain('destination:mixed-scripts');
+    expect(at(wrap('https://bbva.es@pagos.example/'))).toContain('destination:userinfo-deception');
+  });
+
+  it('gives the level of the destination signals', async () => {
+    const level = async (url: string) => {
+      const r = await checkTool.run({ url }, { catalog: rules });
+      return r.ok ? r.value.level : r.error.code;
+    };
+    expect(await level(wrap('https://correos-entrega.xyz/'))).toBe('yellow');
+    expect(await level(wrap('https://xn--80ak6aa92e.com/'))).toBe('red');
+    expect(await level(wrap('https://bbva.es@pagos.example/'))).toBe('red');
+    expect(await level(wrap('https://destino.example/'))).toBe('pending');
+  });
+
+  // Unencoded on purpose: encoding twice is itself a signal of the pasted link.
+  const raw = (destination: string) => `https://l.wrap.example/l?u=${destination}`;
+
+  it('analyses the innermost destination of nested wrappers', () => {
+    const nested = raw(raw('https://premios.xyz/'));
+    expect(run(nested).wrapped?.destination).toBe('https://premios.xyz/');
+    expect(at(nested)).toEqual(['destination:abuse-tld', 'link:wrapper']);
+  });
+
+  it('says a destination on a shortener, and keeps the nested-url of the destination only', () => {
+    expect(at(wrap('https://bit.ly/abc'))).toEqual(['destination:shortener', 'link:wrapper']);
+    expect(at(raw('https://b.example/salir?next=https://c.example/'))).toEqual([
+      'destination:nested-url',
+      'link:wrapper',
+    ]);
+  });
+
+  it('takes the real and the apparent domain from the destination', () => {
+    expect(run(wrap('https://www.correos-entrega.xyz/')).realDomain).toBe('correos-entrega.xyz');
+    expect(run(wrap('https://shop.xn--80ak6aa92e.com/')).realDomain).toBe('xn--80ak6aa92e.com');
+    const deceptive = run(wrap('https://bbva.es@pagos.example/'));
+    expect(deceptive.realDomain).toBe('pagos.example');
+    expect(deceptive.apparentDomain).toBe('bbva.es');
+    expect(run(wrap('https://192.0.2.10/')).realDomain).toBeNull();
+  });
+
+  it('keeps the destination conditions in phase 2', async () => {
+    const url = wrap('https://correos-entrega.xyz/');
+    const r = await checkTool.run({ url, follow: true }, {
+      catalog: rules,
+      fetchChain: async (input: string) => ({
+        ok: true,
+        value: {
+          chain: {
+            input,
+            hops: [
+              {
+                index: 0,
+                url: input,
+                status: 200,
+                type: 'final',
+                location: null,
+                durationMs: 1,
+                flags: [],
+              },
+            ],
+            final: input,
+            stopReason: 'final',
+            totalMs: 1,
+          },
+          finalResponse: null,
+        },
+      }),
+    } as never);
+    expect(r.ok && r.value.phase).toBe('full');
+    expect(r.ok && r.value.reasons.map((c) => `${c.where}:${c.id}`)).toContain(
+      'destination:abuse-tld',
+    );
+    expect(r.ok && r.value.realDomain).toBe('correos-entrega.xyz');
   });
 });
 

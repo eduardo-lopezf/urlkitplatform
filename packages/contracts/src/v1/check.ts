@@ -26,6 +26,7 @@ export const CheckConditionSchema = z
     effect: z.enum(['red', 'yellow', 'incomplete', 'info']),
     item: z.string(),
     tool: z.union([ToolIdSchema, z.null()]),
+    where: z.enum(['link', 'destination']),
     reason: MessageRefSchema,
   })
   .openapi('CheckCondition');

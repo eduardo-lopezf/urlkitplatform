@@ -92,6 +92,8 @@ export interface CheckCondition {
   effect: CheckEffect;
   item: CheckItemId;
   tool: ToolId | null;
+  /** In the pasted link, or in the destination its pass-through link carries (FR-015, R11). */
+  where: 'link' | 'destination';
   /** `check.reason.<id>`; `params.finding` carries the original technical code, if any. */
   reason: MessageRef;
 }
@@ -118,6 +120,7 @@ export interface SmartCheck {
   info: CheckCondition[];
   /** Always the seven items, in fixed order. */
   items: CheckItem[];
+  /** The destination's, when `wrapped` is set (FR-011, research R11). */
   realDomain: string | null;
   apparentDomain: string | null;
   tracking: { removed: number; platforms: string[]; cleaned: string } | null;

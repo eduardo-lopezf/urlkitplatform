@@ -16,10 +16,13 @@ import {
 } from './types.ts';
 
 const ORDER: Record<CheckEffect, number> = { red: 0, yellow: 1, incomplete: 2, info: 3 };
+const WHERE: Record<CheckCondition['where'], number> = { link: 0, destination: 1 };
 
-/** Effect order, keeping the table order inside each effect. */
+/** Effect order, the link before its destination, and the table order inside each (R11). */
 export const byEffect = (conditions: CheckCondition[]) =>
-  [...conditions].sort((a, b) => ORDER[a.effect] - ORDER[b.effect]);
+  [...conditions].sort(
+    (a, b) => ORDER[a.effect] - ORDER[b.effect] || WHERE[a.where] - WHERE[b.where],
+  );
 
 export function checkLevel(conditions: CheckCondition[], phase: CheckPhase): CheckLevel {
   const has = (effect: CheckEffect) => conditions.some((c) => c.effect === effect);
@@ -45,6 +48,8 @@ export interface ItemFacts {
   realDomain: string | null;
   apparentDomain: string | null;
   tracking: SmartCheck['tracking'];
+  /** A pass-through link: the real domain is its destination's (FR-011, research R11). */
+  wrapped?: SmartCheck['wrapped'];
   /** Phase 2: the chain ended on a page. Without it, the encryption is not known. */
   arrived?: boolean;
 }
@@ -66,9 +71,18 @@ export function checkItems(
     // The real domain is a fact: deception goes in its own item, so this one is never a problem.
     if (id === 'real-domain') {
       if (facts.realDomain === null) return item('not-checked');
-      return facts.apparentDomain !== null
-        ? item('warn', { domain: facts.realDomain, apparent: facts.apparentDomain })
-        : item('ok', { domain: facts.realDomain });
+      if (facts.apparentDomain !== null)
+        return item('warn', { domain: facts.realDomain, apparent: facts.apparentDomain });
+      if (facts.wrapped)
+        return {
+          id,
+          state: 'ok',
+          message: {
+            code: 'check.item.real-domain.wrapped',
+            params: { domain: facts.realDomain, platform: facts.wrapped.platform },
+          },
+        };
+      return item('ok', { domain: facts.realDomain });
     }
     if (phase === 'local' && NETWORK_ITEMS.has(id)) return item('not-checked');
     const own = conditions.filter((c) => c.item === id);

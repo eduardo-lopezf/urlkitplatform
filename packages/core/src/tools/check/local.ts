@@ -9,7 +9,7 @@ import { hostToUnicode, parseUrl } from '../../url/parse.ts';
 import type { RuleCatalog } from '../clean/catalog.ts';
 import { clean } from '../clean/clean.ts';
 import { signals } from '../explain/index.ts';
-import { SHORTENER_HOSTS } from '../suggest.ts';
+import { isShortener } from '../suggest.ts';
 import type { CheckCondition, LevelRule, LocalCondition, SmartCheck } from './types.ts';
 
 export interface LocalCheck {
@@ -22,13 +22,17 @@ export interface LocalCheck {
   wrapped: SmartCheck['wrapped'];
 }
 
-export function conditionOf(rule: LevelRule): CheckCondition {
+export function conditionOf(
+  rule: LevelRule,
+  where: CheckCondition['where'] = 'link',
+): CheckCondition {
   const code = `check.reason.${rule.id}` as MessageCode;
   return {
     id: rule.id,
     effect: rule.effect,
     item: rule.item,
     tool: rule.tool,
+    where,
     reason: 'finding' in rule.when ? { code, params: { finding: rule.when.finding } } : { code },
   };
 }
@@ -52,38 +56,53 @@ function realDomainOf(url: ParsedUrl, findings: Set<string>): string | null {
   return deceptive ? url.registrableDomain : hostToUnicode(url.registrableDomain);
 }
 
+/** What one URL says by itself: the Explain URL findings and the shortener (phase-1 rows). */
+function findingsOf(url: ParsedUrl, catalog: RuleCatalog) {
+  const findings = new Set<string>(signals(url, catalog).map((s) => s.message.code));
+  const local = new Set<LocalCondition>();
+  if (isShortener(url, catalog)) local.add('shortener');
+  return { findings, local };
+}
+
+const matches = (rule: LevelRule, found: ReturnType<typeof findingsOf>) =>
+  'finding' in rule.when
+    ? found.findings.has(rule.when.finding)
+    : 'local' in rule.when && found.local.has(rule.when.local);
+
 export function checkLocal(input: string, catalog: RuleCatalog): Result<LocalCheck> {
   if (!catalog.check) throw new Error('check needs the level table in its catalog');
   const parsed = parseUrl(input);
   if (!parsed.ok) return parsed;
   const url = parsed.value;
 
-  const findings = new Set<string>(signals(url, catalog).map((s) => s.message.code));
+  const link = findingsOf(url, catalog);
   const cleaned = clean({ url: input, mode: 'safe', catalog });
   const removed = cleaned.ok ? cleaned.value.removed : [];
   const params = removed.filter((r) => r.kind === 'param');
   const wrapperItem = removed.find((r) => r.kind === 'wrapper');
 
-  const local = new Set<LocalCondition>();
-  if (SHORTENER_HOSTS.has(url.host.ascii.replace(/^www\./, ''))) local.add('shortener');
-  if (wrapperItem) local.add('wrapper');
-  if (params.length > 0) local.add('tracking');
+  if (wrapperItem) link.local.add('wrapper');
+  if (params.length > 0) link.local.add('tracking');
   // The wrapper explains the address it carries: «another address inside» would say it twice.
-  if (wrapperItem) findings.delete('explain.signal.nested-url');
+  if (wrapperItem) link.findings.delete('explain.signal.nested-url');
+
+  // FR-015 (research R11): the destination a pass-through link carries (the innermost, as the
+  // clean unwraps it) goes through the same phase-1 rows. Without it, wrapping a bad link in a
+  // Google one hid every signal.
+  const parsedDestination = wrapperItem && cleaned.ok ? parseUrl(cleaned.value.output) : null;
+  const destinationUrl = parsedDestination?.ok ? parsedDestination.value : null;
+  const there = destinationUrl ? findingsOf(destinationUrl, catalog) : null;
 
   const conditions = catalog.check.levels
     .filter((rule) => rule.phase === 1)
-    .filter((rule) =>
-      'finding' in rule.when
-        ? findings.has(rule.when.finding)
-        : 'local' in rule.when && local.has(rule.when.local),
-    )
-    .map(conditionOf);
+    .flatMap((rule) => [
+      ...(matches(rule, link) ? [conditionOf(rule, 'link')] : []),
+      ...(there && matches(rule, there) ? [conditionOf(rule, 'destination')] : []),
+    ]);
 
   let wrapped: SmartCheck['wrapped'] = null;
   if (wrapperItem && cleaned.ok) {
-    const destination = parseUrl(cleaned.value.output);
-    const domain = destination.ok ? destination.value.registrableDomain : null;
+    const domain = destinationUrl?.registrableDomain ?? null;
     wrapped = {
       destination: cleaned.value.output,
       domain: domain ? hostToUnicode(domain) : null,
@@ -91,13 +110,16 @@ export function checkLocal(input: string, catalog: RuleCatalog): Result<LocalChe
     };
   }
 
+  // FR-011: with a pass-through link, the real site is where it leads.
+  const site = destinationUrl && there ? { url: destinationUrl, ...there } : { url, ...link };
+
   return {
     ok: true,
     value: {
       url,
       conditions,
-      realDomain: realDomainOf(url, findings),
-      apparentDomain: url.username ? decode(url.username) : null,
+      realDomain: realDomainOf(site.url, site.findings),
+      apparentDomain: site.url.username ? decode(site.url.username) : null,
       tracking:
         params.length > 0 && cleaned.ok
           ? {

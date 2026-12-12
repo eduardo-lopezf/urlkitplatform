@@ -1,5 +1,5 @@
 {
-  "$comment": "Conjunto de referencia de SC-003 (011/T002 y T032, research R10). Comprueba la tabla de niveles REAL del catálogo, por eso vive con las pruebas de la API: las del núcleo solo usan catálogos sintéticos (CLAUDE.md, regla 2). Forma de cada caso: { id, input, phase (1 o 2), chain?, reputation?, expectedLevel, expectedReasons (ids de las condiciones rojas, amarillas e incompletas, en orden de efecto), expectedInfo (ids de las informativas) }. Fase 2, en forma compacta que la prueba convierte en adaptadores sintéticos: chain = { hops: [{ url, status?, flags?, error? }], stop } (el último salto es el final; error es un código inspect.*; stop es el stopReason); reputation = \"disabled\" | \"not-loaded\" | { urls?: [claves de URL listadas], domains?: [dominios listados] } con una fuente cargada; sin reputation, una fuente cargada que no lista nada. Ningún caso usa la red. Cada fila nueva de levels.json añade al menos un caso.",
+  "$comment": "Conjunto de referencia de SC-003 (011/T002 y T032, research R10). Comprueba la tabla de niveles REAL del catálogo, por eso vive con las pruebas de la API: las del núcleo solo usan catálogos sintéticos (CLAUDE.md, regla 2). Forma de cada caso: { id, input, phase (1 o 2), chain?, reputation?, expectedLevel, expectedReasons (ids de las condiciones rojas, amarillas e incompletas, en orden de efecto), expectedInfo (ids de las informativas), y opcionalmente expectedWhere («where:id» de reasons y luego de info), expectedRealDomain y expectedApparentDomain (011 R11) }. Fase 2, en forma compacta que la prueba convierte en adaptadores sintéticos: chain = { hops: [{ url, status?, flags?, error? }], stop } (el último salto es el final; error es un código inspect.*; stop es el stopReason); reputation = \"disabled\" | \"not-loaded\" | { urls?: [claves de URL listadas], domains?: [dominios listados] } con una fuente cargada; sin reputation, una fuente cargada que no lista nada. Ningún caso usa la red. Cada fila nueva de levels.json añade al menos un caso.",
   "cases": [
     {
       "id": "javascript-scheme",
@@ -138,12 +138,82 @@
       "expectedInfo": ["shortener"]
     },
     {
+      "id": "shortener-lili-ly",
+      "input": "https://lili.ly/1a93d519",
+      "phase": 1,
+      "expectedLevel": "pending",
+      "expectedReasons": [],
+      "expectedInfo": ["shortener"]
+    },
+    {
       "id": "wrapper-facebook",
       "input": "https://l.facebook.com/l.php?u=https%3A%2F%2Fdestino.example%2F",
       "phase": 1,
       "expectedLevel": "pending",
       "expectedReasons": [],
-      "expectedInfo": ["wrapper"]
+      "expectedInfo": ["wrapper"],
+      "expectedRealDomain": "destino.example"
+    },
+    {
+      "id": "wrapper-google-abuse-tld",
+      "input": "https://www.google.com/url?q=https%3A%2F%2Fcorreos-entrega.xyz%2Fpago%3Fref%3D123&sa=D",
+      "phase": 1,
+      "expectedLevel": "yellow",
+      "expectedReasons": ["abuse-tld"],
+      "expectedInfo": ["wrapper"],
+      "expectedWhere": ["destination:abuse-tld", "link:wrapper"],
+      "expectedRealDomain": "correos-entrega.xyz"
+    },
+    {
+      "id": "wrapper-google-homograph",
+      "input": "https://www.google.com/url?q=https%3A%2F%2Fxn--80ak6aa92e.com%2Fid%2Freset&sa=D",
+      "phase": 1,
+      "expectedLevel": "red",
+      "expectedReasons": ["homograph"],
+      "expectedInfo": ["wrapper"],
+      "expectedWhere": ["destination:homograph", "link:wrapper"],
+      "expectedRealDomain": "xn--80ak6aa92e.com"
+    },
+    {
+      "id": "wrapper-facebook-userinfo",
+      "input": "https://l.facebook.com/l.php?u=https%3A%2F%2Fbbva.es%40pagos.example%2F",
+      "phase": 1,
+      "expectedLevel": "red",
+      "expectedReasons": ["userinfo-deception"],
+      "expectedInfo": ["wrapper"],
+      "expectedWhere": ["destination:userinfo-deception", "link:wrapper"],
+      "expectedRealDomain": "pagos.example",
+      "expectedApparentDomain": "bbva.es"
+    },
+    {
+      "id": "wrapper-google-shortener",
+      "input": "https://www.google.com/url?q=https%3A%2F%2Fbit.ly%2Fabc&sa=D",
+      "phase": 1,
+      "expectedLevel": "pending",
+      "expectedReasons": [],
+      "expectedInfo": ["wrapper", "shortener"],
+      "expectedWhere": ["link:wrapper", "destination:shortener"],
+      "expectedRealDomain": "bit.ly"
+    },
+    {
+      "id": "wrapper-nested-abuse-tld",
+      "input": "https://www.google.com/url?q=https://l.facebook.com/l.php?u=https://premios.xyz/",
+      "phase": 1,
+      "expectedLevel": "yellow",
+      "expectedReasons": ["abuse-tld"],
+      "expectedInfo": ["wrapper"],
+      "expectedWhere": ["destination:abuse-tld", "link:wrapper"],
+      "expectedRealDomain": "premios.xyz"
+    },
+    {
+      "id": "wrapper-google-no-signals",
+      "input": "https://www.google.com/url?q=https%3A%2F%2Fwww.correos.es%2F&sa=D",
+      "phase": 1,
+      "expectedLevel": "pending",
+      "expectedReasons": [],
+      "expectedInfo": ["wrapper"],
+      "expectedWhere": ["link:wrapper"],
+      "expectedRealDomain": "correos.es"
     },
     {
       "id": "cloaked-brave",
@@ -881,7 +951,8 @@
       },
       "expectedLevel": "no-signals",
       "expectedReasons": [],
-      "expectedInfo": ["wrapper"]
+      "expectedInfo": ["wrapper"],
+      "expectedRealDomain": "destino.example"
     },
     {
       "id": "p2-max-hops-listed",

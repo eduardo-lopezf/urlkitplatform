@@ -19,8 +19,10 @@ type Body = {
   phase: string;
   level: string;
   catalogVersion: string;
-  reasons: Array<{ id: string; reason: { code: string; text?: string } }>;
+  reasons: Array<{ id: string; where: string; reason: { code: string; text?: string } }>;
+  info: Array<{ id: string; where: string }>;
   items: Array<{ message: { code: string; text?: string } }>;
+  realDomain: string | null;
 };
 
 /** An app whose network adapters fail the test if anything calls them. */
@@ -89,6 +91,33 @@ describe('POST /v1/check contract', () => {
       text: expect.any(String),
     });
     for (const { message } of body.items) expect(message.text).toEqual(expect.any(String));
+  });
+
+  const WRAPPED =
+    'https://www.google.com/url?q=https%3A%2F%2Fcorreos-entrega.xyz%2Fpago%3Fref%3D123&sa=D';
+
+  it('every condition says where it is (research R11)', async () => {
+    const { app } = offlineApp();
+    for (const url of [WRAPPED, 'https://paypal.com@pagos.example/?utm_source=x']) {
+      const body = (await (await post(app, '/v1/check', { url })).json()) as Body;
+      for (const c of [...body.reasons, ...body.info])
+        expect(['link', 'destination']).toContain(c.where);
+    }
+  });
+
+  it('a pass-through link gives the level and the real site of its destination (FR-011, FR-015)', async () => {
+    const { app, calls } = offlineApp();
+    const res = await post(app, '/v1/check?lang=es', { url: WRAPPED });
+    expect(res.status).toBe(200);
+    const body = (await conforms(res, 'post', '/check')) as Body;
+    expect(SmartCheckSchema.safeParse(body).success).toBe(true);
+    expect(body).toMatchObject({ level: 'yellow', realDomain: 'correos-entrega.xyz' });
+    expect(body.reasons).toMatchObject([{ id: 'abuse-tld', where: 'destination' }]);
+    expect(body.items[0]?.message).toMatchObject({
+      code: 'check.item.real-domain.wrapped',
+      text: expect.stringContaining('correos-entrega.xyz'),
+    });
+    expect(calls).toEqual([]);
   });
 });
 

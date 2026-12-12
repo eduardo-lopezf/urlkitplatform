@@ -341,6 +341,29 @@
       },
       "description": "FR-037: «Incompleto» never comes from phase 1."
     },
+    "shorteners": {
+      "description": "Known link shorteners and short-link hosts of platforms (011 research R12). Adding one is MINOR; removing one is MAJOR.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "reviewed", "hosts"],
+      "properties": {
+        "source": {
+          "$ref": "#/$defs/meta/properties/source"
+        },
+        "reviewed": {
+          "$ref": "#/$defs/meta/properties/reviewed"
+        },
+        "hosts": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "pattern": "^[a-z0-9-]+(\\.[a-z0-9-]+)+$"
+          }
+        }
+      }
+    },
     "checkSharedPlatforms": {
       "description": "Platforms where third parties publish their own pages under one registrable domain (011 FR-038). Adding one is MINOR; removing one is MAJOR.",
       "type": "object",

@@ -69,6 +69,8 @@ export interface RuleCatalog {
   cloaked?: CloakedLinkRule[];
   /** 011: Smart Check level table and shared platforms (011 research R5). */
   check?: CheckCatalog;
+  /** Known link shorteners, lower-cased hosts (011 research R12). Without it, none is known. */
+  shorteners?: string[];
 }
 
 /**

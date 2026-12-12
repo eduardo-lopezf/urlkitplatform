@@ -3,43 +3,22 @@
  * shortener → Redirect Inspector, because only following it reveals the destination.
  */
 import type { ToolId } from '../registry.ts';
+import type { ParsedUrl } from '../types.ts';
 import { parseUrl } from '../url/parse.ts';
+import type { RuleCatalog } from './clean/catalog.ts';
 
-export const SHORTENER_HOSTS = new Set([
-  'bit.ly',
-  'bitly.com',
-  't.co',
-  'tinyurl.com',
-  'goo.gl',
-  'ow.ly',
-  'buff.ly',
-  'is.gd',
-  'v.gd',
-  'rebrand.ly',
-  'cutt.ly',
-  's.id',
-  'lnkd.in',
-  't.ly',
-  'rb.gy',
-  'shorturl.at',
-  'tiny.cc',
-  'bl.ink',
-  'short.io',
-  'trib.al',
-  'dlvr.it',
-  'amzn.to',
-  'a.co',
-  'youtu.be',
-  'spoti.fi',
-  'fb.me',
-  'wa.me',
-]);
+/** A known shortener of the catalog (011 research R12), with or without `www.`. */
+export function isShortener(url: ParsedUrl, catalog: RuleCatalog): boolean {
+  return catalog.shorteners?.includes(url.host.ascii.replace(/^www\./, '')) ?? false;
+}
 
-export function suggestTool(text: string): { tool: ToolId; urls: string[] } | null {
+export function suggestTool(
+  text: string,
+  catalog: RuleCatalog,
+): { tool: ToolId; urls: string[] } | null {
   const urls = text.split(/\s+/).filter(Boolean);
   if (urls.length === 0) return null;
   if (urls.length >= 2) return { tool: 'diff', urls: urls.slice(0, 2) };
   const parsed = parseUrl(urls[0] ?? '');
-  const host = parsed.ok ? parsed.value.host.ascii.replace(/^www\./, '') : '';
-  return { tool: SHORTENER_HOSTS.has(host) ? 'inspect' : 'clean', urls };
+  return { tool: parsed.ok && isShortener(parsed.value, catalog) ? 'inspect' : 'clean', urls };
 }

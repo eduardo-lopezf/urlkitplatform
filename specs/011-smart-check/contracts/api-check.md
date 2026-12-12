@@ -51,6 +51,7 @@ señales rojas ni amarillas, el nivel `incomplete` (FR-037). Smart Check sigue s
   "level": "red",
   "reasons": [
     { "id": "userinfo-deception", "effect": "red", "item": "deception", "tool": "explain",
+      "where": "link",
       "reason": { "code": "check.reason.userinfo-deception",
                   "params": { "shown": "paypal.com", "real": "pagos-seguros.example",
                               "finding": "explain.signal.userinfo-deception" } } }
@@ -91,7 +92,8 @@ Todos con su texto en es y en ([research R6](../research.md)):
 
 - `check.level.{red,yellow,pending,incomplete,no-signals}`
 - `check.reason.<id>`, uno por fila de `levels.json`
-- `check.item.<id>.{ok,warn,problem,not-checked}` para los siete puntos
+- `check.item.<id>.{ok,warn,problem,not-checked}` para los siete puntos, y
+  `check.item.real-domain.wrapped` (research R11)
 - `check.recommend.{clean,inspect,explain,reputation,security,diff}`
 - `check.advice.<level>.<n>`
 - `check.disclaimer.no-signals`

@@ -59,7 +59,8 @@ del mismo enlace.
 
 **Alternativa descartada**: llevar `SHORTENER_HOSTS` al catálogo de reglas. Sería más coherente con
 el Principio X, pero cambia la 001 sin que esta spec lo pida. Queda anotado para cuando la lista
-necesite crecer.
+necesite crecer. **Revocada el 2026-12-12** por decisión de la persona, cuando la lista creció con
+`lili.ly` (R12).
 
 ## R3 — Extraer enlaces de un texto
 
@@ -171,6 +172,7 @@ afectara a la otra herramienta.
   diga lo mismo con su propio texto.
 - Lista breve: `check.item.<id>` para `real-domain`, `deception`, `tracking`, `hidden-destination`,
   `destination`, `encryption` y `reputation`, con estado `ok`, `warn`, `problem` o `not-checked`.
+  Además, `check.item.real-domain.wrapped` para el sitio real de un enlace de paso (R11).
 - Consejos: `check.advice.<level>.<n>`, de dos a cuatro por nivel.
 - Aviso fijo del nivel bueno: `check.disclaimer.no-signals`.
 - Errores: `check.no-links` (texto sin enlaces) y `check.follow-unavailable` (entrega 1).
@@ -264,3 +266,60 @@ de herramientas.
 
 **Razón**: así el nivel queda comprobado sin red y de forma reproducible. La red real solo hace falta
 para SC-002, que se mide en la validación de la entrega 2.
+
+## R11 — Enlaces de paso: el destino es el sitio real y sus señales cuentan
+
+Añadida el 2026-12-11 (spec, Clarifications 2026-12-11; FR-011, FR-015, FR-072). Caso de origen: un
+enlace de paso de Google hacia `correos-entrega.xyz` daba «Sitio real: google.com» y «Falta comprobar
+a dónde lleva», porque las señales se calculaban solo sobre la URL de Google.
+
+**Decisión**:
+
+- Cuando `clean` (modo `safe`) desenvuelve un enlace de paso del catálogo, la fase 1 analiza también
+  el destino que extrae, el más interno si hay varios anidados: las señales de Explain URL y el
+  acortador, con **las mismas filas de la fase 1** de `levels.json`. La fila `wrapper` solo se aplica
+  al enlace pegado.
+- Cada `CheckCondition` lleva un campo nuevo, `where: 'link' | 'destination'`. Una misma fila puede
+  aparecer dos veces, una por sitio, y el nivel no distingue: manda la más grave. Dentro de cada
+  efecto, las del enlace van antes que las del destino.
+- Con un enlace de paso, `realDomain` y `apparentDomain` son los del destino (el dominio en ASCII si
+  el destino es un homógrafo o mezcla alfabetos, como en el enlace). La plataforma ya está en
+  `wrapped.platform`. El punto `real-domain` usa el código nuevo `check.item.real-domain.wrapped`
+  (`{ domain, platform }`) cuando no hay dominio aparente.
+- La tabla de niveles no cambia y el catálogo sigue en 1.6.0. `checkTool` pasa a `version: '1.1.0'`
+  (comportamiento y forma del resultado). En el contrato, `where` y el código nuevo son añadidos
+  (MINOR): pasa de 1.11.0 a 1.12.0.
+
+**Razón**: envolver un enlace malo en uno de Google bastaba para ocultar todas sus señales, y mostrar
+la plataforma como sitio real contradecía el «Te lleva a…» del mismo resultado. El destino ya se
+extraía sin red (FR-013), así que analizarlo no cambia la privacidad de la fase 1.
+
+**Alternativas descartadas**: un parámetro `where` dentro de `reason.params`, invisible para los
+clientes que solo leen códigos y campos; y códigos `check.reason.*-destination`, que duplicarían los
+códigos públicos para decir lo mismo.
+
+## R12 — Los acortadores conocidos pasan al catálogo de reglas
+
+Añadida el 2026-12-12, por decisión de la persona, tras T048a: `lili.ly` no se reconocía como
+acortador y la lista vivía en el código del núcleo. Revoca la alternativa descartada de R2.
+
+**Decisión**:
+
+- La lista sale de `SHORTENER_HOSTS` (`packages/core/src/tools/suggest.ts`) y pasa a
+  `packages/rules/data/inspect/shorteners.json` (`source`, `reviewed`, `hosts`), con su `$defs` en
+  `packages/rules/schema/criteria.schema.json` y su entrada en `CRITERIA_FILES` del compilador.
+- El núcleo la recibe inyectada en `RuleCatalog.shorteners` (opcional, como las demás partes
+  posteriores a la 001: sin ella, ningún host es acortador). `checkLocal` y `suggestTool` la leen
+  del catálogo; `suggestTool(text, catalog)` gana el parámetro. El núcleo deja de exportar
+  `SHORTENER_HOSTS`.
+- Un host entra si su uso es redirigir a otra dirección (acortadores y enlaces cortos de
+  plataformas). Añadir uno es MINOR; quitarlo, MAJOR, como las plataformas compartidas.
+- El catálogo pasa de 1.6.0, ya en producción, a **1.7.0** (MINOR: un fichero nuevo; los hosts son
+  los mismos que tenía el código). La 012 tenía reservada la 1.7.0 para su etapa B (012 research
+  R10); tendrá que usar la siguiente versión libre.
+
+**Razón**: el Principio X y la regla 8 de `CLAUDE.md`: lo que decide un resultado es dato
+versionado. Así una respuesta de Smart Check declara en `catalogVersion` qué acortadores conocía.
+
+**Alternativa descartada**: dejar la lista en el código y ampliarla. Cada acortador nuevo seguiría
+exigiendo una versión del código sin cambiar `catalogVersion`.

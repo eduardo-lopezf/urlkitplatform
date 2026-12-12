@@ -118,6 +118,19 @@ Aclaraciones posteriores (`speckit-clarify`):
   el motivo, como la reputación no consultada. El bloqueo por destino interno o privado y el bucle de
   redirecciones siguen siendo amarillos, porque son conducta del enlace.
 
+### Session 2026-12-11
+
+Surgidas al probar un enlace de paso de Google hacia `correos-entrega.xyz`, que mostraba «Sitio real:
+google.com» y, más abajo, «Te lleva a correos-entrega.xyz», con el nivel «Falta comprobar a dónde
+lleva»:
+
+- Q: Con un enlace de paso del catálogo, ¿qué dominio se muestra como sitio real? → A: El del destino
+  que lleva dentro, que es donde llega la persona. La plataforma del enlace de paso se dice debajo («a
+  través de un enlace de paso de Google»), nunca como sitio real (FR-011, FR-072).
+- Q: ¿Las señales del destino de un enlace de paso cambian el nivel en la fase 1? → A: Sí, con el
+  mismo efecto que tendrían en el enlace pegado, y el motivo dice que están en el destino (FR-015).
+  Si no, envolver un enlace malo en uno de Google bastaba para que no saliera ningún aviso.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Saber al instante qué dice el propio enlace (Priority: P1)
@@ -152,7 +165,9 @@ recomendaciones esperadas, sin ninguna petición de red.
    segunda parte de la entrega, se ofrece además «Comprobar a dónde lleva».
 5. **Given** un envoltorio reconocido por el catálogo (por ejemplo, un enlace de salida de un
    buscador o una red social con el destino en un parámetro), **When** se comprueba, **Then** se
-   muestra, sin red, el destino que lleva y su dominio registrable.
+   muestra, sin red, el destino que lleva; su dominio registrable es el sitio real, con la plataforma
+   del enlace de paso debajo, y sus señales cuentan para el nivel (por ejemplo, un destino `.xyz`
+   da amarillo).
 6. **Given** un enlace sin señales rojas ni amarillas, **When** se comprueba en la fase 1, **Then**
    el nivel es «Falta comprobar a dónde lleva», nunca «sin señales de alarma».
 7. **Given** un esquema `javascript:` o `data:`, **When** se comprueba, **Then** el nivel es rojo y
@@ -254,6 +269,16 @@ Son textos fijos por nivel, así que se entregan con la fase 1 y crecen con la f
   para ver el dominio en las dos formas; el texto no afirma que sea fraude.
 - **Enlace sin esquema** (`www.ejemplo.com/pago`, frecuente en SMS): se extrae como `https://` y se
   dice que se ha completado así.
+- **Enlace malo dentro de un enlace de paso** (`google.com/url?q=https://correos-entrega.xyz/…`): el
+  sitio real es el del destino y sus señales cuentan para el nivel (FR-011, FR-015); la plataforma
+  del enlace de paso no lo hace parecer legítimo.
+- **Enlace sin esquema ni `www.` dentro de un mensaje** (`correos-es.top/p?id=8`): **hueco abierto**
+  (2026-12-11). Hoy no se extrae (ver Assumptions, «Extracción de enlaces»). Si el mensaje trae
+  además un enlace legítimo, Smart Check comprueba solo ese y presenta un resultado como si fuera el
+  único enlace: con el SMS de prueba «Tu paquete está retenido. Paga 1,99€ en correos-es.top/p?id=8
+  o llama. Más info: https://www.correos.es» se comprueba `https://www.correos.es` y el enlace del
+  pago queda fuera. [NEEDS CLARIFICATION: cómo detectar estos enlaces, o avisar de ellos, sin
+  confundir palabras con dominios. Opciones en Assumptions, «Extracción de enlaces».]
 - **Enlace cortado** por el propio mensaje (puntos suspensivos, saltos de línea, signos de puntuación
   pegados al final): la puntuación final se descarta; si el enlace sigue siendo inválido, se dice y
   se muestra qué se intentó leer.
@@ -294,7 +319,9 @@ Son textos fijos por nivel, así que se entregan con la fase 1 y crecen con la f
 
 - **FR-010**: La fase 1 MUST ejecutarse en el navegador, sin ninguna petición de red con el enlace
   (001, FR-006), al pegar o escribir.
-- **FR-011**: MUST mostrar el dominio registrable real del enlace y, si el enlace aparenta otro
+- **FR-011**: MUST mostrar el dominio registrable real del enlace (con un enlace de paso del catálogo,
+  el de su destino, con la plataforma del enlace de paso debajo; Clarifications 2026-12-11) y, si el
+  enlace aparenta otro
   (texto antes de `@`, homógrafos, mezcla de alfabetos), la diferencia en lenguaje llano, usando las
   señales de Explain URL (001, FR-051 y FR-052). Un subdominio que contiene el nombre de otro sitio
   (`banco.ejemplo-pagos.xyz`) no es una señal propia: lo cubre destacar el dominio registrable real.
@@ -308,6 +335,11 @@ Son textos fijos por nivel, así que se entregan con la fase 1 y crecen con la f
   FR-051a).
 - **FR-014**: El nivel tras la fase 1 MUST ser rojo, amarillo o «falta comprobar a dónde lleva»; MUST
   NOT ser «sin señales de alarma».
+- **FR-015**: Con un enlace de paso del catálogo, la fase 1 MUST evaluar también su destino (el más
+  interno, si hay varios anidados, como lo extrae Smart Cleaner) con las mismas filas de la tabla de
+  niveles que el enlace pegado, y MUST decir en cada motivo si está en el enlace pegado o en su
+  destino. Si el destino es un acortador o un enlace encubierto, MUST decirse como en FR-013.
+  (Clarifications 2026-12-11.)
 
 **Fase 2, con red** (segunda parte de la entrega)
 
@@ -418,8 +450,8 @@ Son textos fijos por nivel, así que se entregan con la fase 1 y crecen con la f
   2.2 AA, funcionar con teclado y desde 320 px y soportar modo claro y oscuro (Principio III).
 - **FR-071**: El nivel MUST comunicarse con texto e icono además del color, para que no dependa de
   distinguir colores.
-- **FR-072**: El nivel y el dominio real MUST verse sin desplazarse en un móvil de 375 px de ancho
-  tras pegar el enlace.
+- **FR-072**: El nivel y el dominio real (el del destino, si es un enlace de paso; FR-011) MUST verse
+  sin desplazarse en un móvil de 375 px de ancho tras pegar el enlace.
 
 ### Key Entities
 
@@ -443,7 +475,7 @@ Son textos fijos por nivel, así que se entregan con la fase 1 y crecen con la f
   los casos, en un móvil de gama media.
 - **SC-002**: El 95 % de las fases 2 terminan en menos de 5 segundos, cadena incluida.
 - **SC-003**: En un conjunto de referencia de al menos 60 enlaces (listados, con señales de engaño,
-  acortados, con seguimiento y sin señales), el 100 % obtienen el nivel que fija la tabla de niveles,
+  acortados, dentro de un enlace de paso, con seguimiento y sin señales), el 100 % obtienen el nivel que fija la tabla de niveles,
   y ninguno sin la reputación consultada obtiene «sin señales de alarma».
 - **SC-004**: Cero peticiones de red con el enlace durante la fase 1, verificado por una prueba que
   vigila la red de la página.
@@ -487,6 +519,22 @@ Son textos fijos por nivel, así que se entregan con la fase 1 y crecen con la f
 - **Extracción de enlaces**: solo `http`, `https` y los que empiezan por `www.`. Un dominio suelto sin
   `www.` ni esquema (`ejemplo.xyz/pago`) no se extrae dentro de un texto, porque se confunde con
   palabras; sí se acepta si es lo único que se pega, como hoy.
+  **Reabierta el 2026-12-11 como hueco** (Edge Cases, «Enlace sin esquema ni `www.`»): es la forma
+  habitual del enlace en un SMS fraudulento, y descartarlo en silencio da una falsa sensación de
+  comprobación cuando el mensaje trae además un enlace legítimo. Opciones por estudiar, todas
+  deterministas (FR-003):
+  - **A. Extraer también `nombre.tld` con ruta** (`algo.tld/…`), con el sufijo validado contra la
+    Public Suffix List. Pocos falsos positivos, pero no ve un dominio suelto sin ruta.
+  - **B. Extraer cualquier `nombre.tld`** con sufijo de la PSL. Lo ve todo, pero arrastra palabras y
+    nombres de fichero que coinciden con un dominio de primer nivel (`informe.zip`, `notas.md`).
+  - **C. Detectar sin comprobar**: las palabras con forma de dominio no se tratan como enlaces, pero
+    se muestran aparte («También vemos algo que parece una dirección: …») para que la persona elija
+    comprobarlas. No decide por ella y no oculta nada.
+  - **D. Combinar A y C**: con ruta se extrae; sin ruta, se muestra aparte.
+  Antes de decidir, se miden los falsos positivos de cada opción sobre un conjunto de mensajes reales
+  y de textos normales, y se comprueba que la página de inicio sigue dentro de su presupuesto de peso
+  (SC-009). La PSL ya está en el núcleo (`tldts`, que usa `parseUrl`); lo que hay que medir es si la
+  extracción la arrastra a la página de inicio.
 - **Prueba con personas**: SC-006 y SC-007 se miden con el grupo A de la sesión de usabilidad (perfil
   no técnico), junto a las de 001/T103 y 002/T098b.
 - **Despliegue**: la primera parte no añade servicios; la segunda reutiliza las sondas y la

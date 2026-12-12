@@ -47,6 +47,8 @@ export const CRITERIA_FILES = {
   // 011 research R5: Smart Check level table and shared platforms
   checkLevels: 'check/levels.json',
   checkSharedPlatforms: 'check/shared-platforms.json',
+  // 011 research R12: known shorteners (Smart Check and the home suggestion)
+  shorteners: 'inspect/shorteners.json',
 } as const;
 
 interface SourceRule {
@@ -217,6 +219,10 @@ export function compile(): RuleCatalog {
     shared.add(domain);
   }
   catalog.check = { levels, sharedPlatforms };
+  const shorteners = (criteria.shorteners as { hosts: string[] }).hosts;
+  if (new Set(shorteners).size !== shorteners.length)
+    throw new Error('inspect/shorteners.json: duplicate host');
+  catalog.shorteners = shorteners;
   return catalog;
 }
 
