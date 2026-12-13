@@ -190,6 +190,21 @@ Actualizar». Ese rango lo bloqueaba también la validación SSRF del código
 (`apps/api/src/inspect/ssrf.ts`): lo que faltaba era la segunda barrera para ese rango, no la
 protección.
 
+### Destino que no responde y siguiente paso (2026-12-12, segunda publicación)
+
+`production` avanzó a `d6e098d`, con 011/T048c–T048f en `02d87f6`: contrato 1.13.0 (`destination.last`
+y `lastDomain`), sin cambios en el catálogo (1.7.0) ni en las reglas de salida. La web y el VPS se
+actualizaron seguidos, para que la web nueva no llamara a una API sin `last`.
+`infrastructure/check-selfhosted.sh` en el VPS: 17 reglas, contador de `DROP` 60 → 63 y 63 → 66,
+`Todo correcto.`, sin reiniciar `egress-guard`.
+
+| Comprobación | Resultado |
+|---|---|
+| `POST /v1/check` con `follow: true` y `https://lili.ly/1a93d519` | ✅ 200, `incomplete` por `chain-unresolvable`, `final: null`, `lastDomain: "kfcvisit.com"`, `last` con el subdominio que no resuelve, `hops: 1` |
+| La web, fase 1 del mismo enlace | ✅ título «Enlace acortado. Falta comprobar la dirección de destino» (FR-044) |
+| La web, «Comprobar a dónde lleva» | ✅ «El destino no responde», «Sitio real: lili.ly», «Iba a kfcvisit.com»; en «Dónde termina», la última dirección de la cadena, «Redirecciones seguidas: 1.» y TweetFeed consultada; sin «Comprobar seguridad» (FR-027a) |
+| La web, `https://example.com/` con «Comprobar a dónde lleva» | ✅ «Sin señales de alarma» y «Te lleva a example.com»; «Siguiente paso» con «Comprobar seguridad» (`/es/security` con la dirección final) y Smart Cleaner; sin Redirect Inspector, porque no hubo redirecciones, y nada repetido en «Para saber más» (FR-045) |
+
 ## Copias de seguridad
 
 | Qué | Estado |

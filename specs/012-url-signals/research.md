@@ -262,9 +262,11 @@ el criterio nuevo y registrarlo en `validation/`.
 ## R10. Versión del catálogo
 
 **Decisión**: la etapa A **no cambia** la versión del catálogo, porque no añade datos (R2). La etapa
-B lo lleva de 1.7.0 a **1.8.0** (MINOR: dos ficheros nuevos, ninguna regla existente modificada),
+B lo lleva de 1.8.0 a **1.9.0** (MINOR: dos ficheros nuevos, ninguna regla existente modificada),
 con su esquema, su entrada en el compilador y su `catalog.lock.json`. La 1.7.0, que esta funcionalidad
-tenía reservada, la tomó el 2026-12-12 la lista de acortadores al pasar al catálogo (011 research R12). La etapa C no añade datos
+tenía reservada, la tomó el 2026-12-12 la lista de acortadores al pasar al catálogo (011 research R12),
+y la 1.8.0, ese mismo día, las marcas de verificación de la 013 (013 research R9). Si otra
+funcionalidad entra antes, la etapa B toma la siguiente MINOR libre. La etapa C no añade datos
 propios, salvo el umbral de entropía de R7, que va en código con su prueba.
 
 **Razón**: Principio X. Añadir es MINOR; nada de lo que entra cambia el identificador, el modo ni el

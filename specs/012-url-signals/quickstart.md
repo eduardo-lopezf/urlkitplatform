@@ -146,7 +146,7 @@ tiene al atenuar un hallazgo de reputación (`listed-domain-shared`) sigue funci
 pnpm vitest run packages/rules
 ```
 
-Catálogo en 1.8.0, `catalog.lock.json` al día, esquemas válidos, identificadores únicos, y cada señal
+Catálogo en 1.9.0, `catalog.lock.json` al día, esquemas válidos, identificadores únicos, y cada señal
 del núcleo con su decisión de nivel tomada: fila en `levels.json` o exención con su motivo.
 
 ---

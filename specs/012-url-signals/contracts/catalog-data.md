@@ -7,8 +7,10 @@ de esta funcionalidad siguen la convención de todos los demás: `source` que di
 `reviewed` con la fecha de la última revisión, validación por esquema en integración continua,
 identificadores únicos y entrada en `packages/rules/build/compile.ts`.
 
-**Versión**: 1.7.0 → **1.8.0** (MINOR: dos ficheros nuevos, ninguna regla existente modificada).
-La 1.7.0 es la de los acortadores en el catálogo (011 research R12).
+**Versión**: 1.8.0 → **1.9.0** (MINOR: dos ficheros nuevos, ninguna regla existente modificada).
+La 1.7.0 es la de los acortadores en el catálogo (011 research R12), y la 1.8.0, la de las marcas de
+verificación de la 013 (013 research R9). Si otra funcionalidad entra antes, la siguiente MINOR libre
+([research R10](../research.md)).
 Con su `catalog.lock.json` regenerado.
 
 ## `packages/rules/data/explain/unicode-separators.json`

@@ -306,10 +306,29 @@ herramientas ni endpoints nuevos:
   calculada dentro de una función que solo se define; lo literal se sigue como desde la 001 (T044a).
 - Contrato `/v1` 1.14.0: los tres valores en `Hop.type` y `StopReason`, y sus códigos. El arnés de
   contrato valida contra los `openapi.yaml` de `specs/001` y `specs/002`, que se ampliaron.
-- La 012, sin implementar, reservaba la 1.8.0 del catálogo: le toca la siguiente MINOR libre.
+- La 012, sin implementar, reservaba la 1.8.0 del catálogo: su etapa B pasa a la 1.9.0.
 - Todas sus tareas están cerradas. AWS WAF quedó fuera por no tener un recurso propio donde capturar
   su marca (T031); Firefox no se probó en T039 (no instalado; Chrome y Safari ya son mayoría).
   SC-006 se cumple en local (T051, p95 2,19 s).
+
+**Las señales nuevas de URL** (`specs/012-url-signals`) están **especificadas y planificadas, sin
+tareas ni implementación**: hay `spec.md`, `plan.md`, `research.md`, `data-model.md`, contratos y
+quickstart, pero no `tasks.md`. Nueve señales sobre la forma de una URL, sin red, sin herramienta ni
+endpoint nuevos, que amplían Explain URL y URL Parser, en tres etapas que se entregan por separado:
+
+- **A**, sin datos: caracteres invisibles que IDNA elimina, la barra invertida como señal y la URL
+  anidada en el fragmento, más el motivo `url.invalid-char` cuando un carácter impide analizar la URL
+  (`new URL` los rechaza, así que no dan señal).
+- **B**, con dos listas en el catálogo: separadores Unicode engañosos y esquemas de aplicación, y la
+  plataforma compartida como señal propia. Sube el catálogo a la **1.9.0**, porque la 1.8.0 la tomó
+  la 013 (012 research R10); si otra feature entra antes, la siguiente MINOR libre.
+- **C**, de interpretación y todas `info`: destino de redirección codificado, formas de carga en la
+  consulta y token o dato personal aparente. **No entran en la tabla de niveles de Smart Check**, y
+  su umbral se decide con falsos positivos medidos sobre ≥ 200 URLs legítimas, no antes.
+
+La etapa D que proponía el compendio no existe: Redirect Inspector ya seguía `meta refresh` y el
+script literal desde la 001, y lo que faltaba lo cerró la 013. La feature activa de Spec Kit
+(`.specify/feature.json`) es la 013: para seguir con la 012, apúntalo a `specs/012-url-signals`.
 
 Despliegue, lo que no se deduce del código:
 
@@ -360,6 +379,22 @@ crear, qué debe cumplir y qué prueba la cubre.
 
 Si algo que vas a escribir contradice uno de estos documentos, el documento gana: dilo y pregunta
 antes de desviarte.
+
+**Los compendios de `docs/` son referencia, no gobiernan**: si contradicen una spec, gana la spec.
+Reúnen las técnicas de un tema, qué mitiga ya el ecosistema y qué cubre el producto, y son el origen
+de las specs que salen de ellos:
+
+| Compendio | Candidatas (anexo A) | Qué salió de él |
+|---|---|---|
+| `docs/compendio-ataques-url.md` | A1–A13 | La 012 |
+| `docs/compendio-acortadores-redirecciones.md` | R1–R8 | La 013 (R1, R2 y el script calculado) y la corrección R8 del fragmento en los `3xx` |
+| `docs/compendio-seguimiento-enlaces.md` | T1–T7 | Nada todavía |
+
+Los tres tienen la misma forma: técnicas con su tabla de cobertura, recomendaciones (§9), el anexo A
+de candidatas, el anexo B de principios y el **anexo C de normas** (RFC, WHATWG, W3C, Unicode o la
+documentación del proveedor que respalda cada técnica; si no hay norma, lo dice). Una feature que
+cambia lo que el producto cubre actualiza la fila de cobertura y la candidata del compendio en la
+misma entrega (013 FR-005). Llevar una candidata a spec es decisión de la persona.
 
 ## Comandos
 

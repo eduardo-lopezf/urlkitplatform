@@ -18,7 +18,7 @@ Tres etapas, entregables por separado ([research R10](./research.md)):
   señal además del aviso que ya existe, y la URL anidada en el fragmento. Más el motivo del error
   cuando un carácter impide analizar la URL. Es el primer lanzamiento posible y no cambia la versión
   del catálogo.
-- **Etapa B**, con dos listas nuevas en el catálogo (1.8.0): separadores Unicode engañosos, esquemas
+- **Etapa B**, con dos listas nuevas en el catálogo (1.9.0, [R10](./research.md)): separadores Unicode engañosos, esquemas
   de aplicación, y la plataforma compartida como señal propia.
 - **Etapa C**, con criterio de interpretación y falsos positivos medidos antes de darle efecto a sus
   señales: destino de redirección codificado, cuatro formas de carga en la consulta, y el token o
@@ -95,7 +95,7 @@ implementación.
 | VII. Simplicidad | Sin dependencia, servicio, tabla ni lenguaje nuevos. La fase 0 **quitó** una etapa entera al descubrir que ya estaba hecha ([R8](./research.md)), y se descartaron el combosquatting, resolver DNS para el destino interno y probar más codificaciones | ✅ |
 | VIII. Adaptadores delgados | Todo el trabajo está en el núcleo. Las rutas de `/v1/explain` y `/v1/parse` no se tocan; la web solo pinta un elemento más | ✅ |
 | IX. Fronteras explícitas | Sin frontera nueva. La única que se mueve es el contrato de Explain URL, de forma aditiva y con la prueba de divergencia entre el núcleo y `packages/contracts` | ✅ |
-| X. Datos declarativos versionados | Etapa A sin datos (los caracteres invisibles son propiedad de Unicode, no política de producto: [R2](./research.md)); etapa B a 1.8.0 con esquema y *lock*; códigos nuevos, ninguno publicado cambia de significado | ✅ |
+| X. Datos declarativos versionados | Etapa A sin datos (los caracteres invisibles son propiedad de Unicode, no política de producto: [R2](./research.md)); etapa B a 1.9.0 con esquema y *lock*; códigos nuevos, ninguno publicado cambia de significado | ✅ |
 | Restricciones (rendimiento, i18n) | `size-limit` vigila el peso de las dos listas nuevas en el navegador (SC-007); textos es/en con la prueba de las mismas claves | ✅ |
 
 **Resultado de la puerta (antes de la fase 0)**: PASA, sin infracciones que justificar.
@@ -158,7 +158,7 @@ packages/
 │   ├── schema/                           + [B] dos esquemas
 │   ├── build/compile.ts                  ~ [B] los dos ficheros nuevos
 │   ├── tests/explain.test.ts             + [B] esquema, ids, lista frente al analizador
-│   └── package.json                      ~ [B] 1.8.0 (+ catalog.lock.json)
+│   └── package.json                      ~ [B] 1.9.0 (+ catalog.lock.json)
 ├── contracts/
 │   ├── src/v1/explain.ts                 ~ [A,B,C] SIGNAL_IDS aditivo
 │   └── openapi.json                      ~ regenerado
@@ -204,7 +204,7 @@ Incrementos utilizables (Principio VII). Cada etapa pasa todas las puertas de ca
    - revisión de `shared-platforms.json` con el listón nuevo, registrada en `validation/`
      ([R9](./research.md));
    - `unicode-separators.json` y `app-schemes.json` con sus esquemas, el compilador, el *lock* y la
-     versión 1.8.0;
+     versión 1.9.0;
    - `separators.ts` y `schemes.ts`, con la lista de separadores comprobada contra el analizador;
    - `size-limit` revisado con las listas nuevas cargadas en el navegador.
 3. **Etapa C** — las tres interpretaciones, todas `info`:
