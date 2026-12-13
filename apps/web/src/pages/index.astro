@@ -1,18 +1,19 @@
 ---
 /**
- * Root (T035): sends the visitor to /es/ or /en/ by browser language. Without JavaScript the
- * meta refresh and the links still work.
+ * Root (T035): sends the visitor to /es/ when the browser's preferred language is Spanish and to
+ * /en/ otherwise. English is also the default without JavaScript: the meta refresh and the links
+ * still work.
  */
 import '@urlkit/ui/tokens.css';
 ---
 
 <!doctype html>
-<html lang="es">
+<html lang="en">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="referrer" content="no-referrer" />
-    <meta http-equiv="refresh" content="2; url=/es/" />
+    <meta http-equiv="refresh" content="2; url=/en/" />
     <title>URL Pocket Knife</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   </head>
@@ -22,7 +23,7 @@ import '@urlkit/ui/tokens.css';
       <p><a href="/es/" hreflang="es" lang="es">Español</a> · <a href="/en/" hreflang="en" lang="en">English</a></p>
     </main>
     <script>
-      const preferred = (navigator.languages?.[0] ?? navigator.language ?? 'es').toLowerCase();
+      const preferred = (navigator.languages?.[0] ?? navigator.language ?? 'en').toLowerCase();
       location.replace(`/${preferred.startsWith('es') ? 'es' : 'en'}/${location.hash}`);
     </script>
   </body>

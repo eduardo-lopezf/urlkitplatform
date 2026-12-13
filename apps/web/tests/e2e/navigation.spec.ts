@@ -66,9 +66,31 @@ test('the home input checks the link and recommends the right tool', async ({ pa
   await expectAccessible(page);
 });
 
-test('the root redirects by browser language', async ({ page }) => {
-  await page.goto('/');
-  await expect(page).toHaveURL(/\/(es|en)\/$/);
+// T035: Spanish only when the browser prefers it; English for any other language and without
+// JavaScript.
+for (const [locale, lang] of [
+  ['es-MX', 'es'],
+  ['es', 'es'],
+  ['en-US', 'en'],
+  ['fr-FR', 'en'],
+  ['pt-BR', 'en'],
+] as const) {
+  test.describe(`a ${locale} browser`, () => {
+    test.use({ locale });
+    test(`the root sends it to /${lang}/`, async ({ page }) => {
+      await page.goto('/');
+      await expect(page).toHaveURL(new RegExp(`/${lang}/$`));
+    });
+  });
+}
+
+test.describe('without JavaScript', () => {
+  test.use({ locale: 'es-MX', javaScriptEnabled: false });
+  test('the root falls back to English', async ({ page }) => {
+    await page.goto('/');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page).toHaveURL(/\/en\/$/, { timeout: 5000 });
+  });
 });
 
 // 002/T089: the v2 network tools chain through "Enviar a", and none of them calls the API on
