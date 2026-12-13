@@ -22,18 +22,27 @@ import { PUBLISHED_TOOLS } from '../lib/tools.ts';
 const props = defineProps<{ result: SmartCheck; lang: Lang }>();
 const { text } = useText(props.lang);
 
-/** FR-027a: the chain stopped because the destination does not respond. */
-const DOWN = new Set(['chain-unresolvable', 'chain-network', 'chain-timeout']);
-const down = computed(
-  () =>
-    props.result.destination !== null &&
-    props.result.destination.final === null &&
-    props.result.reasons.some((c) => DOWN.has(c.id)),
+/**
+ * FR-027a and 013 FR-025: the chain stopped before the destination, and why, as the key of its
+ * title. The address where it stopped is shown in both cases.
+ */
+const STOPPED: Record<string, 'down' | 'challenge' | 'computed-redirect'> = {
+  'chain-unresolvable': 'down',
+  'chain-network': 'down',
+  'chain-timeout': 'down',
+  'chain-challenge': 'challenge',
+  'chain-computed-redirect': 'computed-redirect',
+};
+const stopped = computed(() =>
+  props.result.destination !== null && props.result.destination.final === null
+    ? (props.result.reasons.map((c) => STOPPED[c.id]).find(Boolean) ?? null)
+    : null,
 );
+const down = computed(() => stopped.value !== null);
 /** FR-044 and FR-027a: two titles that say more than the level, without changing it. */
 const title = computed(() => {
   const r = props.result;
-  if (down.value) return text('ui.check.title.down');
+  if (stopped.value) return text(`ui.check.title.${stopped.value}`);
   const shortener = [...r.reasons, ...r.info].some(
     (c) => c.id === 'shortener' && c.where === 'link',
   );

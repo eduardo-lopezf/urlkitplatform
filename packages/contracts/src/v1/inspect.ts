@@ -5,12 +5,20 @@ export const HopSchema = z
     index: z.number().int(),
     url: z.string(),
     status: z.number().int().nullable(),
-    type: z.enum(['permanent', 'temporary', 'meta-refresh', 'javascript', 'interstitial', 'final']),
+    type: z.enum([
+      'permanent',
+      'temporary',
+      'meta-refresh',
+      'refresh-header',
+      'javascript',
+      'interstitial',
+      'final',
+    ]),
     location: z.string().nullable().optional(),
     durationMs: z.number().int(),
     flags: z.array(z.enum(['https-downgrade', 'domain-change'])),
     error: MessageRefSchema.optional(),
-    /** Cloaked-link rule of the catalog that decided the hop (001 FR-037a). */
+    /** Catalog rule that decided the hop: a cloaked link (001 FR-037a) or a challenge (013). */
     rule: z.string().optional(),
   })
   .openapi('Hop');

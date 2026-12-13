@@ -3,9 +3,23 @@ import type { MessageCode } from '../../codes.ts';
 import type { MessageRef } from '../../types.ts';
 
 export type HopType =
-  'permanent' | 'temporary' | 'meta-refresh' | 'javascript' | 'interstitial' | 'final';
+  | 'permanent'
+  | 'temporary'
+  | 'meta-refresh'
+  | 'refresh-header'
+  | 'javascript'
+  | 'interstitial'
+  | 'final';
 export type HopFlag = 'https-downgrade' | 'domain-change';
-export type StopReason = 'final' | 'loop' | 'max-hops' | 'blocked' | 'error' | 'timeout';
+export type StopReason =
+  | 'final'
+  | 'loop'
+  | 'max-hops'
+  | 'blocked'
+  | 'error'
+  | 'timeout'
+  | 'challenge'
+  | 'computed-redirect';
 
 export interface Hop {
   index: number;
@@ -16,7 +30,7 @@ export interface Hop {
   durationMs: number;
   flags: HopFlag[];
   error?: MessageRef;
-  /** Cloaked-link rule of the catalog that decided this hop (FR-037a). */
+  /** Catalog rule that decided this hop: a cloaked link (FR-037a) or a challenge marker (013). */
   rule?: string;
 }
 
@@ -39,6 +53,8 @@ export type HopResponse =
       location: string | null;
       /** First bytes of the body, only for HTML responses (≤ 256 KB). */
       html: string | null;
+      /** Response headers as received: order, casing and repetitions (013 research R4). */
+      headers: Array<[string, string]>;
       durationMs: number;
     }
   | { kind: 'blocked'; code: MessageCode; durationMs: number }

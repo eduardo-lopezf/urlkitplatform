@@ -445,6 +445,85 @@ describe('securityTool', () => {
       });
   });
 
+  it('marks the redirects incomplete when the chain ends on a challenge page (013 FR-027)', async () => {
+    const reason = { code: 'inspect.challenge', params: { provider: 'Cloudflare' } } as const;
+    const challenged: ChainObservation = {
+      chain: {
+        input: 'https://www.example.com/',
+        hops: [
+          {
+            index: 0,
+            url: 'https://www.example.com/',
+            status: 403,
+            type: 'final',
+            location: null,
+            durationMs: 1,
+            flags: [],
+            error: reason,
+            rule: 'challenge.cloudflare',
+          },
+        ],
+        final: null,
+        stopReason: 'challenge',
+        totalMs: 1,
+      },
+      finalResponse: null,
+    };
+    const hosts: string[] = [];
+    const r = await securityTool.run(
+      { url: 'https://www.example.com/' },
+      {
+        catalog: CATALOG,
+        fetchChain: async () => ({ ok: true, value: challenged }),
+        probeTls: async (t) => (hosts.push(t.host), { kind: 'error', code: 'tls.timeout' }),
+        queryDns: async () => ({ kind: 'unavailable' }),
+      },
+    );
+    if (!r.ok) throw new Error('expected ok');
+    expect(r.value.parts.redirects).toEqual({ state: 'incomplete', reason });
+    // The challenge page's headers are not the site's: the part is not reviewed.
+    expect(r.value.parts.headers).toEqual({ state: 'incomplete', reason });
+    // TLS looks at the host where the chain stopped, as with a failed certificate.
+    expect(hosts).toEqual(['www.example.com']);
+  });
+
+  it('marks the redirects incomplete after a computed JavaScript redirect (013 FR-030)', async () => {
+    const reason = { code: 'inspect.computed-redirect' } as const;
+    const computed: ChainObservation = {
+      chain: {
+        input: 'https://www.example.com/',
+        hops: [
+          {
+            index: 0,
+            url: 'https://www.example.com/',
+            status: 200,
+            type: 'javascript',
+            location: null,
+            durationMs: 1,
+            flags: [],
+            error: reason,
+          },
+        ],
+        final: null,
+        stopReason: 'computed-redirect',
+        totalMs: 1,
+      },
+      finalResponse: null,
+    };
+    const r = await securityTool.run(
+      { url: 'https://www.example.com/' },
+      {
+        catalog: CATALOG,
+        fetchChain: async () => ({ ok: true, value: computed }),
+        probeTls: async () => ({ kind: 'error', code: 'tls.timeout' }),
+        queryDns: async () => ({ kind: 'unavailable' }),
+      },
+    );
+    if (!r.ok) throw new Error('expected ok');
+    expect(r.value.parts.redirects).toEqual({ state: 'incomplete', reason });
+    expect(r.value.parts.headers).toEqual({ state: 'incomplete', reason });
+  });
+
   it('looks up the chain it already has, with no second fetch (010/T031)', async () => {
     const calls: string[] = [];
     const asked: string[][] = [];

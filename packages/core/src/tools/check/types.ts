@@ -57,7 +57,9 @@ export type ChainCondition =
   | 'max-hops'
   | 'timeout'
   | 'network'
-  | 'unresolvable';
+  | 'unresolvable'
+  | 'challenge'
+  | 'computed-redirect';
 
 export type ReputationCondition = 'url' | 'domain' | 'domain-shared' | 'not-consulted';
 

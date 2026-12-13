@@ -29,6 +29,9 @@ export const CODES = [
   'inspect.tls',
   'inspect.network',
   'inspect.invalid-location',
+  // 013: the chain stopped on a page that is not the destination ({provider})
+  'inspect.challenge',
+  'inspect.computed-redirect',
 
   // Input and parser warnings (ParsedUrl.warnings)
   'input.multiple-urls',
@@ -193,6 +196,8 @@ export const CODES = [
   'check.reason.chain-timeout',
   'check.reason.chain-network',
   'check.reason.chain-unresolvable',
+  'check.reason.chain-challenge',
+  'check.reason.chain-computed-redirect',
   'check.item.real-domain.ok',
   'check.item.real-domain.warn',
   'check.item.real-domain.problem',

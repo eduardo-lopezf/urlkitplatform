@@ -67,6 +67,8 @@ export interface RuleCatalog {
   reputation?: ReputationCatalog;
   /** Cloaked-link rules of Redirect Inspector (001 FR-037a, research R23). */
   cloaked?: CloakedLinkRule[];
+  /** Challenge-page markers (013 FR-021). Without it, no response is a challenge. */
+  challenges?: ChallengeMarker[];
   /** 011: Smart Check level table and shared platforms (011 research R5). */
   check?: CheckCatalog;
   /** Known link shorteners, lower-cased hosts (011 research R12). Without it, none is known. */
@@ -88,6 +90,20 @@ export interface CloakedLinkRule {
   pagePattern: string;
   /** Class of the single `<a>` that is the exit link of an exit page. */
   exitClass: string;
+}
+
+/**
+ * A response header a provider documents to mark its anti-bot challenge pages (013 FR-021,
+ * research R2). Data, not code: the core recognises it without knowing any provider.
+ */
+export interface ChallengeMarker {
+  id: string;
+  /** Name shown to people, the `provider` param of `inspect.challenge`. */
+  provider: string;
+  /** Lower-cased header name. */
+  header: string;
+  /** Lower-cased values that mark a challenge. */
+  values: string[];
 }
 
 export type Severity = 'high' | 'medium' | 'low' | 'info';

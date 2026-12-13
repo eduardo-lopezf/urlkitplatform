@@ -200,6 +200,42 @@
         "exitClass": { "type": "string", "pattern": "^[A-Za-z0-9_-]+$" }
       }
     },
+    "challenges": {
+      "description": "Challenge-page markers of Redirect Inspector (013 FR-020–FR-023, research R2): response headers a provider documents to mark its anti-bot challenges. Adding a marker or a value is MINOR; removing one or changing its id is MAJOR.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "reviewed", "markers"],
+      "properties": {
+        "source": { "$ref": "#/$defs/meta/properties/source" },
+        "reviewed": { "$ref": "#/$defs/meta/properties/reviewed" },
+        "markers": {
+          "type": "array",
+          "minItems": 1,
+          "items": { "$ref": "#/$defs/challengeMarker" }
+        }
+      }
+    },
+    "challengeMarker": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["id", "provider", "header", "values", "source", "verified"],
+      "properties": {
+        "id": { "type": "string", "pattern": "^challenge\\.[a-z0-9-]+$" },
+        "provider": { "type": "string", "minLength": 1 },
+        "header": { "type": "string", "pattern": "^[a-z0-9-]+$" },
+        "values": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": { "type": "string", "pattern": "^[a-z0-9-]+$" }
+        },
+        "source": { "type": "string", "pattern": "^https://" },
+        "verified": {
+          "description": "Date the marker was checked against a real response (FR-022); null until then, and no release with null.",
+          "oneOf": [{ "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$" }, { "type": "null" }]
+        }
+      }
+    },
     "checkLevels": {
       "description": "Smart Check level table (011 research R5, contracts/levels-catalog.md). Adding a row is MINOR; changing its id, its effect or its when is MAJOR; changing its tool is MINOR.",
       "type": "object",
@@ -267,7 +303,9 @@
                     "max-hops",
                     "timeout",
                     "network",
-                    "unresolvable"
+                    "unresolvable",
+                    "challenge",
+                    "computed-redirect"
                   ]
                 }
               }

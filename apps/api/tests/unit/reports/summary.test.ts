@@ -75,6 +75,8 @@ describe('report summary (008)', () => {
         row('tls', { days_remaining: 90, blocked: [{ code: 'inspect.blocked.private' }] }),
         row('inspect', { flags: 'domain-change; https-downgrade', stop: 'final' }),
         row('inspect', { flags: '', stop: 'loop' }),
+        // 013: a challenge page is not the destination either.
+        row('inspect', { flags: '', stop: 'challenge' }),
       ],
       'batch',
     );
@@ -93,7 +95,7 @@ describe('report summary (008)', () => {
     expect(s.highlights.inspect).toEqual([
       { key: 'domain_change', value: 1 },
       { key: 'https_downgrade', value: 1 },
-      { key: 'not_final', value: 1 },
+      { key: 'not_final', value: 2 },
     ]);
     expect(s.highlights.clean).toBeUndefined();
   });

@@ -69,6 +69,7 @@ export function testApp(overrides: Partial<AppDeps> = {}) {
       status: 200,
       location: null,
       html: null,
+      headers: [],
       durationMs: 5,
     }),
     chainFetcher: () => async (url) => ({

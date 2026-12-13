@@ -15,6 +15,7 @@ const redirect = (status: number, location: string, durationMs = 10): HopRespons
   status,
   location,
   html: null,
+  headers: [],
   durationMs,
 });
 const page = (html: string | null = null, status = 200): HopResponse => ({
@@ -22,6 +23,7 @@ const page = (html: string | null = null, status = 200): HopResponse => ({
   status,
   location: null,
   html,
+  headers: [],
   durationMs: 20,
 });
 
@@ -287,9 +289,56 @@ describe('inspect', () => {
       ['javascript', 'https://b.example/dyn'],
       ['javascript', null],
     ]);
+    // 013 FR-030: a computed redirect is not the destination; it used to end as `final` here.
     expect(r).toMatchObject({
       ok: true,
-      value: { stopReason: 'final', final: 'https://b.example/dyn' },
+      value: { stopReason: 'computed-redirect', final: null },
+    });
+    expect(r.ok && r.value.hops.at(-1)?.error).toEqual({ code: 'inspect.computed-redirect' });
+  });
+
+  describe('a computed JavaScript redirect (013 US3, FR-030)', () => {
+    it('ends the chain as incomplete: the script is detected, never run', async () => {
+      const fetchHop = server({
+        'https://sho.rt/x': redirect(301, 'https://a.example/'),
+        'https://a.example/': page(
+          '<script>location = atob("aHR0cHM6Ly9ldmlsLmV4YW1wbGUv");</script>',
+        ),
+      });
+      const r = await inspect('https://sho.rt/x', fetchHop);
+      expect(fetchHop.calls).toEqual(['https://sho.rt/x', 'https://a.example/']);
+      expect(r).toMatchObject({
+        ok: true,
+        value: { stopReason: 'computed-redirect', final: null },
+      });
+      expect(r.ok && r.value.hops.at(-1)).toMatchObject({
+        url: 'https://a.example/',
+        status: 200,
+        type: 'javascript',
+        location: null,
+        error: { code: 'inspect.computed-redirect' },
+      });
+    });
+
+    it('still follows a literal assignment', async () => {
+      const fetchHop = server({
+        'https://a.example/': page('<script>location.href = "https://b.example/";</script>'),
+      });
+      const r = await inspect('https://a.example/', fetchHop);
+      expect(r).toMatchObject({
+        ok: true,
+        value: { stopReason: 'final', final: 'https://b.example/' },
+      });
+    });
+
+    it('treats a computed assignment inside a click handler as no redirect', async () => {
+      const html =
+        '<script>document.querySelector("a").addEventListener("click", () => { location = next; });</script>';
+      const r = await inspect('https://a.example/', server({ 'https://a.example/': page(html) }));
+      expect(r).toMatchObject({
+        ok: true,
+        value: { stopReason: 'final', final: 'https://a.example/' },
+      });
     });
   });
 
@@ -591,5 +640,240 @@ describe('inspect', () => {
     expect(inspectTool.share.decode('#u=https%3A%2F%2Fa.example')).toEqual({
       url: 'https://a.example',
     });
+  });
+});
+
+describe('challenge pages from the catalog (013 US1, FR-020–FR-024, research R5)', () => {
+  const catalog: RuleCatalog = {
+    version: '9.9.0',
+    exact: {},
+    prefixes: [],
+    wrappers: {},
+    domains: {},
+    abuseTlds: [],
+    challenges: [
+      { id: 'challenge.synthetic', provider: 'Synthetic', header: 'x-challenge', values: ['yes'] },
+    ],
+    cloaked: [
+      {
+        id: 'cloaked.synthetic-search',
+        platform: 'Synthetic Search',
+        hosts: ['search.example'],
+        pagePattern: '^/go/',
+        exitClass: 'destination',
+      },
+    ],
+  };
+  const withHeaders = (response: HopResponse, headers: Array<[string, string]>): HopResponse =>
+    response.kind === 'response' ? { ...response, headers } : response;
+  const challenge = (html: string | null = null, name = 'x-challenge', value = 'yes') =>
+    withHeaders(page(html, 403), [
+      ['Content-Type', 'text/html'],
+      [name, value],
+    ]);
+  const START = 'https://sho.rt/abc';
+  const SITE = 'https://site.example/';
+
+  it('ends the chain as a challenge, not as the destination', async () => {
+    const fetchHop = server({ [START]: redirect(301, SITE), [SITE]: challenge() });
+    const r = await inspect(START, fetchHop, catalog);
+    expect(r).toMatchObject({ ok: true, value: { stopReason: 'challenge', final: null } });
+    expect(r.ok && r.value.hops.at(-1)).toMatchObject({
+      url: SITE,
+      status: 403,
+      type: 'final',
+      location: null,
+      error: { code: 'inspect.challenge', params: { provider: 'Synthetic' } },
+      rule: 'challenge.synthetic',
+    });
+    expect(r.ok && r.value.catalogVersion).toBe('9.9.0');
+  });
+
+  it('is not changed by the scripts or the empty meta refresh of the challenge page', async () => {
+    const html =
+      '<meta http-equiv="refresh" content="30"><script>location.href="https://other.example/"</script>';
+    const fetchHop = server({ [SITE]: challenge(html) });
+    const r = await inspect(SITE, fetchHop, catalog);
+    expect(fetchHop.calls).toEqual([SITE]);
+    expect(r).toMatchObject({ ok: true, value: { stopReason: 'challenge', final: null } });
+  });
+
+  it('matches the header name without case and the value trimmed and without case', async () => {
+    const fetchHop = server({ [SITE]: challenge(null, 'X-Challenge', '  YES ') });
+    const r = await inspect(SITE, fetchHop, catalog);
+    expect(r).toMatchObject({ ok: true, value: { stopReason: 'challenge' } });
+  });
+
+  it('follows a redirect that carries the mark: only a challenge at the end stops', async () => {
+    const fetchHop = server({
+      [START]: withHeaders(redirect(302, SITE), [['x-challenge', 'yes']]),
+      [SITE]: page('<p>ok</p>'),
+    });
+    const r = await inspect(START, fetchHop, catalog);
+    expect(r).toMatchObject({ ok: true, value: { stopReason: 'final', final: SITE } });
+  });
+
+  it('stops on the first hop when the link itself is behind a challenge', async () => {
+    const r = await inspect(SITE, server({ [SITE]: challenge() }), catalog);
+    expect(r.ok && [r.value.stopReason, r.value.hops.length]).toEqual(['challenge', 1]);
+  });
+
+  it('treats a page with a verification widget and no mark as the destination (US1, 3)', async () => {
+    const html =
+      '<form action="/login"><div class="cf-turnstile" data-sitekey="x"></div>' +
+      '<script src="https://challenges.cloudflare.com/turnstile/v0/api.js"></script></form>';
+    const fetchHop = server({ [SITE]: withHeaders(page(html), [['content-type', 'text/html']]) });
+    const r = await inspect(SITE, fetchHop, catalog);
+    expect(r).toMatchObject({ ok: true, value: { stopReason: 'final', final: SITE } });
+  });
+
+  it('takes precedence over a cloaked-link rule whose page arrives with the mark', async () => {
+    const exitPage = 'https://search.example/go/abc';
+    const html = '<a class="destination" href="https://dest.example/">https://dest.example/</a>';
+    const fetchHop = server({ [exitPage]: challenge(html) });
+    const r = await inspect(exitPage, fetchHop, catalog);
+    expect(fetchHop.calls).toEqual([exitPage]);
+    expect(r).toMatchObject({ ok: true, value: { stopReason: 'challenge' } });
+  });
+
+  it('recognises nothing without challenge markers in the catalog', async () => {
+    const r = await inspect(SITE, server({ [SITE]: challenge() }), { ...catalog, challenges: [] });
+    expect(r).toMatchObject({ ok: true, value: { stopReason: 'final', final: SITE } });
+    const bare = await inspect(SITE, server({ [SITE]: challenge() }));
+    expect(bare).toMatchObject({ ok: true, value: { stopReason: 'final', final: SITE } });
+  });
+});
+
+describe('the Refresh header (013 US2, FR-010–FR-013, research R1)', () => {
+  const A = 'https://a.example/start';
+  const refreshing = (value: string, status = 200, html: string | null = null): HopResponse => ({
+    ...(page(html, status) as Extract<HopResponse, { kind: 'response' }>),
+    headers: [['Refresh', value]],
+  });
+  const follow = async (response: HopResponse) => {
+    const fetchHop = server({ [A]: response });
+    const r = await inspect(A, fetchHop);
+    if (!r.ok) throw new Error(r.error.code);
+    return { chain: r.value, calls: fetchHop.calls };
+  };
+
+  it.each([
+    ['0; url=https://b.example/', 'https://b.example/'],
+    ['0;URL=https://b.example/', 'https://b.example/'],
+    ["0;URL='https://b.example/'", 'https://b.example/'],
+    ['0; url="https://b.example/"', 'https://b.example/'],
+    ['0,url=https://b.example/', 'https://b.example/'],
+    ['8; url=https://b.example/', 'https://b.example/'],
+    ['  0 ;  URL = https://b.example/  ', 'https://b.example/'],
+    ['1.5; url=https://b.example/', 'https://b.example/'],
+    ['0; url=/other', 'https://a.example/other'],
+    ['0; url=next?x=1', 'https://a.example/next?x=1'],
+  ])('follows «%s» as a refresh-header hop (SC-001)', async (value, target) => {
+    const { chain, calls } = await follow(refreshing(value));
+    expect(calls).toEqual([A, target]);
+    expect(chain.hops[0]).toMatchObject({ type: 'refresh-header', location: target, status: 200 });
+    expect(chain).toMatchObject({ stopReason: 'final', final: target });
+  });
+
+  it('is no hop without an address: Refresh: 5 reloads the same page', async () => {
+    const { chain, calls } = await follow(refreshing('5'));
+    expect(calls).toEqual([A]);
+    expect(chain).toMatchObject({ stopReason: 'final', final: A, hops: [{ type: 'final' }] });
+  });
+
+  it('hands a javascript: target to the adapter, which blocks it, exactly as a 302', async () => {
+    const viaRefresh = await follow(refreshing('0; url=javascript:alert(1)'));
+    const via302 = await follow(redirect(302, 'javascript:alert(1)'));
+    expect(viaRefresh.calls).toEqual(via302.calls);
+    expect(viaRefresh.calls).toEqual([A, 'javascript:alert(1)']);
+  });
+
+  it('reports a loop when it points back to the same page', async () => {
+    const { chain } = await follow(refreshing(`0; url=${A}`));
+    expect(chain.stopReason).toBe('loop');
+  });
+
+  it('is followed on an error page, as a browser does, but not on 204 or 205', async () => {
+    expect((await follow(refreshing('0; url=https://b.example/', 404))).calls).toEqual([
+      A,
+      'https://b.example/',
+    ]);
+    for (const status of [204, 205])
+      expect((await follow(refreshing('0; url=https://b.example/', status))).calls).toEqual([A]);
+  });
+
+  it('loses to Location on a 3xx, as in a browser', async () => {
+    const response: HopResponse = {
+      ...(redirect(301, 'https://loc.example/') as Extract<HopResponse, { kind: 'response' }>),
+      headers: [['refresh', '0; url=https://refresh.example/']],
+    };
+    expect((await follow(response)).calls).toEqual([A, 'https://loc.example/']);
+  });
+
+  it('wins over a contradicting meta refresh: the document is created with the header', async () => {
+    const html = '<meta http-equiv="refresh" content="0;url=https://meta.example/">';
+    const { chain, calls } = await follow(refreshing('0; url=https://header.example/', 200, html));
+    expect(calls).toEqual([A, 'https://header.example/']);
+    expect(chain.hops[0]?.type).toBe('refresh-header');
+  });
+
+  it('needs no body: it works on a response that is not HTML (FR-013)', async () => {
+    const { calls } = await follow(refreshing('0; url=https://b.example/file.pdf', 200, null));
+    expect(calls).toEqual([A, 'https://b.example/file.pdf']);
+  });
+
+  it('takes the first Refresh header when there are several', async () => {
+    const response: HopResponse = {
+      ...(page(null) as Extract<HopResponse, { kind: 'response' }>),
+      headers: [
+        ['refresh', '0; url=https://first.example/'],
+        ['refresh', '0; url=https://second.example/'],
+      ],
+    };
+    expect((await follow(response)).calls).toEqual([A, 'https://first.example/']);
+  });
+
+  it('counts towards the 20 hops', async () => {
+    const map: Record<string, HopResponse> = {};
+    for (let i = 0; i < 30; i++)
+      map[`https://a.example/${i}`] = {
+        ...(page(null) as Extract<HopResponse, { kind: 'response' }>),
+        headers: [['refresh', `0; url=/${i + 1}`]],
+      };
+    const r = await inspect('https://a.example/0', server(map));
+    expect(r).toMatchObject({ ok: true, value: { stopReason: 'max-hops' } });
+    expect(r.ok && r.value.hops).toHaveLength(MAX_HOPS + 1);
+  });
+
+  it('loses to a cloaked-link rule that names the exit of its page (FR-012)', async () => {
+    const catalog: RuleCatalog = {
+      version: '9.9.0',
+      exact: {},
+      prefixes: [],
+      wrappers: {},
+      domains: {},
+      abuseTlds: [],
+      cloaked: [
+        {
+          id: 'cloaked.synthetic-search',
+          platform: 'Synthetic Search',
+          hosts: ['search.example'],
+          pagePattern: '^/go/',
+          exitClass: 'destination',
+        },
+      ],
+    };
+    const exitPage = 'https://search.example/go/abc';
+    const fetchHop = server({
+      [exitPage]: {
+        ...(page('<a class="destination" href="https://dest.example/">x</a>') as Extract<
+          HopResponse,
+          { kind: 'response' }
+        >),
+        headers: [['refresh', '0; url=https://refresh.example/']],
+      },
+    });
+    await inspect(exitPage, fetchHop, catalog);
+    expect(fetchHop.calls).toEqual([exitPage, 'https://dest.example/']);
   });
 });

@@ -14,6 +14,7 @@ import { join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { Ajv2020 } from 'ajv/dist/2020.js';
 import type {
+  ChallengeMarker,
   CheckCatalog,
   CloakedLinkRule,
   DomainRule,
@@ -44,6 +45,8 @@ export const CRITERIA_FILES = {
   reputationCriteria: 'reputation/criteria.json',
   // 001 FR-037a, research R23: cloaked-link rules of Redirect Inspector
   cloakedLinks: 'inspect/cloaked-links.json',
+  // 013 research R2: challenge-page markers of Redirect Inspector
+  challenges: 'inspect/challenges.json',
   // 011 research R5: Smart Check level table and shared platforms
   checkLevels: 'check/levels.json',
   checkSharedPlatforms: 'check/shared-platforms.json',
@@ -204,6 +207,18 @@ export function compile(): RuleCatalog {
     new RegExp(rule.pagePattern); // fails the build on an invalid pattern
   }
   catalog.cloaked = cloaked;
+  const markers = (criteria.challenges as { markers: Array<ChallengeMarker & object> }).markers;
+  for (const { id } of markers) {
+    if (seen.has(id)) throw new Error(`inspect/challenges.json: duplicate id "${id}"`);
+    seen.add(id);
+  }
+  // `source` and `verified` document each marker; the core needs only what it matches.
+  catalog.challenges = markers.map(({ id, provider, header, values }) => ({
+    id,
+    provider,
+    header,
+    values,
+  }));
   const levels = (criteria.checkLevels as { rules: CheckCatalog['levels'] }).rules;
   const levelIds = new Set<string>();
   for (const { id } of levels) {

@@ -7,7 +7,14 @@ const fake =
   (map: Record<string, HopResponse>): (() => FetchHop) =>
   () =>
   async (url) =>
-    map[url] ?? { kind: 'response', status: 200, location: null, html: null, durationMs: 7 };
+    map[url] ?? {
+      kind: 'response',
+      status: 200,
+      location: null,
+      html: null,
+      headers: [],
+      durationMs: 7,
+    };
 
 describe('POST /v1/inspect contract', () => {
   it('200 returns a RedirectChain', async () => {
@@ -18,6 +25,7 @@ describe('POST /v1/inspect contract', () => {
           status: 301,
           location: 'https://ejemplo.com/',
           html: null,
+          headers: [],
           durationMs: 12,
         },
       }),
@@ -31,6 +39,34 @@ describe('POST /v1/inspect contract', () => {
     });
   });
 
+  it('200 returns a chain that stops on a challenge page (1.14.0, 013 US1)', async () => {
+    const { app } = testApp({
+      inspectFetcher: fake({
+        'https://bit.example/x': {
+          kind: 'response',
+          status: 403,
+          location: null,
+          html: null,
+          headers: [['cf-mitigated', 'challenge']],
+          durationMs: 12,
+        },
+      }),
+    });
+    const res = await post(app, '/v1/inspect', { url: 'https://bit.example/x' });
+    expect(res.status).toBe(200);
+    expect(await expectContract(res, 'post', '/inspect')).toMatchObject({
+      stopReason: 'challenge',
+      final: null,
+      hops: [
+        {
+          status: 403,
+          error: { code: 'inspect.challenge', params: { provider: 'Cloudflare' } },
+          rule: 'challenge.cloudflare',
+        },
+      ],
+    });
+  });
+
   it('never returns more than 21 hops', async () => {
     const map: Record<string, HopResponse> = {};
     for (let i = 0; i < 30; i++)
@@ -39,6 +75,7 @@ describe('POST /v1/inspect contract', () => {
         status: 302,
         location: `/${i + 1}`,
         html: null,
+        headers: [],
         durationMs: 1,
       };
     const { app } = testApp({ inspectFetcher: fake(map) });
@@ -71,6 +108,7 @@ describe('POST /v1/inspect contract', () => {
             status: 302,
             location: '/2',
             html: null,
+            headers: [],
             durationMs: 1,
           },
           'https://a.example/2': {
@@ -78,6 +116,7 @@ describe('POST /v1/inspect contract', () => {
             status: 302,
             location: '/1',
             html: null,
+            headers: [],
             durationMs: 1,
           },
         },

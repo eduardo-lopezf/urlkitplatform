@@ -52,6 +52,9 @@ export const StopReasonSchema = z.enum([
   'blocked',
   'error',
   'timeout',
+  // 1.14.0 (013): the chain reached a page that is not the destination.
+  'challenge',
+  'computed-redirect',
 ]);
 
 export const UrlInputSchema = z.string().min(1).max(32_000).openapi('UrlInput');

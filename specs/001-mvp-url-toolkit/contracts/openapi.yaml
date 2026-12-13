@@ -358,14 +358,15 @@ components:
         index: { type: integer }
         url: { type: string }
         status: { type: [integer, 'null'] }
-        type: { type: string, enum: [permanent, temporary, meta-refresh, javascript, interstitial, final] }
+        # 013 (contrato 1.14.0): refresh-header, el salto por la cabecera HTTP Refresh.
+        type: { type: string, enum: [permanent, temporary, meta-refresh, refresh-header, javascript, interstitial, final] }
         location: { type: [string, 'null'] }
         durationMs: { type: integer }
         flags:
           type: array
           items: { type: string, enum: [https-downgrade, domain-change] }
         error: { $ref: '#/components/schemas/MessageRef' }
-        rule: { type: string, description: 'Regla del catálogo de enlaces encubiertos que decidió el salto (FR-037a)' }
+        rule: { type: string, description: 'Regla del catálogo que decidió el salto: un enlace encubierto (FR-037a) o una marca de verificación (013 FR-024)' }
 
     RedirectChain:
       type: object
@@ -374,7 +375,8 @@ components:
         input: { type: string }
         hops: { type: array, maxItems: 21, items: { $ref: '#/components/schemas/Hop' } }
         final: { type: [string, 'null'] }
-        stopReason: { type: string, enum: [final, loop, max-hops, blocked, error, timeout] }
+        # 013 (contrato 1.14.0): challenge y computed-redirect, finales que no son el destino.
+        stopReason: { type: string, enum: [final, loop, max-hops, blocked, error, timeout, challenge, computed-redirect] }
         totalMs: { type: integer }
         catalogVersion: { type: string }
 

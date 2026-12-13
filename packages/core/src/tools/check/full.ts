@@ -29,6 +29,9 @@ export function chainConditions(chain: RedirectChain): ChainCondition[] {
   else if (code?.startsWith('inspect.blocked') || chain.stopReason === 'blocked')
     found.add('blocked');
   else if (code === 'inspect.timeout' || chain.stopReason === 'timeout') found.add('timeout');
+  // 013 FR-025: a challenge page was reached, but it is not the destination.
+  else if (chain.stopReason === 'challenge') found.add('challenge');
+  else if (chain.stopReason === 'computed-redirect') found.add('computed-redirect');
   // Any other way of not arriving is a network failure: a chain that did not end on a page can
   // never leave the destination unexplained (FR-025).
   else found.add('network');

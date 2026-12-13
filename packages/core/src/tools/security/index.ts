@@ -86,7 +86,10 @@ export const securityTool: ToolDefinition<{ url: string }, SecurityReview> = {
     const redirects: Part<RedirectChain> =
       chain.stopReason === 'blocked'
         ? { state: 'skipped', reason: stop ?? { code: 'inspect.blocked' } }
-        : chain.stopReason === 'timeout' || chain.stopReason === 'error'
+        : chain.stopReason === 'timeout' ||
+            chain.stopReason === 'error' ||
+            chain.stopReason === 'challenge' ||
+            chain.stopReason === 'computed-redirect'
           ? { state: 'incomplete', reason: stop ?? { code: 'inspect.network' }, value: chain }
           : { state: 'complete', value: chain };
     const headers: Part<HeadersAnalysis> =

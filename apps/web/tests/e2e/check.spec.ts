@@ -265,7 +265,13 @@ const SOURCE = {
 async function phase2(
   url: string,
   hops: string[],
-  opts: { error?: MessageCode; listed?: string[]; disabled?: boolean } = {},
+  opts: {
+    error?: MessageCode;
+    listed?: string[];
+    disabled?: boolean;
+    challenge?: boolean;
+    computed?: boolean;
+  } = {},
 ): Promise<SmartCheck> {
   const fetchChain: FetchChain = async (input) => ({
     ok: true,
@@ -283,10 +289,29 @@ async function phase2(
             durationMs: 1,
             flags: [],
             ...(last && opts.error ? { error: { code: opts.error } } : {}),
+            ...(last && opts.challenge
+              ? {
+                  status: 403,
+                  error: { code: 'inspect.challenge' as const, params: { provider: 'Cloudflare' } },
+                  rule: 'challenge.cloudflare',
+                }
+              : {}),
+            ...(last && opts.computed
+              ? {
+                  type: 'javascript' as const,
+                  error: { code: 'inspect.computed-redirect' as const },
+                }
+              : {}),
           };
         }),
-        final: opts.error ? null : (hops.at(-1) ?? null),
-        stopReason: opts.error ? ('blocked' as const) : ('final' as const),
+        final: opts.error || opts.challenge || opts.computed ? null : (hops.at(-1) ?? null),
+        stopReason: opts.challenge
+          ? ('challenge' as const)
+          : opts.computed
+            ? ('computed-redirect' as const)
+            : opts.error
+              ? ('blocked' as const)
+              : ('final' as const),
         totalMs: 1,
       },
       finalResponse: null,
@@ -436,6 +461,46 @@ test('phase 2: a shortener whose destination does not respond says so and where 
   await expect(destination).toContainText('Redirecciones seguidas: 1.');
   await expect(destination).not.toContainText('antes de llegar');
   await expect(page.getByRole('link', { name: 'Comprobar seguridad' })).toHaveCount(0);
+});
+
+test('phase 2: a challenge page is incomplete, says so and where it went (013 FR-025)', async ({
+  page,
+}) => {
+  const last = 'https://acceso.example/login';
+  mockCheck(
+    page,
+    200,
+    await phase2('https://bit.ly/abc', ['https://bit.ly/abc', last], { challenge: true }),
+  );
+  await page.goto('/es/check');
+  await paste(page, 'https://bit.ly/abc');
+  await followButton(page).click();
+  await expect(level(page)).toHaveAttribute('data-level', 'incomplete');
+  await expect(level(page)).toContainText('Una verificación anti-robots no dejó ver el destino');
+  await expect(level(page)).not.toContainText('El destino no responde');
+  await expect(level(page)).toContainText('Iba a acceso.example');
+  await expect(page.getByTestId('check-last')).toHaveText(last);
+  await expect(page.getByRole('link', { name: 'Comprobar seguridad' })).toHaveCount(0);
+  await expectAccessible(page);
+});
+
+test('phase 2: a computed script redirect is incomplete and says why (013 FR-030)', async ({
+  page,
+}) => {
+  const last = 'https://salto.example/go';
+  mockCheck(
+    page,
+    200,
+    await phase2('https://bit.ly/abc', ['https://bit.ly/abc', last], { computed: true }),
+  );
+  await page.goto('/es/check');
+  await paste(page, 'https://bit.ly/abc');
+  await followButton(page).click();
+  await expect(level(page)).toHaveAttribute('data-level', 'incomplete');
+  await expect(level(page)).toContainText('La página redirige con un script que no ejecutamos');
+  await expect(level(page)).toContainText('Iba a salto.example');
+  await expect(page.getByTestId('check-last')).toHaveText(last);
+  await expectAccessible(page);
 });
 
 test('phase 2: an arrived destination offers «Comprobar seguridad» with the final address (FR-045)', async ({

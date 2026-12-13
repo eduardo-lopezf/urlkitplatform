@@ -315,7 +315,14 @@ describe('batch items never reach the logs (005, FR-042, SC-005)', () => {
         calls += 1;
         if (calls === 2) return { kind: 'blocked', reason: 'private-ip' } as never;
         if (calls === 3) throw new Error('crash on https://ejemplo.com/secret-path?utm_source=x');
-        return { kind: 'response', status: 200, location: null, html: null, durationMs: 1 };
+        return {
+          kind: 'response',
+          status: 200,
+          location: null,
+          html: null,
+          headers: [],
+          durationMs: 1,
+        };
       },
     });
     const items = [

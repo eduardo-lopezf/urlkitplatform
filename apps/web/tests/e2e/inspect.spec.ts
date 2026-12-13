@@ -85,6 +85,119 @@ test('names the catalog rule on a cloaked-link hop (001 FR-037a)', async ({ page
   await expectAccessible(page);
 });
 
+test('a chain that ends on a challenge page does not say it arrived (013 FR-024)', async ({
+  page,
+}) => {
+  await page.route('**/v1/inspect', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      headers: { 'Access-Control-Allow-Origin': '*' },
+      body: JSON.stringify({
+        input: 'https://bit.example/x',
+        hops: [
+          { ...CHAIN.hops[0], location: 'https://acceso.example/login' },
+          {
+            index: 1,
+            url: 'https://acceso.example/login',
+            status: 403,
+            type: 'final',
+            location: null,
+            durationMs: 50,
+            flags: [],
+            error: { code: 'inspect.challenge', params: { provider: 'Cloudflare' } },
+            rule: 'challenge.cloudflare',
+          },
+        ],
+        final: null,
+        stopReason: 'challenge',
+        totalMs: 90,
+        catalogVersion: '1.8.0',
+      }),
+    }),
+  );
+  await page.goto('/es/inspect');
+  await fill(page, 'URL', 'https://bit.example/x');
+  await page.getByRole('button', { name: 'Inspeccionar' }).click();
+  await expect(page.getByText('Se detuvo en una verificación anti-robots')).toBeVisible();
+  await expect(page.getByText(/verificación anti-robots de Cloudflare/)).toBeVisible();
+  await expect(page.getByText('Llegó al destino.')).toHaveCount(0);
+  await expect(page.getByText('Enlace encubierto')).toHaveCount(0);
+  await expectAccessible(page);
+});
+
+test('a chain that ends on a computed script redirect does not say it arrived (013 FR-030)', async ({
+  page,
+}) => {
+  await page.route('**/v1/inspect', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      headers: { 'Access-Control-Allow-Origin': '*' },
+      body: JSON.stringify({
+        input: 'https://salto.example/go',
+        hops: [
+          {
+            index: 0,
+            url: 'https://salto.example/go',
+            status: 200,
+            type: 'javascript',
+            location: null,
+            durationMs: 40,
+            flags: [],
+            error: { code: 'inspect.computed-redirect' },
+          },
+        ],
+        final: null,
+        stopReason: 'computed-redirect',
+        totalMs: 40,
+      }),
+    }),
+  );
+  await page.goto('/es/inspect');
+  await fill(page, 'URL', 'https://salto.example/go');
+  await page.getByRole('button', { name: 'Inspeccionar' }).click();
+  await expect(
+    page.getByText('Se detuvo: la página redirige con un script que no se ejecuta'),
+  ).toBeVisible();
+  await expect(page.getByText('Llegó al destino.')).toHaveCount(0);
+  await expectAccessible(page);
+});
+
+test('a Refresh header hop has its own label, not meta refresh (013 FR-011)', async ({ page }) => {
+  await page.route('**/v1/inspect', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      headers: { 'Access-Control-Allow-Origin': '*' },
+      body: JSON.stringify({
+        input: 'https://a.example/',
+        hops: [
+          {
+            index: 0,
+            url: 'https://a.example/',
+            status: 200,
+            type: 'refresh-header',
+            location: 'https://b.example/',
+            durationMs: 30,
+            flags: ['domain-change'],
+          },
+          { ...CHAIN.hops[2], index: 1, url: 'https://b.example/' },
+        ],
+        final: 'https://b.example/',
+        stopReason: 'final',
+        totalMs: 80,
+      }),
+    }),
+  );
+  await page.goto('/es/inspect');
+  await fill(page, 'URL', 'https://a.example/');
+  await page.getByRole('button', { name: 'Inspeccionar' }).click();
+  await expect(page.getByText('Redirección por cabecera Refresh')).toBeVisible();
+  await expect(page.getByText('Redirección meta refresh')).toHaveCount(0);
+  await expectAccessible(page);
+});
+
 test('renders the chain and "Limpiar destino" opens the cleaner with it', async ({ page }) => {
   let calls = 0;
   await page.route('**/v1/inspect', (route) => {

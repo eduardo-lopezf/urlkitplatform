@@ -977,6 +977,50 @@
       "expectedLevel": "red",
       "expectedReasons": ["listed-url", "chain-max-hops"],
       "expectedInfo": []
+    },
+    {
+      "id": "p2-challenge",
+      "input": "https://sho.rt/abc",
+      "phase": 2,
+      "chain": {
+        "hops": [
+          {
+            "url": "https://sho.rt/abc",
+            "status": 301
+          },
+          {
+            "url": "https://site.example/",
+            "status": 403,
+            "error": "inspect.challenge"
+          }
+        ],
+        "stop": "challenge"
+      },
+      "expectedLevel": "incomplete",
+      "expectedReasons": ["chain-challenge"],
+      "expectedInfo": []
+    },
+    {
+      "id": "p2-computed-redirect",
+      "input": "https://sho.rt/abc",
+      "phase": 2,
+      "chain": {
+        "hops": [
+          {
+            "url": "https://sho.rt/abc",
+            "status": 301
+          },
+          {
+            "url": "https://site.example/",
+            "status": 200,
+            "error": "inspect.computed-redirect"
+          }
+        ],
+        "stop": "computed-redirect"
+      },
+      "expectedLevel": "incomplete",
+      "expectedReasons": ["chain-computed-redirect"],
+      "expectedInfo": []
     }
   ]
 }

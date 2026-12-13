@@ -1,0 +1,14 @@
+{
+  "source": "Páginas de verificación anti-robots (013 FR-020–FR-023, research R2): un proveedor entra si documenta una cabecera de respuesta que marca sus verificaciones y se ha comprobado contra una respuesta real. Nunca por el HTML ni por un widget dentro de una página. Cloudflare documenta que toda respuesta de verificación lleva cf-mitigated: challenge, su único valor válido.",
+  "reviewed": "2026-12-12",
+  "markers": [
+    {
+      "id": "challenge.cloudflare",
+      "provider": "Cloudflare",
+      "header": "cf-mitigated",
+      "values": ["challenge"],
+      "source": "https://developers.cloudflare.com/cloudflare-challenges/challenge-types/challenge-pages/detect-response",
+      "verified": null
+    }
+  ]
+}

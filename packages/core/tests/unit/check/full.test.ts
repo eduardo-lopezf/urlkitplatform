@@ -52,6 +52,12 @@ const redirect = (index: number, url: string, extra: Partial<Hop> = {}) =>
   hop(index, url, { status: 301, type: 'permanent', ...extra });
 const failed = (index: number, url: string, code: MessageCode) =>
   hop(index, url, { status: null, error: { code } });
+const challenged = (index: number, url: string) =>
+  hop(index, url, {
+    status: 403,
+    error: { code: 'inspect.challenge', params: { provider: 'Cloudflare' } },
+    rule: 'challenge.cloudflare',
+  });
 
 function chainOf(hops: Hop[], stopReason: RedirectChain['stopReason'] = 'final') {
   const seen: string[] = [];
@@ -181,6 +187,28 @@ describe('phase 2: the chain', () => {
       'chain-unresolvable',
       'incomplete',
     ],
+    // 013 FR-025: a challenge page is not the destination, so never «no signals».
+    [
+      'challenge',
+      [redirect(0, OK), challenged(1, 'https://www.other.example/')],
+      'challenge',
+      'chain-challenge',
+      'incomplete',
+    ],
+    // 013 FR-030: a redirect that only a script would reveal.
+    [
+      'computed redirect',
+      [
+        redirect(0, OK),
+        hop(1, 'https://www.other.example/', {
+          type: 'javascript',
+          error: { code: 'inspect.computed-redirect' },
+        }),
+      ],
+      'computed-redirect',
+      'chain-computed-redirect',
+      'incomplete',
+    ],
   ])('%s gives %s', async (_name, hops, stop, id, level) => {
     const r = await full(OK, hops, { stop });
     expect(reasons(r)).toContain(id);
@@ -211,6 +239,30 @@ describe('phase 2: the chain', () => {
       { catalog: rules, fetchChain, lookupReputation: lists() },
     );
     expect(r).toMatchObject({ ok: false, error: { code: 'url.unsupported-scheme' } });
+  });
+});
+
+describe('phase 2: a chain that ends on a challenge (013 US1)', () => {
+  it('shows the last address and its domain, not a destination', async () => {
+    const r = await full(OK, [redirect(0, OK), challenged(1, 'https://www.other.example/x')], {
+      stop: 'challenge',
+    });
+    expect(r.destination).toMatchObject({
+      final: null,
+      last: 'https://www.other.example/x',
+      lastDomain: 'other.example',
+      stopReason: 'challenge',
+    });
+  });
+
+  it('a red from the reputation of an earlier hop still wins (US1, scenario 4)', async () => {
+    const r = await full(
+      'https://sho.rt/abc',
+      [redirect(0, 'https://sho.rt/abc'), challenged(1, 'https://phish.example/login')],
+      { stop: 'challenge', lookup: lists({ urls: ['sho.rt/abc'] }) },
+    );
+    expect(r.level).toBe('red');
+    expect(reasons(r)).toEqual(expect.arrayContaining(['listed-url', 'chain-challenge']));
   });
 });
 

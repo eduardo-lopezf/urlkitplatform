@@ -145,6 +145,10 @@ su dominio definitivo**.
   ([009](specs/009-paid-plans/)) y reputación ([010](specs/010-url-reputation/)).
 - **Smart Check** ([011](specs/011-smart-check/)) — la duodécima herramienta: comprobación en
   lenguaje llano de un enlace recibido por un mensaje, en la página de inicio.
+- **El final de una cadena de redirecciones** ([013](specs/013-chain-endings/)), implementado en
+  local: la cabecera `Refresh` es un salto, y una página de verificación anti-robots o una
+  redirección por script calculado dejan la cadena incompleta en lugar de tomarse por el destino
+  ([docs/compendio-acortadores-redirecciones.md](docs/compendio-acortadores-redirecciones.md)).
 
 Pendiente: abrir las cuentas (falta el proveedor de correo) y los pagos, y las pruebas de
 usabilidad con personas.

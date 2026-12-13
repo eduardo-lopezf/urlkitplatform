@@ -31,7 +31,7 @@ const { text } = useText(props.lang);
           }}</span>
           <span class="uk-muted"
             >{{
-              hop.rule
+              hop.rule?.startsWith('cloaked.')
                 ? text('ui.inspect.type.interstitial-rule', {
                     rule: hop.rule,
                     version: result.catalogVersion ?? '',

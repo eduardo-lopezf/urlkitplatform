@@ -188,7 +188,8 @@ components:
     CatalogVersion: { $ref: '../../001-mvp-url-toolkit/contracts/openapi.yaml#/components/schemas/CatalogVersion' }
     StopReason:
       type: string
-      enum: [final, loop, max-hops, blocked, error, timeout]
+      # 013 (contrato 1.14.0): challenge y computed-redirect.
+      enum: [final, loop, max-hops, blocked, error, timeout, challenge, computed-redirect]
     Severity:
       type: string
       enum: [high, medium, low, info]

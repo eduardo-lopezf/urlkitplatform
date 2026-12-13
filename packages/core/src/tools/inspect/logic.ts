@@ -6,8 +6,10 @@
 import type { Result } from '../../types.ts';
 import type { CloakedLinkRule, RuleCatalog } from '../clean/catalog.ts';
 import { cloakedRequestUrl, cloakedRuleFor } from './cloaked.ts';
+import { findChallenge } from './challenge.ts';
 
 export { cloakedRequestUrl } from './cloaked.ts';
+export { findChallenge } from './challenge.ts';
 import { toolError } from '../../types.ts';
 import { loopKey } from '../../url/normalize.ts';
 import { parseUrl } from '../../url/parse.ts';
@@ -37,11 +39,27 @@ export function parseMetaRefresh(html: string | null): string | null {
     if ((equiv?.[1] ?? equiv?.[2] ?? equiv?.[3] ?? '').toLowerCase() !== 'refresh') continue;
     const content = ATTR('content').exec(tag);
     // Attribute values may carry entities (`url=&quot;…&quot;`, `&amp;` in the query).
-    const value = decodeEntities(content?.[1] ?? content?.[2] ?? content?.[3] ?? '');
-    const url = /^\s*\d*(?:\.\d*)?\s*[;,]\s*url\s*=\s*(.+?)\s*$/i.exec(value)?.[1];
-    if (url) return url.replace(/^(['"])(.*)\1$/, '$2');
+    const url = parseRefreshValue(
+      decodeEntities(content?.[1] ?? content?.[2] ?? content?.[3] ?? ''),
+    );
+    if (url) return url;
   }
   return null;
+}
+
+/**
+ * Target of a refresh value, `N; url=…`, unresolved, or `null` when it names none. The same
+ * syntax serves `meta refresh` and the `Refresh` header (013 research R1).
+ */
+export function parseRefreshValue(value: string): string | null {
+  const url = /^\s*\d*(?:\.\d*)?\s*[;,]\s*url\s*=\s*(.+?)\s*$/i.exec(value)?.[1];
+  return url ? url.replace(/^(['"])(.*)\1$/, '$2') : null;
+}
+
+/** Target of the first `Refresh` header (013 FR-010), unresolved, or `null`. */
+function refreshHeader(headers: ReadonlyArray<readonly [string, string]>): string | null {
+  const header = headers.find(([name]) => name.toLowerCase() === 'refresh');
+  return header ? parseRefreshValue(header[1]) : null;
 }
 
 // A whole identifier: `geolocation`, `_location` or `a.location` are not `location`.
@@ -281,25 +299,50 @@ export async function inspect(
     lastReached = url;
     let next: string | null = null;
     const statusType = classifyStatus(response.status);
+    // 013 research R5: a redirect goes first; a challenge mark stops the chain ahead of anything
+    // read from its page, whose scripts would otherwise give the wrong reason.
+    const challenge =
+      statusType !== 'final' && response.location
+        ? null
+        : findChallenge(response.headers, catalog?.challenges ?? []);
     if (statusType !== 'final' && response.location) {
       hop.type = statusType;
       next = response.location;
-    } else if (response.status >= 200 && response.status < 300) {
-      // A catalog rule names the exit of its own pages, ahead of their scripts (FR-037a).
-      const exit = rule ? findCloakedExit(url, response.html, rule) : null;
-      const meta = exit ? null : parseMetaRefresh(response.html);
-      const js = exit || meta ? null : detectJsRedirect(response.html);
+    } else if (challenge) {
+      hop.error = { code: 'inspect.challenge', params: { provider: challenge.provider } };
+      hop.rule = challenge.id;
+      return done('challenge', null);
+    } else {
+      // The page is only read on a 2xx. A catalog rule names the exit of its own pages, ahead
+      // of everything else (FR-037a); the Refresh header acts as the document is created, so it
+      // goes before what the page says, on any status that creates one (013 research R1, R5).
+      const page = response.status >= 200 && response.status < 300;
+      const exit = page && rule ? findCloakedExit(url, response.html, rule) : null;
+      const header =
+        exit || response.status === 204 || response.status === 205
+          ? null
+          : refreshHeader(response.headers);
+      const meta = !page || exit || header ? null : parseMetaRefresh(response.html);
+      const js = !page || exit || header || meta ? null : detectJsRedirect(response.html);
       if (exit && rule) {
         hop.type = 'interstitial';
         hop.rule = rule.id;
         next = exit;
+      } else if (header) {
+        hop.type = 'refresh-header';
+        next = header;
       } else if (meta) {
         hop.type = 'meta-refresh';
         next = meta;
       } else if (js) {
         hop.type = 'javascript';
         next = js.url;
-      } else {
+        // 013 FR-030: a redirect only running the script would reveal is not the destination.
+        if (next === null) {
+          hop.error = { code: 'inspect.computed-redirect' };
+          return done('computed-redirect', null);
+        }
+      } else if (page) {
         next = findInterstitialLink(url, response.html);
         if (next) hop.type = 'interstitial';
       }

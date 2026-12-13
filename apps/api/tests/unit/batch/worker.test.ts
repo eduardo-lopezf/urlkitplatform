@@ -80,7 +80,14 @@ describe('batch worker (005)', () => {
       inspectFetcher: () => async () => {
         calls += 1;
         if (calls === 1) throw new Error('boom');
-        return { kind: 'response', status: 200, location: null, html: null, durationMs: 1 };
+        return {
+          kind: 'response',
+          status: 200,
+          location: null,
+          html: null,
+          headers: [],
+          durationMs: 1,
+        };
       },
     });
     const batch = await create('inspect', urls('https://a.example/', 'https://b.example/'));
@@ -117,7 +124,14 @@ describe('batch worker (005)', () => {
           peak = Math.max(peak, running);
           await new Promise((resolve) => setTimeout(resolve, 5));
           running -= 1;
-          return { kind: 'response', status: 200, location: null, html: null, durationMs: 1 };
+          return {
+            kind: 'response',
+            status: 200,
+            location: null,
+            html: null,
+            headers: [],
+            durationMs: 1,
+          };
         },
       },
       3,
@@ -175,7 +189,14 @@ describe('a store that fails for a moment while writing an outcome (005/T045)', 
     const { deps } = testApp({
       inspectFetcher: () => async () => {
         analyses += 1;
-        return { kind: 'response', status: 200, location: null, html: null, durationMs: 1 };
+        return {
+          kind: 'response',
+          status: 200,
+          location: null,
+          html: null,
+          headers: [],
+          durationMs: 1,
+        };
       },
     });
     const store = new MemoryBatchStore();

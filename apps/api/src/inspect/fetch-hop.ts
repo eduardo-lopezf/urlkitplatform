@@ -118,6 +118,7 @@ export function createFetchHop({
         status: res.status,
         location: Array.isArray(location) ? (location[0] ?? null) : (location ?? null),
         html,
+        headers: res.rawHeaders,
         durationMs: elapsed(),
       };
     } catch (error) {

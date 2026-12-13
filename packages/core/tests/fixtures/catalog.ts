@@ -145,6 +145,15 @@ export function checkTable(): CheckCatalog {
         'inspect',
         2,
       ),
+      row('chain-challenge', { chain: 'challenge' }, 'incomplete', 'destination', 'inspect', 2),
+      row(
+        'chain-computed-redirect',
+        { chain: 'computed-redirect' },
+        'incomplete',
+        'destination',
+        'inspect',
+        2,
+      ),
     ],
     sharedPlatforms: [{ domain: 'forms.example', reason: 'Anyone publishes forms here' }],
   };

@@ -71,6 +71,16 @@ describe('report rows (008)', () => {
     expect(rowOf('inspect', flagged).flags).toBe('domain-change; https-downgrade');
   });
 
+  it.each(['challenge', 'computed-redirect'])(
+    'writes the 013 stop reason %s in the same stop column, with no final URL',
+    (stopReason) => {
+      const r = results.inspect as Result;
+      const cells = rowOf('inspect', { ...r, final: null, stopReason });
+      expect(cells).toMatchObject({ final: null, stop: stopReason });
+      expect(Object.keys(cells).sort()).toEqual(ROW_COLUMNS.inspect.map((c) => c.name).sort());
+    },
+  );
+
   it('counts Security Analysis findings by severity and lists the high codes', () => {
     const findings = [
       { code: 'explain.signal.lookalike', severity: 'high', tool: 'explain' },

@@ -271,6 +271,26 @@
       "item": "destination",
       "tool": "inspect",
       "phase": 2
+    },
+    {
+      "id": "chain-challenge",
+      "when": {
+        "chain": "challenge"
+      },
+      "effect": "incomplete",
+      "item": "destination",
+      "tool": "inspect",
+      "phase": 2
+    },
+    {
+      "id": "chain-computed-redirect",
+      "when": {
+        "chain": "computed-redirect"
+      },
+      "effect": "incomplete",
+      "item": "destination",
+      "tool": "inspect",
+      "phase": 2
     }
   ]
 }

@@ -285,6 +285,27 @@ y en `/[lang]/check`, y dice en lenguaje llano qué señales tiene un enlace rec
 - Quedan la prueba con personas (`validation/usability.md`, grupo A, tras URL Reputation) y la cifra de
   producción de SC-002 (en local, p95 2,22 s).
 
+**El final de una cadena** (`specs/013-chain-endings`) está **implementado en local** con las puertas
+de calidad en verde; su despliegue va con el resto. Enmienda la 001 y precisa la 011, sin
+herramientas ni endpoints nuevos:
+
+- **Tres fines que no son el destino.** La cabecera HTTP `Refresh` es un salto, `refresh-header`, con
+  la sintaxis de `meta refresh` y precedencia sobre él (research R1); no vale en `204` ni `205`. Una
+  respuesta con la marca de verificación de un proveedor termina la cadena con `challenge`, y una
+  redirección por script calculado, con `computed-redirect`; en los dos, `final` es `null` y Smart
+  Check da «incompleto». Todo lo decide `inspect()` en el núcleo, con el orden de research R5 (la
+  verificación va antes que lo que dice la página); el adaptador solo entrega las cabeceras en
+  `HopResponse.headers`, que **no se registran ni se devuelven**.
+- **Las marcas de verificación son datos del catálogo** (`packages/rules/data/inspect/challenges.json`,
+  catálogo 1.8.0): solo cabeceras que el proveedor documenta, nunca el HTML ni un widget. Hoy solo
+  Cloudflare (`cf-mitigated: challenge`), con `verified: null`: **no se publica el catálogo hasta
+  comprobarla contra una respuesta real** (013/T030). Un proveedor nuevo exige lo mismo.
+- Contrato `/v1` 1.14.0: los tres valores en `Hop.type` y `StopReason`, y sus códigos. El arnés de
+  contrato valida contra los `openapi.yaml` de `specs/001` y `specs/002`, que se ampliaron.
+- La 012, sin implementar, reservaba la 1.8.0 del catálogo: le toca la siguiente MINOR libre.
+- Quedan las comprobaciones con sitios reales y navegadores (T030–T032, T039) y la medida de SC-006
+  (T051).
+
 Despliegue, lo que no se deduce del código:
 
 - La web vive en el proyecto de **Cloudflare Pages** `urlkitplatform`, creado el 2026-12-07

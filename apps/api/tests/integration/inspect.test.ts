@@ -5,6 +5,7 @@
 import { createServer, type IncomingHttpHeaders, type Server } from 'node:http';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { inspect } from '@urlkit/core';
+import { catalog } from '@urlkit/rules';
 import {
   createFetchHop,
   HOP_TIMEOUT_MS,
@@ -63,6 +64,22 @@ beforeAll(async () => {
       res.on('close', () => undefined);
       return pump();
     }
+    if (path === '/headers') {
+      res.setHeader('X-Twice', ['a', 'b']);
+      res.setHeader('X-Case', 'Value');
+      return void res.writeHead(200).end();
+    }
+    if (path === '/refresh') return void res.writeHead(200, { refresh: '0; url=/end' }).end();
+    if (path === '/refresh-private')
+      return void res.writeHead(200, { refresh: '0; url=http://10.0.0.1/' }).end();
+    if (path === '/refresh-js')
+      return void res.writeHead(200, { refresh: '0; url=javascript:alert(1)' }).end();
+    if (path === '/302-private')
+      return void res.writeHead(302, { location: 'http://10.0.0.1/' }).end();
+    if (path === '/challenge')
+      return void res
+        .writeHead(403, { 'content-type': 'text/html', 'cf-mitigated': 'challenge' })
+        .end('<script>location.href = "/end";</script>');
     if (path === '/404') return void res.writeHead(404).end();
     if (path === '/500') return void res.writeHead(500).end();
     res.writeHead(200).end();
@@ -137,6 +154,72 @@ describe('fetchHop with real undici', () => {
     const huge = await inspect(`${base}/huge`, hop());
     expect(huge.ok && huge.value.hops[0]?.type).toBe('final'); // the refresh sits after the cap
     expect(bytesSent).toBeLessThan(HUGE_BYTES);
+  });
+
+  it('hands the core the response headers as received, and returns none (013 research R4)', async () => {
+    const r = await hop()(`${base}/headers`);
+    if (r.kind !== 'response') throw new Error(r.kind);
+    expect(r.headers.filter(([name]) => name.toLowerCase().startsWith('x-'))).toEqual([
+      ['X-Twice', 'a'],
+      ['X-Twice', 'b'],
+      ['X-Case', 'Value'],
+    ]);
+    const chain = await inspect(`${base}/headers`, hop());
+    expect(JSON.stringify(chain)).not.toContain('X-Twice');
+  });
+
+  it('stops at a Cloudflare challenge with the real catalog, without running its script (013 US1)', async () => {
+    seen.length = 0;
+    const r = await inspect(`${base}/challenge`, hop(), catalog);
+    expect(seen.map((s) => s.path)).toEqual(['/challenge']);
+    expect(r).toMatchObject({
+      ok: true,
+      value: {
+        stopReason: 'challenge',
+        final: null,
+        catalogVersion: catalog.version,
+        hops: [
+          {
+            status: 403,
+            error: { code: 'inspect.challenge', params: { provider: 'Cloudflare' } },
+            rule: 'challenge.cloudflare',
+          },
+        ],
+      },
+    });
+  });
+
+  it('follows a Refresh header as its own hop (013 US2)', async () => {
+    seen.length = 0;
+    const r = await inspect(`${base}/refresh`, hop());
+    expect(seen.map((s) => s.path)).toEqual(['/refresh', '/end']);
+    expect(r).toMatchObject({
+      ok: true,
+      value: {
+        stopReason: 'final',
+        final: `${base}/end`,
+        hops: [{ type: 'refresh-header', location: `${base}/end` }, { type: 'final' }],
+      },
+    });
+  });
+
+  it('blocks a Refresh header to a private address exactly as a 302 (013 US2, scenario 3)', async () => {
+    const policy = { allowedPorts: null, isBlocked: (a: string) => a.startsWith('10.') } as const;
+    const guarded = () => createFetchHop({ safeFetch: createSafeFetch({ policy }) });
+    const viaRefresh = await inspect(`${base}/refresh-private`, guarded());
+    const via302 = await inspect(`${base}/302-private`, guarded());
+    expect(await inspect(`${base}/refresh-js`, hop())).toMatchObject({
+      ok: true,
+      value: { stopReason: 'blocked', hops: [{}, { error: { code: 'inspect.blocked.scheme' } }] },
+    });
+    for (const r of [viaRefresh, via302])
+      expect(r).toMatchObject({
+        ok: true,
+        value: {
+          stopReason: 'blocked',
+          hops: [{}, { error: { code: 'inspect.blocked.private-address' } }],
+        },
+      });
   });
 
   it('reports 4xx and 5xx as the final hop', async () => {

@@ -76,7 +76,14 @@ describe('worker with the per-destination limit (FR-016)', () => {
         await new Promise((resolve) => setTimeout(resolve, 5));
         running.set(host, (running.get(host) ?? 1) - 1);
         total -= 1;
-        return { kind: 'response', status: 200, location: null, html: null, durationMs: 1 };
+        return {
+          kind: 'response',
+          status: 200,
+          location: null,
+          html: null,
+          headers: [],
+          durationMs: 1,
+        };
       },
     });
     const store = new MemoryBatchStore();
