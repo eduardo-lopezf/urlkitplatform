@@ -224,7 +224,7 @@ da en Redirect Inspector el motivo `challenge` con `inspect.challenge {provider:
   `CAPTCHA`, capturar la respuesta y añadir la marca `challenge.aws-waf` a
   `packages/rules/data/inspect/challenges.json`; si no, anotar en `validation/challenges.md` que queda
   fuera y por qué
-- [ ] T032 [US1] SC-003 (quickstart §3): al menos 20 páginas públicas de acceso o formularios con
+- [x] T032 [US1] SC-003 (quickstart §3): al menos 20 páginas públicas de acceso o formularios con
   Turnstile, reCAPTCHA o hCaptcha embebidos que hoy llegan a su destino siguen dando `stopReason:
   "final"` en `/v1/inspect`; registro por dominio en `validation/challenges.md`
 
@@ -317,6 +317,12 @@ motivo `chain-computed-redirect`.
   `apps/api/tests/fixtures/check/reference.json`, nivel `incomplete` y motivo
   `chain-computed-redirect` (SC-004); e2e en `apps/web/tests/e2e/inspect.spec.ts` y
   `apps/web/tests/e2e/check.spec.ts` con su texto de fin y su título
+- [x] T043a [P] [US3] En `packages/core/tests/unit/inspect.test.ts`: la asignación calculada dentro
+  de una flecha asignada a una constante, de una declaración `function`, de una función asignada a una
+  propiedad y de un método abreviado da `null`; la calculada en el nivel superior, en una función que
+  se invoca a sí misma y en un `setTimeout` o un `then` sigue dando `{ url: null, literal: false }`; la
+  literal dentro de una función declarada se sigue como hoy (FR-030, precisado el 2026-12-12; caso de
+  `www.hostinger.com` en T032)
 
 ### Implementation for User Story 3
 
@@ -324,6 +330,9 @@ motivo `chain-computed-redirect`.
   y, en `packages/core/src/tools/inspect/logic.ts`, cuando `detectJsRedirect` devuelve un destino no
   literal, dejar el salto `javascript` sin `location`, con `error: { code: 'inspect.computed-redirect' }`,
   y terminar con `done('computed-redirect', null)` en lugar de `final` (research R7; T040 en verde)
+- [x] T044a [US3] En `packages/core/src/tools/inspect/logic.ts`, `detectJsRedirect` descarta la
+  asignación calculada dentro del cuerpo de una función definida sin llamarla, solo para lo calculado
+  (research R7, precisión del 2026-12-12; T043a en verde)
 - [x] T045 [P] [US3] Código `inspect.computed-redirect` (sin parámetros) y
   `check.reason.chain-computed-redirect` (sin parámetros) en `packages/core/src/codes.ts`
 - [x] T046 [US3] `'computed-redirect'` en `ChainCondition` (`packages/core/src/tools/check/types.ts`) y

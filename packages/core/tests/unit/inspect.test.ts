@@ -145,6 +145,36 @@ describe('hop interpretation', () => {
     ).toEqual({ url: '/later', literal: true });
   });
 
+  // Found validating 013 SC-003 against hostinger.com (T032, 2026-12-12): a computed assignment in
+  // a function that is only defined does not run on load (FR-030, precised).
+  it('ignores computed assignments inside functions that are defined but not called', () => {
+    const computed = { url: null, literal: false };
+    for (const html of [
+      '<script>const r=()=>{window.location.href=`${window.location.href}#refresh`,window.location.reload()};window.addEventListener("vite:preloadError",r);</script>',
+      '<script>function go(t) { location.href = t; }</script>',
+      '<script>var go = function (t) { location.replace(t); };</script>',
+      '<script>const tools = [{ execute: function (args) { window.location.assign(args.url); } }];</script>',
+      '<script>const nav = { go(t) { location = t; } };</script>',
+    ]) {
+      expect(detectJsRedirect(html), html).toBeNull();
+    }
+    // What runs on load still counts: top level, an IIFE, a timer and a promise callback.
+    for (const html of [
+      '<script>window.location = target + "?x=1";</script>',
+      '<script>(function () { location.href = atob("aHR0cHM6Ly9hLmV4YW1wbGUv"); })();</script>',
+      '<script>(() => { location.href = next; })();</script>',
+      '<script>setTimeout(function () { location.replace(target); }, 0);</script>',
+      '<script>refresh().then(() => { window.location.href = newHref; });</script>',
+      '<script>if (lang !== "en") { location.replace("/" + lang + path); }</script>',
+    ]) {
+      expect(detectJsRedirect(html), html).toEqual(computed);
+    }
+    // A literal assignment is followed as before, even inside a function (FR-030).
+    expect(
+      detectJsRedirect('<script>function go() { location.href = "/x"; } go();</script>'),
+    ).toEqual({ url: '/x', literal: true });
+  });
+
   // Found validating 002 against duckduckgo.com.
   it('decodes HTML entities in the meta refresh content', () => {
     expect(

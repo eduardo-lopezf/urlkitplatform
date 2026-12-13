@@ -84,24 +84,45 @@ const HANDLER_START =
   /(?:\.on[a-z]+\s*=|(?:addEventListener|\.on)\(\s*(["'\x60])[\w:. -]+\1\s*,)\s*(?:async\s+)?(?:function\b[^{}]*|(?:\([^()]*\)|[\w$]+)\s*=>\s*)$/;
 
 /**
- * Whether the code at `index` is inside an event handler: walking back, some block that is
- * still open there is the body of a handler. Such code runs on a click, never on load.
+ * The start of the body of a function that is only defined there: a declaration `function f() {`,
+ * a function or an arrow assigned with `=` or as a property with `:`, or a method `m() {`. It runs
+ * when something calls it, which only executing the script would tell (013 FR-030, precised on
+ * 2026-12-12). An IIFE or a function passed as an argument (a timer, a promise) is not one.
  */
-function inEventHandler(code: string, index: number): boolean {
+const DEFINITION_START = new RegExp(
+  [
+    String.raw`(?:^|[;{}\n])\s*(?:async\s+)?function\b\s*\*?\s*[\w$]+\s*\([^()]*\)\s*$`,
+    String.raw`(?<![=!<>])[=:]\s*(?:async\s+)?(?:function\b\s*\*?\s*[\w$]*\s*\([^()]*\)|(?:\([^()]*\)|[\w$]+)\s*=>)\s*$`,
+    String.raw`(?:^|[,{;}\n])\s*(?:(?:async|static|get|set)\s+)*(?!(?:if|for|while|switch|catch|with|function|return)\b)[\w$]+\s*\([^()]*\)\s*$`,
+  ].join('|'),
+);
+
+/**
+ * Whether the code at `index` is inside a block that `start` opens: walking back, some block that
+ * is still open there begins with it.
+ */
+function inBlock(code: string, index: number, start: RegExp): boolean {
   let depth = 0;
   for (let i = index - 1; i >= 0; i--) {
     if (code[i] === '}') depth++;
     else if (code[i] === '{') {
       if (depth > 0) depth--;
-      else if (HANDLER_START.test(code.slice(Math.max(0, i - 200), i))) return true;
+      else if (start.test(code.slice(Math.max(0, i - 200), i))) return true;
     }
   }
   return false;
 }
 
-/** First match of a global pattern that runs on load (outside any event handler). */
-const onLoad = (code: string, pattern: RegExp) =>
-  [...code.matchAll(pattern)].find((m) => !inEventHandler(code, m.index));
+/**
+ * First match of a global pattern that runs on load: outside any event handler, whose code runs
+ * on a click, and, with `definitions`, outside any function that is only defined.
+ */
+const onLoad = (code: string, pattern: RegExp, definitions = false) =>
+  [...code.matchAll(pattern)].find(
+    (m) =>
+      !inBlock(code, m.index, HANDLER_START) &&
+      !(definitions && inBlock(code, m.index, DEFINITION_START)),
+  );
 
 /** Script elements, including one left open by the read limit. */
 const SCRIPT = /<script\b([^>]*)>([\s\S]*?)(?:<\/script\s*>|$)/gi;
@@ -132,7 +153,8 @@ export function detectJsRedirect(
   if (!code) return null;
   const literal = onLoad(code, LITERAL_ASSIGN) ?? onLoad(code, LITERAL_CALL);
   if (literal?.[2] && !literal[2].includes('${')) return { url: literal[2], literal: true };
-  return onLoad(code, ANY_REDIRECT) ? { url: null, literal: false } : null;
+  // Only for what is computed: a literal one is followed as since 001 (013 FR-030).
+  return onLoad(code, ANY_REDIRECT, true) ? { url: null, literal: false } : null;
 }
 
 const ANCHOR_HREF = /<a\b[^>]*?\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi;

@@ -172,6 +172,9 @@ ejemplo), que pasarían de «sin señales» a «incompleto».
    sigue como hoy.
 3. **Given** una página con una asignación calculada solo dentro de un manejador de clic, **When** se
    inspecciona, **Then** no cuenta como redirección, como hoy, y la página es el destino.
+4. **Given** una página con una asignación calculada solo dentro de una función que se asigna a una
+   variable y no se llama al cargar, **When** se inspecciona, **Then** no cuenta como redirección y
+   la página es el destino (precisado el 2026-12-12, FR-030).
 
 ---
 
@@ -276,7 +279,11 @@ ejemplo), que pasarían de «sin señales» a «incompleto».
 - **FR-030**: Cuando la última respuesta redirige por JavaScript con un destino calculado, que se
   detecta pero no se puede leer sin ejecutar código (001, FR-033), la cadena MUST terminar como
   incompleta con un motivo propio, y Smart Check MUST dar «incompleto». La redirección literal y la
-  asignación dentro de un manejador de eventos MUST seguir como hoy.
+  asignación dentro de un manejador de eventos MUST seguir como hoy. *Precisado el 2026-12-12*
+  (T032, `validation/challenges.md`): «al cargar» excluye también la asignación calculada dentro de
+  una función que se declara o se asigna a una variable o a una propiedad, porque solo corre si
+  alguien la llama y no se ejecuta código para saberlo. Sí cuentan el nivel superior del script, la
+  función que se invoca a sí misma y la que se pasa como argumento (un temporizador, una promesa).
 
 ### Key Entities
 

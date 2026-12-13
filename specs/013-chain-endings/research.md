@@ -167,6 +167,24 @@ cambia qué se concluye de ella. Hoy esa misma información produce «Llegó al 
 **Coste aceptado** (Clarifications): los sitios que redirigen por script calculado, por ejemplo según
 el idioma, pasan de «sin señales» a «incompleto» en Smart Check.
 
+**Precisión del 2026-12-12** (T032): `www.hostinger.com`, una página de alta con Turnstile, daba
+`computed-redirect` por `const r=()=>{window.location.href=…}`, una función que solo se llama si falla
+la carga de un fragmento. Antes, «fuera de manejadores» solo excluía los manejadores de eventos. Ahora,
+para la asignación calculada, excluye también el cuerpo de una función definida sin llamarla: una
+declaración `function f() {…}`, una función o una flecha asignada con `=` o como propiedad con `:`, y
+un método abreviado `m() {…}`. Siguen contando el nivel superior, la función que se invoca a sí misma
+y la que se pasa como argumento (`setTimeout`, `then`), porque eso sí corre al cargar.
+
+- **Coste**: una redirección calculada dentro de una función que el script llama después
+  (`function go() {…} go();`) o en una función que se pasa como propiedad de un objeto y que otro
+  código llama al responder (`$.ajax({ success: function () {…} })`) vuelve a dar `final`, como antes
+  de la 013. Saberlo exigiría seguir las llamadas, que es ejecutar a medias.
+- **Lo literal no cambia** (FR-030): una asignación literal dentro de una función se sigue como desde
+  la 001.
+- **Lo que no arregla**: las redirecciones condicionales que sí corren al cargar (por idioma, por
+  nombre de host, por prueba A/B) siguen dando `computed-redirect`, el coste aceptado arriba. En la
+  medida del 2026-12-12 fueron 6 de 117 páginas legítimas (`validation/challenges.md`).
+
 ## R8 — Qué cambia en cada consumidor de la cadena
 
 Comprobado en el código; todos usan la misma lógica de `inspect()` (FR-002):
