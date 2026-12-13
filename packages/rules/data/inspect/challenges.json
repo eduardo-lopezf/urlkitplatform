@@ -8,7 +8,7 @@
       "header": "cf-mitigated",
       "values": ["challenge"],
       "source": "https://developers.cloudflare.com/cloudflare-challenges/challenge-types/challenge-pages/detect-response",
-      "verified": null
+      "verified": "2026-12-12"
     }
   ]
 }

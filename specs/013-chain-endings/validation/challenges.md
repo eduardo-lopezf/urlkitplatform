@@ -5,12 +5,31 @@ URL completa (regla 5 del proyecto).
 
 ## Cloudflare: respuesta real (T030)
 
-**Fecha**: pendiente.
+**Fecha**: 2026-12-12 (04:17 UTC del 2026-12-13), contra producción (`production` en `77c130a`,
+catálogo 1.8.0).
 
-Pendiente: forzar una regla de WAF _Managed Challenge_ sobre un nombre propio del proyecto, pedirlo
-con el analizador, anotar aquí la cabecera recibida y el resultado de `/v1/inspect`, y quitar la regla
-al terminar. Con la fecha se rellenan `verified` y `reviewed` de
-`packages/rules/data/inspect/challenges.json` (FR-022).
+Regla temporal de WAF en la zona `urlpocketknife.com`: _Custom rule_ con acción _Managed Challenge_
+sobre una ruta inexistente del ápex. El primer intento dio `404` sin la marca porque la regla no
+llegó a desplegarse; con la regla desplegada, la ruta respondió así:
+
+| Cabecera | Valor |
+|---|---|
+| Estado | `403` |
+| `cf-mitigated` | `challenge` |
+| `server` | `cloudflare` |
+| `content-type` | `text/html; charset=UTF-8` |
+
+| Comprobación, contra `api.urlpocketknife.com` | Resultado |
+|---|---|
+| `POST /v1/inspect` | ✅ un salto `403`, `error.code: "inspect.challenge"` con `provider: "Cloudflare"`, `rule: "challenge.cloudflare"`; `stopReason: "challenge"`, `final: null`, `catalogVersion: "1.8.0"` |
+| `POST /v1/check` con `follow: true` | ✅ `level: "incomplete"`, motivo `chain-challenge`; `destination.last` con la ruta y `lastDomain: "urlpocketknife.com"`, `stopReason: "challenge"` |
+| `POST /v1/security` | ✅ `redirects` y `headers` en `incomplete` con `inspect.challenge` |
+| `POST /v1/headers` | ✅ sin cabeceras, `error.code: "inspect.challenge"`, `stopReason: "challenge"` |
+
+La marca coincide con la documentación del proveedor: `verified` y `reviewed` de
+`packages/rules/data/inspect/challenges.json` llevan esta fecha (FR-022). Es un cambio de metadatos,
+y el catálogo sube a la **1.8.1** (PATCH): la 1.8.0 publicada la lleva con `verified: null`. La
+regla se quitó al terminar.
 
 ## AWS WAF (T031)
 

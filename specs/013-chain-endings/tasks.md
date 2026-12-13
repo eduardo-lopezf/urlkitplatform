@@ -215,7 +215,7 @@ da en Redirect Inspector el motivo `challenge` con `inspect.challenge {provider:
   última dirección como en 011 FR-027a (T016 en verde)
   `CheckResult.vue` sustituye el conjunto `DOWN` por un mapa motivo → título, y «Iba a {dominio}»
   vale para los dos. `InspectResult.vue` solo nombra la regla intersticial si su `id` es `cloaked.*`.
-- [ ] T030 [US1] Comprobación real de Cloudflare (quickstart §2): forzar una regla de WAF *Managed
+- [x] T030 [US1] Comprobación real de Cloudflare (quickstart §2): forzar una regla de WAF *Managed
   Challenge* sobre un nombre propio del proyecto, pedirlo con el analizador, anotar en
   `specs/013-chain-endings/validation/challenges.md` la cabecera recibida y el resultado de
   `/v1/inspect`, **quitar la regla al terminar**, y poner la fecha en `verified` y `reviewed` de
