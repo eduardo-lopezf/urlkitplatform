@@ -290,7 +290,8 @@ de calidad en verde; su despliegue va con el resto. Enmienda la 001 y precisa la
 herramientas ni endpoints nuevos:
 
 - **Tres fines que no son el destino.** La cabecera HTTP `Refresh` es un salto, `refresh-header`, con
-  la sintaxis de `meta refresh` y precedencia sobre él (research R1); no vale en `204` ni `205`. Una
+  la sintaxis de `meta refresh`; frente a él va la de retraso menor, y con el mismo el `meta`, como
+  Chrome y Safari (research R1, corregido por T039); no vale en `204` ni `205`. Una
   respuesta con la marca de verificación de un proveedor termina la cadena con `challenge`, y una
   redirección por script calculado, con `computed-redirect`; en los dos, `final` es `null` y Smart
   Check da «incompleto». Todo lo decide `inspect()` en el núcleo, con el orden de research R5 (la

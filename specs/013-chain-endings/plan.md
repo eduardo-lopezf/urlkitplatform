@@ -13,7 +13,8 @@ que hoy dan «Llegó al destino.» en casos en los que el navegador de la person
   documenta en sus cabeceras (Cloudflare `cf-mitigated: challenge`; AWS WAF `x-amzn-waf-action` si se
   comprueba) termina la cadena con el motivo `challenge`. Las marcas son datos del catálogo.
 - **R1, la cabecera `Refresh`** (P2): se sigue como un salto nuevo, `refresh-header`, con la sintaxis
-  y la precedencia que da el estándar HTML ([R1](./research.md)).
+  y la precedencia frente al `meta` que siguen los navegadores ([R1](./research.md), corregido el
+  2026-12-12).
 - **US3, la redirección por script calculada** (P3): la detección que ya existe deja de concluir
   «final» y termina la cadena con `computed-redirect`.
 
@@ -77,7 +78,7 @@ no se nota frente a una petición de red. La fase 2 de Smart Check sigue en su p
 | Principio | Cómo lo cumple el plan | Estado |
 |---|---|---|
 | I. Herramientas modulares | Ninguna herramienta nueva. Redirect Inspector mejora su lógica y las demás la heredan por el mismo punto (`inspect()`), sin cambiar de responsabilidad | ✅ |
-| II. Corrección según estándares | R1 sigue el estándar HTML para `Refresh` (mismos pasos que el `meta`, procesado al crear el documento, precedencia sobre el `meta`), con una comprobación contra navegadores en `validation/` | ✅ |
+| II. Corrección según estándares | R1 sigue el estándar HTML para `Refresh` (mismos pasos que el `meta`, procesado al crear el documento); la precedencia frente al `meta`, la que siguen los navegadores, comprobada en `validation/refresh.md` | ✅ |
 | III. Minimalismo funcional | Sin controles ni páginas. Textos nuevos en sitios que ya existen: el motivo de fin de Redirect Inspector y el título de Smart Check | ✅ |
 | IV. API-first y SaaS | Ampliación compatible del contrato `/v1`, con el precedente de la 1.10.0 y la 1.11.0; `catalogVersion` ya viaja en la cadena; SDK regenerado | ✅ |
 | V. Privacidad y seguridad | Ninguna petición nueva fuera de la cadena que ya se sigue. El salto por `Refresh` se valida en cada salto como cualquier otro. Las cabeceras pasan al núcleo en memoria y no se registran. No se intenta superar ninguna verificación | ✅ |

@@ -73,11 +73,12 @@ Con la asignación calculada dentro de `addEventListener("click", …)`: `stopRe
 con espacios y mayúsculas, relativa (`url=/otra`), hacia `javascript:` (bloqueada), hacia la misma
 URL (bucle), `Refresh: 5` sin dirección (no hay salto), en un `404` (se sigue), en un `204` (no se
 sigue), con `Location` en un `301` (manda `Location`), y con cabecera y `meta` contradictorios (manda
-la cabecera).
+la de retraso menor; con el mismo retraso, el `meta`: T039).
 
 **Navegadores** (registro en `validation/refresh.md`): servir dos páginas desde una máquina propia,
 una con `Refresh` y `meta refresh` contradictorios, y otra `404` con `Refresh`, y abrirlas en Chrome,
-Firefox y Safari actuales. Esperado, según research R1: la cabecera gana y el `404` redirige. Si
+Firefox y Safari actuales. Esperado, según research R1 corregido: gana el retraso menor, con el mismo
+retraso el `meta`, y el `404` redirige. Si
 algún navegador difiere, manda lo mayoritario y se anota.
 
 ## 6. Cierre

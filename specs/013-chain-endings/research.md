@@ -13,8 +13,12 @@ documento**, antes de analizar su HTML. Por tanto:
 - La sintaxis es la de `meta refresh` (`N`, `N; url=…`, `N;URL='…'`, `N, url=…`) y el parser que ya
   existe (`parseMetaRefresh`, `packages/core/src/tools/inspect/logic.ts`) se reutiliza separando la
   lectura del atributo `content` del análisis de su valor.
-- **La cabecera tiene precedencia sobre `meta refresh`**: el documento queda marcado como
-  «se va a actualizar» al procesarla, y el `meta` que llega después no hace nada.
+- **Frente a `meta refresh` va la de retraso menor, y con el mismo retraso, el `meta`**
+  (*corregido el 2026-12-12 por T039*, `validation/refresh.md`). La lectura del estándar daba
+  precedencia a la cabecera: el documento quedaría marcado como «se va a actualizar» al procesarla y
+  el `meta` posterior no haría nada. Chrome 158 y Safari 26.3.1 no lo hacen así: programan las dos
+  actualizaciones y va la que vence antes; con el mismo retraso, el `meta`, que se programa después.
+  Manda lo que hace el navegador de la persona, como dice esta misma decisión.
 - Se aplica a **toda respuesta que crea un documento**: no solo las `2xx`, también una página de
   error `4xx`/`5xx`. No se aplica a una `3xx` con `Location` (la redirección HTTP va antes), ni a
   `204` y `205`, que no tienen contenido que mostrar.
@@ -117,8 +121,8 @@ decisión de producto en la API (qué es una verificación) y obligaría a tocar
 **Rationale**: la verificación va antes que todo lo que lee la página, porque la propia página de
 verificación lleva scripts que asignan a `location` y a veces un `meta refresh` sin dirección: si se
 mirasen primero, la cadena terminaría con el motivo equivocado. La regla de enlace encubierto
-mantiene su precedencia sobre lo que lee la página (FR-012). La cabecera va antes que el `meta` por
-R1. El script calculado está donde ya estaba la detección de script, y hoy ya impide buscar la página
+mantiene su precedencia sobre lo que lee la página (FR-012). Entre la cabecera y el `meta` va el de
+retraso menor, y con el mismo retraso el `meta` (R1, corregido el 2026-12-12). El script calculado está donde ya estaba la detección de script, y hoy ya impide buscar la página
 intermedia: no cambia.
 
 **Alternatives considered**: la regla de enlace encubierto antes de la verificación. Una regla del

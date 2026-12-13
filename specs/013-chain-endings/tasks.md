@@ -250,7 +250,8 @@ salto de tipo `refresh-header`.
   - hacia la misma URL → `loop`;
   - en un `404` → se sigue; en un `204` y un `205` → no se sigue (research R1);
   - un `301` con `Location` y `Refresh` → manda `Location`;
-  - cabecera y `meta refresh` contradictorios → manda la cabecera;
+  - cabecera y `meta refresh` contradictorios → manda la de retraso menor; con el mismo, el `meta`
+    (T039, corregido el 2026-12-12; antes «manda la cabecera»);
   - una regla de enlace encubierto con salida → manda la regla (FR-012);
   - respuesta no HTML (`html: null`) con `Refresh` → se sigue (FR-013);
   - cuenta para el máximo de 20 saltos
@@ -281,10 +282,13 @@ salto de tipo `refresh-header`.
   equivalente en inglés) en `packages/i18n/src/es.json` y `packages/i18n/src/en.json`; comprobar que
   `apps/web/src/results/InspectResult.vue` ya lo pinta por `ui.inspect.type.${hop.type}` (T035 en verde)
   El texto ya estaba, de T028.
-- [ ] T039 [US2] Navegadores (quickstart §5): servir desde una máquina propia una página con `Refresh` y
+- [x] T039 [US2] Navegadores (quickstart §5): servir desde una máquina propia una página con `Refresh` y
   `meta refresh` contradictorios y una `404` con `Refresh`, abrirlas en Chrome, Firefox y Safari
   actuales y anotar el resultado en `specs/013-chain-endings/validation/refresh.md`. Si alguno difiere
   de research R1, manda lo mayoritario: ajustar T037 y anotarlo
+  Hecho el 2026-12-12 con Chrome 158 y Safari 26.3.1 (Firefox no está instalado; dos de tres ya son
+  mayoría): el `404` redirige, pero la cabecera no gana al `meta`. Va la de retraso menor y, con el
+  mismo, el `meta`. Ajustados T037 en `logic.ts`, su prueba, research R1 y R5, FR-012 y el compendio
 
 **Checkpoint**: US2 completa y comprobable sola.
 

@@ -840,12 +840,25 @@ describe('the Refresh header (013 US2, FR-010–FR-013, research R1)', () => {
     expect((await follow(response)).calls).toEqual([A, 'https://loc.example/']);
   });
 
-  it('wins over a contradicting meta refresh: the document is created with the header', async () => {
-    const html = '<meta http-equiv="refresh" content="0;url=https://meta.example/">';
-    const { chain, calls } = await follow(refreshing('0; url=https://header.example/', 200, html));
-    expect(calls).toEqual([A, 'https://header.example/']);
-    expect(chain.hops[0]?.type).toBe('refresh-header');
-  });
+  // 013 T039 (validation/refresh.md): Chrome and Safari schedule both refreshes and the earlier one
+  // runs; on a tie, the meta, scheduled after the header. Research R1 assumed the header won.
+  it.each([
+    ['0', '0', 'https://meta.example/', 'meta-refresh'],
+    ['0', '2', 'https://header.example/', 'refresh-header'],
+    ['1', '3', 'https://header.example/', 'refresh-header'],
+    ['3', '1', 'https://meta.example/', 'meta-refresh'],
+    ['0.5', '1', 'https://header.example/', 'refresh-header'],
+  ])(
+    'against a contradicting meta refresh, the earlier wins: header %s s, meta %s s',
+    async (header, meta, target, type) => {
+      const html = `<meta http-equiv="refresh" content="${meta};url=https://meta.example/">`;
+      const { chain, calls } = await follow(
+        refreshing(`${header}; url=https://header.example/`, 200, html),
+      );
+      expect(calls).toEqual([A, target]);
+      expect(chain.hops[0]?.type).toBe(type);
+    },
+  );
 
   it('needs no body: it works on a response that is not HTML (FR-013)', async () => {
     const { calls } = await follow(refreshing('0; url=https://b.example/file.pdf', 200, null));

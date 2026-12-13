@@ -194,7 +194,8 @@ ejemplo), que pasarían de «sin señales» a «incompleto».
 - **`Refresh` con la sintaxis de `meta refresh`**: `0;url=…`, `0; URL='…'`, `0,url=…` y con retardo
   (`8; url=…`). Se sigue con cualquier retardo, como `meta refresh`, porque el navegador iría allí.
 - **`Refresh` y `meta refresh` en la misma respuesta**: se sigue uno solo, con una precedencia fija
-  (FR-012).
+  (FR-012): el de retraso menor, y con el mismo retraso el `meta`, como Chrome y Safari
+  (`validation/refresh.md`, 2026-12-12).
 - **`Refresh` que vuelve a la misma página** o a una ya visitada: es un bucle y se informa como tal.
 - **`Refresh` hacia un esquema que no es `http` ni `https`**: se bloquea como cualquier salto
   (`inspect.blocked.scheme`).
@@ -239,7 +240,8 @@ ejemplo), que pasarían de «sin señales» a «incompleto».
   orden: la regla de enlace encubierto del catálogo (001, FR-037a), la cabecera `Refresh`, `meta
   refresh`, la redirección JavaScript literal y la página intermedia (001, FR-037). El orden entre la
   cabecera y `meta refresh` MUST confirmarse contra los navegadores actuales en la investigación del
-  plan.
+  plan. *Confirmado el 2026-12-12* (T039): entre las dos va la de retraso menor, y con el mismo
+  retraso el `meta`.
 - **FR-013**: La lectura de la cabecera MUST NOT exigir leer el cuerpo de la respuesta: vale también
   para respuestas que no son HTML.
 

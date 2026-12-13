@@ -31,20 +31,41 @@ const ATTR = (name: string) =>
 /** `<noscript>` content: a browser with scripts enabled, as the person's is, never applies it. */
 const NOSCRIPT = /<noscript\b[^>]*>[\s\S]*?<\/noscript\s*>/gi;
 
-/** Target of `<meta http-equiv="refresh" content="N; url=…">`, unresolved, or `null`. */
-export function parseMetaRefresh(html: string | null): string | null {
+/** A refresh that names an address: its delay in seconds and its target, unresolved. */
+interface Refresh {
+  delay: number;
+  url: string;
+}
+
+/** First `<meta http-equiv="refresh" content="N; url=…">` that names an address, or `null`. */
+function metaRefresh(html: string | null): Refresh | null {
   if (!html) return null;
   for (const [tag] of html.replace(NOSCRIPT, '').matchAll(META_TAG)) {
     const equiv = ATTR('http-equiv').exec(tag);
     if ((equiv?.[1] ?? equiv?.[2] ?? equiv?.[3] ?? '').toLowerCase() !== 'refresh') continue;
     const content = ATTR('content').exec(tag);
     // Attribute values may carry entities (`url=&quot;…&quot;`, `&amp;` in the query).
-    const url = parseRefreshValue(
+    const refresh = refreshValue(
       decodeEntities(content?.[1] ?? content?.[2] ?? content?.[3] ?? ''),
     );
-    if (url) return url;
+    if (refresh) return refresh;
   }
   return null;
+}
+
+/** Target of `<meta http-equiv="refresh" content="N; url=…">`, unresolved, or `null`. */
+export function parseMetaRefresh(html: string | null): string | null {
+  return metaRefresh(html)?.url ?? null;
+}
+
+/**
+ * A refresh value, `N; url=…`, or `null` when it names no address. The same syntax serves
+ * `meta refresh` and the `Refresh` header (013 research R1). A missing delay counts as 0.
+ */
+function refreshValue(value: string): Refresh | null {
+  const m = /^\s*(\d*(?:\.\d*)?)\s*[;,]\s*url\s*=\s*(.+?)\s*$/i.exec(value);
+  if (!m?.[2]) return null;
+  return { delay: Number(m[1]) || 0, url: m[2].replace(/^(['"])(.*)\1$/, '$2') };
 }
 
 /**
@@ -52,14 +73,13 @@ export function parseMetaRefresh(html: string | null): string | null {
  * syntax serves `meta refresh` and the `Refresh` header (013 research R1).
  */
 export function parseRefreshValue(value: string): string | null {
-  const url = /^\s*\d*(?:\.\d*)?\s*[;,]\s*url\s*=\s*(.+?)\s*$/i.exec(value)?.[1];
-  return url ? url.replace(/^(['"])(.*)\1$/, '$2') : null;
+  return refreshValue(value)?.url ?? null;
 }
 
-/** Target of the first `Refresh` header (013 FR-010), unresolved, or `null`. */
-function refreshHeader(headers: ReadonlyArray<readonly [string, string]>): string | null {
+/** The first `Refresh` header (013 FR-010), or `null` when it names no address. */
+function refreshHeader(headers: ReadonlyArray<readonly [string, string]>): Refresh | null {
   const header = headers.find(([name]) => name.toLowerCase() === 'refresh');
-  return header ? parseRefreshValue(header[1]) : null;
+  return header ? refreshValue(header[1]) : null;
 }
 
 // A whole identifier: `geolocation`, `_location` or `a.location` are not `location`.
@@ -340,11 +360,15 @@ export async function inspect(
       // goes before what the page says, on any status that creates one (013 research R1, R5).
       const page = response.status >= 200 && response.status < 300;
       const exit = page && rule ? findCloakedExit(url, response.html, rule) : null;
-      const header =
+      const refresh =
         exit || response.status === 204 || response.status === 205
           ? null
           : refreshHeader(response.headers);
-      const meta = !page || exit || header ? null : parseMetaRefresh(response.html);
+      const metaTag = !page || exit ? null : metaRefresh(response.html);
+      // Browsers schedule both and the earlier runs; on a tie, the meta, scheduled after the
+      // header (013 T039, validation/refresh.md).
+      const header = refresh && (!metaTag || refresh.delay < metaTag.delay) ? refresh.url : null;
+      const meta = header ? null : (metaTag?.url ?? null);
       const js = !page || exit || header || meta ? null : detectJsRedirect(response.html);
       if (exit && rule) {
         hop.type = 'interstitial';
