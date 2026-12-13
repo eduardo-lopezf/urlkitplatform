@@ -33,10 +33,15 @@ regla se quitó al terminar.
 
 ## AWS WAF (T031)
 
-**Fecha**: pendiente.
+**Fecha**: 2026-12-12. **Resultado: queda fuera.**
 
-Pendiente: sin un recurso propio con una regla `Challenge` o `CAPTCHA`, la marca `challenge.aws-waf`
-no entra (research R3).
+El proyecto no tiene ningún recurso propio en AWS con WAF (decisión de la persona, 2026-12-12), así
+que no hay dónde forzar una regla `Challenge` o `CAPTCHA` y capturar la respuesta. Sin esa captura,
+FR-022 no deja entrar la marca: `challenge.aws-waf` no está en
+`packages/rules/data/inspect/challenges.json`, y una verificación de AWS WAF sigue terminando como
+termina hoy la respuesta que la sirve (research R3).
+
+Entra después como cambio MINOR del catálogo, cuando haya una respuesta real que la confirme.
 
 ## SC-003: páginas legítimas con widget (T032)
 
@@ -98,4 +103,25 @@ condicionales siguen detectándose. `POST /v1/inspect` de una API local con la c
 
 ## SC-006: tiempos de la fase 2 de Smart Check (T051)
 
-**Fecha**: pendiente.
+**Fecha**: 2026-12-12 (04:44 UTC del 2026-12-13), en local, con la red real. **Resultado: se
+cumple.**
+
+**Criterio** (011 SC-002): el 95 % de las fases 2 terminan en menos de 5 segundos, cadena incluida.
+
+**Método**: el mismo de la 011 (`specs/011-smart-check/validation/quality-gates.md`, SC-002), con
+todos los cambios de la 013 activos: `77c130a` más lo que queda en el árbol de trabajo (catálogo
+1.8.1, T044a y el ajuste de `Refresh` de T039). La API se arrancó con la configuración `api-8788` de
+`.claude/launch.json` (`REPUTATION_SOURCES=tweetfeed`, listas reales: 3670 entradas cargadas) y se
+midieron los diez primeros sitios del conjunto de referencia.
+
+```bash
+node apps/api/scripts/reference-check.ts --timing http://localhost:8788 --limit 10 --only check
+```
+
+| Herramienta | Muestras | p50 | p95 | Máximo | Por debajo del objetivo | Objetivo | De ellas, error | 429 |
+|---|---|---|---|---|---|---|---|---|
+| check (`follow: true`) | 10 | 0,68 s | 2,19 s | 2,19 s | 10/10 (100 %) | < 5 s | 0 | 0 |
+
+Las más lentas: `https://www.nytimes.com/` 2,19 s, `https://www.bbc.co.uk/` 1,09 s y
+`https://www.amazon.com/` 0,87 s. Node v26.5.0. En la 011 (2026-12-11) el p95 fue 2,22 s: leer las
+cabeceras de cada salto, buscar la marca de verificación y la cabecera `Refresh` no cambia el tiempo.

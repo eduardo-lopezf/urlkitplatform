@@ -285,8 +285,9 @@ y en `/[lang]/check`, y dice en lenguaje llano qué señales tiene un enlace rec
 - Quedan la prueba con personas (`validation/usability.md`, grupo A, tras URL Reputation) y la cifra de
   producción de SC-002 (en local, p95 2,22 s).
 
-**El final de una cadena** (`specs/013-chain-endings`) está **implementado en local** con las puertas
-de calidad en verde; su despliegue va con el resto. Enmienda la 001 y precisa la 011, sin
+**El final de una cadena** (`specs/013-chain-endings`) está **publicada** desde el 2026-12-12
+(`production` en `77c130a`, catálogo 1.8.0). Lo hecho después en local (catálogo 1.8.1, los ajustes de
+T039 y T044a) sale en la próxima publicación. Enmienda la 001 y precisa la 011, sin
 herramientas ni endpoints nuevos:
 
 - **Tres fines que no son el destino.** La cabecera HTTP `Refresh` es un salto, `refresh-header`, con
@@ -298,14 +299,17 @@ herramientas ni endpoints nuevos:
   verificación va antes que lo que dice la página); el adaptador solo entrega las cabeceras en
   `HopResponse.headers`, que **no se registran ni se devuelven**.
 - **Las marcas de verificación son datos del catálogo** (`packages/rules/data/inspect/challenges.json`,
-  catálogo 1.8.0): solo cabeceras que el proveedor documenta, nunca el HTML ni un widget. Hoy solo
-  Cloudflare (`cf-mitigated: challenge`), con `verified: null`: **no se publica el catálogo hasta
-  comprobarla contra una respuesta real** (013/T030). Un proveedor nuevo exige lo mismo.
+  catálogo 1.8.1): solo cabeceras que el proveedor documenta, nunca el HTML ni un widget. Hoy solo
+  Cloudflare (`cf-mitigated: challenge`), comprobada contra una respuesta real el 2026-12-12 (T030,
+  `validation/challenges.md`). Un proveedor nuevo exige lo mismo antes de publicarse.
+- **Script calculado, «al cargar»** (FR-030, precisado el 2026-12-12): no cuenta una asignación
+  calculada dentro de una función que solo se define; lo literal se sigue como desde la 001 (T044a).
 - Contrato `/v1` 1.14.0: los tres valores en `Hop.type` y `StopReason`, y sus códigos. El arnés de
   contrato valida contra los `openapi.yaml` de `specs/001` y `specs/002`, que se ampliaron.
 - La 012, sin implementar, reservaba la 1.8.0 del catálogo: le toca la siguiente MINOR libre.
-- Quedan las comprobaciones con sitios reales y navegadores (T030–T032, T039) y la medida de SC-006
-  (T051).
+- Todas sus tareas están cerradas. AWS WAF quedó fuera por no tener un recurso propio donde capturar
+  su marca (T031); Firefox no se probó en T039 (no instalado; Chrome y Safari ya son mayoría).
+  SC-006 se cumple en local (T051, p95 2,19 s).
 
 Despliegue, lo que no se deduce del código:
 

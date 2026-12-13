@@ -220,10 +220,11 @@ da en Redirect Inspector el motivo `challenge` con `inspect.challenge {provider:
   `specs/013-chain-endings/validation/challenges.md` la cabecera recibida y el resultado de
   `/v1/inspect`, **quitar la regla al terminar**, y poner la fecha en `verified` y `reviewed` de
   `packages/rules/data/inspect/challenges.json` (FR-022)
-- [ ] T031 [US1] AWS WAF (research R3): si hay un recurso propio con una regla `Challenge` o
+- [x] T031 [US1] AWS WAF (research R3): si hay un recurso propio con una regla `Challenge` o
   `CAPTCHA`, capturar la respuesta y añadir la marca `challenge.aws-waf` a
   `packages/rules/data/inspect/challenges.json`; si no, anotar en `validation/challenges.md` que queda
   fuera y por qué
+  Hecho el 2026-12-12: sin recurso propio en AWS, queda fuera (`validation/challenges.md`)
 - [x] T032 [US1] SC-003 (quickstart §3): al menos 20 páginas públicas de acceso o formularios con
   Turnstile, reCAPTCHA o hCaptcha embebidos que hoy llegan a su destino siguen dando `stopReason:
   "final"` en `/v1/inspect`; registro por dominio en `validation/challenges.md`
@@ -367,9 +368,10 @@ motivo `chain-computed-redirect`.
   ni `URLkit-Report-Format`), con un caso en la prueba de informes que ya exista para la columna `stop`
   Casos en `apps/api/tests/unit/reports/rows.test.ts` (los dos motivos, misma columna `stop`) y
   `summary.test.ts` (un `challenge` cuenta en `not_final`).
-- [ ] T051 [P] SC-006: repetir la medida de tiempos de la fase 2 de Smart Check de 011 SC-002 con los
+- [x] T051 [P] SC-006: repetir la medida de tiempos de la fase 2 de Smart Check de 011 SC-002 con los
   cambios activos y anotarla en `specs/013-chain-endings/validation/challenges.md`; debe seguir en su
   presupuesto
+  Hecho el 2026-12-12 en local: p95 2,19 s, 10/10 por debajo de 5 s (en la 011, 2,22 s)
 - [x] T052 [P] SC-007: `packages/i18n/tests/check-wording.test.ts` y `packages/i18n/tests/parity.test.ts`
   en verde con los textos nuevos
 - [x] T053 [P] FR-005: en `docs/compendio-acortadores-redirecciones.md`, las filas de cobertura de las
