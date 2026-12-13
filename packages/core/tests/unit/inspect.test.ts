@@ -195,6 +195,51 @@ describe('inspect', () => {
     expect(r.ok && r.value.hops[0]?.location).toBe('https://a.example/y?z=1');
   });
 
+  it('keeps the fragment across a 3xx whose Location has none, as a browser does', async () => {
+    const fetchHop = server({
+      'https://a.example/x#frag': redirect(302, 'https://b.example/y'),
+      'https://b.example/y#frag': redirect(301, '/z'),
+    });
+    const r = await inspect('https://a.example/x#frag', fetchHop);
+    expect(fetchHop.calls).toEqual([
+      'https://a.example/x#frag',
+      'https://b.example/y#frag',
+      'https://b.example/z#frag',
+    ]);
+    expect(r.ok && r.value.hops.map((h) => h.location)).toEqual([
+      'https://b.example/y#frag',
+      'https://b.example/z#frag',
+      null,
+    ]);
+    expect(r).toMatchObject({ ok: true, value: { final: 'https://b.example/z#frag' } });
+  });
+
+  it("lets a Location with its own fragment, even an empty one, replace the request's", async () => {
+    const fetchHop = server({
+      'https://a.example/x#frag': redirect(302, 'https://b.example/y#own'),
+      'https://b.example/y#own': redirect(302, '/z#'),
+    });
+    const r = await inspect('https://a.example/x#frag', fetchHop);
+    expect(r.ok && r.value.hops.map((h) => h.location)).toEqual([
+      'https://b.example/y#own',
+      'https://b.example/z#',
+      null,
+    ]);
+  });
+
+  it('does not carry the fragment through meta refresh or JS redirects', async () => {
+    const fetchHop = server({
+      'https://a.example/#frag': page('<meta http-equiv="refresh" content="0;url=/js">'),
+      'https://a.example/js': page('<script>location.href="https://b.example/end"</script>'),
+    });
+    const r = await inspect('https://a.example/#frag', fetchHop);
+    expect(r.ok && r.value.hops.map((h) => h.location)).toEqual([
+      'https://a.example/js',
+      'https://b.example/end',
+      null,
+    ]);
+  });
+
   it('detects loops on the normalised URL', async () => {
     const fetchHop = server({
       'https://a.example/1': redirect(302, 'https://a.example/2'),

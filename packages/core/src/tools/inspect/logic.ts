@@ -308,7 +308,12 @@ export async function inspect(
 
     let resolved: string;
     try {
-      resolved = new URL(next, url).href;
+      const target = new URL(next, url);
+      // RFC 9110 §10.2.2 and Fetch: a 3xx Location without a fragment keeps the request's.
+      if (hop.type === 'permanent' || hop.type === 'temporary') {
+        if (!next.includes('#')) target.hash = new URL(url).hash;
+      }
+      resolved = target.href;
     } catch {
       hop.error = { code: 'inspect.invalid-location' };
       return done('error', lastReached);
