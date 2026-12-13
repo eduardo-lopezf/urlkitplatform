@@ -117,15 +117,17 @@ Guía de contribución y puertas de calidad: [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Documentación
 
-| Documento                                                          | Para qué                                                               |
-| ------------------------------------------------------------------ | ---------------------------------------------------------------------- |
-| [.specify/memory/constitution.md](.specify/memory/constitution.md) | Los principios irrenunciables del proyecto                             |
-| [docs/arquitectura.md](docs/arquitectura.md)                       | Arquitectura, pila por etapas y fronteras                              |
-| [docs/privacidad.md](docs/privacidad.md)                           | Qué se mide, qué se guarda, qué no y por qué                           |
-| [docs/compendio-ataques-url.md](docs/compendio-ataques-url.md)     | Técnicas de ataque por URL, qué mitiga el ecosistema y qué el producto |
-| [infrastructure/README.md](infrastructure/README.md)               | Despliegue autogestionado y publicación de versiones                   |
-| [specs/](specs/)                                                   | Especificación, plan, decisiones y tareas de cada parte (001–010)      |
-| [SECURITY.md](SECURITY.md)                                         | Cómo reportar una vulnerabilidad                                       |
+| Documento                                                                                  | Para qué                                                               |
+| ------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------- |
+| [.specify/memory/constitution.md](.specify/memory/constitution.md)                         | Los principios irrenunciables del proyecto                             |
+| [docs/arquitectura.md](docs/arquitectura.md)                                               | Arquitectura, pila por etapas y fronteras                              |
+| [docs/privacidad.md](docs/privacidad.md)                                                   | Qué se mide, qué se guarda, qué no y por qué                           |
+| [docs/compendio-ataques-url.md](docs/compendio-ataques-url.md)                             | Técnicas de ataque por URL, qué mitiga el ecosistema y qué el producto |
+| [docs/compendio-acortadores-redirecciones.md](docs/compendio-acortadores-redirecciones.md) | Acortadores y redirecciones: abusos, mitigaciones y cobertura          |
+| [docs/compendio-seguimiento-enlaces.md](docs/compendio-seguimiento-enlaces.md)             | Seguimiento en enlaces: qué cuenta cada parámetro y qué se limpia      |
+| [infrastructure/README.md](infrastructure/README.md)                                       | Despliegue autogestionado y publicación de versiones                   |
+| [specs/](specs/)                                                                           | Especificación, plan, decisiones y tareas de cada parte (001–010)      |
+| [SECURITY.md](SECURITY.md)                                                                 | Cómo reportar una vulnerabilidad                                       |
 
 ## Hoja de ruta
 

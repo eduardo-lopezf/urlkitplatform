@@ -11,7 +11,8 @@ Documento de referencia. No es normativo: no manda sobre `.specify/memory/consti
 
 **Ocho técnicas**, cada una con la misma estructura: variantes y ejemplos, descripción e impacto,
 mitigación en el ecosistema, cobertura en URL Pocket Knife. Al final, las recomendaciones para la
-persona (§9) y las candidatas a regla nueva (anexo A).
+persona (§9), las candidatas a regla nueva (anexo A) y las normas que respaldan cada técnica
+(anexo C).
 
 Los ejemplos usan dominios y rangos reservados (`example.com`, `example.net`, `192.0.2.0/24`,
 RFC 2606 y RFC 5737) salvo cuando el truco necesita un nombre reconocible para entenderse. Ninguno
@@ -184,6 +185,9 @@ basada en reputación de dominio, porque bloquear `pages.dev` es bloquear Cloudf
 ---
 
 ## Técnica 2 — Ocultar a dónde lleva
+
+Los acortadores, las redirecciones y los envoltorios tienen su propio compendio, más detallado:
+[`compendio-acortadores-redirecciones.md`](compendio-acortadores-redirecciones.md).
 
 ### Variantes y ejemplos
 
@@ -534,6 +538,9 @@ Pocket Knife, que por oficio acepta una URL de desconocidos y la solicita.
 
 ## Técnica 5 — La URL contra la privacidad
 
+El seguimiento en enlaces tiene su propio compendio, más detallado:
+[`compendio-seguimiento-enlaces.md`](compendio-seguimiento-enlaces.md).
+
 ### Variantes y ejemplos
 
 **5.1 Parámetros de rastreo de campaña y de clic.**
@@ -833,3 +840,24 @@ la red**: A13, que era la única, resultó estar hecha desde la 001.
   `packages/i18n`.
 - **Los códigos de mensaje son contrato público.** Una señal nueva es MINOR en el catálogo; cambiar
   el significado de una existente es MAJOR.
+
+---
+
+## Anexo C. Normas que respaldan cada técnica
+
+Las normas describen cómo **debe** comportarse el protocolo; las técnicas de este compendio explotan
+la distancia entre eso, lo que hace cada programa y lo que lee la persona. Por eso una técnica no
+tiene «su» RFC: tiene las normas que explican por qué funciona y cuál es la conducta correcta. Donde
+no hay norma, se dice. Los RFC son de la IETF; «WHATWG» son los estándares vivos que siguen los
+navegadores, y que el proyecto adopta como referencia (Principio II).
+
+| Técnica | Normas | Qué aportan aquí |
+|---|---|---|
+| 1. Suplantar el nombre del sitio | WHATWG URL Standard (análisis del host); **UTS #46** (procesamiento IDNA de Unicode); **RFC 5890–5893** (IDNA2008); **UTS #39** (mecanismos de seguridad de Unicode: confundibles y mezcla de sistemas de escritura); **RFC 3986** §3.2.1 (información de usuario) y §7.5 (información sensible); RFC 6761 (nombres de uso especial); Public Suffix List (no es una norma, pero define el dominio registrable) | Por qué `аpple.com` es otro dominio y cómo se detecta (1.1); por qué lo que va antes de `@` no es el sitio (1.5); por qué `3221225994` es una IPv4 en el analizador de WHATWG (1.6). El typosquatting y el combosquatting no tienen norma |
+| 2. Ocultar a dónde lleva | **RFC 9110** §15.4 (redirecciones `3xx`) y §10.2.2 (`Location`); **WHATWG Fetch** (cómo sigue redirecciones un navegador); **WHATWG HTML** (`meta refresh` y navegación); RFC 3986 §3.5 (el fragmento no se envía al servidor) | La semántica de cada salto (2.1–2.3), la redirección en el cliente (2.7) y el destino en el fragmento (2.8). El cloaking (2.6) no tiene norma: es conducta del servidor |
+| 3. Confundir al que lee la URL | **WHATWG URL Standard** (barra invertida, eliminación de tabuladores y saltos, esquemas especiales); **RFC 3986** §2.1 y §2.4 (codificación percent; no decodificar dos veces) y §5.2.4 (eliminar `.` y `..`); RFC 3629 (UTF-8: las formas sobrelargas son inválidas); **UAX #9** (algoritmo bidireccional: RLO); UTS #46 (separadores que se normalizan); RFC 7595 (registro de esquemas); RFC 6068, RFC 3966 y RFC 5870 (`mailto`, `tel`, `geo`); RFC 6335 y el registro de puertos de IANA | La diferencia entre RFC 3986 y WHATWG **es** el *parser differential* de esta técnica; las demás explican cada variante |
+| 4. La URL como vehículo de carga | **RFC 9112** (sintaxis de HTTP/1.1: CRLF y destino de la petición); RFC 9110; **RFC 9111** (caché: engaño y envenenamiento, 4.6); RFC 3986 §5.2.4 (recorrido de rutas); para SSRF, **RFC 6890** (registro de direcciones de propósito especial), RFC 1918, RFC 3927 (enlace local, `169.254.0.0/16`), RFC 4291 (IPv4 mapeada en IPv6), RFC 6598 y RFC 5737 | Qué direcciones bloquea la protección SSRF del Principio V y por qué. Las inyecciones (SQL, plantillas, comandos) no tienen RFC: son fallos de aplicación |
+| 5. La URL contra la privacidad | **RFC 6973** (consideraciones de privacidad en protocolos); RFC 9110 §10.1.3 (`Referer`); W3C Referrer Policy; RFC 3986 §7.5 | Por qué una URL con un token es un token publicado (5.3). El rastreo por parámetros se desarrolla en [`compendio-seguimiento-enlaces.md`](compendio-seguimiento-enlaces.md), anexo C |
+| 6. Abusar de la confianza en una plataforma | **RFC 6749** (OAuth 2.0), en especial §10.15 (redirectores abiertos); **RFC 8628** (concesión por código de dispositivo, 6.2); **RFC 9700** (buenas prácticas de seguridad de OAuth 2.0: comparación exacta de `redirect_uri`); RFC 7636 (PKCE) | El 6.1 y el 6.2 son flujos conformes con la norma usados contra la persona; RFC 9700 dice qué deben exigir los proveedores |
+| 7. La URL no se ve | ISO/IEC 18004 (códigos QR; no es de la IETF); RFC 6531 y RFC 6532 (correo internacionalizado, 7.4); RFC 7489 (DMARC) | Solo describen el soporte. El browser-in-the-browser no tiene norma |
+| 8. Cadenas combinadas | — | No hay norma; cada eslabón remite a la técnica que lo describe |
