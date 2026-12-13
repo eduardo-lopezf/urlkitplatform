@@ -32,7 +32,8 @@ URL, Redirect Inspector, URL Reputation y la comprobación del certificado.
 
 **Dónde aparece**: es la **acción principal de la página de inicio**, donde sustituye a la tarjeta
 de sugerencia actual (001/T097), y tiene además **su propia página**, para poder enlazarla y
-compartirla. La cuadrícula de herramientas de la página de inicio no cambia.
+compartirla. La cuadrícula de herramientas de la página de inicio no cambia. *(Enmendado el
+2026-12-13: la cuadrícula se quitó; ver FR-062.)*
 
 **Dos fases**:
 
@@ -471,7 +472,9 @@ Son textos fijos por nivel, así que se entregan con la fase 1 y crecen con la f
   estables, `catalogVersion` y su propio límite por visitante anónimo y por plan (003).
 - **FR-062**: La página de inicio MUST incrustar Smart Check en el lugar de la tarjeta de sugerencia
   y conservar debajo la cuadrícula de herramientas. Smart Check MUST tener además su propia página en
-  los dos idiomas, con enlace compartible.
+  los dos idiomas, con enlace compartible. *(Enmendado el 2026-12-13, por decisión de la persona)*: la
+  página de inicio ya no tiene las cuadrículas «Todas las herramientas» y «Análisis técnico», porque
+  la barra superior de cada página enlaza las doce herramientas; queda solo Smart Check.
 - **FR-063**: Security Analysis y URL Reputation MUST NOT cambiar: siguen sin nivel, nota ni veredicto
   (002, FR-064; 010, FR-004). La excepción de esta spec se limita a Smart Check.
 
