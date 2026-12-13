@@ -1,6 +1,6 @@
 # Arquitectura de URL Pocket Knife
 
-**Estado**: vigente | **Versión**: 1.4.0 | **Fecha**: 2026-11-11
+**Estado**: vigente | **Versión**: 1.11.1 | **Fecha**: 2026-12-12
 
 Este documento describe la arquitectura de todo el producto y su evolución por etapas. La
 [constitución](../.specify/memory/constitution.md) prevalece sobre él; cada plan de feature
@@ -83,11 +83,11 @@ de la sección 11.
 | Migraciones | Migrador de Kysely, con `up` y `down` | Evolución del esquema con plan de reversión |
 | Cola de trabajos | PostgreSQL, en `apps/api`: la tabla `batch_items`, repartida con `FOR UPDATE SKIP LOCKED` | Análisis por lotes. Duradera sin dependencias nuevas, y con entradas y resultados en un solo almacén que se borra a su plazo (`specs/005-batch-analysis/research.md`, R1) |
 | Proceso de trabajo | `apps/api/src/batch/worker.ts`, otro proceso de la imagen de la API | Analiza las entradas de los lotes aparte, para que no compitan con las peticiones individuales (`specs/005-batch-analysis/research.md`, R2) |
-| Correo saliente | SMTP con `nodemailer`, desde `apps/api`; Mailpit en desarrollo y CI | Verificar direcciones y entrar en las cuentas. SMTP vale para cualquier proveedor, aún por elegir (`specs/006-user-accounts/research.md`, R3) |
+| Correo saliente | SMTP con `nodemailer`, desde `apps/api`; Mailpit en desarrollo y CI | Verificar direcciones y entrar en las cuentas. SMTP vale para cualquier proveedor; el elegido es Scaleway Transactional Email, región `fr-par`, desde `mail.urlpocketknife.com` (`specs/006-user-accounts/research.md`, R3; `infrastructure/README.md`, "Correo de las cuentas") |
 | Sesión de la cuenta | Token opaco en `Authorization`, guardado en el navegador solo en las páginas de la cuenta | Mantener la sesión sin ninguna cookie y con la web y la API en dominios independientes (`specs/006-user-accounts/research.md`, R1) |
 | Pagos | Stripe, por su API REST sin SDK, con Checkout y Customer Portal alojados | Planes y API de pago. La web no carga scripts de Stripe y URL Pocket Knife no recibe datos de pago; el plan sigue al estado de la suscripción leído en Stripe (`specs/009-paid-plans/research.md`, R1–R3) |
 | Reputación | Listas descargables de licencia abierta (hoy, TweetFeed), en la memoria de cada proceso que ejecuta herramientas, como huellas SHA-256 de 8 bytes; descarga con `safeFetch` en un calendario propio. Sin dependencias nuevas | URL Reputation y su parte en Security Analysis. Nada del enlace sale hacia las listas, porque la consulta es local; las fuentes son datos del catálogo de reglas (`specs/010-url-reputation/research.md`, R1–R4) |
-| Comprobación en lenguaje llano | Smart Check, una herramienta del núcleo (`runsOn: 'client'`) que compone las funciones puras de Explain URL, Smart Cleaner y los acortadores; su tabla de niveles y la lista de plataformas compartidas son datos del catálogo de reglas. Sin dependencias nuevas | La página de inicio y `/v1/check`. La fase 1 no usa la red; la fase 2 (seguir el enlace) reutilizará la cadena y `reputationOfChain`, sin sonda TLS aparte. Es la única herramienta con nivel, y ninguno significa «seguro» (`specs/011-smart-check/research.md`, R1, R4 y R5) |
+| Comprobación en lenguaje llano | Smart Check, una herramienta del núcleo (`runsOn: 'client'`) que compone las funciones puras de Explain URL, Smart Cleaner y los acortadores; su tabla de niveles y la lista de plataformas compartidas son datos del catálogo de reglas. Sin dependencias nuevas | La página de inicio y `/v1/check`. La fase 1 no usa la red; la fase 2 (seguir el enlace) reutiliza la cadena y `reputationOfChain`, sin sonda TLS aparte. Es la única herramienta con nivel, y ninguno significa «seguro» (`specs/011-smart-check/research.md`, R1, R4 y R5) |
 
 Hasta la versión 3 **no hay base de datos**: el MVP no tiene nada que persistir y el Principio V
 prohíbe almacenar URLs.
@@ -487,3 +487,4 @@ lugar de confiar en los logs.
 | 1.9.0 | 2026-11-28 | Versión 3, séptima parte (planes de pago): Stripe por su API REST, sin SDK, con pago y gestión alojados en Stripe |
 | 1.10.0 | 2026-11-28 | Versión 3, octava parte (reputación de enlaces): listas descargables consultadas en memoria, sin servicio externo de consulta ni infraestructura nueva |
 | 1.11.0 | 2026-12-10 | Smart Check (011): una herramienta más del núcleo, con endpoint propio y `follow` para la fase con red (R1); la fase 2 reutiliza la cadena de Redirect Inspector y las listas de URL Reputation, sin sonda TLS aparte (R4); la tabla de niveles y las plataformas compartidas son datos del catálogo de reglas (R5). Sin tecnología nueva |
+| 1.11.1 | 2026-12-12 | Se precisa el proveedor de correo elegido (Scaleway Transactional Email, desde `mail.urlpocketknife.com`) y que la fase 2 de Smart Check ya está implementada. Sin tecnología nueva |

@@ -126,7 +126,7 @@ Guía de contribución y puertas de calidad: [CONTRIBUTING.md](CONTRIBUTING.md).
 | [docs/compendio-acortadores-redirecciones.md](docs/compendio-acortadores-redirecciones.md) | Acortadores y redirecciones: abusos, mitigaciones y cobertura          |
 | [docs/compendio-seguimiento-enlaces.md](docs/compendio-seguimiento-enlaces.md)             | Seguimiento en enlaces: qué cuenta cada parámetro y qué se limpia      |
 | [infrastructure/README.md](infrastructure/README.md)                                       | Despliegue autogestionado y publicación de versiones                   |
-| [specs/](specs/)                                                                           | Especificación, plan, decisiones y tareas de cada parte (001–010)      |
+| [specs/](specs/)                                                                           | Especificación, plan, decisiones y tareas de cada parte (001–013)      |
 | [SECURITY.md](SECURITY.md)                                                                 | Cómo reportar una vulnerabilidad                                       |
 
 ## Hoja de ruta
@@ -145,13 +145,19 @@ su dominio definitivo**.
   ([009](specs/009-paid-plans/)) y reputación ([010](specs/010-url-reputation/)).
 - **Smart Check** ([011](specs/011-smart-check/)) — la duodécima herramienta: comprobación en
   lenguaje llano de un enlace recibido por un mensaje, en la página de inicio.
-- **El final de una cadena de redirecciones** ([013](specs/013-chain-endings/)), implementado en
-  local: la cabecera `Refresh` es un salto, y una página de verificación anti-robots o una
+- **El final de una cadena de redirecciones** ([013](specs/013-chain-endings/)): la cabecera `Refresh` es un salto, y una página de verificación anti-robots o una
   redirección por script calculado dejan la cadena incompleta en lugar de tomarse por el destino
   ([docs/compendio-acortadores-redirecciones.md](docs/compendio-acortadores-redirecciones.md)).
 
-Pendiente: abrir las cuentas (falta el proveedor de correo) y los pagos, y las pruebas de
-usabilidad con personas.
+Pendiente:
+
+- Abrir las cuentas: el proveedor de correo está elegido (Scaleway Transactional Email) y falta
+  darlo de alta ([infrastructure/README.md](infrastructure/README.md), "Correo de las cuentas").
+- Abrir los pagos: faltan el precio definitivo y las condiciones del servicio.
+- Publicar en [docs/privacidad.md](docs/privacidad.md) los proveedores elegidos y lo que guardan
+  sus registros (001, T114).
+- Las cifras de tiempo en producción de Smart Check y de la v2, y las pruebas de usabilidad con
+  personas.
 
 Especificado y **sin implementar**: señales nuevas de URL ([012](specs/012-url-signals/)), los
 huecos del catálogo que salieron de cruzar las señales actuales con las técnicas de ataque conocidas
