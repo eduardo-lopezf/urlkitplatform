@@ -66,14 +66,20 @@ test('the home input checks the link and recommends the right tool', async ({ pa
   await expectAccessible(page);
 });
 
-// T035: Spanish only when the browser prefers it; English for any other language and without
-// JavaScript.
+// T035: Spanish only when the browser prefers it, German for any German (014); English for any
+// other language and without JavaScript.
 for (const [locale, lang] of [
   ['es-MX', 'es'],
   ['es', 'es'],
   ['en-US', 'en'],
   ['fr-FR', 'en'],
   ['pt-BR', 'en'],
+  // 014/T023: any German, and Swiss German as spoken (gsw), goes to /de/.
+  ['de-DE', 'de'],
+  ['de-CH', 'de'],
+  ['de-AT', 'de'],
+  ['de', 'de'],
+  ['gsw', 'de'],
 ] as const) {
   test.describe(`a ${locale} browser`, () => {
     test.use({ locale });

@@ -327,8 +327,26 @@ endpoint nuevos, que amplían Explain URL y URL Parser, en tres etapas que se en
   su umbral se decide con falsos positivos medidos sobre ≥ 200 URLs legítimas, no antes.
 
 La etapa D que proponía el compendio no existe: Redirect Inspector ya seguía `meta refresh` y el
-script literal desde la 001, y lo que faltaba lo cerró la 013. La feature activa de Spec Kit
-(`.specify/feature.json`) es la 013: para seguir con la 012, apúntalo a `specs/012-url-signals`.
+script literal desde la 001, y lo que faltaba lo cerró la 013. Para seguir con la 012, apunta
+`.specify/feature.json` a `specs/012-url-signals`.
+
+**El alemán suizo en la web** (`specs/014-swiss-german-ui`) está **implementado en local** con las
+puertas de calidad en verde (2026-12-13), y es la feature activa de Spec Kit (`.specify/feature.json`).
+Enmienda FR-007 de la 001: la web está en español, inglés y alemán estándar suizo (de-CH):
+
+- `/de/` tiene las mismas páginas que `/es/` y `/en/`, con `lang="de-CH"`, «ss» y nunca «ß» (una prueba
+  lo impide). La raíz lleva a `/de/` con cualquier alemán del navegador (también `gsw`), a `/es/` con
+  español y a `/en/` con todo lo demás o sin JavaScript. La 404 es trilingüe.
+- El selector son **tres banderas SVG propias** (`apps/web/public/flags/`: Suiza, Reino Unido y
+  México), con el nombre de cada idioma en sí mismo en `alt` y `title`.
+- **Solo la web.** La API (`?lang`), los correos y los informes siguen en español e inglés: `Lang`
+  (`es | en | de`) es el de la web y `ApiLang` (`es | en`) el del contrato, y `toApiLang('de')` da
+  `'en'`. Lo que llega de la API a `/de/` se ve en inglés. El contrato `/v1` no cambió.
+- **No se publica** hasta cerrar dos cosas que dependen de la persona: **T040**, la revisión del alemán
+  por una persona nativa o con dominio de de-CH (preparada en `validation/translation-review.md`;
+  la traducción inicial es de Claude), y **T041**, la revisión legal de la cruz suiza y del escudo
+  mexicano simplificado (`validation/flags.md`). Mientras sigan abiertas, `production` no avanza a un
+  commit que incluya la 014. Queda también la parte manual de T035 (VoiceOver y el correo en Mailpit).
 
 Despliegue, lo que no se deduce del código:
 
@@ -338,7 +356,7 @@ Despliegue, lo que no se deduce del código:
   que Cloudflare detecte el proyecto, el build ejecuta `wrangler deploy` y falla en la raíz del
   monorepo. `apps/web/wrangler.jsonc` quedó de ese intento y **Pages no lo usa**.
 - `apps/web/src/pages/404.astro` existe porque sin `404.html` el alojamiento estático responde a
-  cualquier ruta desconocida con el `index.html` de la raíz y estado 200 (T112a). Es bilingüe y con
+  cualquier ruta desconocida con el `index.html` de la raíz y estado 200 (T112a). Es trilingüe (014) y con
   `noindex` a propósito: la ruta que falla no dice el idioma. `apps/web/scripts/serve-dist.mjs`
   imita ese comportamiento para que los e2e lo comprueben.
 - `infrastructure/check-selfhosted.sh` comprueba el perfil `selfhosted` igual en local, en el VPS
@@ -465,6 +483,10 @@ está en `plan.md`, sección "Grafo de dependencias".
 4. **Solo `apps/api/src/presentation/` puede importar `packages/i18n`**, y solo para el parámetro
    opcional `?lang`. Los códigos están siempre presentes; el texto es un añadido, nunca un
    sustituto.
+   En la web, **ningún módulo de cliente importa los JSON de `@urlkit/i18n`** (ni `catalogFor`):
+   cada página incrusta su catálogo en el bloque `<script type="application/json" id="uk-texts">` de
+   `Base.astro`, y `lib/i18n.ts` lo lee en el navegador (014 research R1). Importarlos mete los tres
+   catálogos en el JS de cada página; `pnpm size` lo nota, `pnpm boundaries` no.
 5. **Nunca registres URLs, consultas ni IPs**, ni en depuración. Las trazas llevan como máximo el
    dominio registrable. Sin cookies, sin scripts de terceros.
 6. **Las respuestas que dependen del catálogo declaran su versión** (`catalogVersion`). Es lo que

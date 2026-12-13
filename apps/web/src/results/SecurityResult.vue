@@ -8,7 +8,7 @@ import { computed } from 'vue';
 import type { ToolId } from '@urlkit/core';
 import InertLink from '@urlkit/ui/components/InertLink.vue';
 import type { ServerTools } from '../lib/api.ts';
-import { useText, type Lang } from '../lib/i18n.ts';
+import { LOCALE, useText, type Lang } from '../lib/i18n.ts';
 import { toolHref, toolInput } from '../lib/share.ts';
 import { PUBLISHED_TOOLS } from '../lib/tools.ts';
 
@@ -31,7 +31,7 @@ const groups = computed(() =>
 
 /** "la reputación del sitio y el contenido de la página": what was not checked, in one line (T088a). */
 const notCheckedList = computed(() =>
-  new Intl.ListFormat(props.lang, { type: 'conjunction' }).format(
+  new Intl.ListFormat(LOCALE[props.lang], { type: 'conjunction' }).format(
     props.result.scope.notChecked.map((item) => text(`ui.security.notCheckedShort.${item}`)),
   ),
 );

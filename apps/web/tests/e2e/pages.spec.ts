@@ -10,6 +10,10 @@ const PAGES = [
   '/en/api',
   '/es/account/sign-in',
   '/en/account/sign-in',
+  '/de/',
+  '/de/about',
+  '/de/api',
+  '/de/account/sign-in',
   '/404',
 ];
 
@@ -25,7 +29,7 @@ for (const path of PAGES) {
   });
 }
 
-test('an unknown path gets the 404 page in both languages (T112a)', async ({ page }) => {
+test('an unknown path gets the 404 page in three languages (T112a, 014/T036)', async ({ page }) => {
   const response = await page.goto('/no-existe/en-absoluto');
   expect(response?.status()).toBe(404);
   await expect(page.getByRole('heading', { level: 1 })).toHaveText('404');
@@ -34,6 +38,8 @@ test('an unknown path gets the 404 page in both languages (T112a)', async ({ pag
     'href',
     '/en/',
   );
+  await expect(page.getByRole('link', { name: 'Zur Startseite' })).toHaveAttribute('href', '/de/');
+  await expect(page.locator('main')).not.toContainText(/once herramientas|eleven tools/);
 });
 
 for (const lang of ['es', 'en']) {

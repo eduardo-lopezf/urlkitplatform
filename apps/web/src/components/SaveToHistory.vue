@@ -8,7 +8,7 @@
  */
 import { ref, watch } from 'vue';
 import type { ToolId } from '@urlkit/core';
-import type { TextKey } from '@urlkit/i18n';
+import type { TextKey } from '@urlkit/i18n/runtime';
 import { useText, type Lang } from '../lib/i18n.ts';
 
 const LOCAL_TOOLS: ToolId[] = ['clean', 'parse', 'diff', 'explain'];

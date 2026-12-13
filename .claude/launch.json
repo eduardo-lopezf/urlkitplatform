@@ -4,7 +4,11 @@
     {
       "name": "web",
       "runtimeExecutable": "pnpm",
-      "runtimeArgs": ["--filter", "@urlkit/web", "dev"],
+      "runtimeArgs": [
+        "--filter",
+        "@urlkit/web",
+        "dev"
+      ],
       "port": 4321
     },
     {
@@ -23,14 +27,42 @@
     {
       "name": "api-8788",
       "runtimeExecutable": "env",
-      "runtimeArgs": ["PORT=8788", "REPUTATION_SOURCES=tweetfeed", "pnpm", "--filter", "@urlkit/api", "dev"],
+      "runtimeArgs": [
+        "PORT=8788",
+        "REPUTATION_SOURCES=tweetfeed",
+        "pnpm",
+        "--filter",
+        "@urlkit/api",
+        "dev"
+      ],
       "port": 8788
     },
     {
       "name": "web-reputation",
       "runtimeExecutable": "env",
-      "runtimeArgs": ["PUBLIC_API_URL=http://localhost:8788", "pnpm", "--filter", "@urlkit/web", "dev"],
+      "runtimeArgs": [
+        "PUBLIC_API_URL=http://localhost:8788",
+        "pnpm",
+        "--filter",
+        "@urlkit/web",
+        "dev"
+      ],
       "port": 4321
+    },
+    {
+      "name": "api-accounts",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "DATABASE_URL=postgres://urlkit:urlkit@localhost:5433/urlkit",
+        "SMTP_URL=smtp://localhost:1025",
+        "MAIL_FROM=URL Pocket Knife <no-reply@localhost>",
+        "WEB_ORIGIN=http://localhost:4321",
+        "pnpm",
+        "--filter",
+        "@urlkit/api",
+        "dev"
+      ],
+      "port": 8787
     }
   ]
 }

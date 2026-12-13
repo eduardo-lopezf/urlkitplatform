@@ -1,0 +1,70 @@
+# Revisión del alemán (014/T040)
+
+La traducción inicial de la web al alemán estándar suizo (de-CH) la hizo Claude el 2026-12-13. **No se
+publica hasta que la revise una persona nativa o con dominio de de-CH** (FR-032, SC-007). Claude
+prepara esta revisión y aplica las correcciones, pero no revisa su propia traducción: esta tarea la
+cierra la persona.
+
+## Qué revisar
+
+Son 776 textos en `packages/i18n/src/de.json`, más la prosa de dos páginas. Como mínimo, lo que una
+persona lee cuando decide si abre un enlace o cuando algo falla:
+
+| Parte | Claves | Dónde se ve |
+|---|---|---|
+| Smart Check | `check.*` (87) y `ui.check.*` (48) | `/de/` y `/de/check` |
+| Security Analysis | `security.*` (6) y `ui.security.*` (30) | `/de/security` |
+| URL Reputation | `reputation.*` (12) y `ui.reputation.*` (24) | `/de/reputation` |
+| Errores | `ui.error.*` y los mensajes de error de cada herramienta | cualquier herramienta, con una URL inválida o sin red |
+| Privacidad | `apps/web/src/pages/[lang]/about.astro`, bloque `de` | `/de/about` |
+| API | `apps/web/src/pages/[lang]/api.astro`, textos `de` de `pick` | `/de/api` |
+
+Lo que más importa en Smart Check:
+
+- **Ningún nivel puede sonar a «seguro».** «Keine Warnzeichen» (sin señales de alarma) no es una
+  garantía, y su aviso lo dice. Una prueba impide *sicher*, *vertrauenswürdig*, *unbedenklich*,
+  *harmlos* y *ungefährlich* en los textos `check.*`; si la revisión propone otra palabra de ese
+  tipo, se añade también a la prueba.
+- Frases cortas y llanas: Smart Check es para personas no técnicas.
+
+El resto (las otras herramientas, la cuenta y el historial) también conviene leerlo, pero no bloquea la
+publicación.
+
+## Glosario
+
+Los términos elegidos y la norma (Sie, «ss» y nunca «ß», comillas «») están en
+[glossary.md](./glossary.md). Si la revisión cambia un término, se cambia en todo el catálogo.
+
+**Fuera de la revisión**: la API, los correos de las cuentas y los informes siguen en español o inglés
+(FR-020). En `/de/` es normal ver en inglés los textos que vienen de la API y los resúmenes de las
+operaciones en `/de/api`, que se copian del contrato.
+
+## Cómo verlo
+
+```bash
+pnpm install
+pnpm dev
+```
+
+Abrir `http://localhost:4321/de/`. Las herramientas de red y la cuenta necesitan además la API (8787) y
+`docker compose up -d`. Para Smart Check basta la web: pruebe por ejemplo
+`http://paypal.com@login-secure.top/?utm_source=sms`, que debe dar «Nicht öffnen».
+
+## Correcciones
+
+Una fila por corrección. «Clave» es la del catálogo o, para la prosa, la página y el párrafo.
+
+| Clave | Texto actual | Corrección | Motivo |
+|---|---|---|---|
+| | | | |
+
+## Al aplicarlas
+
+1. Corregir `de.json`, `about.astro` o `api.astro`.
+2. Volver a ejecutar T021 y T022 (`pnpm vitest run packages/i18n`) y T025
+   (`PW_CHANNEL=chrome pnpm exec playwright test tests/e2e/language.spec.ts`, en `apps/web`).
+3. Anotar aquí quién revisó (iniciales bastan), la fecha y el resultado, y marcar T040.
+
+## Resultado
+
+Pendiente.

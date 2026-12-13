@@ -4,7 +4,7 @@
  */
 import type { ToolId } from '@urlkit/core';
 import { getTool } from '@urlkit/core/tools';
-import { t, type Lang } from '@urlkit/i18n';
+import { text, type Lang } from './i18n.ts';
 import { PUBLISHED_TOOLS } from './tools.ts';
 
 export function readFragment<I>(
@@ -27,7 +27,7 @@ export function shareLink(lang: Lang, tool: ToolId, input: unknown): string {
 }
 
 /** Shown next to "Copiar enlace": the recipient will see the URL (FR-005). */
-export const shareWarning = (lang: Lang) => t('ui.copyLink.warning', lang);
+export const shareWarning = (lang: Lang) => text(lang, 'ui.copyLink.warning');
 
 /** The input each tool expects from a URL: diff takes two, TLS and DNS take a target. */
 export function toolInput(id: ToolId, url: string): unknown {
@@ -46,7 +46,7 @@ export function sendTargets(lang: Lang, from: ToolId, url: string) {
     .sendTo.filter((id) => PUBLISHED_TOOLS.includes(id))
     .map((id) => ({
       id,
-      label: t(`ui.tool.${id}.name`, lang),
+      label: text(lang, `ui.tool.${id}.name`),
       href: toolHref(lang, id, toolInput(id, url)),
     }));
 }

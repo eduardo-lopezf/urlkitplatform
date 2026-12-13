@@ -3,10 +3,17 @@
  * The only exception is the fixed disclaimer, which must say it guarantees nothing.
  */
 import { describe, expect, it } from 'vitest';
+import de from '../src/de.json' with { type: 'json' };
 import en from '../src/en.json' with { type: 'json' };
 import es from '../src/es.json' with { type: 'json' };
 
 const FORBIDDEN = /segur[oa]|fiable|de confianza|\bsafe|trusted|secure\b|reliable/i;
+/**
+ * German (014/T022, FR-031). `\bsicher` with its inflections, so «Sicherheit» (the name of Security
+ * Analysis) and «unsicher» stay allowed.
+ */
+const FORBIDDEN_DE =
+  /\bsicher(e[nrms]?)?\b|vertrauensw(ü|ue)rdig|unbedenklich|harmlos|ungef(ä|ae)hrlich/i;
 const DISCLAIMER = 'check.disclaimer.no-signals';
 
 const checkTexts = (catalog: Record<string, string>) =>
@@ -16,14 +23,15 @@ const checkTexts = (catalog: Record<string, string>) =>
 
 describe('Smart Check wording', () => {
   it.each([
-    ['es', es],
-    ['en', en],
-  ])('%s: no check text promises safety', (_lang, catalog) => {
+    ['es', es, FORBIDDEN],
+    ['en', en, FORBIDDEN],
+    ['de', de, FORBIDDEN_DE],
+  ])('%s: no check text promises safety', (_lang, catalog, forbidden) => {
     const texts = checkTexts(catalog as Record<string, string>);
     expect(texts.length).toBeGreaterThan(50);
     for (const [key, text] of texts) {
       if (key === DISCLAIMER) continue;
-      expect(text, key).not.toMatch(FORBIDDEN);
+      expect(text, key).not.toMatch(forbidden);
     }
   });
 
@@ -34,5 +42,13 @@ describe('Smart Check wording', () => {
     expect(en[DISCLAIMER]).toMatch(/doesn’t guarantee|does not guarantee/i);
     expect(en[DISCLAIMER]).toMatch(/passwords/i);
     expect(en[DISCLAIMER]).toMatch(/payment details/i);
+    expect(de[DISCLAIMER]).toMatch(/keine Garantie|garantiert nicht/i);
+    expect(de[DISCLAIMER]).toMatch(/Passw(ö|oe)rter/i);
+    expect(de[DISCLAIMER]).toMatch(/Zahlungsdaten/i);
+  });
+
+  it('de: Swiss spelling, without ß anywhere (014 FR-031, SC-006)', () => {
+    const withEszett = Object.entries(de).filter(([, text]) => text.includes('ß'));
+    expect(withEszett.map(([key]) => key)).toEqual([]);
   });
 });

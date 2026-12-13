@@ -14,7 +14,7 @@
 import { computed, onBeforeUnmount, ref, watch } from 'vue';
 import type { SmartCheck, ToolId } from '@urlkit/core';
 import CopyButton from '@urlkit/ui/components/CopyButton.vue';
-import { useText, type Lang } from '../lib/i18n.ts';
+import { LOCALE, useText, type Lang } from '../lib/i18n.ts';
 import { track } from '../lib/metrics.ts';
 import { toolHref, toolInput } from '../lib/share.ts';
 import { PUBLISHED_TOOLS } from '../lib/tools.ts';
@@ -126,7 +126,7 @@ const listings = computed(() => {
           }),
           date: source?.dataAsOf
             ? text('ui.reputation.dataAsOf', {
-                date: new Intl.DateTimeFormat(props.lang, { dateStyle: 'medium' }).format(
+                date: new Intl.DateTimeFormat(LOCALE[props.lang], { dateStyle: 'medium' }).format(
                   new Date(source.dataAsOf),
                 ),
               })

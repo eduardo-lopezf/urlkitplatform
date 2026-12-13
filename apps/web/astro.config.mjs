@@ -7,7 +7,7 @@ export default defineConfig({
   output: 'static',
   integrations: [vue()],
   i18n: {
-    locales: ['es', 'en'],
+    locales: ['es', 'en', 'de'],
     defaultLocale: 'es',
     routing: { prefixDefaultLocale: true, redirectToDefaultLocale: false },
   },

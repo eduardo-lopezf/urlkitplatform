@@ -4,7 +4,7 @@
  * public contract (contracts/api-reports.md «CSV»).
  */
 import { STORABLE_TOOL_IDS } from '@urlkit/core';
-import { t, type Lang } from '@urlkit/i18n';
+import { t, type ApiLang } from '@urlkit/i18n';
 import { ROW_COLUMNS, csvColumnsOf, type Cell, type CodeRef } from '../reports/rows.ts';
 import type { Report, Row } from '../reports/summary.ts';
 
@@ -30,9 +30,9 @@ export function csvCell(value: unknown): string {
 }
 
 const codesOf = (refs: CodeRef[]) => refs.map((r) => r.code).join('; ');
-const textsOf = (refs: CodeRef[], lang: Lang) => refs.map((r) => t(r as never, lang)).join('; ');
+const textsOf = (refs: CodeRef[], lang: ApiLang) => refs.map((r) => t(r as never, lang)).join('; ');
 
-function toolCells(row: Row, tool: (typeof STORABLE_TOOL_IDS)[number], lang: Lang): unknown[] {
+function toolCells(row: Row, tool: (typeof STORABLE_TOOL_IDS)[number], lang: ApiLang): unknown[] {
   const own = row.tool === tool && row.status === 'done' ? (row.cells ?? {}) : null;
   return ROW_COLUMNS[tool].flatMap(({ name, kind }) => {
     const cell: Cell | undefined = own?.[name];
@@ -52,7 +52,7 @@ function selectionOf(report: Report): string {
   return parts.length ? parts.join('; ') : 'all';
 }
 
-export function reportCsv(report: Report, lang: Lang): string {
+export function reportCsv(report: Report, lang: ApiLang): string {
   const present = STORABLE_TOOL_IDS.filter((tool) => report.rows.some((r) => r.tool === tool));
   const head = [...COMMON, ...present.flatMap(csvColumnsOf), ...TRAILING];
   const source = report.source.kind === 'history' ? 'history' : `batch:${report.source.id}`;

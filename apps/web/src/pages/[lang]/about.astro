@@ -5,17 +5,26 @@ import Base from '../../layouts/Base.astro';
 
 export const getStaticPaths = () => LANGS.map((lang) => ({ params: { lang } }));
 const lang = Astro.params.lang as Lang;
-const es = lang === 'es';
+const pick = <T,>(texts: Record<Lang, T>): T => texts[lang];
 ---
 
 <Base
   lang={lang}
   page="about"
-  title={es ? 'Privacidad · URL Pocket Knife' : 'Privacy · URL Pocket Knife'}
-  description={es ? 'Qué guarda URL Pocket Knife y qué no.' : 'What URL Pocket Knife stores and what it does not.'}
+  title={pick({
+    es: 'Privacidad · URL Pocket Knife',
+    en: 'Privacy · URL Pocket Knife',
+    de: 'Datenschutz · URL Pocket Knife',
+  })}
+  description={pick({
+    es: 'Qué guarda URL Pocket Knife y qué no.',
+    en: 'What URL Pocket Knife stores and what it does not.',
+    de: 'Was URL Pocket Knife speichert und was nicht.',
+  })}
 >
   {
-    es ? (
+    pick({
+      es: (
       <article class="prose">
         <h1>Privacidad</h1>
         <p class="lede">De las URLs que escribes solo se guardan las que tú pides guardar. En cuatro de las once herramientas, la URL que escribes no sale de tu navegador salvo que la guardes en tu historial.</p>
@@ -52,7 +61,8 @@ const es = lang === 'es';
         <h2>Enlaces compartibles</h2>
         <p>Cuando copias el enlace de una herramienta, la URL viaja en la parte del enlace que va tras <code>#</code>, que el navegador nunca envía al servidor. Quien reciba el enlace sí verá la URL.</p>
       </article>
-    ) : (
+    ),
+      en: (
       <article class="prose">
         <h1>Privacy</h1>
         <p class="lede">Of the URLs you enter, only the ones you ask to save are stored. In four of the eleven tools, the URL you enter does not leave your browser unless you save it to your history.</p>
@@ -89,7 +99,46 @@ const es = lang === 'es';
         <h2>Shareable links</h2>
         <p>When you copy a tool's link, the URL travels in the part after <code>#</code>, which browsers never send to the server. Whoever receives the link will see the URL.</p>
       </article>
-    )
+    ),
+      de: (
+      <article class="prose">
+        <h1>Datenschutz</h1>
+        <p class="lede">Von den URLs, die Sie eingeben, werden nur jene gespeichert, die Sie speichern lassen. Bei vier der elf Tools verlässt die URL, die Sie eingeben, Ihren Browser nicht, es sei denn, Sie speichern sie in Ihrem Verlauf.</p>
+        <h2>Keine Werbung, keine Cookies, kein Konto nötig</h2>
+        <p>URL Pocket Knife zeigt keine Werbung und verwendet keinerlei Cookies. Deshalb gibt es kein Einwilligungsbanner: Es gibt nichts, wozu Sie einwilligen müssten. Alle elf Tools funktionieren ohne Registrierung; das Konto ist freiwillig.</p>
+        <h2>Wo jedes Tool läuft</h2>
+        <ul>
+          <li><strong>Smart Cleaner, URL Parser, URL Diff und Explain URL</strong>: in Ihrem Browser. Wer sie verwendet, sendet die URL an keinen Server.</li>
+          <li><strong>Redirect Inspector, HTTP Headers, Metadata, TLS, DNS, URL Reputation und Security Analysis</strong>: auf unserem Server, weil sich jemand mit dem Ziel verbinden oder danach fragen muss. Das Ziel sieht unsere Anfrage, nicht Ihre IP-Adresse oder Ihre Cookies. Die URL wird weder gespeichert noch protokolliert.</li>
+          <li><strong>DNS</strong> und Security Analysis fragen einen öffentlichen Resolver (Cloudflare oder, wenn er nicht antwortet, Quad9) nach dem Namen der Website, von unserer IP-Adresse aus und nicht von Ihrer.</li>
+          <li><strong>URL Reputation</strong> und Security Analysis suchen den Link in öffentlichen Listen, die unser Server vollständig herunterlädt. Ihr Link wird nicht an diese Listen gesendet.</li>
+        </ul>
+        <h2>Wenn Sie ein Konto haben</h2>
+        <p>Von Ihnen wird Ihre E-Mail-Adresse gespeichert, ohne Passwort und ohne Namen. Dazu kommen das Datum der Registrierung und der letzten Aktivität, eine Kurzfassung jeder offenen Sitzung und jedes angeforderten Codes, Ihre Organisation, eine Kurzfassung jedes ihrer API-Schlüssel und wie oft sie verwendet werden. Es werden nur die unbedingt nötigen E-Mails verschickt.</p>
+        <p>Sie können das Konto jederzeit löschen, und es wird nach 24 Monaten ohne Nutzung mit vorheriger Benachrichtigung automatisch gelöscht. Ihre Adresse und Ihr Verlauf werden gelöscht, und Ihre Schlüssel funktionieren nicht mehr. Die Nutzungszahlen, ohne Bezug zu Ihnen, bleiben 13 Monate erhalten.</p>
+        <h2>Die zwei Fälle, in denen URLs gespeichert werden</h2>
+        <ul>
+          <li><strong>Ihr Verlauf</strong>: nur wenn Sie auf «Im Verlauf speichern» drücken und bestätigen. Gespeichert werden die vollständige URL, die Optionen und das Ergebnis, bis Sie sie löschen oder Ihr Konto gelöscht wird. Nur in diesem Fall sendet ein lokales Tool seine URL.</li>
+          <li><strong>Die Stapel der API</strong>: die URLs, die eine Organisation zur späteren Analyse sendet, und ihre Ergebnisse. Sie werden 24 Stunden nach dem Ende des Stapels gelöscht, und nie später als 48 Stunden nach seiner Erstellung.</li>
+        </ul>
+        <p>Berichte werden nicht gespeichert: Sie werden bei der Anfrage erstellt. Die Sicherungskopien enthalten die Konten und den Verlauf, aber nicht die Stapel, und werden höchstens 30 Tage aufbewahrt.</p>
+        <h2>Wenn Sie den kostenpflichtigen Plan abschliessen</h2>
+        <p>Bezahlt wird auf den Seiten von Stripe, das Ihre E-Mail-Adresse und die Kennung Ihrer Organisation erhält. Die Karte und die Rechnungsdaten erfasst Stripe, und URL Pocket Knife erhält sie nicht; hier werden nur die Kennungen, der Status und die Daten des Abos gespeichert.</p>
+        <h2>Was gemessen wird</h2>
+        <p>Zusammengefasste, anonyme Zähler: wie oft jedes Tool verwendet wird, wie oft es fehlschlägt und wie lange die Untersuchungen dauern. Ihr Browser sendet nur den Namen des Tools und das Ergebnis (zum Beispiel «clean, copied»), nie die URL oder eine Kennung.</p>
+        <h2>Die Nutzungslimits</h2>
+        <p>Um das kostenlose Limit jedes Server-Tools (10 pro Stunde und 50 pro Tag) anzuwenden, wird ein Pseudonym Ihrer IP-Adresse verwendet: ein Hash mit einem Schlüssel, der täglich wechselt. Die IP-Adresse wird nicht gespeichert, das Pseudonym verschwindet am Ende des Zählerfensters und wird nie mit den URLs verknüpft, die Sie analysieren.</p>
+        <h2>Was in Ihrem Browser bleibt</h2>
+        <ul>
+          <li>Die Einstellung «Maximale Bereinigung». Sie wird nirgendwohin gesendet.</li>
+          <li>Wenn Sie sich bei Ihrem Konto anmelden, das Token Ihrer Sitzung, bis Sie sich abmelden. Es wird nur an unsere API gesendet, von den Kontoseiten aus oder wenn Sie ein Speichern im Verlauf bestätigen.</li>
+          <li>Die Filter des Verlaufs, bis Sie den Tab schliessen. Sie werden nicht auf dem Server gespeichert.</li>
+        </ul>
+        <h2>Teilbare Links</h2>
+        <p>Wenn Sie den Link eines Tools kopieren, steht die URL im Teil nach <code>#</code>, den Browser nie an den Server senden. Wer den Link erhält, sieht die URL aber.</p>
+      </article>
+    ),
+    })
   }
 </Base>
 

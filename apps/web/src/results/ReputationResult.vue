@@ -8,7 +8,7 @@
  */
 import { computed } from 'vue';
 import type { ServerTools } from '../lib/api.ts';
-import { useText, type Lang } from '../lib/i18n.ts';
+import { LOCALE, useText, type Lang } from '../lib/i18n.ts';
 
 type Check = ServerTools['reputation']['response'];
 type HopSource = Check['hops'][number]['sources'][number];
@@ -20,9 +20,10 @@ const sourceById = computed(() => new Map(props.result.sources.map((s) => [s.sou
 const nameOf = (id: string) => sourceById.value.get(id)?.name ?? id;
 const date = (iso: string | null) =>
   iso
-    ? new Intl.DateTimeFormat(props.lang, { dateStyle: 'medium', timeStyle: 'short' }).format(
-        new Date(iso),
-      )
+    ? new Intl.DateTimeFormat(LOCALE[props.lang], {
+        dateStyle: 'medium',
+        timeStyle: 'short',
+      }).format(new Date(iso))
     : '';
 const isFinal = (i: number) => i === props.result.hops.length - 1;
 

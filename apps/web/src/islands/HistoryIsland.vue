@@ -22,7 +22,7 @@ import {
 import type { StorableToolId } from '@urlkit/core';
 import ErrorMessage from '@urlkit/ui/components/ErrorMessage.vue';
 import type { HistoryEntrySummarySchema, HistoryListSchema, z } from '@urlkit/contracts';
-import type { TextKey } from '@urlkit/i18n';
+import type { TextKey } from '@urlkit/i18n/runtime';
 import {
   accountFetch,
   accountFile,
@@ -30,7 +30,7 @@ import {
   onSessionChange,
   sessionToken,
 } from '../lib/account-session.ts';
-import { useText, type Lang } from '../lib/i18n.ts';
+import { LOCALE, toApiLang, useText, type Lang } from '../lib/i18n.ts';
 import { toolHref } from '../lib/share.ts';
 
 type Summary = z.infer<typeof HistoryEntrySummarySchema>;
@@ -104,7 +104,7 @@ const confirmingAll = ref(false);
 const signInHref = `/${props.lang}/account/sign-in`;
 const toSignIn = () => window.location.assign(signInHref);
 const date = (iso: string) =>
-  new Date(iso).toLocaleString(props.lang, { dateStyle: 'medium', timeStyle: 'short' });
+  new Date(iso).toLocaleString(LOCALE[props.lang], { dateStyle: 'medium', timeStyle: 'short' });
 
 /** The entry id of the fragment, `#e=<id>`; null when the fragment is something else. */
 function entryIdOf(hash: string): string | null {
@@ -215,7 +215,7 @@ async function downloadReport() {
   if (busy.value) return;
   busy.value = true;
   reportProblem.value = null;
-  const query = new URLSearchParams({ format: reportFormat.value, lang: props.lang });
+  const query = new URLSearchParams({ format: reportFormat.value, lang: toApiLang(props.lang) });
   for (const [name, value] of Object.entries(applied.value)) if (value) query.set(name, value);
   const res = await accountFile(`/history/report?${query}`);
   busy.value = false;

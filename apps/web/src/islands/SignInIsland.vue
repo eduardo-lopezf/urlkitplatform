@@ -8,8 +8,8 @@
 import { computed, onMounted, ref } from 'vue';
 import ErrorMessage from '@urlkit/ui/components/ErrorMessage.vue';
 import { accountFetch, saveSession, sessionToken } from '../lib/account-session.ts';
-import { useText, type Lang } from '../lib/i18n.ts';
-import type { TextKey } from '@urlkit/i18n';
+import { toApiLang, useText, type Lang } from '../lib/i18n.ts';
+import type { TextKey } from '@urlkit/i18n/runtime';
 
 const props = defineProps<{ lang: Lang }>();
 const { text } = useText(props.lang);
@@ -59,7 +59,7 @@ async function ask() {
   problem.value = null;
   const res = await accountFetch<{ challengeId: string }>('/sign-in', {
     method: 'POST',
-    body: { email: email.value.trim(), lang: props.lang },
+    body: { email: email.value.trim(), lang: toApiLang(props.lang) },
   });
   busy.value = false;
   if (res.kind === 'network') problem.value = { key: 'ui.account.error.network' };

@@ -4,7 +4,7 @@
  * of packages/contracts: the same document the API serves at /v1/openapi.json.
  */
 import openapi from '@urlkit/contracts/openapi.json';
-import { LANGS, type Lang } from '@urlkit/i18n';
+import { LANGS, LOCALE, type Lang } from '@urlkit/i18n';
 import Base from '../../layouts/Base.astro';
 import {
   API_LIMITS,
@@ -19,7 +19,7 @@ import { API_URL } from '../../lib/config.ts';
 
 export const getStaticPaths = () => LANGS.map((lang) => ({ params: { lang } }));
 const lang = Astro.params.lang as Lang;
-const es = lang === 'es';
+const pick = <T,>(texts: Record<Lang, T>): T => texts[lang];
 
 type Op = { summary?: string; description?: string; operationId?: string; tags?: string[]; responses: Record<string, { description?: string }> };
 const paths = Object.entries(openapi.paths as Record<string, Record<string, Op>>);
@@ -43,39 +43,39 @@ const langPaths = toolPaths
   .map(([path]) => path)
   .join(', ');
 
-const n = (x: number) => x.toLocaleString(es ? 'es' : 'en');
+const n = (x: number) => x.toLocaleString(LOCALE[lang]);
 
 const perWindow = ({ hour, day }: Windows) =>
-  es
-    ? `${hour} por hora${day ? ` y ${day} al día` : ''}`
-    : `${hour} per hour${day ? ` and ${day} per day` : ''}`;
+  pick({
+    es: `${hour} por hora${day ? ` y ${day} al día` : ''}`,
+    en: `${hour} per hour${day ? ` and ${day} per day` : ''}`,
+    de: `${hour} pro Stunde${day ? ` und ${day} pro Tag` : ''}`,
+  });
 ---
 
 <Base
   lang={lang}
   page="api"
-  title={es ? 'API · URL Pocket Knife' : 'API · URL Pocket Knife'}
-  description={es ? 'API pública /v1 de URL Pocket Knife.' : 'URL Pocket Knife public /v1 API.'}
+  title={pick({ es: 'API · URL Pocket Knife', en: 'API · URL Pocket Knife', de: 'API · URL Pocket Knife' })}
+  description={pick({ es: 'API pública /v1 de URL Pocket Knife.', en: 'URL Pocket Knife public /v1 API.', de: 'Öffentliche /v1-API von URL Pocket Knife.' })}
 >
   <h1>API /v1</h1>
   <p class="lede">
     {
-      es
-        ? `Las ${toolCount} herramientas, sin cuenta y con límites de uso por visitante, o con una clave de API y los límites de su plan. Las respuestas usan códigos estables; en ${langPaths} añade ?lang=es o ?lang=en para recibir también el texto.`
-        : `All ${toolCount} tools, no account, with per-visitor limits, or with an API key and the limits of its plan. Responses use stable codes; on ${langPaths} add ?lang=es or ?lang=en to also get the text.`
+      pick({ es: `Las ${toolCount} herramientas, sin cuenta y con límites de uso por visitante, o con una clave de API y los límites de su plan. Las respuestas usan códigos estables; en ${langPaths} añade ?lang=es o ?lang=en para recibir también el texto.`, en: `All ${toolCount} tools, no account, with per-visitor limits, or with an API key and the limits of its plan. Responses use stable codes; on ${langPaths} add ?lang=es or ?lang=en to also get the text.`, de: `Alle ${toolCount} Tools, ohne Konto und mit Nutzungslimits pro Besucher, oder mit einem API-Schlüssel und den Limits seines Plans. Die Antworten verwenden stabile Codes; bei ${langPaths} fügen Sie ?lang=es oder ?lang=en hinzu, um auch den Text zu erhalten. Die API antwortet nur auf Spanisch oder Englisch.` })
     }
   </p>
   <p>
-    {es ? 'Contrato completo:' : 'Full contract:'} <code>{server}/openapi.json</code>
+    {pick({ es: 'Contrato completo:', en: 'Full contract:', de: 'Vollständiger Vertrag:' })} <code>{server}/openapi.json</code>
   </p>
-  <h2>{es ? 'Límites de uso' : 'Usage limits'}</h2>
+  <h2>{pick({ es: 'Límites de uso', en: 'Usage limits', de: 'Nutzungslimits' })}</h2>
   <table class="limits">
     <thead>
       <tr>
-        <th scope="col">{es ? 'Herramienta' : 'Tool'}</th>
-        <th scope="col">{es ? 'Sin clave' : 'Without a key'}</th>
-        <th scope="col">{es ? 'Prueba' : 'Trial'}</th>
-        <th scope="col">{es ? 'Organización' : 'Organization'}</th>
+        <th scope="col">{pick({ es: 'Herramienta', en: 'Tool', de: 'Tool' })}</th>
+        <th scope="col">{pick({ es: 'Sin clave', en: 'Without a key', de: 'Ohne Schlüssel' })}</th>
+        <th scope="col">{pick({ es: 'Prueba', en: 'Trial', de: 'Test' })}</th>
+        <th scope="col">{pick({ es: 'Organización', en: 'Organization', de: 'Organisation' })}</th>
       </tr>
     </thead>
     <tbody>
@@ -93,138 +93,108 @@ const perWindow = ({ hour, day }: Windows) =>
   </table>
   <p>
     {
-      es
-        ? 'Con clave, los límites son los del plan de su organización: «Prueba» (trial) para las cuentas creadas en la web, y «Organización» (organization) para las que da de alta el equipo de URL Pocket Knife. Cada herramienta de red tiene su propio límite: agotar uno no bloquea las demás. Cada respuesta trae las cabeceras RateLimit-Limit, RateLimit-Remaining y RateLimit-Reset; las 429 traen además Retry-After.'
-        : 'With a key, the limits are those of the plan of its organization: "Trial" (trial) for accounts created on the web, and "Organization" (organization) for those the URL Pocket Knife team sets up. Each network tool has its own limit: using one up does not block the others. Every response carries the RateLimit-Limit, RateLimit-Remaining and RateLimit-Reset headers; 429 responses also carry Retry-After.'
+      pick({ es: 'Con clave, los límites son los del plan de su organización: «Prueba» (trial) para las cuentas creadas en la web, y «Organización» (organization) para las que da de alta el equipo de URL Pocket Knife. Cada herramienta de red tiene su propio límite: agotar uno no bloquea las demás. Cada respuesta trae las cabeceras RateLimit-Limit, RateLimit-Remaining y RateLimit-Reset; las 429 traen además Retry-After.', en: 'With a key, the limits are those of the plan of its organization: "Trial" (trial) for accounts created on the web, and "Organization" (organization) for those the URL Pocket Knife team sets up. Each network tool has its own limit: using one up does not block the others. Every response carries the RateLimit-Limit, RateLimit-Remaining and RateLimit-Reset headers; 429 responses also carry Retry-After.', de: 'Mit Schlüssel gelten die Limits des Plans seiner Organisation: «Test» (trial) für die im Web erstellten Konten und «Organisation» (organization) für jene, die das Team von URL Pocket Knife einrichtet. Jedes Netzwerk-Tool hat sein eigenes Limit: Wer eines ausschöpft, blockiert die anderen nicht. Jede Antwort enthält die Header RateLimit-Limit, RateLimit-Remaining und RateLimit-Reset; 429-Antworten enthalten zusätzlich Retry-After.' })
     }
   </p>
-  <h2>{es ? 'Claves de API' : 'API keys'}</h2>
+  <h2>{pick({ es: 'Claves de API', en: 'API keys', de: 'API-Schlüssel' })}</h2>
   <p>
     {
-      es
-        ? 'La clave es opcional: sin ella, la petición es anónima. Con una clave de organización, envíala en la cabecera Authorization: Bearer y la cuota pasa a ser la de su plan, compartida por todas las claves de la organización. Las claves son para integraciones de servidor a servidor: no las pongas en una página web, porque quedan a la vista, y la API no las acepta desde otros orígenes del navegador.'
-        : 'The key is optional: without one, the request is anonymous. With an organization key, send it in the Authorization: Bearer header and the quota becomes that of its plan, shared by all the keys of the organization. Keys are for server-to-server integrations: do not put them in a web page, where anyone can read them, and the API does not accept them from other browser origins.'
+      pick({ es: 'La clave es opcional: sin ella, la petición es anónima. Con una clave de organización, envíala en la cabecera Authorization: Bearer y la cuota pasa a ser la de su plan, compartida por todas las claves de la organización. Las claves son para integraciones de servidor a servidor: no las pongas en una página web, porque quedan a la vista, y la API no las acepta desde otros orígenes del navegador.', en: 'The key is optional: without one, the request is anonymous. With an organization key, send it in the Authorization: Bearer header and the quota becomes that of its plan, shared by all the keys of the organization. Keys are for server-to-server integrations: do not put them in a web page, where anyone can read them, and the API does not accept them from other browser origins.', de: 'Der Schlüssel ist freiwillig: Ohne ihn ist die Anfrage anonym. Mit einem Organisationsschlüssel senden Sie ihn im Header Authorization: Bearer, und das Kontingent wird das seines Plans, geteilt von allen Schlüsseln der Organisation. Die Schlüssel sind für Integrationen von Server zu Server gedacht: Bauen Sie sie nicht in eine Webseite ein, wo jeder sie lesen kann, und die API akzeptiert sie nicht von anderen Browser-Ursprüngen.' })
     }
   </p>
   <p>
-    {es ? 'Puedes crearlas tú mismo desde ' : 'You can create them yourself from '}<a
-      href={`/${lang}/account`}>{es ? 'tu cuenta' : 'your account'}</a
+    {pick({ es: 'Puedes crearlas tú mismo desde ', en: 'You can create them yourself from ', de: 'Sie können sie selbst erstellen, in ' })}<a
+      href={`/${lang}/account`}>{pick({ es: 'tu cuenta', en: 'your account', de: 'Ihrem Konto' })}</a
     >{
-      es
-        ? ', que se abre con tu correo y sin contraseña; el equipo de URL Pocket Knife también puede emitirlas.'
-        : ', which you open with your e-mail and no password; the URL Pocket Knife team can also issue them.'
+      pick({ es: ', que se abre con tu correo y sin contraseña; el equipo de URL Pocket Knife también puede emitirlas.', en: ', which you open with your e-mail and no password; the URL Pocket Knife team can also issue them.', de: ', das Sie mit Ihrer E-Mail-Adresse und ohne Passwort öffnen; das Team von URL Pocket Knife kann sie auch ausstellen.' })
     }
   </p>
   <ul>
     <li>
       <code>401 auth.invalid</code> — {
-        es
-          ? 'la cabecera Authorization está pero no vale: mal formada, inexistente, revocada o de una organización desactivada. La respuesta es la misma en todos los casos y cuenta para la cuota anónima.'
-          : 'the Authorization header is present but not valid: malformed, unknown, revoked or from a disabled organization. The response is the same in every case and counts towards the anonymous quota.'
+        pick({ es: 'la cabecera Authorization está pero no vale: mal formada, inexistente, revocada o de una organización desactivada. La respuesta es la misma en todos los casos y cuenta para la cuota anónima.', en: 'the Authorization header is present but not valid: malformed, unknown, revoked or from a disabled organization. The response is the same in every case and counts towards the anonymous quota.', de: 'Der Header Authorization ist vorhanden, aber ungültig: fehlerhaft, unbekannt, widerrufen oder von einer deaktivierten Organisation. Die Antwort ist in allen Fällen dieselbe und zählt zum anonymen Kontingent.' })
       }
     </li>
     <li>
       <code>503 auth.unavailable</code> — {
-        es
-          ? 'no se pudo comprobar la clave en ese momento; reintenta pasados los segundos de Retry-After. Las peticiones sin clave no se ven afectadas.'
-          : 'the key could not be checked just then; retry after the seconds in Retry-After. Requests without a key are not affected.'
+        pick({ es: 'no se pudo comprobar la clave en ese momento; reintenta pasados los segundos de Retry-After. Las peticiones sin clave no se ven afectadas.', en: 'the key could not be checked just then; retry after the seconds in Retry-After. Requests without a key are not affected.', de: 'Der Schlüssel konnte in diesem Moment nicht geprüft werden; versuchen Sie es nach den Sekunden in Retry-After erneut. Anfragen ohne Schlüssel sind nicht betroffen.' })
       }
     </li>
   </ul>
   <p>
     {
-      es
-        ? 'Las operaciones /v1/account son las de la página de tu cuenta: usan una sesión, que se obtiene entrando con el código del correo, y no una clave. Una sesión no vale en las herramientas ni en los lotes, y una clave no vale en /v1/account.'
-        : 'The /v1/account operations are those of your account page: they use a session, obtained by signing in with the code of the mail, not a key. A session does not work on the tools or the batches, and a key does not work on /v1/account.'
+      pick({ es: 'Las operaciones /v1/account son las de la página de tu cuenta: usan una sesión, que se obtiene entrando con el código del correo, y no una clave. Una sesión no vale en las herramientas ni en los lotes, y una clave no vale en /v1/account.', en: 'The /v1/account operations are those of your account page: they use a session, obtained by signing in with the code of the mail, not a key. A session does not work on the tools or the batches, and a key does not work on /v1/account.', de: 'Die Operationen unter /v1/account sind jene Ihrer Kontoseite: Sie verwenden eine Sitzung, die Sie durch die Anmeldung mit dem Code aus der E-Mail erhalten, und keinen Schlüssel. Eine Sitzung gilt nicht für die Tools oder die Stapel, und ein Schlüssel gilt nicht für /v1/account.' })
     }
   </p>
   <p>
     {
-      es
-        ? `Tu historial también está en /v1/account/history, con la misma sesión: guardar un análisis (la entrada y la respuesta 200 de la herramienta, tal como las tiene la página), listarlo con filtros, leer una entrada, descargarlo entero y borrar. Las claves no dan acceso a él. El plan de prueba admite ${n(HISTORY_LIMITS.trial.maxEntries)} entradas de ${n(HISTORY_LIMITS.trial.maxEntryBytes / 1024)} KB como mucho y ${HISTORY_LIMITS.trial.savesPerHour} guardados por hora; el de organización, ${n(HISTORY_LIMITS.organization.maxEntries)} entradas y ${HISTORY_LIMITS.organization.savesPerHour} guardados por hora.`
-        : `Your history is in /v1/account/history too, with the same session: saving an analysis (the tool's input and 200 response, as the page has them), listing it with filters, reading one entry, downloading it whole and deleting. Keys give no access to it. The trial plan allows ${n(HISTORY_LIMITS.trial.maxEntries)} entries of ${n(HISTORY_LIMITS.trial.maxEntryBytes / 1024)} KB at most and ${HISTORY_LIMITS.trial.savesPerHour} saves per hour; the organization plan, ${n(HISTORY_LIMITS.organization.maxEntries)} entries and ${HISTORY_LIMITS.organization.savesPerHour} saves per hour.`
+      pick({ es: `Tu historial también está en /v1/account/history, con la misma sesión: guardar un análisis (la entrada y la respuesta 200 de la herramienta, tal como las tiene la página), listarlo con filtros, leer una entrada, descargarlo entero y borrar. Las claves no dan acceso a él. El plan de prueba admite ${n(HISTORY_LIMITS.trial.maxEntries)} entradas de ${n(HISTORY_LIMITS.trial.maxEntryBytes / 1024)} KB como mucho y ${HISTORY_LIMITS.trial.savesPerHour} guardados por hora; el de organización, ${n(HISTORY_LIMITS.organization.maxEntries)} entradas y ${HISTORY_LIMITS.organization.savesPerHour} guardados por hora.`, en: `Your history is in /v1/account/history too, with the same session: saving an analysis (the tool's input and 200 response, as the page has them), listing it with filters, reading one entry, downloading it whole and deleting. Keys give no access to it. The trial plan allows ${n(HISTORY_LIMITS.trial.maxEntries)} entries of ${n(HISTORY_LIMITS.trial.maxEntryBytes / 1024)} KB at most and ${HISTORY_LIMITS.trial.savesPerHour} saves per hour; the organization plan, ${n(HISTORY_LIMITS.organization.maxEntries)} entries and ${HISTORY_LIMITS.organization.savesPerHour} saves per hour.`, de: `Ihr Verlauf ist ebenfalls unter /v1/account/history erreichbar, mit derselben Sitzung: eine Analyse speichern (die Eingabe und die 200-Antwort des Tools, so wie die Seite sie hat), ihn mit Filtern auflisten, einen Eintrag lesen, ihn vollständig herunterladen und löschen. Schlüssel geben keinen Zugriff darauf. Der Testplan erlaubt ${n(HISTORY_LIMITS.trial.maxEntries)} Einträge von höchstens ${n(HISTORY_LIMITS.trial.maxEntryBytes / 1024)} KB und ${HISTORY_LIMITS.trial.savesPerHour} Speicherungen pro Stunde; der Organisationsplan ${n(HISTORY_LIMITS.organization.maxEntries)} Einträge und ${HISTORY_LIMITS.organization.savesPerHour} Speicherungen pro Stunde.` })
     }
   </p>
-  <h2>{es ? 'Análisis por lotes' : 'Batch analysis'}</h2>
+  <h2>{pick({ es: 'Análisis por lotes', en: 'Batch analysis', de: 'Stapelanalyse' })}</h2>
   <p>
     {
-      es
-        ? `Con una clave, POST /v1/batches aplica una herramienta a una lista de entradas en segundo plano: responde 202 al momento con el lote, GET /v1/batches/{id} dice cuánto lleva y GET /v1/batches/{id}/results devuelve las entradas en orden, por partes. Cada resultado es exactamente lo que daría el endpoint de la herramienta. El plan organization admite hasta ${n(BATCH_LIMITS.itemsPerBatch)} entradas por lote, ${n(BATCH_LIMITS.itemsPerDay)} al día y ${BATCH_LIMITS.concurrentBatches} lotes a la vez; las demás operaciones de lotes tienen un límite de ${n(BATCH_LIMITS.requestsPerHour)} por hora. Los lotes no gastan los límites de las herramientas.`
-        : `With a key, POST /v1/batches applies one tool to a list of items in the background: it answers 202 at once with the batch, GET /v1/batches/{id} tells how far it is and GET /v1/batches/{id}/results returns the items in order, page by page. Each result is exactly what the tool's endpoint would give. The organization plan allows up to ${n(BATCH_LIMITS.itemsPerBatch)} items per batch, ${n(BATCH_LIMITS.itemsPerDay)} per day and ${BATCH_LIMITS.concurrentBatches} batches at once; the other batch operations are limited to ${n(BATCH_LIMITS.requestsPerHour)} per hour. Batches do not use up the limits of the tools.`
+      pick({ es: `Con una clave, POST /v1/batches aplica una herramienta a una lista de entradas en segundo plano: responde 202 al momento con el lote, GET /v1/batches/{id} dice cuánto lleva y GET /v1/batches/{id}/results devuelve las entradas en orden, por partes. Cada resultado es exactamente lo que daría el endpoint de la herramienta. El plan organization admite hasta ${n(BATCH_LIMITS.itemsPerBatch)} entradas por lote, ${n(BATCH_LIMITS.itemsPerDay)} al día y ${BATCH_LIMITS.concurrentBatches} lotes a la vez; las demás operaciones de lotes tienen un límite de ${n(BATCH_LIMITS.requestsPerHour)} por hora. Los lotes no gastan los límites de las herramientas.`, en: `With a key, POST /v1/batches applies one tool to a list of items in the background: it answers 202 at once with the batch, GET /v1/batches/{id} tells how far it is and GET /v1/batches/{id}/results returns the items in order, page by page. Each result is exactly what the tool's endpoint would give. The organization plan allows up to ${n(BATCH_LIMITS.itemsPerBatch)} items per batch, ${n(BATCH_LIMITS.itemsPerDay)} per day and ${BATCH_LIMITS.concurrentBatches} batches at once; the other batch operations are limited to ${n(BATCH_LIMITS.requestsPerHour)} per hour. Batches do not use up the limits of the tools.`, de: `Mit einem Schlüssel wendet POST /v1/batches ein Tool im Hintergrund auf eine Liste von Einträgen an: Es antwortet sofort mit 202 und dem Stapel, GET /v1/batches/{id} sagt, wie weit er ist, und GET /v1/batches/{id}/results gibt die Einträge der Reihe nach seitenweise zurück. Jedes Ergebnis ist genau das, was der Endpunkt des Tools liefern würde. Der Plan organization erlaubt bis zu ${n(BATCH_LIMITS.itemsPerBatch)} Einträge pro Stapel, ${n(BATCH_LIMITS.itemsPerDay)} pro Tag und ${BATCH_LIMITS.concurrentBatches} Stapel gleichzeitig; die übrigen Stapeloperationen sind auf ${n(BATCH_LIMITS.requestsPerHour)} pro Stunde begrenzt. Stapel verbrauchen nicht die Limits der Tools.` })
     }
   </p>
   <p>
     {
-      es
-        ? 'Las entradas de un lote, con sus URLs, y sus resultados se guardan porque lo pides al crearlo, y se borran solos 24 horas después de que termine o se cancele (48 como mucho desde que se creó). DELETE /v1/batches/{id} los borra antes.'
-        : 'The items of a batch, with their URLs, and their results are kept because you ask for it when you create it, and they are deleted on their own 24 hours after it finishes or is cancelled (48 at most from its creation). DELETE /v1/batches/{id} deletes them earlier.'
+      pick({ es: 'Las entradas de un lote, con sus URLs, y sus resultados se guardan porque lo pides al crearlo, y se borran solos 24 horas después de que termine o se cancele (48 como mucho desde que se creó). DELETE /v1/batches/{id} los borra antes.', en: 'The items of a batch, with their URLs, and their results are kept because you ask for it when you create it, and they are deleted on their own 24 hours after it finishes or is cancelled (48 at most from its creation). DELETE /v1/batches/{id} deletes them earlier.', de: 'Die Einträge eines Stapels, mit ihren URLs, und ihre Ergebnisse werden gespeichert, weil Sie das beim Erstellen verlangen, und 24 Stunden nach seinem Ende oder Abbruch automatisch gelöscht (höchstens 48 Stunden nach seiner Erstellung). DELETE /v1/batches/{id} löscht sie früher.' })
     }
   </p>
   <ul>
     <li>
       <code>401 auth.missing</code> — {
-        es ? 'los lotes exigen clave: la petición no trae Authorization.' : 'batches require a key: the request has no Authorization header.'
+        pick({ es: 'los lotes exigen clave: la petición no trae Authorization.', en: 'batches require a key: the request has no Authorization header.', de: 'Stapel verlangen einen Schlüssel: Die Anfrage enthält keinen Header Authorization.' })
       }
     </li>
     <li>
       <code>404 batch.not-found</code> — {
-        es
-          ? 'el lote no existe para tu organización: nunca existió, se borró, venció o es de otra.'
-          : 'the batch does not exist for your organization: it never did, was deleted, expired or belongs to another.'
+        pick({ es: 'el lote no existe para tu organización: nunca existió, se borró, venció o es de otra.', en: 'the batch does not exist for your organization: it never did, was deleted, expired or belongs to another.', de: 'Der Stapel existiert für Ihre Organisation nicht: Es gab ihn nie, er wurde gelöscht, ist abgelaufen oder gehört einer anderen.' })
       }
     </li>
     <li>
       <code>409 batch.finished</code> — {
-        es ? 'el lote ya había terminado o se había cancelado.' : 'the batch had already finished or been cancelled.'
+        pick({ es: 'el lote ya había terminado o se había cancelado.', en: 'the batch had already finished or been cancelled.', de: 'Der Stapel war bereits beendet oder abgebrochen.' })
       }
     </li>
     <li>
       <code>503 batch.unavailable</code> — {
-        es
-          ? 'el almacén de lotes no responde; reintenta pasados los segundos de Retry-After. Las herramientas no se ven afectadas.'
-          : 'the batch store does not answer; retry after the seconds in Retry-After. The tools are not affected.'
+        pick({ es: 'el almacén de lotes no responde; reintenta pasados los segundos de Retry-After. Las herramientas no se ven afectadas.', en: 'the batch store does not answer; retry after the seconds in Retry-After. The tools are not affected.', de: 'Der Stapelspeicher antwortet nicht; versuchen Sie es nach den Sekunden in Retry-After erneut. Die Tools sind nicht betroffen.' })
       }
     </li>
   </ul>
-  <h2>{es ? 'Plan de pago' : 'Paid plan'}</h2>
+  <h2>{pick({ es: 'Plan de pago', en: 'Paid plan', de: 'Kostenpflichtiger Plan' })}</h2>
   <p>
     {
-      es
-        ? `Con una cuenta, el plan ${PAID_PLAN.plan} se contrata desde la página de la cuenta por ${new Intl.NumberFormat('es', { style: 'currency', currency: PAID_PLAN.currency }).format(PAID_PLAN.monthlyPrice / 100)} al mes, más los impuestos de tu país. Se paga y se gestiona (facturas, tarjeta, cancelación) en las páginas de Stripe: URL Pocket Knife no recibe datos de pago. /v1/account/billing, con la sesión, da el plan y el estado de la suscripción, y abre esas páginas (${PAID_PLAN.perHour} por hora). Al cancelar, el plan dura hasta el final del mes pagado; volver al plan de prueba no borra nada. Mientras los pagos no estén abiertos, la cuenta lo dice.`
-        : `With an account, the ${PAID_PLAN.plan} plan is bought from the account page for ${new Intl.NumberFormat('en', { style: 'currency', currency: PAID_PLAN.currency }).format(PAID_PLAN.monthlyPrice / 100)} a month, plus your country's taxes. Payment and management (invoices, card, cancellation) happen on Stripe's pages: URL Pocket Knife receives no payment data. /v1/account/billing, with the session, gives the plan and the subscription state, and opens those pages (${PAID_PLAN.perHour} per hour). When cancelled, the plan lasts until the end of the paid month; going back to the trial plan deletes nothing. While payments are not open, the account says so.`
+      pick({ es: `Con una cuenta, el plan ${PAID_PLAN.plan} se contrata desde la página de la cuenta por ${new Intl.NumberFormat('es', { style: 'currency', currency: PAID_PLAN.currency }).format(PAID_PLAN.monthlyPrice / 100)} al mes, más los impuestos de tu país. Se paga y se gestiona (facturas, tarjeta, cancelación) en las páginas de Stripe: URL Pocket Knife no recibe datos de pago. /v1/account/billing, con la sesión, da el plan y el estado de la suscripción, y abre esas páginas (${PAID_PLAN.perHour} por hora). Al cancelar, el plan dura hasta el final del mes pagado; volver al plan de prueba no borra nada. Mientras los pagos no estén abiertos, la cuenta lo dice.`, en: `With an account, the ${PAID_PLAN.plan} plan is bought from the account page for ${new Intl.NumberFormat('en', { style: 'currency', currency: PAID_PLAN.currency }).format(PAID_PLAN.monthlyPrice / 100)} a month, plus your country's taxes. Payment and management (invoices, card, cancellation) happen on Stripe's pages: URL Pocket Knife receives no payment data. /v1/account/billing, with the session, gives the plan and the subscription state, and opens those pages (${PAID_PLAN.perHour} per hour). When cancelled, the plan lasts until the end of the paid month; going back to the trial plan deletes nothing. While payments are not open, the account says so.`, de: `Mit einem Konto wird der Plan ${PAID_PLAN.plan} auf der Kontoseite für ${new Intl.NumberFormat(LOCALE.de, { style: 'currency', currency: PAID_PLAN.currency }).format(PAID_PLAN.monthlyPrice / 100)} pro Monat abgeschlossen, zuzüglich der Steuern Ihres Landes. Bezahlt und verwaltet (Rechnungen, Karte, Kündigung) wird auf den Seiten von Stripe: URL Pocket Knife erhält keine Zahlungsdaten. /v1/account/billing gibt mit der Sitzung den Plan und den Zustand des Abos an und öffnet diese Seiten (${PAID_PLAN.perHour} pro Stunde). Nach der Kündigung gilt der Plan bis zum Ende des bezahlten Monats; die Rückkehr zum Testplan löscht nichts. Solange die Zahlungen nicht offen sind, sagt das Konto es.` })
     }
   </p>
-  <h2>{es ? 'Informes' : 'Reports'}</h2>
+  <h2>{pick({ es: 'Informes', en: 'Reports', de: 'Berichte' })}</h2>
   <p>
     {
-      es
-        ? `GET /v1/account/history/report, con la sesión y los mismos filtros que la lista del historial, y GET /v1/batches/{id}/report, con una clave, para un lote terminado o cancelado, devuelven un informe como fichero: format=html, un documento autocontenido que se imprime o guarda como PDF desde el navegador, o format=csv, una fila por análisis. lang (es o en) elige el idioma del texto; los códigos no cambian. El informe no se guarda: se genera con los resultados que ya existen, sin volver a analizar. Un informe admite hasta ${n(REPORT_LIMITS.trial.maxEntries)} entradas en el plan de prueba y ${n(REPORT_LIMITS.organization.maxEntries)} en el de organización, y se pueden pedir ${REPORT_LIMITS.trial.perHour} por hora.`
-        : `GET /v1/account/history/report, with the session and the same filters as the history list, and GET /v1/batches/{id}/report, with a key, for a completed or cancelled batch, return a report as a file: format=html, a self-contained document to print or save as PDF from the browser, or format=csv, one row per analysis. lang (es or en) picks the language of the text; the codes do not change. The report is not stored: it is built from the results that already exist, without analyzing again. A report holds up to ${n(REPORT_LIMITS.trial.maxEntries)} entries on the trial plan and ${n(REPORT_LIMITS.organization.maxEntries)} on the organization plan, and ${REPORT_LIMITS.trial.perHour} can be requested per hour.`
+      pick({ es: `GET /v1/account/history/report, con la sesión y los mismos filtros que la lista del historial, y GET /v1/batches/{id}/report, con una clave, para un lote terminado o cancelado, devuelven un informe como fichero: format=html, un documento autocontenido que se imprime o guarda como PDF desde el navegador, o format=csv, una fila por análisis. lang (es o en) elige el idioma del texto; los códigos no cambian. El informe no se guarda: se genera con los resultados que ya existen, sin volver a analizar. Un informe admite hasta ${n(REPORT_LIMITS.trial.maxEntries)} entradas en el plan de prueba y ${n(REPORT_LIMITS.organization.maxEntries)} en el de organización, y se pueden pedir ${REPORT_LIMITS.trial.perHour} por hora.`, en: `GET /v1/account/history/report, with the session and the same filters as the history list, and GET /v1/batches/{id}/report, with a key, for a completed or cancelled batch, return a report as a file: format=html, a self-contained document to print or save as PDF from the browser, or format=csv, one row per analysis. lang (es or en) picks the language of the text; the codes do not change. The report is not stored: it is built from the results that already exist, without analyzing again. A report holds up to ${n(REPORT_LIMITS.trial.maxEntries)} entries on the trial plan and ${n(REPORT_LIMITS.organization.maxEntries)} on the organization plan, and ${REPORT_LIMITS.trial.perHour} can be requested per hour.`, de: `GET /v1/account/history/report, mit der Sitzung und denselben Filtern wie die Liste des Verlaufs, und GET /v1/batches/{id}/report, mit einem Schlüssel, für einen beendeten oder abgebrochenen Stapel, geben einen Bericht als Datei zurück: format=html, ein eigenständiges Dokument, das sich im Browser drucken oder als PDF speichern lässt, oder format=csv, eine Zeile pro Analyse. lang (es oder en) wählt die Sprache des Textes; Deutsch gibt es dort nicht, und die Codes ändern sich nicht. Der Bericht wird nicht gespeichert: Er wird aus den bereits vorhandenen Ergebnissen erstellt, ohne erneut zu analysieren. Ein Bericht umfasst bis zu ${n(REPORT_LIMITS.trial.maxEntries)} Einträge im Testplan und ${n(REPORT_LIMITS.organization.maxEntries)} im Organisationsplan, und es können ${REPORT_LIMITS.trial.perHour} pro Stunde angefordert werden.` })
     }
   </p>
   <p>
     {
-      es
-        ? 'Las columnas del CSV son parte del contrato, con la versión del formato en la cabecera URLkit-Report-Format: primero las comunes (position, tool, at, url, domain, status, error_code, error_text, catalog_version), después las de cada herramienta presente, con su nombre como prefijo, y al final report_source, report_selection, report_generated_at y report_format. Las celdas que una hoja de cálculo leería como fórmula llevan un apóstrofo delante.'
-        : 'The CSV columns are part of the contract, with the format version in the URLkit-Report-Format header: first the common ones (position, tool, at, url, domain, status, error_code, error_text, catalog_version), then those of each tool present, prefixed with its name, and last report_source, report_selection, report_generated_at and report_format. Cells a spreadsheet would read as a formula get a leading apostrophe.'
+      pick({ es: 'Las columnas del CSV son parte del contrato, con la versión del formato en la cabecera URLkit-Report-Format: primero las comunes (position, tool, at, url, domain, status, error_code, error_text, catalog_version), después las de cada herramienta presente, con su nombre como prefijo, y al final report_source, report_selection, report_generated_at y report_format. Las celdas que una hoja de cálculo leería como fórmula llevan un apóstrofo delante.', en: 'The CSV columns are part of the contract, with the format version in the URLkit-Report-Format header: first the common ones (position, tool, at, url, domain, status, error_code, error_text, catalog_version), then those of each tool present, prefixed with its name, and last report_source, report_selection, report_generated_at and report_format. Cells a spreadsheet would read as a formula get a leading apostrophe.', de: 'Die Spalten der CSV-Datei sind Teil des Vertrags, mit der Version des Formats im Header URLkit-Report-Format: zuerst die gemeinsamen (position, tool, at, url, domain, status, error_code, error_text, catalog_version), dann jene jedes vorhandenen Tools, mit seinem Namen als Präfix, und zuletzt report_source, report_selection, report_generated_at und report_format. Zellen, die eine Tabellenkalkulation als Formel lesen würde, erhalten einen Apostroph am Anfang.' })
     }
   </p>
   <ul>
     <li>
       <code>409 batch.not-finished</code> — {
-        es ? 'el lote todavía está en cola o en curso.' : 'the batch is still queued or running.'
+        pick({ es: 'el lote todavía está en cola o en curso.', en: 'the batch is still queued or running.', de: 'Der Stapel ist noch in der Warteschlange oder in Bearbeitung.' })
       }
     </li>
     <li>
       <code>422 report.empty</code> — {
-        es ? 'la selección no tiene ninguna entrada.' : 'the selection has no entries.'
+        pick({ es: 'la selección no tiene ninguna entrada.', en: 'the selection has no entries.', de: 'Die Auswahl enthält keinen Eintrag.' })
       }
     </li>
     <li>
       <code>422 report.too-many-entries</code> — {
-        es
-          ? 'la selección supera el máximo de entradas por informe del plan; nunca se recorta.'
-          : 'the selection has more entries than one report may hold; it is never cut short.'
+        pick({ es: 'la selección supera el máximo de entradas por informe del plan; nunca se recorta.', en: 'the selection has more entries than one report may hold; it is never cut short.', de: 'Die Auswahl übersteigt die Höchstzahl an Einträgen pro Bericht des Plans; sie wird nie gekürzt.' })
       }
     </li>
   </ul>
@@ -252,13 +222,13 @@ const perWindow = ({ hour, day }: Windows) =>
       )),
     )
   }
-  <h2>{es ? 'Ejemplo' : 'Example'}</h2>
+  <h2>{pick({ es: 'Ejemplo', en: 'Example', de: 'Beispiel' })}</h2>
   <pre
     class="mono"
     tabindex="0">curl -X POST {server}/clean \
   -H 'content-type: application/json' \
   -d '&#123;"url":"https://ejemplo.com/?utm_source=x&amp;id=1"&#125;'</pre>
-  <p>{es ? 'Con clave:' : 'With a key:'}</p>
+  <p>{pick({ es: 'Con clave:', en: 'With a key:', de: 'Mit Schlüssel:' })}</p>
   <pre
     class="mono"
     tabindex="0">curl -X POST {server}/clean \

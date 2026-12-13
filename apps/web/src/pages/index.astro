@@ -1,8 +1,8 @@
 ---
 /**
- * Root (T035): sends the visitor to /es/ when the browser's preferred language is Spanish and to
- * /en/ otherwise. English is also the default without JavaScript: the meta refresh and the links
- * still work.
+ * Root (T035, 014/T033): sends the visitor to /de/ when the browser's preferred language is any
+ * German (or Swiss German, gsw), to /es/ when it is Spanish and to /en/ otherwise. English is also
+ * the default without JavaScript: the meta refresh and the links still work.
  */
 import '@urlkit/ui/tokens.css';
 ---
@@ -20,11 +20,19 @@ import '@urlkit/ui/tokens.css';
   <body>
     <main>
       <h1>URL Pocket Knife</h1>
-      <p><a href="/es/" hreflang="es" lang="es">Español</a> · <a href="/en/" hreflang="en" lang="en">English</a></p>
+      <p><a href="/es/" hreflang="es" lang="es">Español</a> · <a href="/en/" hreflang="en" lang="en">English</a> · <a href="/de/" hreflang="de-CH" lang="de-CH">Deutsch</a></p>
     </main>
     <script>
-      const preferred = (navigator.languages?.[0] ?? navigator.language ?? 'en').toLowerCase();
-      location.replace(`/${preferred.startsWith('es') ? 'es' : 'en'}/${location.hash}`);
+      const preferred = (navigator.languages?.[0] ?? navigator.language ?? 'en')
+        .toLowerCase()
+        .replace('_', '-');
+      const lang =
+        preferred.startsWith('de') || preferred.startsWith('gsw')
+          ? 'de'
+          : preferred.startsWith('es')
+            ? 'es'
+            : 'en';
+      location.replace(`/${lang}/${location.hash}`);
     </script>
   </body>
 </html>

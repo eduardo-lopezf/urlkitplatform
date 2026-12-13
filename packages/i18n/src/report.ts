@@ -3,18 +3,18 @@
  * en.json, because only the API writes reports: the web loads the main catalog in every page and
  * must not carry these texts (plan.md, Performance Goals).
  */
-import type { Lang } from './index.ts';
+import type { ApiLang } from './runtime.ts';
 import en from './report.en.json' with { type: 'json' };
 import es from './report.es.json' with { type: 'json' };
 
 export type ReportTextKey = keyof typeof es;
 
-const catalogs: Record<Lang, Record<string, string>> = { es, en };
+const catalogs: Record<ApiLang, Record<string, string>> = { es, en };
 
 /** Text of a report key in the given language, with `{param}` interpolation; English fallback. */
 export function rt(
   key: ReportTextKey,
-  lang: Lang,
+  lang: ApiLang,
   params: Record<string, string | number> = {},
 ): string {
   const template = catalogs[lang][key] ?? catalogs.en[key] ?? key;

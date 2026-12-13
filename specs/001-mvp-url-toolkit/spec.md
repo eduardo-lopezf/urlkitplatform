@@ -271,7 +271,9 @@ de "enviar a" y comprobar que la URL se conserva en cada paso.
 - **FR-006**: Smart Cleaner, URL Parser, URL Diff y Explain URL MUST funcionar sin enviar la URL
   al servidor. Solo Redirect Inspector puede hacer peticiones desde el servidor.
 - **FR-007**: La interfaz MUST estar disponible en español e inglés, detectar el idioma del
-  navegador y permitir cambiarlo.
+  navegador y permitir cambiarlo. *(Enmendado el 2026-12-13)*: la web añade el alemán estándar suizo
+  (de-CH) en `/de/`, con un selector de tres banderas; la API, los correos y los informes siguen en
+  español e inglés (`specs/014-swiss-german-ui`).
 - **FR-008**: Ante una entrada inválida, toda herramienta MUST mostrar un error que identifique
   la parte problemática; nunca un resultado silenciosamente incorrecto.
 - **FR-009**: Las cinco herramientas MUST estar disponibles mediante una API pública, versionada y

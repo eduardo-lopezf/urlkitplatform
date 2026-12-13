@@ -24,8 +24,8 @@ import {
 } from '../lib/account-session.ts';
 import { LIMIT_ROWS } from '../lib/api-limits.ts';
 import { API_URL } from '../lib/config.ts';
-import { useText, type Lang } from '../lib/i18n.ts';
-import type { TextKey } from '@urlkit/i18n';
+import { LOCALE, toApiLang, useText, type Lang } from '../lib/i18n.ts';
+import type { TextKey } from '@urlkit/i18n/runtime';
 
 type Account = z.infer<typeof AccountSchema>;
 type Billing = z.infer<typeof BillingStateSchema>;
@@ -53,9 +53,9 @@ const billing = ref<Billing | null>(null);
 const billingNotice = ref<TextKey | null>(null);
 const billingProblem = ref<TextKey | null>(null);
 const shortDate = (iso: string | undefined) =>
-  iso ? new Date(iso).toLocaleDateString(props.lang, { dateStyle: 'medium' }) : '';
+  iso ? new Date(iso).toLocaleDateString(LOCALE[props.lang], { dateStyle: 'medium' }) : '';
 const price = (cents: number, currency: string) =>
-  new Intl.NumberFormat(props.lang, { style: 'currency', currency }).format(cents / 100);
+  new Intl.NumberFormat(LOCALE[props.lang], { style: 'currency', currency }).format(cents / 100);
 
 const keyProblem = ref<TextKey | null>(null);
 const confirming = ref<string | null>(null);
@@ -88,7 +88,7 @@ function explain(
   return { key: 'ui.account.error.unavailable' };
 }
 
-const day = (iso: string) => new Date(iso).toLocaleDateString(props.lang);
+const day = (iso: string) => new Date(iso).toLocaleDateString(LOCALE[props.lang]);
 
 const signInHref = `/${props.lang}/account/sign-in`;
 const toSignIn = () => window.location.assign(signInHref);
@@ -212,7 +212,7 @@ async function toProvider(path: '/billing/checkout' | '/billing/portal') {
   billingProblem.value = null;
   const res = await accountFetch<{ url: string }>(path, {
     method: 'POST',
-    body: { lang: props.lang },
+    body: { lang: toApiLang(props.lang) },
   });
   if (res.kind === 'ok') return window.location.assign(res.value.url);
   busy.value = false;
@@ -236,7 +236,7 @@ async function askEmailChange() {
   emailDone.value = false;
   const res = await accountFetch<{ challengeId: string }>('/email', {
     method: 'POST',
-    body: { email: newEmail.value.trim(), lang: props.lang },
+    body: { email: newEmail.value.trim(), lang: toApiLang(props.lang) },
   });
   busy.value = false;
   if (res.kind === 'ok') emailChallenge.value = res.value.challengeId;

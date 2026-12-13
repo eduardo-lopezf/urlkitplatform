@@ -4,14 +4,14 @@
  * Text is an addition, never a replacement. It is a catalog lookup, not text composition.
  */
 import { isMessageCode } from '@urlkit/core';
-import { t, type Lang } from '@urlkit/i18n';
+import { t, type ApiLang } from '@urlkit/i18n';
 
-export function localize<T>(value: T, lang: Lang | undefined): T {
+export function localize<T>(value: T, lang: ApiLang | undefined): T {
   if (lang === undefined) return value;
   return walk(value, lang) as T;
 }
 
-function walk(value: unknown, lang: Lang): unknown {
+function walk(value: unknown, lang: ApiLang): unknown {
   if (Array.isArray(value)) return value.map((item) => walk(item, lang));
   if (value === null || typeof value !== 'object') return value;
   const out: Record<string, unknown> = {};

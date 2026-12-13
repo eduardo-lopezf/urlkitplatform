@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { CODES } from '@urlkit/core';
+import de from '../src/de.json' with { type: 'json' };
 import en from '../src/en.json' with { type: 'json' };
 import es from '../src/es.json' with { type: 'json' };
 import { t } from '../src/index.ts';
@@ -8,26 +9,33 @@ import reportEs from '../src/report.es.json' with { type: 'json' };
 
 const placeholders = (text: string) => [...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]).sort();
 
+/** The three interface catalogs (014/T021); reports stay in es and en (FR-023). */
+const CATALOGS: [string, Record<string, string>][] = [
+  ['es', es],
+  ['en', en],
+  ['de', de],
+];
+
 describe('i18n catalogs', () => {
-  it('es and en have exactly the same keys', () => {
-    expect(Object.keys(es).sort()).toEqual(Object.keys(en).sort());
+  it.each(CATALOGS.slice(1))('%s has exactly the keys of es', (_lang, catalog) => {
+    expect(Object.keys(catalog).sort()).toEqual(Object.keys(es).sort());
   });
 
-  it('has a text for every code the core emits', () => {
-    const missing = CODES.filter((code) => !(code in es) || !(code in en));
+  it('has a text for every code the core emits, in every language', () => {
+    const missing = CATALOGS.flatMap(([lang, catalog]) =>
+      CODES.filter((code) => !(code in catalog)).map((code) => `${lang}:${code}`),
+    );
     expect(missing).toEqual([]);
   });
 
-  it('uses the same placeholders in both languages', () => {
+  it.each(CATALOGS.slice(1))('%s uses the same placeholders as es', (_lang, catalog) => {
     for (const [key, text] of Object.entries(es)) {
-      expect(placeholders(text), key).toEqual(
-        placeholders((en as Record<string, string>)[key] ?? ''),
-      );
+      expect(placeholders(catalog[key] ?? ''), key).toEqual(placeholders(text));
     }
   });
 
-  it('has no empty texts', () => {
-    for (const [key, text] of [...Object.entries(es), ...Object.entries(en)]) {
+  it.each(CATALOGS)('%s has no empty texts', (_lang, catalog) => {
+    for (const [key, text] of Object.entries(catalog)) {
       expect(text.trim(), key).not.toBe('');
     }
   });

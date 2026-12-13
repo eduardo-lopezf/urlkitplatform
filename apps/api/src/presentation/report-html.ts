@@ -4,7 +4,7 @@
  * external resources, a CSP of its own, and every value from a result goes through `text()`.
  */
 import type { StorableToolId } from '@urlkit/core';
-import { t, type Lang } from '@urlkit/i18n';
+import { t, type ApiLang } from '@urlkit/i18n';
 import { rt, type ReportTextKey } from '@urlkit/i18n/report';
 import { ROW_COLUMNS, type Cell, type CodeRef } from '../reports/rows.ts';
 import type { Report, Row } from '../reports/summary.ts';
@@ -20,10 +20,10 @@ function text(value: unknown): string {
     .replace(/'/g, '&#39;');
 }
 
-const toolName = (tool: StorableToolId, lang: Lang) => t(`ui.tool.${tool}.name` as never, lang);
+const toolName = (tool: StorableToolId, lang: ApiLang) => t(`ui.tool.${tool}.name` as never, lang);
 
 /** One formatter per language: building one per row made a 1 000-entry document ~20 times slower. */
-const DATES: Record<Lang, Intl.DateTimeFormat> = {
+const DATES: Record<ApiLang, Intl.DateTimeFormat> = {
   es: new Intl.DateTimeFormat('es-ES', {
     dateStyle: 'medium',
     timeStyle: 'short',
@@ -36,21 +36,21 @@ const DATES: Record<Lang, Intl.DateTimeFormat> = {
   }),
 };
 
-export function formatDate(iso: string, lang: Lang): string {
+export function formatDate(iso: string, lang: ApiLang): string {
   const date = new Date(iso);
   if (Number.isNaN(date.getTime())) return iso;
   return `${DATES[lang].format(date)} UTC`;
 }
 
 /** A message as text, with its code beside it when the catalog knows it (so it can be looked up). */
-function message(ref: CodeRef, lang: Lang): string {
+function message(ref: CodeRef, lang: ApiLang): string {
   const said = t(ref as never, lang);
   return said === ref.code
     ? `<span class="code">${text(ref.code)}</span>`
     : `${text(said)} <span class="code">${text(ref.code)}</span>`;
 }
 
-function value(cell: Cell, lang: Lang): string {
+function value(cell: Cell, lang: ApiLang): string {
   if (Array.isArray(cell))
     return cell.length === 0
       ? text(rt('value.none', lang))
@@ -60,7 +60,7 @@ function value(cell: Cell, lang: Lang): string {
   return `<span class="v">${text(cell)}</span>`;
 }
 
-function result(row: Row, lang: Lang): string {
+function result(row: Row, lang: ApiLang): string {
   if (row.status === 'skipped') return text(rt('status.skipped', lang));
   if (row.status === 'error')
     return `${text(rt('status.error', lang))}: ${row.error ? message(row.error, lang) : ''}`;
@@ -83,7 +83,7 @@ function table(caption: string, head: string[], body: string[][]): string {
     .join('')}</tbody></table>`;
 }
 
-function selection(report: Report, lang: Lang): string {
+function selection(report: Report, lang: ApiLang): string {
   if (report.selection === 'all') return text(rt('meta.selection.all', lang));
   const { tool, domain, from, to } = report.selection;
   const parts = [
@@ -112,7 +112,7 @@ const STYLE = [
   '@media print{body{margin:0;max-width:none;font-size:11px}}',
 ].join('');
 
-export function reportHtml(report: Report, lang: Lang): string {
+export function reportHtml(report: Report, lang: ApiLang): string {
   const { summary } = report;
   const source =
     report.source.kind === 'history'

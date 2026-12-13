@@ -3,15 +3,31 @@
  * presentation layers look them up here. A text can be rewritten at any time; a code cannot.
  */
 import type { MessageRef } from '@urlkit/core';
+import de from './de.json' with { type: 'json' };
 import en from './en.json' with { type: 'json' };
 import es from './es.json' with { type: 'json' };
 
-export type Lang = 'es' | 'en';
-export const LANGS: readonly Lang[] = ['es', 'en'];
+import { format, type Lang, type TextKey } from './runtime.ts';
 
-export type TextKey = keyof typeof es;
+export {
+  FLAG_ORDER,
+  format,
+  isLang,
+  LANG_NAMES,
+  LANGS,
+  LOCALE,
+  toApiLang,
+  type ApiLang,
+  type Lang,
+  type TextKey,
+} from './runtime.ts';
 
-const catalogs: Record<Lang, Record<string, string>> = { es, en };
+const catalogs: Record<Lang, Record<string, string>> = { es, en, de };
+
+/** The catalog a page carries (014, research R1): its language, with English as fallback. */
+export function catalogFor(lang: Lang): Record<string, string> {
+  return { ...catalogs.en, ...catalogs[lang] };
+}
 
 /**
  * Text for a code or MessageRef in the given language, with `{param}` interpolation.
@@ -26,11 +42,5 @@ export function t(
 ): string {
   const { code, params = {} } = typeof ref === 'string' ? { code: ref, params: {} } : ref;
   const template = catalogs[lang][code] ?? catalogs.en[code] ?? extra[code] ?? code;
-  return template.replace(/\{(\w+)\}/g, (match, name: string) =>
-    name in params ? String(params[name]) : match,
-  );
-}
-
-export function isLang(value: string | undefined): value is Lang {
-  return value === 'es' || value === 'en';
+  return format(template, params);
 }
