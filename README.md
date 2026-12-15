@@ -126,7 +126,7 @@ Guía de contribución y puertas de calidad: [CONTRIBUTING.md](CONTRIBUTING.md).
 | [docs/compendio-acortadores-redirecciones.md](docs/compendio-acortadores-redirecciones.md) | Acortadores y redirecciones: abusos, mitigaciones y cobertura          |
 | [docs/compendio-seguimiento-enlaces.md](docs/compendio-seguimiento-enlaces.md)             | Seguimiento en enlaces: qué cuenta cada parámetro y qué se limpia      |
 | [infrastructure/README.md](infrastructure/README.md)                                       | Despliegue autogestionado y publicación de versiones                   |
-| [specs/](specs/)                                                                           | Especificación, plan, decisiones y tareas de cada parte (001–013)      |
+| [specs/](specs/)                                                                           | Especificación, plan, decisiones y tareas de cada parte (001–014)      |
 | [SECURITY.md](SECURITY.md)                                                                 | Cómo reportar una vulnerabilidad                                       |
 
 ## Hoja de ruta
@@ -147,7 +147,12 @@ su dominio definitivo**.
   lenguaje llano de un enlace recibido por un mensaje, en la página de inicio.
 - **El final de una cadena de redirecciones** ([013](specs/013-chain-endings/)): la cabecera `Refresh` es un salto, y una página de verificación anti-robots o una
   redirección por script calculado dejan la cadena incompleta en lugar de tomarse por el destino
-  ([docs/compendio-acortadores-redirecciones.md](docs/compendio-acortadores-redirecciones.md)).
+  ([docs/compendio-acortadores-redirecciones.md](docs/compendio-acortadores-redirecciones.md),
+  candidatas R1 y R2). Con ella se corrigió también R8: una redirección `3xx` sin fragmento
+  conserva el del enlace, como manda RFC 9110.
+- **Alemán suizo en la web** ([014](specs/014-swiss-german-ui/)): `/de/` con las mismas páginas que
+  `/es/` y `/en/`. Publicado desde el 2026-12-13; la revisión del alemán por una persona nativa
+  (T040) y la revisión legal de las banderas se hacen con la web en línea.
 
 Pendiente:
 

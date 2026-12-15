@@ -27,7 +27,8 @@ Ninguno es una URL viva, y los códigos cortos son inventados.
 > La sección «Mitigación en el ecosistema» describe el comportamiento público de productos de
 > terceros a fecha de **2026-12-12**: cambia sin avisar y debe contrastarse antes de citarlo fuera
 > de aquí. La sección «Cobertura en URL Pocket Knife» está verificada contra el código en esa misma
-> fecha (catálogo de reglas 1.7.0); si cambia el comportamiento, cambia aquí.
+> fecha y repasada el 2026-12-13, tras la 013 (catálogo de reglas 1.8.1); si cambia el
+> comportamiento, cambia aquí.
 
 ---
 
@@ -636,17 +637,18 @@ los enlaces que no dicen a dónde llevan.
 ## Anexo A. Candidatas
 
 Lo que hoy no se cubre y podría cubrirse, por lo que aporta frente a lo que cuesta. **R1 y R2 están
-implementadas en local** por la [013](../specs/013-chain-endings/), que enmienda la 001 y precisa la
-011, y que también cubre el script calculado (5.4); quedan sus comprobaciones contra sitios reales.
-Las demás no tienen spec.
+hechas y publicadas** (2026-12-12) por la [013](../specs/013-chain-endings/), que enmienda la 001 y
+precisa la 011, y que también cubre el script calculado (5.4); sus comprobaciones contra sitios
+reales también están hechas (013 T030 y T039). **R8 está hecha** como corrección. **R3–R7 no tienen
+spec.**
 Llevarlas a una spec es decisión de la persona; el flujo es el de Spec Kit
 (especificación → aclaración → plan → tareas), y las que tocan Redirect Inspector enmiendan la 001,
 que lo define.
 
 | # | Candidata | Técnica | Dónde iría | Coste | Notas |
 |---|---|---|---|---|---|
-| R1 | Cabecera HTTP `Refresh` como salto | 5.2 | `fetch-hop.ts` entrega las cabeceras; `logic.ts` decide el salto con la sintaxis de `meta refresh` | muy bajo | **Hecha en local** (013, FR-010–FR-013), con su propio tipo de salto, `refresh-header`, y no como `meta-refresh` |
-| R2 | Página de desafío como fin **incompleto**, no como destino | 4.4 | Lógica pura: un fin de cadena reconocible como desafío (p. ej., `cf-mitigated: challenge` o el patrón de los servicios conocidos) da un `stopReason` propio | bajo-medio | La de más valor: evita un «sin señales» falso en **Smart Check**. Los patrones serían datos del catálogo, como los enlaces encubiertos. Nuevo código público y nueva fila en `levels.json` con efecto `incomplete`. **Hecha en local** (013, FR-020–FR-027), solo por cabeceras documentadas, sin patrones de HTML |
+| R1 | Cabecera HTTP `Refresh` como salto | 5.2 | `fetch-hop.ts` entrega las cabeceras; `logic.ts` decide el salto con la sintaxis de `meta refresh` | muy bajo | **Hecha** (013, FR-010–FR-013; comparada con Chrome y Safari en T039), con su propio tipo de salto, `refresh-header`, y no como `meta-refresh` |
+| R2 | Página de desafío como fin **incompleto**, no como destino | 4.4 | Lógica pura: un fin de cadena reconocible como desafío (p. ej., `cf-mitigated: challenge` o el patrón de los servicios conocidos) da un `stopReason` propio | bajo-medio | La de más valor: evita un «sin señales» falso en **Smart Check**. Los patrones serían datos del catálogo, como los enlaces encubiertos. Nuevo código público y nueva fila en `levels.json` con efecto `incomplete`. **Hecha** (013, FR-020–FR-027), solo por cabeceras documentadas, sin patrones de HTML; la marca de Cloudflare, comprobada contra una respuesta real (T030) |
 | R3 | Acortador reconocido por su comportamiento en la fase 2 | 1.3, 1.4 | Lógica pura sobre la cadena: primer salto `301`/`302` inmediato a otro dominio registrable, con ruta corta y sin contenido | medio | Informativo, nunca veredicto. Riesgo de falsos positivos con redirecciones de marca legítimas (`example.com` → `www.example.com` no, por ser el mismo dominio registrable) |
 | R4 | Número de dominios distintos de la cadena | 3.5 | Lógica pura, informativo | muy bajo | Ya se calcula `domain-change` por salto; sería contarlos y decirlo. No sube nivel por sí sola |
 | R5 | Formulario que se envía al cargar, como salto detectado y no seguido | 5.5 | `logic.ts`, como el script calculado | medio | Se detecta y se informa, nunca se envía: enviar un formulario es una acción, no una lectura |

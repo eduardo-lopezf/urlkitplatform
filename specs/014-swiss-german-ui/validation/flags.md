@@ -27,6 +27,9 @@ abajo en la del vuelo, como en la bandera real.
     Commons pesa 117 KB; el PNG resultante, 1–2 KB). Solo cambia el fichero y su referencia en
     `Base.astro`.
 
-**Recordatorio (T041)**: hecho el 2026-12-13, antes de publicar. Decisión de la persona: pendiente.
-Mientras no haya decisión sobre las dos banderas, `production` no avanza a un commit que incluya la
-014.
+**Recordatorio (T041)**: hecho el 2026-12-13, antes de publicar. La 014 salió ese mismo día
+(`production` en `5c3f378`), con la revisión legal sin hacer.
+
+**Decisión de la persona, 2026-12-15**: mantener la 014 publicada y hacer la revisión legal de las dos
+banderas con la web en línea. Si la revisión no las admite, se cambian los ficheros y se publica la
+corrección.

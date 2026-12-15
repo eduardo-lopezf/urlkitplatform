@@ -389,9 +389,11 @@ texto de interfaz en otro idioma; las fechas e importes siguen el formato de-CH.
   Aplicar las correcciones en `de.json`, `about.astro` y `api.astro`, y volver a ejecutar T021, T022 y
   T025. Esta tarea **la cierra la persona**: Claude prepara y aplica, pero no revisa su propia
   traducción.
-- [ ] T041 Recordar a la persona, antes de publicar, la revisión legal de la cruz suiza, que ya estaba
+- [X] T041 Recordar a la persona, antes de publicar, la revisión legal de la cruz suiza, que ya estaba
   pendiente por el logotipo y ahora incluye la bandera del selector ([research R4](./research.md)).
   Anotar en `validation/flags.md` la fecha y lo que decida.
+  - Hecho: recordado el 2026-12-13. La 014 se publicó ese día y la persona decidió el 2026-12-15
+    mantenerla publicada; la revisión legal sigue pendiente y se hace con la web en línea.
 - [X] T042 Actualizar `CLAUDE.md`, sección «Estado actual»:
   - la 014, con su estado y lo que falta (T040, T041);
   - el catálogo por página como regla fácil de romper: **ningún módulo de cliente importa los JSON de
@@ -462,6 +464,8 @@ T031 about.astro ∥ T032 api.astro ∥ T033 index.astro
 - Mientras T040 esté abierta, `production` no debe avanzar a un commit que incluya la fase 4. Si hiciera
   falta publicar otra cosa en ese tiempo, la persona decide cómo separarlo
   ([research R9](./research.md)).
+- Precisión del 2026-12-15: `production` avanzó a `5c3f378`, con la fase 4, el 2026-12-13, y la persona
+  decidió mantenerlo. T040 se cierra con la web en línea.
 
 ### Notes
 

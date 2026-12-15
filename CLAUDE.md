@@ -286,7 +286,7 @@ y en `/[lang]/check`, y dice en lenguaje llano qué señales tiene un enlace rec
   producción de SC-002 (en local, p95 2,22 s).
 
 **El final de una cadena** (`specs/013-chain-endings`) está **publicada** desde el 2026-12-12
-(`production` en `77c130a`, catálogo 1.8.0). Lo hecho después en local (catálogo 1.8.1, los ajustes de
+(catálogo 1.8.0; `production` está hoy en `5c3f378`, con la 014). Lo hecho después en local (catálogo 1.8.1, los ajustes de
 T039 y T044a) sale en la próxima publicación. Enmienda la 001 y precisa la 011, sin
 herramientas ni endpoints nuevos:
 
@@ -342,11 +342,12 @@ Enmienda FR-007 de la 001: la web está en español, inglés y alemán estándar
 - **Solo la web.** La API (`?lang`), los correos y los informes siguen en español e inglés: `Lang`
   (`es | en | de`) es el de la web y `ApiLang` (`es | en`) el del contrato, y `toApiLang('de')` da
   `'en'`. Lo que llega de la API a `/de/` se ve en inglés. El contrato `/v1` no cambió.
-- **No se publica** hasta cerrar dos cosas que dependen de la persona: **T040**, la revisión del alemán
-  por una persona nativa o con dominio de de-CH (preparada en `validation/translation-review.md`;
-  la traducción inicial es de Claude), y **T041**, la revisión legal de la cruz suiza y del escudo
-  mexicano simplificado (`validation/flags.md`). Mientras sigan abiertas, `production` no avanza a un
-  commit que incluya la 014. Queda también la parte manual de T035 (VoiceOver y el correo en Mailpit).
+- **Está publicada** desde el 2026-12-13 (`production` en `5c3f378`), y la persona decidió el
+  2026-12-15 mantenerla así: las dos revisiones se hacen con la web en línea. Siguen pendientes la del
+  alemán por una persona nativa o con dominio de de-CH (**T040**, preparada en
+  `validation/translation-review.md`; la traducción inicial es de Claude) y la legal de la cruz suiza
+  y del escudo mexicano simplificado (`validation/flags.md`). Las correcciones que salgan se publican
+  como cualquier otro cambio.
 
 Despliegue, lo que no se deduce del código:
 
