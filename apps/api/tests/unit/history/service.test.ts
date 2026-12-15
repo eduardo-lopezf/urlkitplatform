@@ -113,6 +113,23 @@ describe('history service: saving (007, US1)', () => {
     expect(t.service.domainOf('mailto:ana@example.com')).toBeNull();
   });
 
+  it('saves an Explain URL result with the signals of 012, with no new field (012/T066)', async () => {
+    const t = await setup();
+    const input = {
+      url: 'https://docs.google.com/forms/d/e/1FAIpQL/viewform?s=f4c1b8e2a97d6035e1b4c82af70d9165&rol=a&rol=b#https://example.net/',
+    };
+    const result = explain({ ...input, catalog });
+    if (!result.ok) throw new Error('explain failed');
+    expect(result.value.signals.map((s) => s.id)).toEqual([
+      'nested-url-fragment',
+      'shared-platform',
+      'payload-repeated-param',
+      'secret-token',
+    ]);
+    const body = { id: randomUUID(), tool: 'explain', input, result: result.value };
+    expect(await t.service.save(t.account, body)).toMatchObject({ kind: 'created' });
+  });
+
   it('refuses an inactive organization first (FR-008)', async () => {
     const t = await setup();
     await t.keys.setStatus(t.org.id, 'inactive');

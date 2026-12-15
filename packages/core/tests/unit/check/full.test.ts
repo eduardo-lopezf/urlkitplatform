@@ -116,13 +116,14 @@ async function full(
   opts: {
     stop?: RedirectChain['stopReason'];
     lookup?: LookupReputation | null;
+    catalog?: RuleCatalog;
   } = {},
 ): Promise<SmartCheck> {
   const { fetchChain } = chainOf(hops, opts.stop);
   const r = await checkTool.run(
     { url, follow: true },
     {
-      catalog: rules,
+      catalog: opts.catalog ?? rules,
       fetchChain,
       ...(opts.lookup === null ? {} : { lookupReputation: opts.lookup ?? lists() }),
     },
@@ -285,6 +286,26 @@ describe('phase 2: the reputation', () => {
 
     const shared = await full('https://forms.example/f/1', [hop(0, 'https://forms.example/f/1')], {
       lookup: lists({ domains: ['forms.example'] }),
+    });
+    expect(shared.level).toBe('yellow');
+    expect(reasons(shared)).toEqual(['listed-domain-shared']);
+  });
+
+  it('the shared-platform signal of Explain URL leaves that role as it was (012 FR-025)', async () => {
+    const table = checkTable();
+    const withSites: RuleCatalog = {
+      ...rules,
+      check: {
+        ...table,
+        sharedPlatforms: table.sharedPlatforms.map((p) => ({
+          ...p,
+          publishedAt: [{ at: 'forms.example', name: 'Example Forms' }],
+        })),
+      },
+    };
+    const shared = await full('https://forms.example/f/1', [hop(0, 'https://forms.example/f/1')], {
+      lookup: lists({ domains: ['forms.example'] }),
+      catalog: withSites,
     });
     expect(shared.level).toBe('yellow');
     expect(reasons(shared)).toEqual(['listed-domain-shared']);

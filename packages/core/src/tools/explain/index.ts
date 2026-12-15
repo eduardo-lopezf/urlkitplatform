@@ -10,20 +10,41 @@ import type { RuleCatalog } from '../clean/catalog.ts';
 import { matchParamRule, matchWrapperRules } from '../clean/match.ts';
 import { matchCloakedLink } from '../inspect/cloaked.ts';
 import { decodeFragment, encodeFragment, isRecord } from '../share.ts';
+import { invisibleChar } from './invisible.ts';
+import { encodedDestination, nestedUrl, nestedUrlInFragment } from './nested.ts';
+import { payloadShapes } from './payload.ts';
+import { appScheme, publishedSite } from './platform.ts';
 import { isMixedScript, isWholeScriptConfusable } from './scripts.ts';
+import { secrets } from './secrets.ts';
+import { separatorsIn } from './separators.ts';
 
 export const SIGNAL_IDS = [
   'userinfo-deception',
+  'backslash',
   'ip-host',
   'homograph',
   'mixed-scripts',
+  'invisible-char',
+  'unicode-separator-absorbed',
+  'unicode-separator-mapped',
   'excessive-encoding',
   'double-encoding',
   'dangerous-scheme',
+  'app-scheme',
   'unusual-port',
   'nested-url',
+  'nested-url-fragment',
+  'encoded-destination',
   'abuse-tld',
+  'shared-platform',
   'cloaked-link',
+  'payload-traversal',
+  'payload-crlf',
+  'payload-repeated-param',
+  'payload-internal-target',
+  'secret-jwt',
+  'secret-token',
+  'secret-email',
 ] as const;
 export type SignalId = (typeof SIGNAL_IDS)[number];
 
@@ -52,7 +73,10 @@ const DANGEROUS = new Set(['javascript', 'data', 'vbscript', 'file']);
 const COMMON_PORTS = new Set([80, 443, 8080, 8443]);
 const ENCODED_ALNUM = /%(?:3[0-9]|4[1-9A-Fa-f]|5[0-9Aa]|6[1-9A-Fa-f]|7[0-9Aa])/;
 const DOUBLE = /%25[0-9A-Fa-f]{2}/;
-const NESTED = /\bhttps?:\/\/[^\s"'<>]+|\bwww\.[^\s"'<>/]+\.[a-z]{2,}[^\s"'<>]*/i;
+/** Schemes whose authority a WHATWG parser reads with `\` as `/` (012 FR-012). */
+const SPECIAL = new Set(['http', 'https', 'ws', 'wss', 'ftp', 'file']);
+/** The authority as a program that does not treat `\` as `/` reads it: up to `/`, `?` or `#`. */
+const RAW_AUTHORITY = /^[a-z][a-z0-9+.-]*:[/\\]{2}([^/?#]*)/i;
 
 function parts(url: ParsedUrl, catalog: RuleCatalog): ExplainedPart[] {
   const out: ExplainedPart[] = [];
@@ -156,6 +180,12 @@ export function signals(url: ParsedUrl, catalog: RuleCatalog): Signal[] {
     caution('userinfo-deception', shown, { shown, real });
   }
 
+  // 012 FR-012: a backslash in the authority, deliberate, on top of parse.warning.backslash.
+  const authority = SPECIAL.has(url.scheme)
+    ? RAW_AUTHORITY.exec(url.schemeAssumed ? `https://${url.input}` : url.input)?.[1]
+    : undefined;
+  if (authority?.includes('\\')) caution('backslash', authority, { host: url.host.unicode });
+
   if (url.host.kind === 'ipv4' || url.host.kind === 'ipv6') {
     const text = url.schemeAssumed ? `https://${url.input}` : url.input;
     caution('ip-host', splitRaw(text).host || url.host.ascii);
@@ -167,6 +197,29 @@ export function signals(url: ParsedUrl, catalog: RuleCatalog): Signal[] {
       caution('homograph', url.host.ascii, { ascii: url.host.ascii });
     if (labels.some(isMixedScript))
       caution('mixed-scripts', url.host.ascii, { ascii: url.host.ascii });
+  }
+
+  // 012 FR-010: one signal, naming the first invisible character of the host as written.
+  const invisible = invisibleChar(url);
+  if (invisible)
+    caution('invisible-char', invisible.rawHost, {
+      codePoint: invisible.codePoint,
+      name: invisible.name,
+      host: url.host.unicode,
+    });
+
+  // 012 FR-020, FR-021: the host is named in ASCII, where an absorbed separator shows the real domain.
+  const separators = separatorsIn(url, catalog);
+  for (const effect of ['absorbed', 'mapped'] as const) {
+    const sep = separators[effect];
+    if (!sep) continue;
+    const params = {
+      codePoint: sep.separator.codePoint,
+      looksLike: sep.separator.looksLike,
+      host: url.host.ascii,
+    };
+    if (effect === 'absorbed') caution('unicode-separator-absorbed', sep.rawHost, params);
+    else info('unicode-separator-mapped', sep.rawHost, params);
   }
 
   const rawPieces = [url.path.raw, ...url.query.flatMap((p) => [p.rawName, p.rawValue ?? ''])];
@@ -181,19 +234,57 @@ export function signals(url: ParsedUrl, catalog: RuleCatalog): Signal[] {
   if (DANGEROUS.has(url.scheme))
     caution('dangerous-scheme', `${url.scheme}:`, { scheme: url.scheme });
 
+  // 012 FR-022: a scheme that opens an installed program with the arguments of the URL.
+  const app = appScheme(url, catalog);
+  if (app) caution('app-scheme', `${url.scheme}:`, { scheme: app.scheme, opens: app.opens });
+
   if (!url.port.isDefault && url.port.value !== null && !COMMON_PORTS.has(url.port.value)) {
     info('unusual-port', String(url.port.value), { port: url.port.value });
   }
 
-  const nested = [url.path.decoded, ...url.query.map((p) => p.value ?? '')]
-    .map((v) => NESTED.exec(v)?.[0])
-    .find(Boolean);
+  const nested = nestedUrl(url);
   if (nested) info('nested-url', nested, { nested });
+  const inFragment = nestedUrlInFragment(url);
+  if (inFragment) info('nested-url-fragment', inFragment, { nested: inFragment });
+
+  // 012 stage C (FR-030): interpretations of a web address, all informative.
+  if (url.scheme === 'http' || url.scheme === 'https') {
+    const carried = new Set(
+      url.host.kind === 'domain'
+        ? matchWrapperRules(url.host.ascii, url.path.raw, catalog).flatMap((w) => w.params)
+        : [],
+    );
+    const encoded = encodedDestination(url, carried);
+    if (encoded)
+      info('encoded-destination', encoded.evidence, {
+        nested: encoded.nested,
+        encoding: encoded.encoding,
+      });
+    const shapes = payloadShapes(url);
+    if (shapes.traversal) info('payload-traversal', shapes.traversal.evidence, shapes.traversal);
+    if (shapes.crlf) info('payload-crlf', shapes.crlf.evidence, shapes.crlf);
+    if (shapes.repeated)
+      info('payload-repeated-param', shapes.repeated.evidence, { name: shapes.repeated.name });
+    if (shapes.internal)
+      info('payload-internal-target', shapes.internal.evidence, {
+        name: shapes.internal.name,
+        target: shapes.internal.target,
+      });
+    // FR-033, FR-034: the evidence is cut; neither it nor the signal is stored or logged.
+    const found = secrets(url, catalog);
+    if (found.jwt) info('secret-jwt', found.jwt.evidence, { name: found.jwt.name });
+    if (found.token) info('secret-token', found.token.evidence, { name: found.token.name });
+    if (found.email) info('secret-email', found.email.evidence, { where: found.email.where });
+  }
 
   // A final dot (`ejemplo.zip.`) names the same domain.
   const tld =
     url.host.kind === 'domain' ? (url.host.ascii.replace(/\.$/, '').split('.').pop() ?? '') : '';
   if (tld && catalog.abuseTlds.includes(tld)) info('abuse-tld', tld, { tld });
+
+  // 012 FR-024: only where third parties publish, never on the whole registrable domain.
+  const site = url.host.kind === 'domain' ? publishedSite(url, catalog) : null;
+  if (site) info('shared-platform', url.host.ascii, { platform: site.name, domain: site.domain });
 
   // FR-054a: the destination is not in the URL; only Redirect Inspector can reveal it.
   const cloaked =

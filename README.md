@@ -164,10 +164,28 @@ Pendiente:
 - Las cifras de tiempo en producción de Smart Check y de la v2, y las pruebas de usabilidad con
   personas.
 
-Especificado y **sin implementar**: señales nuevas de URL ([012](specs/012-url-signals/)), los
-huecos del catálogo que salieron de cruzar las señales actuales con las técnicas de ataque conocidas
+Señales nuevas de URL ([012](specs/012-url-signals/)), con las **tres etapas implementadas en local**: los huecos del catálogo que salieron de cruzar las señales actuales con las técnicas de ataque conocidas
 ([docs/compendio-ataques-url.md](docs/compendio-ataques-url.md)): nueve señales en tres etapas,
-según lo que necesita cada una.
+según lo que necesita cada una (candidatas A2, A3, A5, A7–A12; A1 y A6 se descartaron). La etapa A
+(caracteres invisibles, barra invertida y URL en el fragmento: A2, A5 y A12) y la B (separadores
+Unicode, esquemas de aplicación y plataforma compartida: A3, A8 y A11) están hechas, y también la C
+(destino codificado, formas de carga y token o dato personal aparente: A7, A9 y A10), que cubre
+además el identificador por destinatario sin nombre conocido (T6 del compendio de seguimiento),
+como aviso y no como limpieza. El umbral de entropía del token aparente se decidió con los falsos
+positivos medidos sobre 219 URLs legítimas.
+
+Candidatas de los compendios **sin spec**, que entran solo si la persona lo decide:
+
+- Del de seguimiento ([docs/compendio-seguimiento-enlaces.md](docs/compendio-seguimiento-enlaces.md)),
+  reglas nuevas del catálogo, que son MINOR y no necesitan spec propia: `s` y `t` del botón de
+  compartir de X (T1), Adobe `adobe_mc` (T2), AT Internet `xtor` (T3), redes de afiliación en modo
+  `max` (T5) y una prueba de que ninguna regla toca parámetros de firma (T7). Los parámetros dentro
+  del fragmento (T4) sí la necesitan, porque cambian lo que hace Smart Cleaner (001 FR-010).
+- Del de acortadores ([docs/compendio-acortadores-redirecciones.md](docs/compendio-acortadores-redirecciones.md)):
+  reconocer un acortador por su comportamiento en la cadena (R3), contar los dominios distintos de
+  la cadena (R4), detectar sin enviarlo el formulario que se envía al cargar (R5), distinguir el
+  bucle que exige cookies (R6) y desenvolver Proofpoint `urldefense` (R7). Las que tocan Redirect
+  Inspector enmiendan la 001.
 
 Lo siguiente de la v3, que **aún no está especificado** y por tanto no existe en el código:
 equipos con varias cuentas por organización, más de un plan de pago y avisos al terminar un lote.

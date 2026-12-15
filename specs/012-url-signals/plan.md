@@ -16,10 +16,10 @@ Tres etapas, entregables por separado ([research R10](./research.md)):
 
 - **Etapa A**, sin datos nuevos: caracteres invisibles que IDNA elimina, la barra invertida como
   señal además del aviso que ya existe, y la URL anidada en el fragmento. Más el motivo del error
-  cuando un carácter impide analizar la URL. Es el primer lanzamiento posible y no cambia la versión
-  del catálogo.
-- **Etapa B**, con dos listas nuevas en el catálogo (1.9.0, [R10](./research.md)): separadores Unicode engañosos, esquemas
-  de aplicación, y la plataforma compartida como señal propia.
+  cuando un carácter impide analizar la URL. Es el primer lanzamiento posible. No añade ficheros al
+  catálogo, pero sí filas a `levels.json`, así que sube su MINOR (1.9.0, [R10](./research.md)).
+- **Etapa B**, con dos listas nuevas en el catálogo (la siguiente MINOR, [R10](./research.md)):
+  separadores Unicode engañosos, esquemas de aplicación, y la plataforma compartida como señal propia.
 - **Etapa C**, con criterio de interpretación y falsos positivos medidos antes de darle efecto a sus
   señales: destino de redirección codificado, cuatro formas de carga en la consulta, y el token o
   dato personal aparente.
@@ -89,13 +89,13 @@ implementación.
 | I. Herramientas modulares | Ninguna herramienta nueva y ninguna modificada en su responsabilidad: Explain URL gana entradas en su lista de señales y URL Parser un motivo de error. Cada señal es una función pura con su fichero y su suite en `packages/core/src/tools/explain/` | ✅ |
 | II. Corrección según estándares | El análisis sigue siendo el de WHATWG, sin reimplementar IDNA ([R2](./research.md)). Lo que el estándar declara inválido se sigue respondiendo como inválido, y esta spec solo mejora el motivo (FR-011). Las dos listas de puntos de código quedan fijadas por una prueba contra el analizador | ✅ |
 | III. Minimalismo funcional | Nada nuevo en la interfaz: son elementos más en listas que ya se pintan. Ninguna señal añade un control, una pestaña ni una página | ✅ |
-| IV. API-first y SaaS | Sin endpoint nuevo y sin cambio de versión de la API. `SIGNAL_IDS` crece de forma aditiva en el contrato y el SDK se regenera; `catalogVersion` ya viaja en las respuestas | ✅ |
+| IV. API-first y SaaS | Sin endpoint nuevo. `SIGNAL_IDS` y `ErrorCode` (`url.invalid-char`) crecen de forma aditiva, que es una MINOR del contrato `/v1` por etapa publicada ([contracts/signal-codes.md](./contracts/signal-codes.md), decidido el 2026-12-13), y el SDK se regenera; `catalogVersion` ya viaja en las respuestas | ✅ |
 | V. Privacidad y seguridad | Cero peticiones nuevas (FR-005). Las señales de la etapa C **no** resuelven nombres ([R6](./research.md)). El token aparente no se registra ni se agrega (FR-034), coherente con no registrar URLs nunca | ✅ |
 | VI. Calidad con pruebas | Núcleo primero, una suite por señal; prueba de contrato contra el analizador; corpus y conjunto de referencia; umbral de la etapa C decidido con datos y no antes ([R7](./research.md), [R11](./research.md)) | ✅ |
 | VII. Simplicidad | Sin dependencia, servicio, tabla ni lenguaje nuevos. La fase 0 **quitó** una etapa entera al descubrir que ya estaba hecha ([R8](./research.md)), y se descartaron el combosquatting, resolver DNS para el destino interno y probar más codificaciones | ✅ |
 | VIII. Adaptadores delgados | Todo el trabajo está en el núcleo. Las rutas de `/v1/explain` y `/v1/parse` no se tocan; la web solo pinta un elemento más | ✅ |
 | IX. Fronteras explícitas | Sin frontera nueva. La única que se mueve es el contrato de Explain URL, de forma aditiva y con la prueba de divergencia entre el núcleo y `packages/contracts` | ✅ |
-| X. Datos declarativos versionados | Etapa A sin datos (los caracteres invisibles son propiedad de Unicode, no política de producto: [R2](./research.md)); etapa B a 1.9.0 con esquema y *lock*; códigos nuevos, ninguno publicado cambia de significado | ✅ |
+| X. Datos declarativos versionados | Etapa A sin ficheros de datos nuevos (los caracteres invisibles son propiedad de Unicode, no política de producto: [R2](./research.md)), pero con filas en `levels.json`, que suben la MINOR (1.9.0); etapa B a la siguiente MINOR, con esquema y *lock*; códigos nuevos, ninguno publicado cambia de significado | ✅ |
 | Restricciones (rendimiento, i18n) | `size-limit` vigila el peso de las dos listas nuevas en el navegador (SC-007); textos es/en con la prueba de las mismas claves | ✅ |
 
 **Resultado de la puerta (antes de la fase 0)**: PASA, sin infracciones que justificar.
@@ -155,10 +155,10 @@ packages/
 ├── rules/
 │   ├── data/explain/                     + [B] unicode-separators.json, app-schemes.json
 │   ├── data/check/levels.json            ~ [A,B] filas de las señales que entran (R12)
-│   ├── schema/                           + [B] dos esquemas
+│   ├── schema/criteria.schema.json       ~ [B] dos $defs, como challenges (013)
 │   ├── build/compile.ts                  ~ [B] los dos ficheros nuevos
 │   ├── tests/explain.test.ts             + [B] esquema, ids, lista frente al analizador
-│   └── package.json                      ~ [B] 1.9.0 (+ catalog.lock.json)
+│   └── package.json                      ~ [A] 1.9.0, [B] siguiente MINOR (+ catalog.lock.json)
 ├── contracts/
 │   ├── src/v1/explain.ts                 ~ [A,B,C] SIGNAL_IDS aditivo
 │   └── openapi.json                      ~ regenerado
@@ -196,15 +196,15 @@ Incrementos utilizables (Principio VII). Cada etapa pasa todas las puertas de ca
    - `invisible.ts`, la barra invertida como señal, el fragmento en `nested.ts`, y el motivo del
      carácter que impide analizar;
    - `SIGNAL_IDS` en el núcleo y en el contrato, códigos y textos es/en, `openapi.json` y SDK;
-   - filas en `levels.json` con su efecto; un caso por señal en el corpus y en el conjunto de
-     referencia;
+   - filas en `levels.json` con su efecto, y el catálogo a 1.9.0; un caso por señal en el corpus y
+     en el conjunto de referencia;
    - `parser-contract.test.ts` con los puntos de código de R2.
    - Es el **primer lanzamiento posible**.
 2. **Etapa B** — las dos listas y la plataforma compartida:
    - revisión de `shared-platforms.json` con el listón nuevo, registrada en `validation/`
      ([R9](./research.md));
    - `unicode-separators.json` y `app-schemes.json` con sus esquemas, el compilador, el *lock* y la
-     versión 1.9.0;
+     siguiente MINOR del catálogo;
    - `separators.ts` y `schemes.ts`, con la lista de separadores comprobada contra el analizador;
    - `size-limit` revisado con las listas nuevas cargadas en el navegador.
 3. **Etapa C** — las tres interpretaciones, todas `info`:

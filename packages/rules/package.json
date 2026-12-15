@@ -1,6 +1,6 @@
 {
   "name": "@urlkit/rules",
-  "version": "1.8.1",
+  "version": "1.10.0",
   "license": "FSL-1.1-ALv2",
   "private": true,
   "type": "module",

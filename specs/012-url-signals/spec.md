@@ -122,6 +122,37 @@ Aclaraciones posteriores (`speckit-clarify`):
   plataforma no es la sospechosa, sino que no responde de lo que alojan terceros. Sin el nombre el
   aviso es incomprensible, y el dato ya está en el host que la persona tiene delante (FR-024).
 
+### Session 2026-12-13
+
+Al escribir las pruebas de la etapa A (012/T005) se comprobó cada carácter contra `new URL`, en Node
+24.21.0 y en Node 26, con el mismo resultado ([research R2](./research.md)):
+
+- Q: `U+200C` y `U+200D` hacen inválida la URL en lugar de desaparecer: ¿FR-010 o FR-011? → A:
+  **FR-011.** Las reglas de IDNA (CONTEXTJ) solo los admiten entre letras de un alfabeto que los usa;
+  entre letras latinas `new URL` rechaza la URL, así que no hay sitio real que nombrar. Dan
+  `url.invalid-char`.
+- Q: `U+FEFF` no llega al analizador, porque `parseUrl` parte antes la entrada por `\s`, que en
+  JavaScript lo incluye, y explica solo el primer trozo (`https://exam`) con `input.multiple-urls`:
+  ¿se corrige? → A: **Sí, como corrección de la 001**: la partición de varias URLs no corta por
+  `U+FEFF`, el analizador lo quita y la URL da `invisible-char` (FR-011a).
+
+Al revisar la lista de plataformas compartidas para la etapa B (012/T029):
+
+- Q: Por dominio entero, la señal de plataforma compartida sale en 38 de las 282 URLs del corpus
+  (Google Search, Google Play, `microsoft.com`). También sale en el inicio de sesión de Google, en Gmail
+  y en Outlook, donde «aquí publica cualquiera» es falso, y choca con SC-002. ¿Cómo se resuelve? → A:
+  **Se limita a los sitios donde publican terceros.** Cada plataforma gana un campo opcional,
+  `publishedAt`, con esos sitios (host, quizá con `*.` y un prefijo de ruta) y el nombre del producto.
+  Sin él, la plataforma sigue atenuando la reputación y no da la señal. Ninguna entrada sale de la
+  lista (FR-024, FR-025, SC-002; `validation/shared-platforms.md`).
+
+### Session 2026-12-14
+
+- Q: Medidos los falsos positivos de la etapa C sobre 219 URLs legítimas, ¿qué umbral de entropía
+  tiene `secret-token`? → A: **3,5 bits por carácter.** Da un 6,4 % de falsos positivos; 4,0 bajaría
+  al 4,1 %, pero dejaría de detectar todo token hexadecimal. Ningún criterio de la etapa C cambia
+  (FR-033, SC-005; `validation/false-positives.md`).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - El nombre del sitio está roto por un carácter que no se ve (Priority: P1)
@@ -249,6 +280,10 @@ esquema es; pegar `mailto:`, `tel:` y `sms:` y comprobar que **no** se alarma.
   fijó (esquema peligroso, homógrafo, mezcla de alfabetos, texto antes de `@`) y a la reputación.
 - **FR-004**: Cada señal nueva MUST añadir al menos un caso al corpus del catálogo (Principio VI y
   Principio X), y MUST subir la versión MINOR del catálogo de reglas cuando dependa de datos.
+  _Excepción, aceptada el 2026-12-14_: `app-scheme` no tiene caso en el corpus, porque cada caso del
+  corpus es una limpieza y Smart Cleaner rechaza un esquema que no es web (`url.unsupported-scheme`).
+  Lo cubren su caso en `apps/api/tests/fixtures/check/reference.json` y la prueba del catálogo
+  `packages/rules/tests/explain.test.ts`.
 - **FR-005**: Ninguna señal nueva MUST introducir una petición de red, ni en las herramientas
   locales (001, FR-006) ni en la fase 1 de Smart Check. Las nueve se deciden sobre la cadena de la
   URL.
@@ -269,16 +304,22 @@ esquema es; pegar `mailto:`, `tel:` y `sms:` y comprobar que **no** se alarma.
 **Etapa A — sin datos nuevos**
 
 - **FR-010**: Explain URL MUST señalar los **caracteres invisibles** que IDNA elimina del host:
-  `U+200B`–`U+200D` (anchura cero), `U+00AD` (guion suave), `U+2060` (unión sin anchura) y `U+FEFF`.
+  `U+200B` (espacio de anchura cero), `U+00AD` (guion suave), `U+2060` (unión sin anchura) y `U+FEFF`.
+  `U+200C` y `U+200D` no están aquí: el analizador no los elimina, rechaza la URL, y van en FR-011
+  (Clarifications del 2026-12-13).
   La detección MUST comparar la autoridad tal como se escribió con la que resulta del análisis, como
   ya hace `parse.warning.numeric-ipv4`, porque después de IDNA el carácter ya no está
   ([research R2](./research.md)). La señal MUST nombrar el punto de código y MUST decir que el
   navegador lo quita y a qué sitio va la URL de verdad.
 - **FR-011**: Los caracteres que **impiden analizar** la URL —los anuladores de dirección
-  `U+202A`–`U+202E` y `U+2066`–`U+2069`, y las formas fullwidth del separador (`U+FF0F`, `U+FF20`)—
+  `U+202A`–`U+202E` y `U+2066`–`U+2069`, las formas fullwidth del separador (`U+FF0F`, `U+FF20`) y
+  los de unión `U+200C` y `U+200D`—
   MUST NOT producir una señal, porque no hay URL que explicar: hoy dan `url.invalid` y así debe
   seguir (Principio II). Lo que esta spec añade es que ese error MUST **nombrar el carácter** que lo
   causa, ampliando `locateInvalidPart` ([research R2](./research.md)).
+- **FR-011a** (corrige 001, la detección de varias URLs pegadas): la partición de la entrada en
+  varias URLs MUST NOT cortar por `U+FEFF`. Un `U+FEFF` dentro de una URL es parte de ella, llega al
+  analizador y, en el host, da la señal de FR-010.
 - **FR-012**: Explain URL MUST señalar la **barra invertida en la autoridad** como señal propia,
   además del aviso `parse.warning.backslash` que ya existe en URL Parser y que no desaparece. La
   señal MUST nombrar el host real resultante.
@@ -307,7 +348,9 @@ esquema es; pegar `mailto:`, `tel:` y `sms:` y comprobar que **no** se alarma.
   reutilizando `packages/rules/data/check/shared-platforms.json`, que hoy solo actúa como atenuante
   de la reputación (011). La señal MUST **nombrar la plataforma** y su texto MUST decir que la
   plataforma no es la sospechosa, sino que no responde de lo que alojan terceros. MUST NOT afirmar
-  nada sobre el contenido.
+  nada sobre el contenido. La señal MUST salir **solo en los sitios donde publican terceros** que
+  declara cada plataforma (`publishedAt`), nunca en todo su dominio registrable: el inicio de sesión
+  o el buscador de una plataforma no son páginas de terceros (Clarifications del 2026-12-13).
 - **FR-025**: La señal de FR-024 MUST NOT cambiar el papel que esa lista tiene ya en la reputación
   (010, `listed-domain-shared`): se añade un uso, no se modifica el existente.
 
@@ -352,7 +395,8 @@ esquema es; pegar `mailto:`, `tel:` y `sms:` y comprobar que **no** se alarma.
 - **SC-001**: Las tres señales de la etapa A se detectan en el 100 % de un conjunto de al menos 30
   URLs construidas con cada carácter y cada forma, sin ninguna petición de red.
 - **SC-002**: Cero falsos positivos de las etapas A y B sobre el corpus actual del catálogo: ninguna
-  URL que hoy no tiene señales gana una.
+  URL que hoy no tiene señales gana una. La única excepción es `shared-platform` en un sitio de
+  `publishedAt`, porque ahí la señal es cierta: la prueba enumera esas URLs una por una.
 - **SC-003**: Para cada señal nueva, el conjunto de referencia de 011 (SC-003) se amplía con al menos
   un caso, y el 100 % de sus URLs sigue obteniendo el nivel que fija la tabla de niveles.
 - **SC-004**: El 100 % de las señales nuevas tienen su efecto declarado explícitamente en

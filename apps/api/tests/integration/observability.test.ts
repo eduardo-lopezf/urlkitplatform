@@ -243,3 +243,52 @@ describe('payments never reach the error service (009, FR-063)', () => {
     for (const needle of INPUT) expect(scrubbed).not.toContain(needle);
   });
 });
+
+describe('apparent secrets of Explain URL never leave the response (012, FR-034)', () => {
+  const JWT = 'eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMiJ9.abc';
+  const URL_WITH_SECRETS = `https://ejemplo.com/r?t=${JWT}&correo=alguien%40example.com`;
+  const NEEDLES = [
+    JWT,
+    'alguien@example.com',
+    'alguien%40example.com',
+    'secret-jwt',
+    'secret-email',
+  ];
+
+  it('keep the tool of an explanation and nothing of its signals in traces and metrics', () => {
+    const attributes = safeAttributes({
+      'urlkit.tool': 'explain',
+      'url.registrable_domain': 'ejemplo.com',
+      'explain.signals': 'secret-jwt,secret-email',
+      'explain.evidence': 't=eyJh…',
+      'url.full': URL_WITH_SECRETS,
+    });
+    expect(attributes).toEqual({
+      'urlkit.tool': 'explain',
+      'url.registrable_domain': 'ejemplo.com',
+    });
+    for (const needle of NEEDLES) expect(JSON.stringify(attributes)).not.toContain(needle);
+  });
+
+  it('lets neither the value nor the signal reach the error service', () => {
+    const event = {
+      event_id: 'e8',
+      level: 'error',
+      message: `explain failed on ${URL_WITH_SECRETS}`,
+      request: {
+        url: 'https://api.example/v1/explain',
+        data: { url: URL_WITH_SECRETS },
+      },
+      extra: {
+        signals: [
+          { id: 'secret-jwt', evidence: 't=eyJh…' },
+          { id: 'secret-email', evidence: 'correo=algu…' },
+        ],
+        input: URL_WITH_SECRETS,
+      },
+      breadcrumbs: [{ message: `POST /v1/explain ${URL_WITH_SECRETS}` }],
+    } as unknown as ErrorEvent;
+    const scrubbed = JSON.stringify(scrubEvent(event));
+    for (const needle of NEEDLES) expect(scrubbed).not.toContain(needle);
+  });
+});

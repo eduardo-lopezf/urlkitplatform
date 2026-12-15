@@ -1,5 +1,5 @@
 {
-  "source": "Tabla de niveles de Smart Check (011, research R5, contracts/levels-catalog.md). Solo afecta a Smart Check: Security Analysis y URL Reputation siguen sin nivel (011 FR-063). Filas de la fase 1, de las Clarifications del 2026-12-10.",
+  "source": "Tabla de niveles de Smart Check (011, research R5, contracts/levels-catalog.md). Solo afecta a Smart Check: Security Analysis y URL Reputation siguen sin nivel (011 FR-063). Filas de la fase 1, de las Clarifications del 2026-12-10. Filas de la 012, etapa A (012 research R12): invisible-char y backslash, amarillas, y nested-url-fragment, informativa como nested-url. Filas de la 012, etapa B (research R12): unicode-separator-absorbed y app-scheme, amarillas; unicode-separator-mapped y shared-platform, informativas. Exentas de la tabla (012 research R12): `encoded-destination`, `payload-traversal`, `payload-crlf`, `payload-repeated-param`, `payload-internal-target`, `secret-jwt`, `secret-token`, `secret-email`. Son interpretaciones de la etapa C, informativas y con falsos positivos medidos (012 FR-030, SC-005): no cambian la respuesta a «¿lo abro?», y ninguno de los siete apartados las recoge.",
   "reviewed": "2026-12-10",
   "rules": [
     {
@@ -38,6 +38,56 @@
         "finding": "explain.signal.userinfo-deception"
       },
       "effect": "red",
+      "item": "deception",
+      "tool": "explain",
+      "phase": 1
+    },
+    {
+      "id": "invisible-char",
+      "when": {
+        "finding": "explain.signal.invisible-char"
+      },
+      "effect": "yellow",
+      "item": "deception",
+      "tool": "explain",
+      "phase": 1
+    },
+    {
+      "id": "backslash",
+      "when": {
+        "finding": "explain.signal.backslash"
+      },
+      "effect": "yellow",
+      "item": "deception",
+      "tool": "explain",
+      "phase": 1
+    },
+    {
+      "id": "unicode-separator-absorbed",
+      "when": {
+        "finding": "explain.signal.unicode-separator-absorbed"
+      },
+      "effect": "yellow",
+      "item": "deception",
+      "tool": "explain",
+      "phase": 1
+    },
+    {
+      "id": "unicode-separator-mapped",
+      "when": {
+        "finding": "explain.signal.unicode-separator-mapped"
+      },
+      "effect": "info",
+      "item": "deception",
+      "tool": "explain",
+      "phase": 1
+    },
+    {
+      "id": "app-scheme",
+      "when": {
+        "finding": "explain.signal.app-scheme"
+      },
+      "effect": "yellow",
       "item": "deception",
       "tool": "explain",
       "phase": 1
@@ -100,6 +150,26 @@
       "effect": "info",
       "item": "hidden-destination",
       "tool": "inspect",
+      "phase": 1
+    },
+    {
+      "id": "nested-url-fragment",
+      "when": {
+        "finding": "explain.signal.nested-url-fragment"
+      },
+      "effect": "info",
+      "item": "hidden-destination",
+      "tool": "inspect",
+      "phase": 1
+    },
+    {
+      "id": "shared-platform",
+      "when": {
+        "finding": "explain.signal.shared-platform"
+      },
+      "effect": "info",
+      "item": "real-domain",
+      "tool": "explain",
       "phase": 1
     },
     {

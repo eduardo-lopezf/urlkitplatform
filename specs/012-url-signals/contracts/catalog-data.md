@@ -7,11 +7,13 @@ de esta funcionalidad siguen la convención de todos los demás: `source` que di
 `reviewed` con la fecha de la última revisión, validación por esquema en integración continua,
 identificadores únicos y entrada en `packages/rules/build/compile.ts`.
 
-**Versión**: 1.8.0 → **1.9.0** (MINOR: dos ficheros nuevos, ninguna regla existente modificada).
-La 1.7.0 es la de los acortadores en el catálogo (011 research R12), y la 1.8.0, la de las marcas de
-verificación de la 013 (013 research R9). Si otra funcionalidad entra antes, la siguiente MINOR libre
-([research R10](../research.md)).
-Con su `catalog.lock.json` regenerado.
+**Versión**: la siguiente MINOR después de la de la etapa A (1.9.0), así que **1.10.0** si nada entra
+antes (MINOR: dos ficheros nuevos, ninguna regla existente modificada; [research R10](../research.md),
+corregido el 2026-12-13). Con su `catalog.lock.json` regenerado.
+
+**Esquemas**: como `$defs` de `packages/rules/schema/criteria.schema.json`, igual que los demás datos
+que no son reglas desde la 002 (las marcas de verificación de la 013, por ejemplo), y no como ficheros
+de esquema propios (decidido el 2026-12-13).
 
 ## `packages/rules/data/explain/unicode-separators.json`
 
@@ -89,9 +91,21 @@ Gana una fila por cada señal de las etapas A y B, con el apartado y el efecto d
 [signal-codes.md](./signal-codes.md). Su `source` gana además la lista de señales **exentas** de la
 tabla, con su motivo, para que FR-003 se pueda comprobar por prueba y no por confianza.
 
-## `packages/rules/data/check/shared-platforms.json` (revisado, no modificado en su forma)
+## `packages/rules/data/check/shared-platforms.json` (revisado y ampliado)
 
-Mismos campos (`domain`, `reason`). Lo que cambia es el **listón** con el que se elige una candidata:
+Mismos campos (`domain`, `reason`), más uno opcional por plataforma desde el 2026-12-13 (spec,
+Clarifications; research R9):
+
+| Campo | Tipo | Regla |
+|---|---|---|
+| `publishedAt` | lista, opcional | Los sitios donde publican terceros. Cada uno es `{ "at", "name" }`. |
+| `publishedAt[].at` | texto | Un host en ASCII y minúsculas, que puede empezar por `*.` (uno o más subdominios, nunca el dominio solo), seguido o no de un prefijo de ruta que empieza por `/`. El host pertenece al `domain` de su plataforma. Único en la lista. |
+| `publishedAt[].name` | texto | El nombre del producto, tal como lo escribe su proveedor («Google Forms»). Es lo que nombra la señal. |
+
+Gana el sitio de prefijo más largo. Una plataforma sin `publishedAt` atenúa la reputación como
+siempre y no da la señal. Añadir el campo o un sitio es **MINOR**.
+
+ Lo que cambia es el **listón** con el que se elige una candidata:
 hoy la lista solo atenúa un hallazgo de reputación y pasará a mostrarse sola, en URLs sin ningún otro
 hallazgo ([research R9](../research.md)). La etapa B revisa las entradas con ese criterio y lo
 registra en `validation/`. Si alguna entrada no lo supera, sale de la lista, y eso es **MAJOR** del

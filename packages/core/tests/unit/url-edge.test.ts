@@ -164,3 +164,78 @@ describe('parseUrl edge cases', () => {
     }
   });
 });
+
+/**
+ * 012 FR-011: a character that keeps the URL from being parsed is named in the error, with its own
+ * code, url.invalid-char. url.invalid keeps its meaning for everything else.
+ */
+describe('url.invalid-char (012 FR-011)', () => {
+  const invalidChar = (input: string) => {
+    const r = parseUrl(input);
+    if (r.ok) throw new Error(`expected an error for ${JSON.stringify(input)}`);
+    return r.error;
+  };
+
+  const BLOCKING: Array<[number, string]> = [
+    [0x202e, 'RIGHT-TO-LEFT OVERRIDE'],
+    [0x202a, 'LEFT-TO-RIGHT EMBEDDING'],
+    [0x2066, 'LEFT-TO-RIGHT ISOLATE'],
+    [0x2069, 'POP DIRECTIONAL ISOLATE'],
+    [0xff0f, 'FULLWIDTH SOLIDUS'],
+    [0xff20, 'FULLWIDTH COMMERCIAL AT'],
+    [0x200c, 'ZERO WIDTH NON-JOINER'],
+    [0x200d, 'ZERO WIDTH JOINER'],
+  ];
+
+  it.each(
+    BLOCKING.map(
+      ([code, name]) =>
+        [`U+${code.toString(16).toUpperCase().padStart(4, '0')}`, code, name] as const,
+    ),
+  )('names %s in the host', (codePoint, code, name) => {
+    expect(invalidChar(`https://example${String.fromCodePoint(code)}.net/a`)).toEqual({
+      code: 'url.invalid-char',
+      message: { code: 'url.invalid-char', params: { codePoint, name, part: 'host' } },
+      part: 'host',
+    });
+  });
+
+  it('also when the scheme was assumed', () => {
+    expect(invalidChar('example\u202E.net/a')).toMatchObject({
+      code: 'url.invalid-char',
+      part: 'host',
+    });
+  });
+
+  it('keeps url.invalid, unchanged, for every other invalid URL', () => {
+    expect(invalidChar('https://exa<mple.com/')).toEqual({
+      code: 'url.invalid',
+      message: { code: 'url.invalid' },
+      part: 'host',
+    });
+    expect(invalidChar('https://ejemplo.com:99999/')).toMatchObject({
+      code: 'url.invalid',
+      part: 'port',
+    });
+  });
+});
+
+/**
+ * 012 FR-011a, a correction of 001: the detection of several pasted URLs does not split on U+FEFF,
+ * which JavaScript counts as whitespace. It belongs to the URL, the parser removes it, and the URL
+ * explained is the one that was pasted, not its first piece.
+ */
+describe('U+FEFF inside a URL (012 FR-011a)', () => {
+  it('parses the whole URL, without input.multiple-urls', () => {
+    const url = ok('https://exam\uFEFFple.net/acceso');
+    expect(url.host.ascii).toBe('example.net');
+    expect(url.path.decoded).toBe('/acceso');
+    expect(codes(url)).not.toContain('input.multiple-urls');
+  });
+
+  it('still splits two URLs separated by a space', () => {
+    const url = ok('https://example.net/a https://example.org/b');
+    expect(url.host.ascii).toBe('example.net');
+    expect(codes(url)).toContain('input.multiple-urls');
+  });
+});

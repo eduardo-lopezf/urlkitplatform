@@ -76,7 +76,7 @@ Ninguna sale del núcleo: son el cálculo intermedio de cada función pura.
 | `nested-url-fragment` | El fragmento, que `signals()` hoy no mira |
 | `unicode-separator-*` | La autoridad cruda y la lista del catálogo |
 | `app-scheme` | El esquema y la lista del catálogo |
-| `shared-platform` | El dominio registrable, que ya se calcula, y la lista de la 011 |
+| `shared-platform` | El host y la ruta, que ya se calculan, y los sitios `publishedAt` de la lista de la 011 (research R9, corregido el 2026-12-13) |
 | `encoded-destination` | Decodificación base64 de cada valor de parámetro, con la comprobación de que el resultado es una URL absoluta válida ([R5](./research.md)) |
 | `payload-*` | La ruta decodificada y los parámetros, que ya se calculan; para `payload-internal-target`, la normalización de IP que ya existe ([R6](./research.md)) |
 | `secret-*` | Entropía de Shannon por carácter y estructura de JWT ([R7](./research.md)) |

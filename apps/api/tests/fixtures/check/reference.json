@@ -82,6 +82,62 @@
       "expectedInfo": []
     },
     {
+      "id": "invisible-char",
+      "input": "https://exam\u200bple.net/acceso",
+      "phase": 1,
+      "expectedLevel": "yellow",
+      "expectedReasons": ["invisible-char"],
+      "expectedInfo": []
+    },
+    {
+      "id": "backslash",
+      "input": "https://example.net\\@banco.es/acceso",
+      "phase": 1,
+      "expectedLevel": "yellow",
+      "expectedReasons": ["backslash"],
+      "expectedInfo": []
+    },
+    {
+      "id": "nested-url-fragment",
+      "input": "https://a.example/visor#https://b.example/",
+      "phase": 1,
+      "expectedLevel": "pending",
+      "expectedReasons": [],
+      "expectedInfo": ["nested-url-fragment"]
+    },
+    {
+      "id": "unicode-separator-absorbed",
+      "input": "https://banco.es\u2215acceso",
+      "phase": 1,
+      "expectedLevel": "yellow",
+      "expectedReasons": ["unicode-separator-absorbed"],
+      "expectedInfo": []
+    },
+    {
+      "id": "unicode-separator-mapped",
+      "input": "https://google\u3002com/a",
+      "phase": 1,
+      "expectedLevel": "pending",
+      "expectedReasons": [],
+      "expectedInfo": ["unicode-separator-mapped"]
+    },
+    {
+      "id": "app-scheme",
+      "input": "ms-msdt:/id PCWDiagnostic /skip force",
+      "phase": 1,
+      "expectedLevel": "yellow",
+      "expectedReasons": ["app-scheme"],
+      "expectedInfo": []
+    },
+    {
+      "id": "shared-platform",
+      "input": "https://docs.google.com/forms/d/e/1FAIpQLSe/viewform",
+      "phase": 1,
+      "expectedLevel": "pending",
+      "expectedReasons": [],
+      "expectedInfo": ["shared-platform"]
+    },
+    {
       "id": "excessive-encoding",
       "input": "https://a.example/%70%61%67%6F",
       "phase": 1,
@@ -450,7 +506,7 @@
       },
       "expectedLevel": "yellow",
       "expectedReasons": ["listed-domain-shared"],
-      "expectedInfo": []
+      "expectedInfo": ["shared-platform"]
     },
     {
       "id": "p2-shared-dropbox",
@@ -469,7 +525,7 @@
       },
       "expectedLevel": "yellow",
       "expectedReasons": ["listed-domain-shared"],
-      "expectedInfo": []
+      "expectedInfo": ["shared-platform"]
     },
     {
       "id": "p2-shared-but-url-listed",
@@ -489,7 +545,7 @@
       },
       "expectedLevel": "red",
       "expectedReasons": ["listed-url"],
-      "expectedInfo": []
+      "expectedInfo": ["shared-platform"]
     },
     {
       "id": "p2-reputation-disabled",
@@ -931,7 +987,7 @@
       },
       "expectedLevel": "yellow",
       "expectedReasons": ["listed-domain-shared", "final-http"],
-      "expectedInfo": []
+      "expectedInfo": ["shared-platform"]
     },
     {
       "id": "p2-wrapper-clean",

@@ -263,7 +263,7 @@ components:
       properties:
         code:
           type: string
-          examples: [url.invalid, url.too-long, url.unsupported-scheme, quota.exceeded]
+          examples: [url.invalid, url.invalid-char, url.too-long, url.unsupported-scheme, quota.exceeded]
         message: { $ref: '#/components/schemas/MessageRef' }
         part: { type: string }
         retryAfterSeconds: { type: integer }
@@ -417,9 +417,15 @@ components:
       properties:
         id:
           type: string
-          enum: [userinfo-deception, ip-host, homograph, mixed-scripts, excessive-encoding,
-                 double-encoding, dangerous-scheme, unusual-port, nested-url, abuse-tld,
-                 cloaked-link]
+          # 012 (2026-12-13): backslash, invisible-char and nested-url-fragment (stage A);
+          # unicode-separator-*, app-scheme and shared-platform (stage B); 2026-12-14:
+          # encoded-destination, payload-* and secret-* (stage C, informative).
+          enum: [userinfo-deception, backslash, ip-host, homograph, mixed-scripts, invisible-char,
+                 unicode-separator-absorbed, unicode-separator-mapped, excessive-encoding,
+                 double-encoding, dangerous-scheme, app-scheme, unusual-port, nested-url,
+                 nested-url-fragment, encoded-destination, abuse-tld, shared-platform,
+                 cloaked-link, payload-traversal, payload-crlf, payload-repeated-param,
+                 payload-internal-target, secret-jwt, secret-token, secret-email]
         severity: { type: string, enum: [info, caution] }
         message: { $ref: '#/components/schemas/MessageRef' }
         evidence: { type: string }

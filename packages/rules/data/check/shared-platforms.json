@@ -1,10 +1,36 @@
 {
-  "source": "Plataformas donde terceros publican sus propias páginas bajo un único dominio registrable (011 FR-038, research R5). Solo convierte en amarilla una coincidencia de reputación por dominio en Smart Check. Revisión de cada candidata en specs/011-smart-check/validation/shared-platforms.md.",
-  "reviewed": "2026-12-10",
+  "source": "Plataformas donde terceros publican sus propias páginas bajo un único dominio registrable (011 FR-038, research R5). Solo convierte en amarilla una coincidencia de reputación por dominio en Smart Check. Revisión de cada candidata en specs/011-smart-check/validation/shared-platforms.md. Desde la 012 (FR-024, Clarifications del 2026-12-13), publishedAt dice en qué sitios publican terceros, con el nombre del producto: solo ahí Explain URL nombra la plataforma. Sin publishedAt, la plataforma solo atenúa la reputación. Revisión en specs/012-url-signals/validation/shared-platforms.md.",
+  "reviewed": "2026-12-13",
   "platforms": [
     {
       "domain": "google.com",
-      "reason": "Docs, Forms, Sites y Drive publican páginas de cualquiera bajo google.com"
+      "reason": "Docs, Forms, Sites y Drive publican páginas de cualquiera bajo google.com",
+      "publishedAt": [
+        {
+          "at": "docs.google.com/document/",
+          "name": "Google Docs"
+        },
+        {
+          "at": "docs.google.com/spreadsheets/",
+          "name": "Google Sheets"
+        },
+        {
+          "at": "docs.google.com/presentation/",
+          "name": "Google Slides"
+        },
+        {
+          "at": "docs.google.com/forms/",
+          "name": "Google Forms"
+        },
+        {
+          "at": "drive.google.com",
+          "name": "Google Drive"
+        },
+        {
+          "at": "sites.google.com",
+          "name": "Google Sites"
+        }
+      ]
     },
     {
       "domain": "microsoft.com",
@@ -12,31 +38,85 @@
     },
     {
       "domain": "office.com",
-      "reason": "Microsoft Forms publica formularios de cualquiera en forms.office.com"
+      "reason": "Microsoft Forms publica formularios de cualquiera en forms.office.com",
+      "publishedAt": [
+        {
+          "at": "forms.office.com",
+          "name": "Microsoft Forms"
+        }
+      ]
     },
     {
       "domain": "live.com",
-      "reason": "OneDrive comparte ficheros de cualquiera bajo live.com"
+      "reason": "OneDrive comparte ficheros de cualquiera bajo live.com",
+      "publishedAt": [
+        {
+          "at": "onedrive.live.com",
+          "name": "OneDrive"
+        }
+      ]
     },
     {
       "domain": "dropbox.com",
-      "reason": "Dropbox comparte ficheros y páginas de cualquiera bajo dropbox.com"
+      "reason": "Dropbox comparte ficheros y páginas de cualquiera bajo dropbox.com",
+      "publishedAt": [
+        {
+          "at": "www.dropbox.com/s/",
+          "name": "Dropbox"
+        },
+        {
+          "at": "www.dropbox.com/scl/",
+          "name": "Dropbox"
+        },
+        {
+          "at": "dropbox.com/s/",
+          "name": "Dropbox"
+        },
+        {
+          "at": "dropbox.com/scl/",
+          "name": "Dropbox"
+        }
+      ]
     },
     {
       "domain": "weebly.com",
-      "reason": "Weebly publica sitios de cualquiera como subdominios de weebly.com, que no está en la sección privada de la PSL"
+      "reason": "Weebly publica sitios de cualquiera como subdominios de weebly.com, que no está en la sección privada de la PSL",
+      "publishedAt": [
+        {
+          "at": "*.weebly.com",
+          "name": "Weebly"
+        }
+      ]
     },
     {
       "domain": "linktr.ee",
-      "reason": "Linktree publica páginas de enlaces de cualquiera bajo linktr.ee"
+      "reason": "Linktree publica páginas de enlaces de cualquiera bajo linktr.ee",
+      "publishedAt": [
+        {
+          "at": "linktr.ee",
+          "name": "Linktree"
+        }
+      ]
     },
     {
       "domain": "typeform.com",
-      "reason": "Typeform publica formularios de cualquiera bajo typeform.com"
+      "reason": "Typeform publica formularios de cualquiera bajo typeform.com",
+      "publishedAt": [
+        {
+          "at": "*.typeform.com/to/",
+          "name": "Typeform"
+        }
+      ]
     },
     {
       "domain": "jotform.com",
-      "reason": "Jotform publica formularios de cualquiera bajo jotform.com"
+      "reason": "Jotform publica formularios de cualquiera bajo jotform.com",
+      "publishedAt": [
+        {
+          "at": "form.jotform.com",
+          "name": "Jotform"
+        }
+      ]
     }
   ]
 }

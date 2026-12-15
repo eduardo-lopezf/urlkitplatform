@@ -20,7 +20,7 @@ códigos); un identificador es una entrada del enum del contrato y una clave de 
 | 4 | `unicode-separator-absorbed` | B | `caution` | `codePoint`, `looksLike`, `host` | `deception` / `yellow` |
 | 5 | `unicode-separator-mapped` | B | `info` | `codePoint`, `looksLike`, `host` | `deception` / `info` |
 | 6 | `app-scheme` | B | `caution` | `scheme`, `opens` | `deception` / `yellow` |
-| 7 | `shared-platform` | B | `info` | `platform`, `domain` | `real-domain` / `info` |
+| 7 | `shared-platform` | B | `info` | `platform` (el nombre del producto, de `publishedAt`), `domain` (el dominio registrable) | `real-domain` / `info` |
 | 8 | `encoded-destination` | C | `info` | `nested`, `encoding` | **no entra** |
 | 9 | `payload-traversal` | C | `info` | `where`, `evidence` | **no entra** |
 | 10 | `payload-crlf` | C | `info` | `where`, `evidence` | **no entra** |
@@ -35,7 +35,8 @@ Cada identificador `X` da el código `explain.signal.X` y la clave de texto del 
 
 **Motivo de error** (etapa A, FR-011): `url.invalid-char`, con parámetros `codePoint`, `name` y
 `part`. Se devuelve **en lugar de** `url.invalid` cuando el carácter que impide analizar la URL es uno
-de los conocidos (anuladores de dirección, formas fullwidth del separador). `url.invalid` **no cambia
+de los conocidos (anuladores de dirección, formas fullwidth del separador y los de unión `U+200C` y
+`U+200D`, spec Clarifications del 2026-12-13). `url.invalid` **no cambia
 de significado** y sigue siendo la respuesta para todo lo demás.
 
 ## Gravedad: el criterio

@@ -45,14 +45,25 @@ aviso dice qué ha hecho el analizador y la señal dice que alguien lo buscó.
 | tabulador, `CR`, `LF` | host `example.net` — **desaparece** (ya cubierto por `parse.warning.control-chars`) |
 | `U+202E` RIGHT-TO-LEFT OVERRIDE | **`ERR_INVALID_URL`** |
 
+**Comprobación ampliada** (2026-12-13, al escribir 012/T005; Node 24.21.0 y Node 26, mismo resultado):
+
+| Entrada en el host | `new URL` | `parseUrl` |
+|---|---|---|
+| `U+2060` WORD JOINER | desaparece | igual |
+| `U+200C` ZERO WIDTH NON-JOINER, `U+200D` ZERO WIDTH JOINER, entre letras latinas | **`ERR_INVALID_URL`** (IDNA, CONTEXTJ) | igual |
+| `U+FEFF` ZERO WIDTH NO-BREAK SPACE | desaparece | **explica `https://exam`**: la detección de varias URLs corta por `\s`, que en JavaScript incluye `U+FEFF` |
+
+La primera redacción daba `U+200B`–`U+200D` como un bloque que IDNA elimina; solo `U+200B` lo es.
+
 **Decisión**: dos conductas distintas, porque son dos casos distintos.
 
-1. Los que **IDNA elimina** (`U+200B`–`U+200D`, `U+00AD`, `U+2060`, `U+FEFF`) producen señal. Y la
+1. Los que **IDNA elimina** (`U+200B`, `U+00AD`, `U+2060`, `U+FEFF`) producen señal. Y la
    señal no puede calcularse sobre `url.host.unicode`, porque ahí el carácter ya no está: hay que
    comparar la autoridad **cruda** (`splitRaw(input).host`) con la analizada, exactamente como ya
    hace el aviso `parse.warning.numeric-ipv4` (`raw.host !== url.hostname`). El patrón existe; se
    reutiliza.
-2. Los **anuladores de dirección** (`U+202A`–`U+202E`, `U+2066`–`U+2069`) **no** producen señal: la
+2. Los **anuladores de dirección** (`U+202A`–`U+202E`, `U+2066`–`U+2069`) y los de unión
+   (`U+200C`, `U+200D`) **no** producen señal: la
    URL es inválida y el producto ya responde `url.invalid`, que es lo correcto (Principio II: ante
    una entrada inválida, error explícito, nunca un resultado silenciosamente incorrecto). Lo único
    que falta es que el error **diga qué carácter** lo causa, que es trabajo de `locateInvalidPart`.
@@ -70,8 +81,12 @@ fingir una señal obligaría a analizar a mano lo que WHATWG dice que no es una 
   una respuesta distinta de la realidad que vive la persona.
 
 **Consecuencia para los datos**: el conjunto de caracteres invisibles es una propiedad de Unicode,
-no una política de producto. Va en **código**, no en el catálogo, y por eso la etapa A no cambia la
-versión del catálogo.
+no una política de producto. Va en **código**, no en el catálogo, y la etapa A no añade ningún fichero
+de datos (sí filas a `levels.json`: R10).
+
+**Consecuencia para `parseUrl`** (2026-12-13): la detección de varias URLs pegadas, de la 001, no
+debe cortar por `U+FEFF`, o la URL que se explica es otra (spec FR-011a). Es una corrección de la 001
+que entra con la etapa A.
 
 ---
 
@@ -155,6 +170,10 @@ válida es un filtro barato y muy selectivo.
 - **Probar más codificaciones** (hex, ROT13, doble base64): coste alto y casos vistos muy raros; si
   aparecen, se añaden luego sin cambiar el código de mensaje.
 
+**Precisado al implementar (2026-12-14)**: solo se mira la consulta; el valor se decodifica sin
+convertir `+` en espacio, porque `+` es un carácter de base64; y un valor que empieza por `//` solo
+cuenta si lo que sigue es una IP o un dominio con sufijo público.
+
 ---
 
 ## R6. Formas de carga en la consulta, y el límite del núcleo
@@ -186,6 +205,17 @@ mentir sobre lo que se comprueba, que es justo lo que el producto evita en todos
 - **Un solo código con un parámetro `kind`**: descartado en Clarifications; repartirlo después sería
   MAJOR.
 
+**Precisado al implementar (2026-12-14)**:
+
+- **Salto de línea**: no basta un `%0A`, que es normal en un texto para compartir
+  (`texto=Hola%0Aqué tal`). Cuenta un salto seguido de algo con forma de cabecera (`Set-Cookie:`),
+  que es la forma de la inyección, decodificado una y dos veces.
+- **Parámetro repetido**: no cuentan los nombres en notación de lista (`tags[]`), que PHP y Rails
+  leen como lista a propósito.
+- **Rangos internos**: los de arriba, más `0.0.0.0/8` y el enlace local entero (`169.254.0.0/16` y
+  `fe80::/10`), y las dos formas de un nombre local (`localhost` y `*.localhost`).
+- La etapa C solo mira direcciones web (`http`, `https`), como el resto de la consulta.
+
 ---
 
 ## R7. Token o dato personal aparente
@@ -211,6 +241,18 @@ umbral se decida con datos (SC-005), no por intuición.
   nombre inocente, y la lista no acabaría nunca.
 - **Avisar solo al compartir el resultado**: útil, pero es una conducta de la interfaz y no cubre a
   quien pega la URL en otro sitio, que es a quien se quiere ayudar.
+
+**Precisado al implementar (2026-12-14)**:
+
+- El valor se lee con la decodificación de formulario: en la consulta `+` es un espacio, y una frase
+  buscada (`q=como+limpiar+un+enlace`) no parece un token.
+- Un valor en base64 que decodifica a una URL es un destino, no un token: lo dice
+  `encoded-destination` y no sale además `secret-token`.
+- También se miran los parámetros del fragmento, donde los inicios de sesión dejan
+  `access_token`; por eso `secret-email` puede tener `where: fragment`, además de `query` y `path`.
+- `evidence` lleva el nombre y los **cuatro** primeros caracteres del valor.
+- Umbral: 3,5 bits por carácter, decidido por la persona el 2026-12-14 (T062). La medida está en
+  [validation/false-positives.md](./validation/false-positives.md).
 
 ---
 
@@ -257,17 +299,31 @@ hallazgo, y eso cambia el listón: una plataforma que casi nadie usa para public
 no molesta como atenuante y sí molesta como aviso. La entrega de la etapa B debe revisar la lista con
 el criterio nuevo y registrarlo en `validation/`.
 
+**Corrección (2026-12-13, decidida por la persona en 012/T029)**: la revisión mostró que el
+problema no es qué plataformas entran, sino que el dominio registrable es demasiado ancho. Con
+`google.com` o `live.com` la señal salía en el buscador, en Gmail y en los inicios de sesión: 38 de las
+282 URLs del corpus. La lista gana un campo opcional, `publishedAt`, con los sitios donde publican
+terceros y el nombre de cada producto. La señal solo sale ahí, y la reputación usa la lista como
+siempre. «Sin cambiar su forma» deja de ser cierto, pero el cambio es solo añadir un campo opcional,
+así que es MINOR y no retira ninguna entrada (`validation/shared-platforms.md`).
+
 ---
 
 ## R10. Versión del catálogo
 
-**Decisión**: la etapa A **no cambia** la versión del catálogo, porque no añade datos (R2). La etapa
-B lo lleva de 1.8.0 a **1.9.0** (MINOR: dos ficheros nuevos, ninguna regla existente modificada),
-con su esquema, su entrada en el compilador y su `catalog.lock.json`. La 1.7.0, que esta funcionalidad
-tenía reservada, la tomó el 2026-12-12 la lista de acortadores al pasar al catálogo (011 research R12),
-y la 1.8.0, ese mismo día, las marcas de verificación de la 013 (013 research R9). Si otra
-funcionalidad entra antes, la etapa B toma la siguiente MINOR libre. La etapa C no añade datos
-propios, salvo el umbral de entropía de R7, que va en código con su prueba.
+**Decisión** (corregida el 2026-12-13, al generar las tareas): la etapa A no añade ficheros de datos
+(R2), pero sí **filas a `levels.json`**, y añadir una fila es MINOR del catálogo
+([contracts/signal-codes.md](./contracts/signal-codes.md)). Así que la etapa A lleva el catálogo de
+1.8.1 a **1.9.0**, y la etapa B, con sus dos ficheros nuevos, su esquema, su entrada en el compilador
+y su `catalog.lock.json`, a la **siguiente MINOR** (1.10.0 si nada entra antes). La 1.7.0, que esta
+funcionalidad tenía reservada, la tomó el 2026-12-12 la lista de acortadores al pasar al catálogo
+(011 research R12), y la 1.8.0, ese mismo día, las marcas de verificación de la 013 (013 research R9).
+Si otra funcionalidad entra antes, cada etapa toma la siguiente MINOR libre. La etapa C no añade
+datos propios, salvo el umbral de entropía de R7, que va en código con su prueba, y su exención en el
+`source` de `levels.json`, que no cambia la versión.
+
+La primera redacción decía que la etapa A no cambiaba la versión porque no añadía datos; se pasó por
+alto que sus filas de la tabla de niveles son datos del catálogo.
 
 **Razón**: Principio X. Añadir es MINOR; nada de lo que entra cambia el identificador, el modo ni el
 significado de una regla publicada.

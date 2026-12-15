@@ -189,7 +189,7 @@ queda en tu ficha. Es la razón más práctica de limpiar antes de compartir.
 | Variante | Cobertura | Herramienta y regla |
 |---|---|---|
 | Parámetros de plataformas de envío | **Sí** | `tracking.mailchimp`, `.hubspot`, `.marketo`, `.convertkit`, `.vero`, `.klaviyo`, `.omeda`. Motivo `clean.reason.email`: «Identifica el correo y a la persona que lo abrió», que es exactamente el riesgo |
-| Nombre genérico (`u`, `uid`, `sid`) | **No** | No hay forma de saber por el nombre que es un identificador, y quitarlo puede romper el enlace. La señal de «token o dato personal aparente» de la 012 (etapa C, FR-033) lo detectaría por su forma, como información. Ver candidata T6 |
+| Nombre genérico (`u`, `uid`, `sid`) | **Como información** (012, etapa C, en local) | No hay forma de saber por el nombre que es un identificador, y quitarlo puede romper el enlace. Desde la etapa C de la 012 (en local), `secret-token` lo detecta por su forma, como información. Candidata T6, hecha |
 | En la ruta | **No** | Ninguna lista vale, porque no hay nombre |
 | Dentro del enlace de seguimiento | **Parcial** | El enlace entero **es** el seguimiento y no se puede limpiar sin seguirlo. **Smart Cleaner** ofrece expandirlo (001 FR-015) por Redirect Inspector, desde nuestro servidor: la plataforma registra un clic, pero de nuestra IP, y el destino sale limpio. Compendio de acortadores, técnica 7.3 |
 
@@ -453,7 +453,7 @@ propia sino una revisión del catálogo, salvo T4 y T6, que cambian lo que hace 
 | T3 | AT Internet / Piano `xtor` | 1 | `tracking-params.json`, global, `safe`, motivo `campaign` | muy bajo | En la consulta. En el fragmento depende de T4 |
 | T4 | Parámetros catalogados dentro del fragmento | 7 | `core` (Smart Cleaner) | medio | Solo con fragmentos de forma `clave=valor&…` y solo nombres del catálogo. Riesgo: las aplicaciones de una sola página usan el fragmento como ruta. Cambia 001 FR-010; necesita spec o enmienda |
 | T5 | Redes de afiliación (`awc`, `clickid`, `aff_id`…) | 6 | `domains/functional-exceptions.json`, `max` | bajo | Solo en `max`, como `ref`. Nombres genéricos: revisar falsos positivos en el corpus |
-| T6 | Avisar del identificador por destinatario sin nombre conocido | 3 | Lo cubre la 012, etapa C (FR-033, token aparente) | — | No como limpieza, que rompería enlaces, sino como información. Ya especificado allí |
+| T6 | Avisar del identificador por destinatario sin nombre conocido | 3 | Lo cubre la 012, etapa C (FR-033, token aparente) | — | **Hecha** en local (2026-12-14), sin publicar: `secret-token`, como información y no como limpieza, que rompería enlaces |
 | T7 | Prueba de que ninguna regla toca parámetros de firma | 8.3 | `packages/rules/tests` | muy bajo | Una lista de nombres que nunca deben coincidir (`X-Amz-*`, `signature`, `sig`, `token`, `expires`…) comprobada contra todas las reglas del catálogo. Convierte «por construcción» en garantía |
 
 ---

@@ -56,6 +56,14 @@ export interface ParsedUrl {
   warnings: MessageRef[];
 }
 
-export function toolError(code: CoreErrorCode, part?: string): ToolError {
-  return { code, message: { code }, ...(part === undefined ? {} : { part }) };
+export function toolError(
+  code: CoreErrorCode,
+  part?: string,
+  params?: MessageRef['params'],
+): ToolError {
+  return {
+    code,
+    message: { code, ...(params === undefined ? {} : { params }) },
+    ...(part === undefined ? {} : { part }),
+  };
 }

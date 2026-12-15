@@ -46,4 +46,27 @@ describe('POST /v1/explain contract', () => {
     expect(res.status).toBe(400);
     await expectContract(res, 'post', '/explain');
   });
+
+  it('200 with the stage A signals of 012, valid against the published schema (T012)', async () => {
+    const { app } = testApp();
+    const res = await post(app, '/v1/explain', {
+      url: 'https://exam\u200Bple.net\\@banco.es/visor#https://example.org/',
+    });
+    expect(res.status).toBe(200);
+    const body = (await expectContract(res, 'post', '/explain')) as Body;
+    expect(body.signals.map((s) => s.id)).toEqual(
+      expect.arrayContaining(['invisible-char', 'backslash', 'nested-url-fragment']),
+    );
+  });
+
+  it('400 url.invalid-char naming the character that keeps the URL from being parsed (T012)', async () => {
+    const { app } = testApp();
+    const res = await post(app, '/v1/explain', { url: 'https://example\u202E.net/a' });
+    expect(res.status).toBe(400);
+    expect(await expectContract(res, 'post', '/explain')).toMatchObject({
+      code: 'url.invalid-char',
+      part: 'host',
+      message: { code: 'url.invalid-char', params: { codePoint: 'U+202E' } },
+    });
+  });
 });

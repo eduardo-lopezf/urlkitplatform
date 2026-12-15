@@ -428,7 +428,94 @@
               "reason": {
                 "type": "string",
                 "minLength": 1
+              },
+              "publishedAt": {
+                "description": "012 FR-024: the sites where third parties publish, the only places where Explain URL names the platform. Without it, the platform only attenuates reputation (FR-025). Adding the field or a site is MINOR.",
+                "type": "array",
+                "minItems": 1,
+                "items": {
+                  "type": "object",
+                  "additionalProperties": false,
+                  "required": ["at", "name"],
+                  "properties": {
+                    "at": {
+                      "description": "A lower-case ASCII host, maybe starting with *. (one or more subdomains, never the domain alone), maybe followed by a path prefix.",
+                      "type": "string",
+                      "pattern": "^(\\*\\.)?[a-z0-9-]+(\\.[a-z0-9-]+)+(/\\S*)?$"
+                    },
+                    "name": {
+                      "description": "The product, as its provider writes it. The signal names it.",
+                      "type": "string",
+                      "minLength": 1
+                    }
+                  }
+                }
               }
+            }
+          }
+        }
+      }
+    },
+    "explainSeparators": {
+      "description": "Unicode characters that look like a URL separator (012 FR-020, FR-021, research R3), with what the WHATWG parser does with each one. Adding one is MINOR; changing its effect or its looksLike is MAJOR.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "reviewed", "separators"],
+      "properties": {
+        "source": { "$ref": "#/$defs/meta/properties/source" },
+        "reviewed": { "$ref": "#/$defs/meta/properties/reviewed" },
+        "separators": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["codePoint", "looksLike", "effect"],
+            "properties": {
+              "codePoint": { "type": "string", "pattern": "^U\\+[0-9A-F]{4,6}$" },
+              "looksLike": { "enum": [".", "/", "@"] },
+              "effect": { "enum": ["mapped", "absorbed"] }
+            }
+          }
+        }
+      }
+    },
+    "explainAppSchemes": {
+      "description": "App schemes that pass arguments to an installed program, each with a documented case of abuse (012 FR-022, FR-023, research R4). Adding one is MINOR; removing one is MAJOR.",
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["source", "reviewed", "schemes"],
+      "properties": {
+        "source": { "$ref": "#/$defs/meta/properties/source" },
+        "reviewed": { "$ref": "#/$defs/meta/properties/reviewed" },
+        "schemes": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": ["scheme", "opens", "reason"],
+            "properties": {
+              "scheme": {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9+.-]*$",
+                "not": {
+                  "enum": [
+                    "mailto",
+                    "tel",
+                    "sms",
+                    "geo",
+                    "javascript",
+                    "data",
+                    "vbscript",
+                    "file",
+                    "http",
+                    "https"
+                  ]
+                }
+              },
+              "opens": { "type": "string", "minLength": 1 },
+              "reason": { "type": "string", "pattern": "https://" }
             }
           }
         }

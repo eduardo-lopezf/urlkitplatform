@@ -3,6 +3,7 @@
  * catalog data validated by schema and versioned with the catalog.
  */
 import { readFileSync } from 'node:fs';
+import { SIGNAL_IDS } from '@urlkit/core';
 import { Ajv2020 } from 'ajv/dist/2020.js';
 import { describe, expect, it } from 'vitest';
 import schema from '../schema/criteria.schema.json' with { type: 'json' };
@@ -117,6 +118,81 @@ describe('compiled check catalog', () => {
     expect(new Set(ids).size).toBe(ids.length);
     const domains = catalog.check?.sharedPlatforms.map((p) => p.domain) ?? [];
     expect(new Set(domains).size).toBe(domains.length);
+  });
+});
+
+/**
+ * 012 FR-024, corrected on 2026-12-13 (validation/shared-platforms.md): the sites where third parties
+ * publish, the only places where Explain URL names the platform. The reputation role of the list
+ * does not depend on them (FR-025).
+ */
+describe('shared platforms: where third parties publish (012/T041a)', () => {
+  const platforms = catalog.check?.sharedPlatforms ?? [];
+  const sites = platforms.flatMap((p) => (p.publishedAt ?? []).map((site) => ({ ...site, p })));
+
+  it('writes each site as a lower-case host, maybe *. and a path prefix, with a product name', () => {
+    expect(sites.length).toBeGreaterThan(0);
+    for (const { at, name } of sites) {
+      expect(at).toMatch(/^(\*\.)?[a-z0-9.-]+(\/[^\s]*)?$/);
+      expect(name.trim().length).toBeGreaterThan(0);
+    }
+  });
+
+  it('never repeats a site', () => {
+    const all = sites.map((s) => s.at);
+    expect(new Set(all).size).toBe(all.length);
+  });
+
+  it('keeps every site inside the registrable domain of its platform', () => {
+    for (const { at, p } of sites) {
+      const host = at.split('/')[0] ?? '';
+      const bare = host.replace(/^\*\./, '');
+      expect(bare === p.domain || bare.endsWith(`.${p.domain}`), at).toBe(true);
+      // `*.` always needs a subdomain: on the domain alone it would match nothing.
+      if (host.startsWith('*.')) expect(bare).toBe(p.domain);
+    }
+  });
+
+  it('gives no site to the platforms whose third-party pages live on another domain', () => {
+    expect(platforms.find((p) => p.domain === 'microsoft.com')?.publishedAt).toBeUndefined();
+  });
+});
+
+/**
+ * 012 SC-004 (FR-003, research R12, data-model `LevelExemption`): every Explain URL signal has its
+ * Smart Check decision taken, either a row of the level table or an exemption written in the
+ * `source` of levels.json, in this fixed form:
+ * "Exentas de la tabla (012 research R12): `id-a`, `id-b`. <reason>".
+ */
+describe('Explain URL signals in the level table (012/T003)', () => {
+  const EXEMPTIONS = /Exentas de la tabla \(012 research R12\):((?:\s*`[a-z0-9-]+`,?)+)/;
+  const file = read('check/levels.json') as {
+    source: string;
+    rules: Array<{ when: { finding?: string } }>;
+  };
+  const exempt = [...(EXEMPTIONS.exec(file.source)?.[1] ?? '').matchAll(/`([a-z0-9-]+)`/g)].map(
+    (m) => m[1] ?? '',
+  );
+  const signals: readonly string[] = SIGNAL_IDS;
+  const inTable = new Set(
+    file.rules.flatMap((r) =>
+      r.when.finding?.startsWith('explain.signal.')
+        ? [r.when.finding.slice('explain.signal.'.length)]
+        : [],
+    ),
+  );
+
+  it('gives every signal of the core a row or an exemption', () => {
+    expect(signals.filter((id) => !inTable.has(id) && !exempt.includes(id))).toEqual([]);
+  });
+
+  it('never exempts a signal that has a row, or one the core does not have', () => {
+    expect(exempt.filter((id) => inTable.has(id))).toEqual([]);
+    expect(exempt.filter((id) => !signals.includes(id))).toEqual([]);
+  });
+
+  it('has a row only for signals the core has', () => {
+    expect([...inTable].filter((id) => !signals.includes(id))).toEqual([]);
   });
 });
 

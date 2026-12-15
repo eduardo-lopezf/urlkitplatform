@@ -2653,6 +2653,132 @@
    "trackingParams": [
     "si"
    ]
+  },
+  {
+   "id": "signal-012-invisible-char",
+   "url": "https://www.ejem​plo.com/acceso?utm_source=sms",
+   "mode": "safe",
+   "expected": "https://www.ejemplo.com/acceso",
+   "trackingParams": [
+    "utm_source"
+   ]
+  },
+  {
+   "id": "signal-012-backslash",
+   "url": "https://www.ejemplo.com\\@banco.example/acceso?utm_source=sms",
+   "mode": "safe",
+   "expected": "https://www.ejemplo.com/@banco.example/acceso",
+   "trackingParams": [
+    "utm_source"
+   ]
+  },
+  {
+   "id": "signal-012-nested-url-fragment",
+   "url": "https://www.ejemplo.com/visor?utm_source=sms#https://destino.example/",
+   "mode": "safe",
+   "expected": "https://www.ejemplo.com/visor#https://destino.example/",
+   "trackingParams": [
+    "utm_source"
+   ]
+  },
+  {
+   "id": "signal-012-unicode-separator-mapped",
+   "url": "https://www.ejemplo。com/acceso?utm_source=sms",
+   "mode": "safe",
+   "expected": "https://www.ejemplo.com/acceso",
+   "trackingParams": [
+    "utm_source"
+   ]
+  },
+  {
+   "id": "signal-012-unicode-separator-absorbed",
+   "url": "https://banco.es∕acceso.example/login?utm_source=sms",
+   "mode": "safe",
+   "expected": "https://banco.xn--esacceso-zf7d.example/login",
+   "trackingParams": [
+    "utm_source"
+   ]
+  },
+  {
+   "id": "signal-012-shared-platform",
+   "url": "https://docs.google.com/forms/d/e/1FAIpQLSe/viewform?usp=sf_link&utm_source=sms",
+   "mode": "safe",
+   "expected": "https://docs.google.com/forms/d/e/1FAIpQLSe/viewform?usp=sf_link",
+   "trackingParams": [
+    "utm_source"
+   ]
+  },
+  {
+   "id": "signal-012-encoded-destination",
+   "url": "https://www.ejemplo.com/r?u=aHR0cHM6Ly9leGFtcGxlLm5ldC9waGlzaA==&utm_source=sms",
+   "mode": "safe",
+   "expected": "https://www.ejemplo.com/r?u=aHR0cHM6Ly9leGFtcGxlLm5ldC9waGlzaA==",
+   "trackingParams": [
+    "utm_source"
+   ]
+  },
+  {
+   "id": "signal-012-payload-traversal",
+   "url": "https://www.ejemplo.com/descarga?f=..%2f..%2fetc%2fpasswd&utm_medium=email",
+   "mode": "safe",
+   "expected": "https://www.ejemplo.com/descarga?f=..%2f..%2fetc%2fpasswd",
+   "trackingParams": [
+    "utm_medium"
+   ]
+  },
+  {
+   "id": "signal-012-payload-crlf",
+   "url": "https://www.ejemplo.com/r?next=%0d%0aSet-Cookie:%20x=y&utm_source=sms",
+   "mode": "safe",
+   "expected": "https://www.ejemplo.com/r?next=%0d%0aSet-Cookie:%20x=y",
+   "trackingParams": [
+    "utm_source"
+   ]
+  },
+  {
+   "id": "signal-012-payload-repeated-param",
+   "url": "https://www.ejemplo.com/api?rol=usuario&rol=admin&utm_source=sms",
+   "mode": "safe",
+   "expected": "https://www.ejemplo.com/api?rol=usuario&rol=admin",
+   "trackingParams": [
+    "utm_source"
+   ]
+  },
+  {
+   "id": "signal-012-payload-internal-target",
+   "url": "https://www.ejemplo.com/p?url=http://169.254.169.254/&utm_source=sms",
+   "mode": "safe",
+   "expected": "https://www.ejemplo.com/p?url=http://169.254.169.254/",
+   "trackingParams": [
+    "utm_source"
+   ]
+  },
+  {
+   "id": "signal-012-secret-jwt",
+   "url": "https://www.ejemplo.com/r?t=eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMiJ9.abc&utm_source=sms",
+   "mode": "safe",
+   "expected": "https://www.ejemplo.com/r?t=eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiIxMiJ9.abc",
+   "trackingParams": [
+    "utm_source"
+   ]
+  },
+  {
+   "id": "signal-012-secret-token",
+   "url": "https://www.ejemplo.com/x?s=f4c1b8e2a97d6035e1b4c82af70d9165&utm_source=sms",
+   "mode": "safe",
+   "expected": "https://www.ejemplo.com/x?s=f4c1b8e2a97d6035e1b4c82af70d9165",
+   "trackingParams": [
+    "utm_source"
+   ]
+  },
+  {
+   "id": "signal-012-secret-email",
+   "url": "https://www.ejemplo.com/boletin?correo=alguien%40example.com&utm_source=sms",
+   "mode": "safe",
+   "expected": "https://www.ejemplo.com/boletin?correo=alguien%40example.com",
+   "trackingParams": [
+    "utm_source"
+   ]
   }
  ]
 }

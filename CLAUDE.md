@@ -306,32 +306,57 @@ herramientas ni endpoints nuevos:
   calculada dentro de una función que solo se define; lo literal se sigue como desde la 001 (T044a).
 - Contrato `/v1` 1.14.0: los tres valores en `Hop.type` y `StopReason`, y sus códigos. El arnés de
   contrato valida contra los `openapi.yaml` de `specs/001` y `specs/002`, que se ampliaron.
-- La 012, sin implementar, reservaba la 1.8.0 del catálogo: su etapa B pasa a la 1.9.0.
+- La 012 reservaba la 1.8.0 del catálogo: su etapa A tomó la 1.9.0 (012 research R10).
 - Todas sus tareas están cerradas. AWS WAF quedó fuera por no tener un recurso propio donde capturar
   su marca (T031); Firefox no se probó en T039 (no instalado; Chrome y Safari ya son mayoría).
   SC-006 se cumple en local (T051, p95 2,19 s).
 
-**Las señales nuevas de URL** (`specs/012-url-signals`) están **especificadas y planificadas, sin
-tareas ni implementación**: hay `spec.md`, `plan.md`, `research.md`, `data-model.md`, contratos y
-quickstart, pero no `tasks.md`. Nueve señales sobre la forma de una URL, sin red, sin herramienta ni
+**Las señales nuevas de URL** (`specs/012-url-signals`, 69 tareas) tienen las **tres etapas
+implementadas en local** (A y B el 2026-12-13, C el 2026-12-14; catálogo 1.10.0, contrato 1.17.0). Es la
+feature activa de Spec Kit (`.specify/feature.json`). Nueve señales sobre la forma de una URL, sin red, sin herramienta ni
 endpoint nuevos, que amplían Explain URL y URL Parser, en tres etapas que se entregan por separado:
 
-- **A**, sin datos: caracteres invisibles que IDNA elimina, la barra invertida como señal y la URL
-  anidada en el fragmento, más el motivo `url.invalid-char` cuando un carácter impide analizar la URL
-  (`new URL` los rechaza, así que no dan señal).
-- **B**, con dos listas en el catálogo: separadores Unicode engañosos y esquemas de aplicación, y la
-  plataforma compartida como señal propia. Sube el catálogo a la **1.9.0**, porque la 1.8.0 la tomó
-  la 013 (012 research R10); si otra feature entra antes, la siguiente MINOR libre.
-- **C**, de interpretación y todas `info`: destino de redirección codificado, formas de carga en la
-  consulta y token o dato personal aparente. **No entran en la tabla de niveles de Smart Check**, y
-  su umbral se decide con falsos positivos medidos sobre ≥ 200 URLs legítimas, no antes.
+- **A**, sin datos, **hecha en local**: `invisible-char` (`U+200B`, `U+00AD`, `U+2060`, `U+FEFF`,
+  que el navegador quita del host), `backslash` (en la autoridad de un esquema especial) y
+  `nested-url-fragment`, más el error `url.invalid-char` cuando un carácter impide analizar la URL
+  (anuladores de dirección, `U+200C`, `U+200D`, la barra y la arroba de ancho completo: `new URL`
+  los rechaza, así que no dan señal). `invisible-char` y `backslash` ponen Smart Check en amarillo. Los caracteres son
+  propiedad de Unicode y viven en código, no en el catálogo (research R2). Corrige la 001: la
+  detección de varias URLs pegadas ya no corta por `U+FEFF` (FR-011a).
+- **B**, **hecha en local**, con dos listas nuevas en el catálogo (`packages/rules/data/explain/`, como
+  `$defs` de `criteria.schema.json`): `unicode-separator-mapped` (informativa: el navegador lo convierte
+  y la URL va al sitio que parece) y `-absorbed` (amarilla: el dominio real es otro), cada efecto
+  comprobado contra `new URL` por una prueba; y `app-scheme` (amarilla), solo para esquemas con un
+  caso de abuso documentado (`validation/app-schemes.md`), nunca `mailto`, `tel`, `sms` ni `geo`.
+  `shared-platform` (informativa) **solo sale en los sitios `publishedAt`** de
+  `check/shared-platforms.json`, donde publican terceros, nunca en todo el dominio: por dominio salía
+  en Gmail y en los inicios de sesión (decisión del 2026-12-13, `validation/shared-platforms.md`). Sin
+  `publishedAt`, una plataforma solo atenúa la reputación, como en la 011.
+- **Contrato `/v1`**: cada etapa es una MINOR, porque crecen `SIGNAL_IDS` y `ErrorCode`: la etapa A es
+  la 1.15.0, la B la 1.16.0 y la C la 1.17.0. `url.invalid-char` puede salir en cualquier herramienta que analice una URL.
+- **C**, **hecha en local**, de interpretación y todas `info`, solo en direcciones `http`/`https`:
+  `encoded-destination` (base64 o `//host`, solo si da una URL absoluta válida), cuatro `payload-*`
+  (recorrido de rutas, salto de línea con forma de cabecera, parámetro repetido con valores
+  distintos y destino interno escrito en la URL, sin DNS) y tres `secret-*` (JWT, token por longitud y
+  entropía, correo), cuya `evidence` lleva el nombre y cuatro caracteres, nunca el valor entero, y
+  que no se registran (FR-034). **No entran en la tabla de niveles de Smart Check**: su exención está
+  en el `source` de `levels.json`. Falsos positivos medidos sobre 219 URLs legítimas
+  (`apps/api/tests/fixtures/explain/legit.json`, `validation/false-positives.md`): `secret-token`
+  6,4 % y `payload-repeated-param` 1,8 %; el resto, 0. **El umbral de entropía de `secret-token`
+  (`TOKEN_ENTROPY = 3.5`) lo decidió la persona el 2026-12-14** (T062): con 4,0 se perderían todos los
+  tokens hexadecimales. `explain-legit.test.ts` usa como límite las tasas medidas ese día.
 
 La etapa D que proponía el compendio no existe: Redirect Inspector ya seguía `meta refresh` y el
-script literal desde la 001, y lo que faltaba lo cerró la 013. Para seguir con la 012, apunta
-`.specify/feature.json` a `specs/012-url-signals`.
+script literal desde la 001, y lo que faltaba lo cerró la 013. Sus 69 tareas están cerradas (2026-12-15); el quickstart
+completo se ejecutó el 2026-12-14 (T067). **`pnpm lhci` puede fallar el FCP «de
+`/es/account/sign-in/`»**: Lighthouse agrupa por URL final, y bajo ese nombre van también
+`/es/account/` y `/es/account/history/`, que sin sesión redirigen a la entrada desde su isla y rondan
+los 1000 ms del límite desde la 006 y la 007, con o sin la 012 (012 `validation/quality-gates.md`, T064). La persona aceptó esa variación el 2026-12-15: si solo falla eso, se repite la pasada. Redirigir
+desde `<head>` se probó y empeora la cifra. Todos los textos
+nuevos están también en `de.json` y en la lista de revisión de 014/T040.
 
 **El alemán suizo en la web** (`specs/014-swiss-german-ui`) está **implementado en local** con las
-puertas de calidad en verde (2026-12-13), y es la feature activa de Spec Kit (`.specify/feature.json`).
+puertas de calidad en verde (2026-12-13). Ya no es la feature activa de Spec Kit: lo es la 012.
 Enmienda FR-007 de la 001: la web está en español, inglés y alemán estándar suizo (de-CH):
 
 - `/de/` tiene las mismas páginas que `/es/` y `/en/`, con `lang="de-CH"`, «ss» y nunca «ß» (una prueba

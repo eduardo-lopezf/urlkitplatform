@@ -3,16 +3,31 @@ import { ParsedUrlSchema } from './parse.ts';
 
 export const SIGNAL_IDS = [
   'userinfo-deception',
+  'backslash',
   'ip-host',
   'homograph',
   'mixed-scripts',
+  'invisible-char',
+  'unicode-separator-absorbed',
+  'unicode-separator-mapped',
   'excessive-encoding',
   'double-encoding',
   'dangerous-scheme',
+  'app-scheme',
   'unusual-port',
   'nested-url',
+  'nested-url-fragment',
+  'encoded-destination',
   'abuse-tld',
+  'shared-platform',
   'cloaked-link',
+  'payload-traversal',
+  'payload-crlf',
+  'payload-repeated-param',
+  'payload-internal-target',
+  'secret-jwt',
+  'secret-token',
+  'secret-email',
 ] as const;
 
 export const SignalSchema = z

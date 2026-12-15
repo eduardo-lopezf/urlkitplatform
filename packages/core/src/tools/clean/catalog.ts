@@ -73,6 +73,29 @@ export interface RuleCatalog {
   check?: CheckCatalog;
   /** Known link shorteners, lower-cased hosts (011 research R12). Without it, none is known. */
   shorteners?: string[];
+  /** Unicode look-alikes of a separator (012 research R3). Without it, no separator signal. */
+  separators?: UnicodeSeparator[];
+  /** App schemes that pass arguments to a program (012 research R4). Without it, no app-scheme. */
+  appSchemes?: AppScheme[];
+}
+
+/**
+ * A Unicode character that looks like a URL separator (012 FR-020, FR-021). `mapped`: the parser
+ * turns it into `looksLike`; `absorbed`: it stays inside the label, and the domain is another one.
+ */
+export interface UnicodeSeparator {
+  /** `U+XXXX`. */
+  codePoint: string;
+  looksLike: '.' | '/' | '@';
+  effect: 'mapped' | 'absorbed';
+}
+
+/** A scheme that opens an installed program with the arguments of the URL (012 FR-022). */
+export interface AppScheme {
+  /** Lower case, without `:`. */
+  scheme: string;
+  /** The program it opens: a proper name, the same in every language. */
+  opens: string;
 }
 
 /**

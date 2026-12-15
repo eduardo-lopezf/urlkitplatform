@@ -11,6 +11,8 @@
 export const CODES = [
   // Errors returned as ToolError.code
   'url.invalid',
+  // 012 FR-011: the URL is invalid because of a known character, which the error names
+  'url.invalid-char',
   'url.too-long',
   'url.unsupported-scheme',
   // v2: host input of TLS and DNS (002/T016)
@@ -72,16 +74,31 @@ export const CODES = [
 
   // Explain URL: signals (informational notices, never a verdict)
   'explain.signal.userinfo-deception',
+  'explain.signal.backslash',
   'explain.signal.ip-host',
   'explain.signal.homograph',
   'explain.signal.mixed-scripts',
+  'explain.signal.invisible-char',
+  'explain.signal.unicode-separator-absorbed',
+  'explain.signal.unicode-separator-mapped',
   'explain.signal.excessive-encoding',
   'explain.signal.double-encoding',
   'explain.signal.dangerous-scheme',
+  'explain.signal.app-scheme',
   'explain.signal.unusual-port',
   'explain.signal.nested-url',
+  'explain.signal.nested-url-fragment',
+  'explain.signal.encoded-destination',
   'explain.signal.abuse-tld',
+  'explain.signal.shared-platform',
   'explain.signal.cloaked-link',
+  'explain.signal.payload-traversal',
+  'explain.signal.payload-crlf',
+  'explain.signal.payload-repeated-param',
+  'explain.signal.payload-internal-target',
+  'explain.signal.secret-jwt',
+  'explain.signal.secret-token',
+  'explain.signal.secret-email',
 
   // HTTP Headers (002/T029): one code per finding about a security header or a cookie
   'headers.hsts.missing',
@@ -173,12 +190,19 @@ export const CODES = [
   'check.reason.homograph',
   'check.reason.mixed-scripts',
   'check.reason.userinfo-deception',
+  'check.reason.backslash',
+  'check.reason.invisible-char',
+  'check.reason.unicode-separator-absorbed',
+  'check.reason.unicode-separator-mapped',
+  'check.reason.app-scheme',
   'check.reason.ip-host',
   'check.reason.excessive-encoding',
   'check.reason.double-encoding',
   'check.reason.abuse-tld',
   'check.reason.unusual-port',
   'check.reason.nested-url',
+  'check.reason.nested-url-fragment',
+  'check.reason.shared-platform',
   'check.reason.shortener',
   'check.reason.wrapper',
   'check.reason.cloaked-link',
@@ -260,6 +284,7 @@ export type MessageCode = (typeof CODES)[number];
 /** Codes the core may return as `ToolError.code`. */
 export const ERROR_CODES = [
   'url.invalid',
+  'url.invalid-char',
   'url.too-long',
   'url.unsupported-scheme',
   'host.invalid',

@@ -1,7 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { describe, expect, it } from 'vitest';
+import { SIGNAL_IDS as CORE_SIGNAL_IDS } from '@urlkit/core';
 import { CODES } from '@urlkit/core/codes';
 import { CONTRACT_CODES } from '../src/errors.ts';
+import { SIGNAL_IDS } from '../src/v1/explain.ts';
 
 const doc = JSON.parse(readFileSync(new URL('../openapi.json', import.meta.url), 'utf8')) as {
   components: { schemas: Record<string, { enum?: string[] }> };
@@ -37,5 +39,16 @@ describe('message codes in the published contract', () => {
       ]),
     );
     expect(errorCodes.every((code) => published.includes(code))).toBe(true);
+  });
+});
+
+/**
+ * 012/T004 (contracts/signal-codes.md, «Dónde se comprueba»): the contract keeps its own copy of the
+ * signal ids, because it may import only codes.ts from the core. The order is the order people see
+ * (data-model, «Flujo»), so both lists must match exactly, order included.
+ */
+describe('Explain URL signal ids', () => {
+  it('are the same in the core and in the contract, in the same order', () => {
+    expect([...SIGNAL_IDS]).toEqual([...CORE_SIGNAL_IDS]);
   });
 });

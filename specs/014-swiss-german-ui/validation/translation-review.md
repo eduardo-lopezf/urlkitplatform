@@ -30,6 +30,15 @@ Lo que más importa en Smart Check:
 El resto (las otras herramientas, la cuenta y el historial) también conviene leerlo, pero no bloquea la
 publicación.
 
+**Claves añadidas después de la traducción inicial**, también de Claude, que entran en la misma
+revisión:
+
+| Feature | Claves | Dónde se ve |
+|---|---|---|
+| 012, etapa A (2026-12-13) | `url.invalid-char`, `explain.signal.backslash`, `explain.signal.invisible-char`, `explain.signal.nested-url-fragment`, `check.reason.backslash`, `check.reason.invisible-char`, `check.reason.nested-url-fragment` | `/de/explain`, `/de/parse` y Smart Check en `/de/`, con las URLs de los escenarios A1–A4 de `specs/012-url-signals/quickstart.md` |
+| 012, etapa B (2026-12-13) | `explain.signal.unicode-separator-absorbed`, `explain.signal.unicode-separator-mapped`, `explain.signal.app-scheme`, `explain.signal.shared-platform`, y los cuatro `check.reason.*` con el mismo sufijo | `/de/explain` y Smart Check en `/de/`, con las URLs de los escenarios B1–B5 de `specs/012-url-signals/quickstart.md` |
+| 012, etapa C (2026-12-14) | `explain.signal.encoded-destination`, `explain.signal.payload-traversal`, `explain.signal.payload-crlf`, `explain.signal.payload-repeated-param`, `explain.signal.payload-internal-target`, `explain.signal.secret-jwt`, `explain.signal.secret-token`, `explain.signal.secret-email` | `/de/explain`, con las URLs de los escenarios C1–C3 de `specs/012-url-signals/quickstart.md` |
+
 ## Glosario
 
 Los términos elegidos y la norma (Sie, «ss» y nunca «ß», comillas «») están en

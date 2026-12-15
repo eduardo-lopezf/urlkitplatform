@@ -1,0 +1,26 @@
+{
+  "source": "Esquemas que pasan argumentos a un programa instalado, con un caso de abuso documentado (012 FR-022, FR-023, research R4). Cada entrada tiene su ficha en specs/012-url-signals/validation/app-schemes.md. opens es el nombre del programa, un nombre propio que vale en cualquier idioma. Nunca entran mailto, tel, sms ni geo, ni los cuatro de dangerous-scheme.",
+  "reviewed": "2026-12-13",
+  "schemes": [
+    {
+      "scheme": "ms-msdt",
+      "opens": "Microsoft Support Diagnostic Tool",
+      "reason": "Follina, CVE-2022-30190: ejecución de código desde un documento o un enlace, explotada antes del parche. https://msrc.microsoft.com/blog/2022/05/guidance-for-cve-2022-30190-microsoft-support-diagnostic-tool-vulnerability"
+    },
+    {
+      "scheme": "search-ms",
+      "opens": "Windows Search",
+      "reason": "Abre en el Explorador una carpeta remota del atacante con ejecutables disfrazados; usado en campañas de phishing en 2022 y 2023. https://www.sophos.com/en-us/blog/yet-another-zero-day-sort-of-in-windows-search-url-handling"
+    },
+    {
+      "scheme": "ms-officecmd",
+      "opens": "Microsoft Office",
+      "reason": "Inyección de argumentos en el manejador de Windows 10 y 11 que lleva a ejecutar código con un clic. https://positive.security/blog/ms-officecmd-rce"
+    },
+    {
+      "scheme": "intent",
+      "opens": "Android",
+      "reason": "Una página puede abrir componentes de aplicaciones y redirigir con browser_fallback_url; CVE-2021-38000 se explotó en ataques reales. https://googleprojectzero.github.io/0days-in-the-wild/0day-RCAs/2021/CVE-2021-38000.html"
+    }
+  ]
+}

@@ -23,6 +23,8 @@ import type {
   ReputationCatalog,
   RuleCatalog,
   SecurityCriteria,
+  AppScheme,
+  UnicodeSeparator,
   WrapperRule,
 } from '@urlkit/core';
 
@@ -52,6 +54,9 @@ export const CRITERIA_FILES = {
   checkSharedPlatforms: 'check/shared-platforms.json',
   // 011 research R12: known shorteners (Smart Check and the home suggestion)
   shorteners: 'inspect/shorteners.json',
+  // 012 research R3 and R4: Unicode separators and app schemes of Explain URL
+  explainSeparators: 'explain/unicode-separators.json',
+  explainAppSchemes: 'explain/app-schemes.json',
 } as const;
 
 interface SourceRule {
@@ -229,15 +234,35 @@ export function compile(): RuleCatalog {
     criteria.checkSharedPlatforms as { platforms: CheckCatalog['sharedPlatforms'] }
   ).platforms;
   const shared = new Set<string>();
-  for (const { domain } of sharedPlatforms) {
+  const sites = new Set<string>();
+  for (const { domain, publishedAt } of sharedPlatforms) {
     if (shared.has(domain)) throw new Error(`check/shared-platforms.json: duplicate "${domain}"`);
     shared.add(domain);
+    // 012 FR-024: each site belongs to its platform, and `*.` always needs a subdomain.
+    for (const { at } of publishedAt ?? []) {
+      if (sites.has(at)) throw new Error(`check/shared-platforms.json: duplicate site "${at}"`);
+      sites.add(at);
+      const host = at.split('/')[0] ?? '';
+      const bare = host.replace(/^\*\./, '');
+      if (bare !== domain && !bare.endsWith(`.${domain}`))
+        throw new Error(`check/shared-platforms.json: "${at}" is not in ${domain}`);
+    }
   }
   catalog.check = { levels, sharedPlatforms };
   const shorteners = (criteria.shorteners as { hosts: string[] }).hosts;
   if (new Set(shorteners).size !== shorteners.length)
     throw new Error('inspect/shorteners.json: duplicate host');
   catalog.shorteners = shorteners;
+  const separators = (criteria.explainSeparators as { separators: UnicodeSeparator[] }).separators;
+  if (new Set(separators.map((s) => s.codePoint)).size !== separators.length)
+    throw new Error('explain/unicode-separators.json: duplicate code point');
+  catalog.separators = separators;
+  const schemes = (criteria.explainAppSchemes as { schemes: Array<AppScheme & { reason: string }> })
+    .schemes;
+  if (new Set(schemes.map((s) => s.scheme)).size !== schemes.length)
+    throw new Error('explain/app-schemes.json: duplicate scheme');
+  // `reason` documents each scheme for reviewers; the core needs what it matches and names.
+  catalog.appSchemes = schemes.map(({ scheme, opens }) => ({ scheme, opens }));
   return catalog;
 }
 

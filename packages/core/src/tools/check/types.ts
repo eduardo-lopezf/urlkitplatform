@@ -81,6 +81,11 @@ export interface SharedPlatform {
   /** Registrable domain, lower-case ASCII. */
   domain: string;
   reason: string;
+  /**
+   * 012 FR-024: where third parties publish, the only places where Explain URL names the platform.
+   * `at` is a host, maybe `*.` (a subdomain, never the domain alone) and a path prefix.
+   */
+  publishedAt?: Array<{ at: string; name: string }>;
 }
 
 export interface CheckCatalog {

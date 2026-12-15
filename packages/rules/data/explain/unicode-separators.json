@@ -1,0 +1,31 @@
+{
+  "source": "Caracteres Unicode que parecen un separador de URL (012 FR-020, FR-021, research R3). Cada uno declara su carácter aparente y lo que hace el analizador WHATWG: mapped si lo convierte en el ASCII (la URL va al sitio que parece) y absorbed si queda dentro de la etiqueta (el dominio es otro). Los que hacen inválida la URL, como U+FF0F y U+FF20, no entran: dan url.invalid-char (FR-011). Una prueba comprueba cada efecto contra new URL.",
+  "reviewed": "2026-12-13",
+  "separators": [
+    {
+      "codePoint": "U+3002",
+      "looksLike": ".",
+      "effect": "mapped"
+    },
+    {
+      "codePoint": "U+FF0E",
+      "looksLike": ".",
+      "effect": "mapped"
+    },
+    {
+      "codePoint": "U+FF61",
+      "looksLike": ".",
+      "effect": "mapped"
+    },
+    {
+      "codePoint": "U+2215",
+      "looksLike": "/",
+      "effect": "absorbed"
+    },
+    {
+      "codePoint": "U+2044",
+      "looksLike": "/",
+      "effect": "absorbed"
+    }
+  ]
+}

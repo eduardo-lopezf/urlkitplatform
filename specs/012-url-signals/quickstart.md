@@ -33,7 +33,7 @@ Pega en Explain URL una URL con un `ZERO WIDTH SPACE` dentro del host. Para gene
 con el portapapeles:
 
 ```bash
-node -e 'process.stdout.write("https://exam​ple.net/acceso\n")'
+node -e 'process.stdout.write("https://exam\u200Bple.net/acceso\n")'
 ```
 
 **Debe salir**: la señal `invisible-char`, con gravedad de precaución, nombrando `U+200B` y diciendo
@@ -42,13 +42,15 @@ que el navegador lo quita y que el sitio real es `example.net`.
 **No debe salir**: ninguna señal de homógrafo ni de mezcla de alfabetos. Y el host que se muestra es
 `example.net`, no el de la entrada.
 
-Repetir con `U+00AD` (guion suave). Con un tabulador debe salir el aviso de URL Parser que ya existe
-(`parse.warning.control-chars`) y **no** la señal nueva.
+Repetir con `U+00AD` (guion suave). Con un tabulador **en la ruta** (`https://example.net/acc⇥eso`)
+debe salir el aviso de URL Parser que ya existe (`parse.warning.control-chars`) y **no** la señal
+nueva. Dentro del host, el tabulador parte la entrada en dos URLs (`input.multiple-urls`), como
+cualquier espacio.
 
 ### A2. Carácter que impide analizar la URL
 
 ```bash
-node -e 'process.stdout.write("https://example‮.net/a\n")'
+node -e 'process.stdout.write("https://example\u202E.net/a\n")'
 ```
 
 **Debe salir**: el error `url.invalid-char` nombrando `U+202E`, no un `url.invalid` genérico y no una
@@ -138,7 +140,9 @@ https://docs.google.com/forms/d/e/1FAIpQL.../viewform
 plataforma no es la sospechosa**, sino que no responde de lo que publican terceros.
 
 **Comprobación cruzada**: en Smart Check esta señal no cambia el nivel, y el papel que la lista ya
-tiene al atenuar un hallazgo de reputación (`listed-domain-shared`) sigue funcionando igual.
+tiene al atenuar un hallazgo de reputación (`listed-domain-shared`) sigue funcionando igual. Y
+`https://accounts.google.com/signin` o `https://www.google.com/search?q=x` **no** la dan: no son
+páginas de terceros (spec FR-024, corregido el 2026-12-13).
 
 ### B6. Versión del catálogo
 
@@ -146,7 +150,7 @@ tiene al atenuar un hallazgo de reputación (`listed-domain-shared`) sigue funci
 pnpm vitest run packages/rules
 ```
 
-Catálogo en 1.9.0, `catalog.lock.json` al día, esquemas válidos, identificadores únicos, y cada señal
+Catálogo en la MINOR siguiente a la de la etapa A (1.10.0 si nada entra antes), `catalog.lock.json` al día, esquemas válidos, identificadores únicos, y cada señal
 del núcleo con su decisión de nivel tomada: fila en `levels.json` o exención con su motivo.
 
 ---

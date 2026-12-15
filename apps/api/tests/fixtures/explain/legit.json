@@ -1,0 +1,1136 @@
+{
+  "source": "URLs leg\u00edtimas para medir falsos positivos de la etapa C (012, T050, SC-005). Los dominios son reales; cada identificador, sesi\u00f3n o firma es inventado con la forma del real, y los correos son de example.com (Principio V). `expected` lista las se\u00f1ales correctas en un caso leg\u00edtimo (enlace firmado, sesi\u00f3n, baja de bolet\u00edn): no cuentan como falso positivo.",
+  "reviewed": "2026-12-14",
+  "cases": [
+    {
+      "id": "shop-001",
+      "kind": "shop",
+      "url": "https://www.amazon.es/dp/B0FTVECPKF"
+    },
+    {
+      "id": "shop-002",
+      "kind": "shop",
+      "url": "https://www.amazon.com/Wireless-Earbuds-Bluetooth/dp/B0T9D9BHHC/ref=sr_1_3?keywords=earbuds&qid=1786212120&sr=8-3"
+    },
+    {
+      "id": "shop-003",
+      "kind": "shop",
+      "url": "https://www.amazon.de/gp/product/B07DNMHU2N?th=1&psc=1"
+    },
+    {
+      "id": "shop-004",
+      "kind": "shop",
+      "url": "https://www.zalando.es/nike-sportswear-zapatillas-3l1psd-tynvllm6z.html"
+    },
+    {
+      "id": "shop-005",
+      "kind": "shop",
+      "url": "https://www.ikea.com/es/es/p/billy-estanteria-blanco-18425590/"
+    },
+    {
+      "id": "shop-006",
+      "kind": "shop",
+      "url": "https://articulo.mercadolibre.com.mx/MLM-3852512085-audifonos-inalambricos-_JM"
+    },
+    {
+      "id": "shop-007",
+      "kind": "shop",
+      "url": "https://es.aliexpress.com/item/1005549463493159.html?spm=a2g0o.productlist.main.1.qqM1qz1U&algo_pvid=d5f3ed71-99c5-458e-be89-8bcd3ab8d557"
+    },
+    {
+      "id": "shop-008",
+      "kind": "shop",
+      "url": "https://www.ebay.com/itm/380233883733?hash=item65dfa886e1:g:PMFQKPbAgLWhaFJ0"
+    },
+    {
+      "id": "shop-009",
+      "kind": "shop",
+      "url": "https://www.etsy.com/listing/1255852198/handmade-ceramic-mug?ga_order=most_relevant&ref=sr_gallery-1-4"
+    },
+    {
+      "id": "shop-010",
+      "kind": "shop",
+      "url": "https://tienda-ejemplo.myshopify.com/products/camiseta-algodon?variant=75576029696283"
+    },
+    {
+      "id": "shop-011",
+      "kind": "shop",
+      "url": "https://www.pccomponentes.com/portatil-gaming-8132?sku=56149051"
+    },
+    {
+      "id": "shop-012",
+      "kind": "shop",
+      "url": "https://www.elcorteingles.es/moda-mujer/A12124246-vestido-midi/"
+    },
+    {
+      "id": "shop-013",
+      "kind": "shop",
+      "url": "https://www.decathlon.es/es/p/bicicleta-montana-rockrider/_/R-p-502741?mc=3165757"
+    },
+    {
+      "id": "shop-014",
+      "kind": "shop",
+      "url": "https://www.zara.com/es/es/mujer-vestidos-l1066.html?v1=2420896&color=rojo&color=negro"
+    },
+    {
+      "id": "shop-015",
+      "kind": "shop",
+      "url": "https://www.mediamarkt.es/es/category/televisores-300.html?brand=LG&brand=Samsung&page=2"
+    },
+    {
+      "id": "shop-016",
+      "kind": "shop",
+      "url": "https://www.idealista.com/venta-viviendas/madrid-madrid/con-precio-hasta_300000,ascensor/?ordenado-por=fecha-publicacion-desc"
+    },
+    {
+      "id": "shop-017",
+      "kind": "shop",
+      "url": "https://www.booking.com/hotel/es/ejemplo-centro.es.html?checkin=2027-03-01&checkout=2027-03-04&group_adults=2&no_rooms=1"
+    },
+    {
+      "id": "shop-018",
+      "kind": "shop",
+      "url": "https://www.airbnb.es/rooms/143985426741478792?adults=2&check_in=2027-04-10&check_out=2027-04-14&source_impression_id=p3_5931513613_6rgrV1M5eRFVwqU0"
+    },
+    {
+      "id": "shop-019",
+      "kind": "shop",
+      "url": "https://www.galaxus.ch/de/s1/product/apple-iphone-16-128-gb-schwarz-61-sim-esim-48-mpx-5g-smartphone-54430135"
+    },
+    {
+      "id": "shop-020",
+      "kind": "shop",
+      "url": "https://www.digitec.ch/de/s1/producttype/notebook-6?filter=t_bra%3D47&filter=t_bra%3D4"
+    },
+    {
+      "id": "shop-021",
+      "kind": "shop",
+      "url": "https://www.coop.ch/de/lebensmittel/fruechte-gemuese/c/m_0001?page=1&pageSize=60&sort=mostlyBought"
+    },
+    {
+      "id": "shop-022",
+      "kind": "shop",
+      "url": "https://www.liverpool.com.mx/tienda/pdp/smart-tv-samsung-55/5180679943?skuid=5180679943"
+    },
+    {
+      "id": "shop-023",
+      "kind": "shop",
+      "url": "https://www.walmart.com/ip/Kitchen-Stand-Mixer/273509920?athbdg=L1600"
+    },
+    {
+      "id": "shop-024",
+      "kind": "shop",
+      "url": "https://www.bestbuy.com/site/laptop-15/1090493.p?skuId=0403403"
+    },
+    {
+      "id": "shop-025",
+      "kind": "shop",
+      "url": "https://www.wallapop.com/item/bicicleta-de-carretera-578401275"
+    },
+    {
+      "id": "shop-026",
+      "kind": "shop",
+      "url": "https://www.vinted.es/items/7111976233-abrigo-de-lana"
+    },
+    {
+      "id": "shop-027",
+      "kind": "shop",
+      "url": "https://www.fnac.es/a7906723/Libro-Ejemplo#omnsearchpos=1"
+    },
+    {
+      "id": "shop-028",
+      "kind": "shop",
+      "url": "https://store.steampowered.com/app/5217627/Ejemplo_Game/"
+    },
+    {
+      "id": "shop-029",
+      "kind": "shop",
+      "url": "https://www.nike.com/es/t/air-max-90-zapatillas-IzbxCq/4EDGDK-380"
+    },
+    {
+      "id": "shop-030",
+      "kind": "shop",
+      "url": "https://www.lego.com/es-es/product/ejemplo-20968?age-gate=grown_up"
+    },
+    {
+      "id": "shop-031",
+      "kind": "shop",
+      "url": "https://www.carrefour.es/supermercado/leche-entera/R-761076354/p"
+    },
+    {
+      "id": "shop-032",
+      "kind": "shop",
+      "url": "https://www.google.com/shopping/product/1144624473033103715?q=auriculares&prds=eto:6972985783154047552,pid:0352265041529129171"
+    },
+    {
+      "id": "shop-033",
+      "kind": "shop",
+      "url": "https://www.temu.com/es/goods.html?goods_id=601651694528213&_oak_mp_inf=Ed2giXN0r6vr_pix1Qp5Y_gUyL-XpRrzIxjaLwVkA"
+    },
+    {
+      "id": "shop-034",
+      "kind": "shop",
+      "url": "https://www.shein.com/Dress-p-35575306.html?src_identifier=on%3DIMAGE_COMPONENT&mallCode=1"
+    },
+    {
+      "id": "shop-035",
+      "kind": "shop",
+      "url": "https://www.ticketmaster.es/event/concierto-ejemplo-entradas/032947"
+    },
+    {
+      "id": "shop-036",
+      "kind": "shop",
+      "url": "https://www.ryanair.com/es/es/trip/flights/select?adults=1&dateOut=2027-05-02&originIata=MAD&destinationIata=BCN&isReturn=false"
+    },
+    {
+      "id": "shop-037",
+      "kind": "shop",
+      "url": "https://www.renfe.com/es/es/viajar/informacion-util/horarios"
+    },
+    {
+      "id": "shop-038",
+      "kind": "shop",
+      "url": "https://www.uber.com/global/es/r/cities/madrid/"
+    },
+    {
+      "id": "news-001",
+      "kind": "news",
+      "url": "https://elpais.com/espana/2026-12-10/el-gobierno-aprueba-el-presupuesto.html"
+    },
+    {
+      "id": "news-002",
+      "kind": "news",
+      "url": "https://elpais.com/economia/2026-11-28/la-inflacion-baja.html?rel=lom"
+    },
+    {
+      "id": "news-003",
+      "kind": "news",
+      "url": "https://www.elmundo.es/espana/2026/12/09/a7fa867062d2b058095308ee.html"
+    },
+    {
+      "id": "news-004",
+      "kind": "news",
+      "url": "https://www.lavanguardia.com/internacional/20261209/17298950/cumbre-clima.html"
+    },
+    {
+      "id": "news-005",
+      "kind": "news",
+      "url": "https://www.bbc.com/news/articles/c7oy8kowjppo"
+    },
+    {
+      "id": "news-006",
+      "kind": "news",
+      "url": "https://www.bbc.co.uk/news/world-europe-54509519"
+    },
+    {
+      "id": "news-007",
+      "kind": "news",
+      "url": "https://www.nytimes.com/2026/12/09/world/europe/climate-summit.html?smid=nytcore-ios-share&referringSource=articleShare"
+    },
+    {
+      "id": "news-008",
+      "kind": "news",
+      "url": "https://www.theguardian.com/world/2026/dec/09/climate-summit-agreement"
+    },
+    {
+      "id": "news-009",
+      "kind": "news",
+      "url": "https://www.lemonde.fr/international/article/2026/12/09/sommet-climat_6237792_3210.html"
+    },
+    {
+      "id": "news-010",
+      "kind": "news",
+      "url": "https://www.nzz.ch/schweiz/bundesrat-budget-ld.1362740"
+    },
+    {
+      "id": "news-011",
+      "kind": "news",
+      "url": "https://www.srf.ch/news/schweiz/abstimmung-resultate"
+    },
+    {
+      "id": "news-012",
+      "kind": "news",
+      "url": "https://www.20min.ch/story/wetter-schnee-im-flachland-438819783223"
+    },
+    {
+      "id": "news-013",
+      "kind": "news",
+      "url": "https://www.tagesanzeiger.ch/stadt-zuerich-neue-tramlinie-c0d8276e8dab"
+    },
+    {
+      "id": "news-014",
+      "kind": "news",
+      "url": "https://www.eluniversal.com.mx/nacion/reforma-electoral-aprobada/"
+    },
+    {
+      "id": "news-015",
+      "kind": "news",
+      "url": "https://www.milenio.com/politica/congreso-aprueba-presupuesto-2027"
+    },
+    {
+      "id": "news-016",
+      "kind": "news",
+      "url": "https://www.reuters.com/world/europe/eu-leaders-agree-budget-2026-12-09/"
+    },
+    {
+      "id": "news-017",
+      "kind": "news",
+      "url": "https://apnews.com/article/climate-summit-agreement-1d4f8ffd6c43f06cb332ae7b0eab5a9c"
+    },
+    {
+      "id": "news-018",
+      "kind": "news",
+      "url": "https://www.washingtonpost.com/world/2026/12/09/climate-summit/?utm_source=twitter&utm_medium=social"
+    },
+    {
+      "id": "news-019",
+      "kind": "news",
+      "url": "https://edition.cnn.com/2026/12/09/europe/climate-summit-intl/index.html"
+    },
+    {
+      "id": "news-020",
+      "kind": "news",
+      "url": "https://www.spiegel.de/politik/deutschland/bundestag-haushalt-a-330cc226-66f2-4d2c-a6e5-a2256fbbaf90"
+    },
+    {
+      "id": "news-021",
+      "kind": "news",
+      "url": "https://www.lefigaro.fr/international/sommet-climat-20261209"
+    },
+    {
+      "id": "news-022",
+      "kind": "news",
+      "url": "https://www.corriere.it/esteri/26_dicembre_09/vertice-clima-44958cc4-ea97-4db1-9e17-90871d8f62a7.shtml"
+    },
+    {
+      "id": "news-023",
+      "kind": "news",
+      "url": "https://www.publico.es/politica/congreso-ley.html"
+    },
+    {
+      "id": "news-024",
+      "kind": "news",
+      "url": "https://www.eldiario.es/politica/congreso-aprueba-ley_1_05404136.html"
+    },
+    {
+      "id": "news-025",
+      "kind": "news",
+      "url": "https://www.abc.es/espana/congreso-aprueba-ley-20261209181751-nt.html"
+    },
+    {
+      "id": "news-026",
+      "kind": "news",
+      "url": "https://amp.elmundo.es/espana/2026/12/09/795c4e2c2247384e7f80b2dc.html"
+    },
+    {
+      "id": "news-027",
+      "kind": "news",
+      "url": "https://www.20minutos.es/noticia/6268523/0/temporal-nieve/"
+    },
+    {
+      "id": "news-028",
+      "kind": "news",
+      "url": "https://news.google.com/stories/DTOUZn0LSMQcBjyLUy5iV9CJ8EIloMUiWQMszITW?hl=es&gl=ES&ceid=ES%3Aes"
+    },
+    {
+      "id": "news-029",
+      "kind": "news",
+      "url": "https://www.infobae.com/america/mundo/2026/12/09/cumbre-del-clima/"
+    },
+    {
+      "id": "news-030",
+      "kind": "news",
+      "url": "https://www.clarin.com/politica/congreso-aprueba-ley_0_PQ2zBLMohc.html"
+    },
+    {
+      "id": "news-031",
+      "kind": "news",
+      "url": "https://www.economist.com/europe/2026/12/09/the-climate-summit"
+    },
+    {
+      "id": "news-032",
+      "kind": "news",
+      "url": "https://www.ft.com/content/699851ac-bdf2-45d9-9217-1d6ceec10412"
+    },
+    {
+      "id": "news-033",
+      "kind": "news",
+      "url": "https://www.bloomberg.com/news/articles/2026-12-09/eu-agrees-budget"
+    },
+    {
+      "id": "news-034",
+      "kind": "news",
+      "url": "https://www.heise.de/news/Neue-Browser-Version-7518872.html"
+    },
+    {
+      "id": "news-035",
+      "kind": "news",
+      "url": "https://arstechnica.com/security/2026/12/browser-patch/"
+    },
+    {
+      "id": "docs-001",
+      "kind": "docs",
+      "url": "https://docs.google.com/document/d/1mHM2FEOe77t4fZtw1wfKkey1GqUv4yFD5bZkMA12uRQ/edit?usp=sharing"
+    },
+    {
+      "id": "docs-002",
+      "kind": "docs",
+      "url": "https://docs.google.com/spreadsheets/d/12L0Kx6rATQMaa4Frl9Y6dXwwXqcmM_LmYjM8i9PYnIv/edit#gid=253326213"
+    },
+    {
+      "id": "docs-003",
+      "kind": "docs",
+      "url": "https://docs.google.com/presentation/d/1z491D8n2Mp0Nf9W_H8uN4NoKPV3S9OtpLlr8TeBib18/edit?usp=drive_link"
+    },
+    {
+      "id": "docs-004",
+      "kind": "docs",
+      "url": "https://docs.google.com/forms/d/e/1FAIpQLO5-lj4ZsGcmYOxL0vJTSCNWPbw1a7YphVcXMWcHy4kC_7L1hEI/viewform?usp=sf_link"
+    },
+    {
+      "id": "docs-005",
+      "kind": "docs",
+      "url": "https://drive.google.com/file/d/1lH9PRFRkTExVgkUs2mvgCOQNO0iNlhnU/view?usp=sharing"
+    },
+    {
+      "id": "docs-006",
+      "kind": "docs",
+      "url": "https://drive.google.com/drive/folders/17eAMAKw5Eyh4u4SuX9lGVHK6g-OePvaA?usp=drive_link"
+    },
+    {
+      "id": "docs-007",
+      "kind": "docs",
+      "url": "https://www.dropbox.com/scl/fi/xusurkj4wucbxoa9ucgfd3gb3/informe.pdf?rlkey=w5h7wren4ozsmuqbfcqynsa53&dl=0"
+    },
+    {
+      "id": "docs-008",
+      "kind": "docs",
+      "url": "https://www.dropbox.com/s/szupqec9blq1ado/presupuesto.xlsx?dl=0"
+    },
+    {
+      "id": "docs-009",
+      "kind": "docs",
+      "url": "https://1drv.ms/w/s!AERdsPEWzpj7KPf?e=XvrKMU"
+    },
+    {
+      "id": "docs-010",
+      "kind": "docs",
+      "url": "https://onedrive.live.com/?cid=CE2B46734CBFA151&id=08D6960A63EB05A6%21969"
+    },
+    {
+      "id": "docs-011",
+      "kind": "docs",
+      "url": "https://www.notion.so/equipo/Plan-trimestral-7f3cb62ced93cef484205e4194facd08"
+    },
+    {
+      "id": "docs-012",
+      "kind": "docs",
+      "url": "https://www.figma.com/design/KquR1fLRauNacSwP0A9oNI/Prototipo-web?node-id=0-1&t=2SXhkrDVlaVrBLEM-0"
+    },
+    {
+      "id": "docs-013",
+      "kind": "docs",
+      "url": "https://github.com/nodejs/node/blob/0d5b60150f10bc04cad47877717e0eb837f939a7/lib/url.js#L120-L140"
+    },
+    {
+      "id": "docs-014",
+      "kind": "docs",
+      "url": "https://github.com/nodejs/node/commit/41d263529ac44f0c5ffdf99c49608dada2db6082"
+    },
+    {
+      "id": "docs-015",
+      "kind": "docs",
+      "url": "https://github.com/whatwg/url/pull/367/files"
+    },
+    {
+      "id": "docs-016",
+      "kind": "docs",
+      "url": "https://gitlab.com/gitlab-org/gitlab/-/merge_requests/460969/diffs"
+    },
+    {
+      "id": "docs-017",
+      "kind": "docs",
+      "url": "https://gist.github.com/ejemplo/daa4519ea80517ef7a433ec6605db72c"
+    },
+    {
+      "id": "docs-018",
+      "kind": "docs",
+      "url": "https://www.canva.com/design/DAGfUB-iMwH/NcNlSANFaC7JpG_Oq7HO-C/view?utm_content=DAGfUB-iMwH&utm_campaign=designshare&utm_medium=link&utm_source=editor"
+    },
+    {
+      "id": "docs-019",
+      "kind": "docs",
+      "url": "https://app.box.com/s/muov1z55rwoksrth5liyfkkr2zio295e"
+    },
+    {
+      "id": "docs-020",
+      "kind": "docs",
+      "url": "https://wetransfer.com/downloads/7baa3bf560220c5aee25ec896940c152dee5a4a31a020a/015765"
+    },
+    {
+      "id": "docs-021",
+      "kind": "docs",
+      "url": "https://www.icloud.com/iclouddrive/0L6xtLI47Kza1QP2ZZ8zlBQV9#Presupuesto"
+    },
+    {
+      "id": "docs-022",
+      "kind": "docs",
+      "url": "https://forms.office.com/Pages/ResponsePage.aspx?id=15FlpP4wa_rLQkc08pWL30J6PZKNIedSinrFtj79dJI8GFyY2D0y9rAgwVn0"
+    },
+    {
+      "id": "docs-023",
+      "kind": "docs",
+      "url": "https://ejemplo.sharepoint.com/:w:/r/sites/Equipo/_layouts/15/Doc.aspx?sourcedoc=%7BD0C8F107-083B-486F-B08B-D2F34085FED0%7D&file=Acta.docx&action=default&mobileredirect=true"
+    },
+    {
+      "id": "docs-024",
+      "kind": "docs",
+      "url": "https://ejemplo.typeform.com/to/iEXbADGF"
+    },
+    {
+      "id": "docs-025",
+      "kind": "docs",
+      "url": "https://form.jotform.com/594147044852895"
+    },
+    {
+      "id": "docs-026",
+      "kind": "docs",
+      "url": "https://trello.com/c/xou5768R/42-revisar-presupuesto"
+    },
+    {
+      "id": "docs-027",
+      "kind": "docs",
+      "url": "https://miro.com/app/board/uXjVUhFlFfH0=/"
+    },
+    {
+      "id": "docs-028",
+      "kind": "docs",
+      "url": "https://www.overleaf.com/project/390d5b851d11ad61591be8f6"
+    },
+    {
+      "id": "docs-029",
+      "kind": "docs",
+      "url": "https://arxiv.org/abs/2612.79561"
+    },
+    {
+      "id": "docs-030",
+      "kind": "docs",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/90284392/"
+    },
+    {
+      "id": "docs-031",
+      "kind": "docs",
+      "url": "https://doi.org/10.1038/s41586-026-24590-x"
+    },
+    {
+      "id": "docs-032",
+      "kind": "docs",
+      "url": "https://isbnsearch.org/isbn/9780306406157"
+    },
+    {
+      "id": "spa-001",
+      "kind": "spa",
+      "url": "https://mail.google.com/mail/u/0/#inbox"
+    },
+    {
+      "id": "spa-002",
+      "kind": "spa",
+      "url": "https://mail.google.com/mail/u/0/#inbox/FMfcgz1tQfg31V3O9by7DuOHNVbJv5wr"
+    },
+    {
+      "id": "spa-003",
+      "kind": "spa",
+      "url": "https://outlook.live.com/mail/0/inbox"
+    },
+    {
+      "id": "spa-004",
+      "kind": "spa",
+      "url": "https://app.example.com/#/settings/profile"
+    },
+    {
+      "id": "spa-005",
+      "kind": "spa",
+      "url": "https://angular.example.org/#!/productos?categoria=libros&orden=precio"
+    },
+    {
+      "id": "spa-006",
+      "kind": "spa",
+      "url": "https://web.whatsapp.com/"
+    },
+    {
+      "id": "spa-007",
+      "kind": "spa",
+      "url": "https://twitter.com/i/web/status/1329797015137017602"
+    },
+    {
+      "id": "spa-008",
+      "kind": "spa",
+      "url": "https://x.com/ejemplo/status/2130010682138394667?s=20"
+    },
+    {
+      "id": "spa-009",
+      "kind": "spa",
+      "url": "https://www.instagram.com/p/CqoaxVtmlJr/?igsh=aeebmui9ggijr5jq"
+    },
+    {
+      "id": "spa-010",
+      "kind": "spa",
+      "url": "https://www.facebook.com/photo/?fbid=2191970456825229&set=a.234922481762845"
+    },
+    {
+      "id": "spa-011",
+      "kind": "spa",
+      "url": "https://www.linkedin.com/posts/ejemplo_activity-5969910827822133514-G7Bb"
+    },
+    {
+      "id": "spa-012",
+      "kind": "spa",
+      "url": "https://www.tiktok.com/@ejemplo/video/1792289554873268089"
+    },
+    {
+      "id": "spa-013",
+      "kind": "spa",
+      "url": "https://www.reddit.com/r/programming/comments/7h7fnv1/url_parsing_edge_cases/"
+    },
+    {
+      "id": "spa-014",
+      "kind": "spa",
+      "url": "https://news.ycombinator.com/item?id=47166408"
+    },
+    {
+      "id": "spa-015",
+      "kind": "spa",
+      "url": "https://stackoverflow.com/questions/50355446/how-to-parse-a-url-in-javascript"
+    },
+    {
+      "id": "spa-016",
+      "kind": "spa",
+      "url": "https://open.spotify.com/track/pUkz2gGjOER0xEt3JgQaPX?si=373f0291ac16a2ee"
+    },
+    {
+      "id": "spa-017",
+      "kind": "spa",
+      "url": "https://open.spotify.com/playlist/37i9dQZF1OQA89MNpGsOWK"
+    },
+    {
+      "id": "spa-018",
+      "kind": "spa",
+      "url": "https://music.apple.com/es/album/ejemplo/4962569824?i=6588623764"
+    },
+    {
+      "id": "spa-019",
+      "kind": "spa",
+      "url": "https://www.youtube.com/watch?v=ObwBd7mijEC&t=42s"
+    },
+    {
+      "id": "spa-020",
+      "kind": "spa",
+      "url": "https://www.youtube.com/watch?v=KbODkTsNjDv&list=PLOOCIRqq5Nk4uHELb07ZqbJRuxD-2g6ip&index=3"
+    },
+    {
+      "id": "spa-021",
+      "kind": "spa",
+      "url": "https://youtu.be/s2_Wwqtjeoj?si=_m0LZx_Wovqs86vf"
+    },
+    {
+      "id": "spa-022",
+      "kind": "spa",
+      "url": "https://vimeo.com/007029202"
+    },
+    {
+      "id": "spa-023",
+      "kind": "spa",
+      "url": "https://www.twitch.tv/videos/1914849913"
+    },
+    {
+      "id": "spa-024",
+      "kind": "spa",
+      "url": "https://discord.com/channels/361998705152505979/292463015770880481"
+    },
+    {
+      "id": "spa-025",
+      "kind": "spa",
+      "url": "https://app.slack.com/client/TA5GONXSE4N/CIW0RQI7KFE"
+    },
+    {
+      "id": "spa-026",
+      "kind": "spa",
+      "url": "https://teams.microsoft.com/l/channel/19%3a769b11dd794c649a32cb944b542c71d5%40thread.tacv2/General?groupId=4c43814f-c8f8-4143-a8c4-23ca2850e86b&tenantId=9d887c66-e282-4ee5-a62b-36b2ef536812"
+    },
+    {
+      "id": "spa-027",
+      "kind": "spa",
+      "url": "https://zoom.us/j/43495823782?pwd=Kndi6Ki32dNu14ZrfOC4vyifqPgyM3tN.1"
+    },
+    {
+      "id": "spa-028",
+      "kind": "spa",
+      "url": "https://meet.google.com/eig-sj52-tcf"
+    },
+    {
+      "id": "spa-029",
+      "kind": "spa",
+      "url": "https://calendar.google.com/calendar/u/0/r/eventedit/yQ-60dBvpCMCrWz3oNbJt34lPBEXxF7mBkOpLGUf"
+    },
+    {
+      "id": "spa-030",
+      "kind": "spa",
+      "url": "https://www.google.com/maps/place/Museo+del+Prado/@40.4137818,-3.6921271,17z/data=!3m1!4b1!4m6!3m5!1s0xd42262c79d9:0x1e48d0535dd1151d!8m2!3d40.4137818!4d-3.6921271"
+    },
+    {
+      "id": "spa-031",
+      "kind": "spa",
+      "url": "https://www.google.com/maps/dir/?api=1&origin=Madrid&destination=Toledo&travelmode=driving"
+    },
+    {
+      "id": "spa-032",
+      "kind": "spa",
+      "url": "https://maps.app.goo.gl/8fBEr5IHbXcXKpRjS"
+    },
+    {
+      "id": "spa-033",
+      "kind": "spa",
+      "url": "https://www.openstreetmap.org/#map=15/40.4168/-3.7038"
+    },
+    {
+      "id": "spa-034",
+      "kind": "spa",
+      "url": "https://www.strava.com/activities/21990970136"
+    },
+    {
+      "id": "spa-035",
+      "kind": "spa",
+      "url": "https://excalidraw.com/#room=bdcbfbac01b839f6009a,SJTGkbLPUvU-Gr6ynqhokf"
+    },
+    {
+      "id": "spa-036",
+      "kind": "spa",
+      "url": "https://codepen.io/ejemplo/pen/U4923Z4"
+    },
+    {
+      "id": "spa-037",
+      "kind": "spa",
+      "url": "https://jsfiddle.net/ejemplo/1dfd5nr2/"
+    },
+    {
+      "id": "spa-038",
+      "kind": "spa",
+      "url": "https://regex101.com/r/9NvV2m/1"
+    },
+    {
+      "id": "spa-039",
+      "kind": "spa",
+      "url": "https://www.typescriptlang.org/play/?#code/7iLIora5FLwxaqo6-83GyWALvhoKZSQR6lDOp1dCL7a7Q6usFN3FrRmcCPwu"
+    },
+    {
+      "id": "reference-001",
+      "kind": "reference",
+      "url": "https://www.google.com/search?q=como+limpiar+un+enlace&hl=es&sca_esv=cfeec48f18625ec3&ei=Sty9wvFdxQjxO24eqI0y7V"
+    },
+    {
+      "id": "reference-002",
+      "kind": "reference",
+      "url": "https://www.bing.com/search?q=url+parser&form=QBLH&sp=-1&pq=url+parser&sc=10-10&qs=n&sk=&cvid=CEF81FE2EAAFC9CBFE34DAD2DE62769E"
+    },
+    {
+      "id": "reference-003",
+      "kind": "reference",
+      "url": "https://duckduckgo.com/?q=url+encoding&t=h_&ia=web"
+    },
+    {
+      "id": "reference-004",
+      "kind": "reference",
+      "url": "https://es.wikipedia.org/wiki/Localizador_de_recursos_uniforme"
+    },
+    {
+      "id": "reference-005",
+      "kind": "reference",
+      "url": "https://en.wikipedia.org/wiki/URL_(disambiguation)"
+    },
+    {
+      "id": "reference-006",
+      "kind": "reference",
+      "url": "https://de.wikipedia.org/wiki/Uniform_Resource_Locator#Aufbau"
+    },
+    {
+      "id": "reference-007",
+      "kind": "reference",
+      "url": "https://www.rae.es/drae2001/url"
+    },
+    {
+      "id": "reference-008",
+      "kind": "reference",
+      "url": "https://dle.rae.es/enlace?m=form"
+    },
+    {
+      "id": "reference-009",
+      "kind": "reference",
+      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2018-16673"
+    },
+    {
+      "id": "reference-010",
+      "kind": "reference",
+      "url": "https://www.agenciatributaria.es/AEAT.internet/Inicio.shtml"
+    },
+    {
+      "id": "reference-011",
+      "kind": "reference",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/procedimientoini/G229.shtml"
+    },
+    {
+      "id": "reference-012",
+      "kind": "reference",
+      "url": "https://www.admin.ch/gov/de/start/dokumentation/medienmitteilungen.msg-id-773783.html"
+    },
+    {
+      "id": "reference-013",
+      "kind": "reference",
+      "url": "https://www.ch.ch/de/steuern-und-finanzen/"
+    },
+    {
+      "id": "reference-014",
+      "kind": "reference",
+      "url": "https://www.gob.mx/sat/acciones-y-programas/declaracion-anual"
+    },
+    {
+      "id": "reference-015",
+      "kind": "reference",
+      "url": "https://www.sat.gob.mx/portal/public/tramites/factura-electronica"
+    },
+    {
+      "id": "reference-016",
+      "kind": "reference",
+      "url": "https://europa.eu/youreurope/citizens/travel/index_es.htm"
+    },
+    {
+      "id": "reference-017",
+      "kind": "reference",
+      "url": "https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:32016R0679"
+    },
+    {
+      "id": "reference-018",
+      "kind": "reference",
+      "url": "https://www.rfc-editor.org/rfc/rfc3986#section-3.2"
+    },
+    {
+      "id": "reference-019",
+      "kind": "reference",
+      "url": "https://url.spec.whatwg.org/#concept-host-parser"
+    },
+    {
+      "id": "reference-020",
+      "kind": "reference",
+      "url": "https://developer.mozilla.org/es/docs/Web/API/URL/URL"
+    },
+    {
+      "id": "reference-021",
+      "kind": "reference",
+      "url": "https://nodejs.org/api/url.html#the-whatwg-url-api"
+    },
+    {
+      "id": "reference-022",
+      "kind": "reference",
+      "url": "https://www.w3.org/TR/referrer-policy/#referrer-policies"
+    },
+    {
+      "id": "reference-023",
+      "kind": "reference",
+      "url": "https://datatracker.ietf.org/doc/html/rfc7519"
+    },
+    {
+      "id": "reference-024",
+      "kind": "reference",
+      "url": "https://www.unicode.org/reports/tr46/#Processing"
+    },
+    {
+      "id": "reference-025",
+      "kind": "reference",
+      "url": "https://scholar.google.com/scholar?q=url+phishing&hl=es&as_sdt=0%2C5"
+    },
+    {
+      "id": "reference-026",
+      "kind": "reference",
+      "url": "https://www.coursera.org/learn/ejemplo?action=enroll"
+    },
+    {
+      "id": "reference-027",
+      "kind": "reference",
+      "url": "https://www.duolingo.com/learn"
+    },
+    {
+      "id": "reference-028",
+      "kind": "reference",
+      "url": "https://www.imdb.com/title/tt3484816/"
+    },
+    {
+      "id": "reference-029",
+      "kind": "reference",
+      "url": "https://www.goodreads.com/book/show/20773697-ejemplo"
+    },
+    {
+      "id": "reference-030",
+      "kind": "reference",
+      "url": "https://www.tripadvisor.es/Restaurant_Review-g187514-d3268106-Reviews-Ejemplo-Madrid.html"
+    },
+    {
+      "id": "auth-001",
+      "kind": "auth",
+      "url": "https://accounts.google.com/signin/v2/identifier?continue=https%3A%2F%2Fmail.google.com%2Fmail%2F&service=mail&flowName=GlifWebSignIn"
+    },
+    {
+      "id": "auth-002",
+      "kind": "auth",
+      "url": "https://login.microsoftonline.com/common/oauth2/v2.0/authorize?client_id=d46a2202-24da-42cc-8a54-b8687da41cfc&response_type=code&redirect_uri=https%3A%2F%2Fapp.example.com%2Fcallback&scope=openid%20profile&state=tdHqqP5c6K9pOs-BKBfbUKv7Y3o6uf3m&code_challenge=sm7WkSjb0N8GfRiGXG4vlkoiVVJqo8kEAOoEqYWM4_O&code_challenge_method=S256"
+    },
+    {
+      "id": "auth-003",
+      "kind": "auth",
+      "url": "https://github.com/login?return_to=%2Fsettings%2Fprofile"
+    },
+    {
+      "id": "auth-004",
+      "kind": "auth",
+      "url": "https://github.com/login/oauth/authorize?client_id=Iv1.14f1c6a11da7a01e&redirect_uri=https%3A%2F%2Fapp.example.com%2Fauth&state=290e069bc7bb24f3fbbc299c7eb9e0f3"
+    },
+    {
+      "id": "auth-005",
+      "kind": "auth",
+      "url": "https://www.amazon.es/ap/signin?openid.return_to=https%3A%2F%2Fwww.amazon.es%2F&openid.mode=checkid_setup"
+    },
+    {
+      "id": "auth-006",
+      "kind": "auth",
+      "url": "https://app.example.com/login?next=/dashboard"
+    },
+    {
+      "id": "auth-007",
+      "kind": "auth",
+      "url": "https://app.example.com/login?returnUrl=%2Faccount%2Forders"
+    },
+    {
+      "id": "auth-008",
+      "kind": "auth",
+      "url": "https://shop.example.com/cart?redirect=/checkout&step=2"
+    },
+    {
+      "id": "auth-009",
+      "kind": "auth",
+      "url": "https://example.org/logout?post_logout_redirect_uri=https%3A%2F%2Fexample.org%2F"
+    },
+    {
+      "id": "auth-010",
+      "kind": "auth",
+      "url": "https://id.example.net/authorize?response_type=code&client_id=web&redirect_uri=https://example.net/cb&nonce=hBbdItwUidZnIk6xgHTPBKwF"
+    },
+    {
+      "id": "auth-011",
+      "kind": "auth",
+      "url": "https://www.paypal.com/myaccount/summary"
+    },
+    {
+      "id": "auth-012",
+      "kind": "auth",
+      "url": "https://www.bbva.es/personas.html"
+    },
+    {
+      "id": "auth-013",
+      "kind": "auth",
+      "url": "https://www.caixabank.es/particular/home/particulares_es.html"
+    },
+    {
+      "id": "auth-014",
+      "kind": "auth",
+      "url": "https://ebanking.ubs.com/workbench/WorkbenchOpenAction.do"
+    },
+    {
+      "id": "auth-015",
+      "kind": "auth",
+      "url": "https://www.santander.com.mx/personas/index.html"
+    },
+    {
+      "id": "auth-016",
+      "kind": "auth",
+      "url": "https://checkout.stripe.com/c/pay/cs_test_RjfWS6Y78RNrztELQ8KiXJZClLJTVUqUaJKauVntTVRKWL9LoDpS1ypMj6#fid83HXJrDAclw0r5cvwQP5joWMsVI-eboQAdnjLG1D"
+    },
+    {
+      "id": "auth-017",
+      "kind": "auth",
+      "url": "https://billing.stripe.com/p/login/test_MlrkR1HAOiy56Se0RRSD"
+    },
+    {
+      "id": "auth-018",
+      "kind": "auth",
+      "url": "https://appleid.apple.com/sign-in"
+    },
+    {
+      "id": "auth-019",
+      "kind": "auth",
+      "url": "https://auth.example.com/realms/main/protocol/openid-connect/auth?client_id=portal&redirect_uri=https%3A%2F%2Fportal.example.com%2F&response_mode=fragment&response_type=code&scope=openid"
+    },
+    {
+      "id": "auth-020",
+      "kind": "auth",
+      "url": "https://example.com/password/reset?lang=es"
+    },
+    {
+      "id": "cdn-001",
+      "kind": "cdn",
+      "url": "https://images.unsplash.com/photo-1990001361981-3d2528fb531c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80"
+    },
+    {
+      "id": "cdn-002",
+      "kind": "cdn",
+      "url": "https://ejemplo.imgix.net/fotos/portada.jpg?w=800&h=600&fit=crop&auto=format&s=897517b836e0adf2f53a2b6f8f2d87c0"
+    },
+    {
+      "id": "cdn-003",
+      "kind": "cdn",
+      "url": "https://cdn.shopify.com/s/files/1/6506/7634/products/foto.jpg?v=8942849458"
+    },
+    {
+      "id": "cdn-004",
+      "kind": "cdn",
+      "url": "https://res.cloudinary.com/demo/image/upload/w_400,h_300,c_fill/v2407251990/muestra.jpg"
+    },
+    {
+      "id": "cdn-005",
+      "kind": "cdn",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Example.jpg/320px-Example.jpg"
+    },
+    {
+      "id": "cdn-006",
+      "kind": "cdn",
+      "url": "https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap"
+    },
+    {
+      "id": "cdn-007",
+      "kind": "cdn",
+      "url": "https://cdn.jsdelivr.net/npm/vue@3.5.0/dist/vue.global.prod.js"
+    },
+    {
+      "id": "cdn-008",
+      "kind": "cdn",
+      "url": "https://unpkg.com/react@19.0.0/umd/react.production.min.js"
+    },
+    {
+      "id": "cdn-009",
+      "kind": "cdn",
+      "url": "https://registry.npmjs.org/punycode/-/punycode-2.3.1.tgz"
+    },
+    {
+      "id": "cdn-010",
+      "kind": "cdn",
+      "url": "https://pypi.org/project/requests/2.32.3/"
+    },
+    {
+      "id": "cdn-011",
+      "kind": "cdn",
+      "url": "https://download.example.com/releases/app-2.4.1-x64.dmg?sha256=1143734eec96dbff3c5b7d4d300bcc57e557b02296a014185ddd6161688184da"
+    },
+    {
+      "id": "cdn-012",
+      "kind": "cdn",
+      "url": "https://i.ytimg.com/vi/2nd9E9lcd0V/hqdefault.jpg"
+    },
+    {
+      "id": "cdn-013",
+      "kind": "cdn",
+      "url": "https://pbs.twimg.com/media/Gq30MKfGAmsh9VH?format=jpg&name=large"
+    },
+    {
+      "id": "cdn-014",
+      "kind": "cdn",
+      "url": "https://lh3.googleusercontent.com/s8PSMPXZYVTQ7MF4E287Z61ejX1IGiy6kkruD0422bB8pmuj1ZmFX8pyqjx9=w1200-h630-p-k-no-nu"
+    },
+    {
+      "id": "cdn-015",
+      "kind": "cdn",
+      "url": "https://media.licdn.com/dms/image/v2/D4D03AQj29LQyaFzSAH/profile-displayphoto-shrink_200_200/0/8118081099434?e=1772013999&v=beta&t=pXtOx61ZIwvwW04qzSzZ1-GFZBgfS-YAYkJ6wBs7K1X"
+    },
+    {
+      "id": "cdn-016",
+      "kind": "cdn",
+      "url": "https://ejemplo-bucket.s3.eu-west-1.amazonaws.com/informes/2026/resumen.pdf"
+    },
+    {
+      "id": "cdn-017",
+      "kind": "cdn",
+      "url": "https://www.gstatic.com/images/branding/product/2x/maps_96dp.png"
+    },
+    {
+      "id": "cdn-018",
+      "kind": "cdn",
+      "url": "https://static.example.com/app.011f7b65.js"
+    },
+    {
+      "id": "cdn-019",
+      "kind": "cdn",
+      "url": "https://example.com/assets/main-ShVVjaU4.css"
+    },
+    {
+      "id": "cdn-020",
+      "kind": "cdn",
+      "url": "https://api.example.com/v2/products?page=3&per_page=50&sort=-created_at"
+    },
+    {
+      "id": "cdn-021",
+      "kind": "cdn",
+      "url": "https://api.example.com/v1/items?fields=id,name,price&filter[status]=active&filter[status]=draft"
+    },
+    {
+      "id": "cdn-022",
+      "kind": "cdn",
+      "url": "https://example.com/search?tags[]=rojo&tags[]=azul"
+    },
+    {
+      "id": "cdn-023",
+      "kind": "cdn",
+      "url": "https://example.com/catalogo?id=aGVsbG8gd29ybGQ="
+    },
+    {
+      "id": "cdn-024",
+      "kind": "cdn",
+      "url": "https://example.com/descarga?archivo=docs%2Fmanual.pdf"
+    },
+    {
+      "id": "cdn-025",
+      "kind": "cdn",
+      "url": "https://example.com/compartir?texto=Hola%0Aqu%C3%A9%20tal"
+    },
+    {
+      "id": "expected-001",
+      "kind": "expected",
+      "url": "https://ejemplo-bucket.s3.amazonaws.com/privado/informe.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAPV84U7K8MOYO9PNI%2F20261214%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Date=20261214T101500Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=94e2e13b24464509445cd6df7855b04f355e824e03a2d93fdf6f92f8fe3a94b6",
+      "expected": ["secret-token"],
+      "note": "enlace firmado: quien lo tenga descarga el fichero"
+    },
+    {
+      "id": "expected-002",
+      "kind": "expected",
+      "url": "https://app.example.com/session?sessionid=2DjIdX0et9ahtuV5H5s03QCpOyULVl7I",
+      "expected": ["secret-token"],
+      "note": "sesi\u00f3n en la URL"
+    },
+    {
+      "id": "expected-003",
+      "kind": "expected",
+      "url": "https://boletin.example.com/baja?email=alguien%40example.com&lista=semanal",
+      "expected": ["secret-email"],
+      "note": "baja de un bolet\u00edn"
+    },
+    {
+      "id": "expected-004",
+      "kind": "expected",
+      "url": "https://app.example.com/verificar?token=-Rg8FlVe88t3DoLtKRaRJ88Aqak3-PYxD7RKx1MS",
+      "expected": ["secret-token"],
+      "note": "enlace de verificaci\u00f3n"
+    },
+    {
+      "id": "expected-005",
+      "kind": "expected",
+      "url": "https://www.google.com/url?q=https://example.net/&sa=D",
+      "expected": [],
+      "note": "envoltorio del cat\u00e1logo, no encoded-destination"
+    }
+  ]
+}

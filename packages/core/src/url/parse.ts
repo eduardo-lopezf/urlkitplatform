@@ -51,7 +51,8 @@ export function parseUrl(input: string, options: ParseOptions = {}): Result<Pars
   if (!standard && text === '') return { ok: false, error: toolError('url.invalid', 'url') };
 
   if (!standard) {
-    const tokens = text.split(/\s+/);
+    // 012 FR-011a: U+FEFF is whitespace for JavaScript but part of the URL for the parser.
+    const tokens = text.split(/[^\S\uFEFF]+/);
     if (tokens.length > 1 && tokens.slice(1).some((t) => URL_LIKE.test(t))) {
       text = tokens[0] ?? text;
       warn('input.multiple-urls');
@@ -73,6 +74,8 @@ export function parseUrl(input: string, options: ParseOptions = {}): Result<Pars
   try {
     url = options.base === undefined ? new URL(text) : new URL(text, options.base);
   } catch {
+    const blocking = blockingChar(text);
+    if (blocking) return { ok: false, error: toolError('url.invalid-char', 'host', blocking) };
     return { ok: false, error: toolError('url.invalid', locateInvalidPart(text)) };
   }
 
@@ -188,6 +191,42 @@ function needsScheme(text: string): boolean {
   if (KNOWN_SCHEME.test(candidate)) return false;
   if (/^\d+(?:[/?#]|$)/.test(rest)) return true; // host:port
   return candidate.includes('.') && !rest.startsWith('//');
+}
+
+/**
+ * 012 FR-011, research R2: characters that keep a host from being parsed and that a person cannot
+ * see, or reads as something else. A property of Unicode and IDNA, not product policy, so it lives
+ * in code and not in the catalog. Names are the Unicode character names.
+ */
+const BLOCKING_CHARS: ReadonlyMap<number, string> = new Map([
+  [0x200c, 'ZERO WIDTH NON-JOINER'],
+  [0x200d, 'ZERO WIDTH JOINER'],
+  [0x202a, 'LEFT-TO-RIGHT EMBEDDING'],
+  [0x202b, 'RIGHT-TO-LEFT EMBEDDING'],
+  [0x202c, 'POP DIRECTIONAL FORMATTING'],
+  [0x202d, 'LEFT-TO-RIGHT OVERRIDE'],
+  [0x202e, 'RIGHT-TO-LEFT OVERRIDE'],
+  [0x2066, 'LEFT-TO-RIGHT ISOLATE'],
+  [0x2067, 'RIGHT-TO-LEFT ISOLATE'],
+  [0x2068, 'FIRST STRONG ISOLATE'],
+  [0x2069, 'POP DIRECTIONAL ISOLATE'],
+  [0xff0f, 'FULLWIDTH SOLIDUS'],
+  [0xff20, 'FULLWIDTH COMMERCIAL AT'],
+]);
+
+/** The first known blocking character of the raw host, named for url.invalid-char. */
+function blockingChar(text: string): { codePoint: string; name: string; part: string } | null {
+  for (const ch of splitRaw(text).host ?? '') {
+    const code = ch.codePointAt(0) ?? 0;
+    const name = BLOCKING_CHARS.get(code);
+    if (name) return { codePoint: codePointLabel(code), name, part: 'host' };
+  }
+  return null;
+}
+
+/** `U+200B`: how the errors and signals name a code point. */
+export function codePointLabel(code: number): string {
+  return `U+${code.toString(16).toUpperCase().padStart(4, '0')}`;
 }
 
 /** Best-effort location of the invalid part, so the error can name it (FR-008). */
