@@ -313,8 +313,8 @@ herramientas ni endpoints nuevos:
 
 **Las señales nuevas de URL** (`specs/012-url-signals`, 69 tareas) tienen las **tres etapas
 publicadas** desde el 2026-12-15 (`production` en `00cd2f4`; catálogo 1.10.0, contrato 1.17.0).
-Se implementaron en local A y B el 2026-12-13 y C el 2026-12-14. Es la
-feature activa de Spec Kit (`.specify/feature.json`). Nueve señales sobre la forma de una URL, sin red, sin herramienta ni
+Se implementaron en local A y B el 2026-12-13 y C el 2026-12-14. Fue la
+feature activa de Spec Kit hasta la 015. Nueve señales sobre la forma de una URL, sin red, sin herramienta ni
 endpoint nuevos, que amplían Explain URL y URL Parser, en tres etapas que se entregan por separado:
 
 - **A**, sin datos, **hecha en local**: `invisible-char` (`U+200B`, `U+00AD`, `U+2060`, `U+FEFF`,
@@ -356,6 +356,10 @@ los 1000 ms del límite desde la 006 y la 007, con o sin la 012 (012 `validation
 desde `<head>` se probó y empeora la cifra. Todos los textos
 nuevos están también en `de.json` y en la lista de revisión de 014/T040.
 
+**Desenvolver Proofpoint URL Defense** (`specs/015-proofpoint-unwrap`) está **implementada en local** con las puertas de calidad en verde (2026-12-16), sin publicar, y es la feature activa de Spec Kit. El formato es el del decodificador que publica Proofpoint (GPL v3: no se copia), y tres detalles de la v3 se comprueban con enlaces reales antes de implementar (research R1 y R6). Sus 31 tareas están cerradas: Smart Cleaner, Explain URL y Smart Check leen las tres versiones (catálogo 1.12.0, contrato 1.18.0); 30 enlaces reales en `validation/real-links.md`; el `$` final de la v3 no se exige y `**X` cuenta bytes, no caracteres, porque un enlace real contradice al script de Proofpoint. **Con un enlace ilegible nunca se muestra `urldefense.com` como sitio real** (FR-011): Smart Check da `realDomain: null` y Explain URL no pinta su caja «Sitio real», solo el aviso. Es la candidata R7 del compendio de
+acortadores: enmienda la 001 (FR-011, FR-051a) y precisa la 011 (FR-013) para leer sin red el destino
+codificado de las versiones 1, 2 y 3, y dice cuándo no se puede leer. URL Diff queda fuera.
+
 **Catálogo 1.11.0**, en local y sin publicar (2026-12-15): T1, T2, T3, T5 y T7 del compendio de
 seguimiento, sin spec, porque son reglas nuevas (MINOR). `tracking.x-share` (`s` y `t`, solo en X;
 regla nueva, porque ampliar `tracking.twitter-share` sería MAJOR), `tracking.adobe-mc` y
@@ -366,7 +370,7 @@ genéricos de firma. Precisa la 012 (research R7): `secret-token` ignora un nomb
 donde su regla se aplica, así que `?t=…` con forma de token sigue avisando fuera de X.
 
 **El alemán suizo en la web** (`specs/014-swiss-german-ui`) está **implementado en local** con las
-puertas de calidad en verde (2026-12-13). Ya no es la feature activa de Spec Kit: lo es la 012.
+puertas de calidad en verde (2026-12-13). Ya no es la feature activa de Spec Kit: lo es la 015.
 Enmienda FR-007 de la 001: la web está en español, inglés y alemán estándar suizo (de-CH):
 
 - `/de/` tiene las mismas páginas que `/es/` y `/en/`, con `lang="de-CH"`, «ss» y nunca «ß» (una prueba

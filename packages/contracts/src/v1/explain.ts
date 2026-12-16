@@ -17,6 +17,7 @@ export const SIGNAL_IDS = [
   'unusual-port',
   'nested-url',
   'nested-url-fragment',
+  'wrapper-unreadable',
   'encoded-destination',
   'abuse-tld',
   'shared-platform',

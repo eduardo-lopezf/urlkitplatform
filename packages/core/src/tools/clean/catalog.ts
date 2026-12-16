@@ -27,6 +27,10 @@ export interface ParamRule extends RuleBase {
   exceptions: string[];
 }
 
+/** Encodings of a wrapper's destination that the core can read (015, research R4). */
+export const WRAPPER_ENCODINGS = ['proofpoint-v1', 'proofpoint-v2', 'proofpoint-v3'] as const;
+export type WrapperEncoding = (typeof WRAPPER_ENCODINGS)[number];
+
 export interface WrapperRule extends RuleBase {
   kind: 'wrapper';
   /** The indexed host also matches its subdomains (`*.example.com` in the source rule). */
@@ -35,6 +39,8 @@ export interface WrapperRule extends RuleBase {
   path: string;
   /** Query params that may carry the destination, in priority order. */
   params: string[];
+  /** How the destination is encoded; without it, it travels in clear in one of `params`. */
+  encoding?: WrapperEncoding;
 }
 
 export interface DomainRule extends RuleBase {

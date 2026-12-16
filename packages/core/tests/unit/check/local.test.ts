@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { checkLocal, type LocalCheck } from '../../../src/tools/check/local.ts';
 import { checkTool } from '../../../src/tools/check/index.ts';
 import type { RuleCatalog } from '../../../src/index.ts';
-import { catalog, checkTable, param, wrapper } from '../../fixtures/catalog.ts';
+import { catalog, checkTable, param, proofpointWrappers, wrapper } from '../../fixtures/catalog.ts';
 
 const rules: RuleCatalog = catalog({
   version: '7.0.0-test',
@@ -223,6 +223,54 @@ describe('wrapped destination (FR-011, FR-015, research R11)', () => {
       'destination:abuse-tld',
     );
     expect(r.ok && r.value.realDomain).toBe('correos-entrega.xyz');
+  });
+});
+
+describe('Proofpoint URL Defense (015, US2)', () => {
+  const pp = catalog({ ...rules, wrappers: { ...rules.wrappers, ...proofpointWrappers() } });
+  const local = (url: string) => {
+    const r = checkLocal(url, pp);
+    if (!r.ok) throw new Error(r.error.code);
+    return r.value;
+  };
+  const readable = 'https://urldefense.com/v3/__https://example-banco.xyz/acceso__;!!AbCd!EfGh$';
+  const cut = 'https://urldefense.com/v3/__https://example-banco.xyz/acceso';
+
+  it('reads the destination and gives its conditions as destination (scenario 1)', () => {
+    const r = local(readable);
+    expect(r.wrapped).toEqual({
+      destination: 'https://example-banco.xyz/acceso',
+      domain: 'example-banco.xyz',
+      platform: 'Proofpoint URL Defense',
+    });
+    expect(r.realDomain).toBe('example-banco.xyz');
+    expect(r.conditions.map((c) => `${c.where}:${c.id}`)).toEqual([
+      'destination:abuse-tld',
+      'link:wrapper',
+    ]);
+  });
+
+  it('says an unreadable link is pending, without a destination (FR-011)', async () => {
+    const r = local(cut);
+    expect(r.wrapped).toBeNull();
+    expect(r.conditions.map((c) => `${c.where}:${c.id}`)).toEqual(['link:wrapper-unreadable']);
+    const tool = await checkTool.run({ url: cut }, { catalog: pp });
+    expect(tool.ok && tool.value.level).toBe('pending');
+  });
+
+  it('never names urldefense.com as the real site of an unreadable link (FR-011)', async () => {
+    const tool = await checkTool.run({ url: cut }, { catalog: pp });
+    const item = tool.ok ? tool.value.items.find((i) => i.id === 'real-domain') : undefined;
+    expect(item?.message).toEqual({
+      code: 'check.item.real-domain.unreadable',
+      params: { platform: 'Proofpoint URL Defense' },
+    });
+    expect(JSON.stringify(item)).not.toContain('urldefense');
+  });
+
+  it('does not say nested-url twice', () => {
+    expect(local(readable).conditions.map((c) => c.id)).not.toContain('nested-url');
+    expect(local(cut).conditions.map((c) => c.id)).not.toContain('nested-url');
   });
 });
 

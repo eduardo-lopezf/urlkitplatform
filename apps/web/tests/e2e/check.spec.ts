@@ -14,7 +14,8 @@ import {
 import { catalog } from '@urlkit/rules';
 import { expect, expectAccessible, expectNoUrlLeak, fill, test } from './fixtures.ts';
 
-const INPUT = /Pega el enlace o el mensaje|Paste the link or the message/;
+const INPUT =
+  /Pega el enlace o el mensaje|Paste the link or the message|Fügen Sie den Link oder die erhaltene Nachricht ein/;
 
 async function paste(page: Page, text: string) {
   await fill(page, INPUT, text);
@@ -136,6 +137,44 @@ test('a pass-through link shows its destination as the real site, with its signa
   );
   await expectAccessible(page);
 });
+
+test('a Proofpoint link shows its destination as the real site, without network (015, Q11)', async ({
+  page,
+  requests,
+  baseURL,
+}) => {
+  await page.goto('/es/');
+  await paste(page, 'https://urldefense.com/v3/__https://example-banco.top/acceso__;!!AbCd!EfGh$');
+  await expect(level(page)).toHaveAttribute('data-level', 'yellow');
+  await expect(level(page).locator('.domain strong')).toHaveText('example-banco.top');
+  await expect(level(page)).toContainText('Proofpoint URL Defense');
+  await expect(level(page)).not.toContainText('urldefense.com');
+  await expect(page.getByTestId('check-wrapped')).toHaveText('https://example-banco.top/acceso');
+  expectNoUrlLeak(requests, baseURL ?? '', 'example-banco.top');
+  await expectAccessible(page);
+});
+
+const CUT = 'https://urldefense.com/v3/__https://example-banco.top/acceso';
+for (const [lang, said] of [
+  ['es', 'No se sabe a qué sitio lleva'],
+  ['en', 'It’s not known which site it leads to'],
+  ['de', 'Es ist nicht bekannt, zu welcher Website er führt'],
+] as const) {
+  test(`/${lang}/: an unreadable Proofpoint link is pending and never names urldefense.com (015, Q12)`, async ({
+    page,
+    requests,
+    baseURL,
+  }) => {
+    await page.goto(`/${lang}/check`);
+    await paste(page, CUT);
+    await expect(level(page)).toHaveAttribute('data-level', 'pending');
+    await expect(level(page).locator('.domain strong')).toHaveCount(0);
+    await expect(page.locator('main')).toContainText(said);
+    await expect(level(page)).not.toContainText('urldefense.com');
+    expectNoUrlLeak(requests, baseURL ?? '', 'example-banco.top');
+    if (lang === 'es') await expectAccessible(page);
+  });
+}
 
 test('at 375 px a pass-through link shows the level and its destination without scrolling (FR-072)', async ({
   page,

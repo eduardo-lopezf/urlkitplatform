@@ -50,6 +50,8 @@ export interface ItemFacts {
   tracking: SmartCheck['tracking'];
   /** A pass-through link: the real domain is its destination's (FR-011, research R11). */
   wrapped?: SmartCheck['wrapped'];
+  /** 015 FR-011: an encoded pass-through link that cannot be read; its real site is not known. */
+  unreadable?: { platform: string } | null;
   /** Phase 2: the chain ended on a page. Without it, the encryption is not known. */
   arrived?: boolean;
 }
@@ -70,6 +72,15 @@ export function checkItems(
     });
     // The real domain is a fact: deception goes in its own item, so this one is never a problem.
     if (id === 'real-domain') {
+      if (facts.unreadable)
+        return {
+          id,
+          state: 'not-checked',
+          message: {
+            code: 'check.item.real-domain.unreadable',
+            params: { platform: facts.unreadable.platform },
+          },
+        };
       if (facts.realDomain === null) return item('not-checked');
       if (facts.apparentDomain !== null)
         return item('warn', { domain: facts.realDomain, apparent: facts.apparentDomain });

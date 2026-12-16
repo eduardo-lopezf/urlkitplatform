@@ -231,3 +231,101 @@ describe('cloaked links (FR-015a)', () => {
     expect(run(`https://search.example/go/v1#${token}`)).not.toHaveProperty('notice');
   });
 });
+
+describe('Proofpoint URL Defense (015, US1)', () => {
+  const platform = 'Proofpoint URL Defense';
+  const proofpoint = [
+    wrapper('wrapper.proofpoint-v1', {
+      platform,
+      path: '/v1/url',
+      params: ['u'],
+      encoding: 'proofpoint-v1',
+    }),
+    wrapper('wrapper.proofpoint-v2', {
+      platform,
+      path: '/v2/url',
+      params: ['u'],
+      encoding: 'proofpoint-v2',
+    }),
+    wrapper('wrapper.proofpoint-v3', {
+      platform,
+      path: '/v3/*',
+      params: [],
+      encoding: 'proofpoint-v3',
+    }),
+  ];
+  const rules = () =>
+    catalog({
+      prefixes: [{ prefix: 'utm_', rule: param('t.utm', { platform: 'UTM' }) }],
+      wrappers: {
+        'urldefense.com': proofpoint,
+        'urldefense.proofpoint.com': proofpoint,
+        'safelinks.example': [wrapper('w.safe', { subdomains: true, path: '/*', params: ['url'] })],
+      },
+    });
+  const unwrapped = (ruleId: string, name: string) => ({
+    kind: 'wrapper',
+    name,
+    ruleId,
+    platform,
+    reason: { code: 'clean.reason.wrapper', params: { platform } },
+  });
+
+  const q1 = 'https://urldefense.com/v3/__https://example.net/acceso__;!!AbCd!EfGh$';
+
+  it('reads the three versions to their destination (Q1, Q3, Q4)', () => {
+    expect(run(q1, {}, rules())).toMatchObject({
+      output: 'https://example.net/acceso',
+      changed: true,
+      removed: [unwrapped('wrapper.proofpoint-v3', 'urldefense.com')],
+    });
+    const q4 =
+      'https://urldefense.proofpoint.com/v1/url?u=https://example.net/acceso&k=abc&r=def&m=ghi&s=jkl';
+    expect(run(q4, {}, rules())).toMatchObject({
+      output: 'https://example.net/acceso',
+      removed: [unwrapped('wrapper.proofpoint-v1', 'urldefense.proofpoint.com')],
+    });
+  });
+
+  it('then cleans the destination as always (Q3)', () => {
+    const q3 =
+      'https://urldefense.proofpoint.com/v2/url?u=https-3A__example.net_acceso-3Fid-3D7-26utm-5Fsource-3Dx&d=DwMFAg&c=abc&r=def&m=ghi&s=jkl&e=';
+    const r = run(q3, {}, rules());
+    expect(r.output).toBe('https://example.net/acceso?id=7');
+    expect(r.removed.map((item) => item.ruleId)).toEqual(['wrapper.proofpoint-v2', 't.utm']);
+  });
+
+  it('peels Safe Links around Proofpoint and Proofpoint around Safe Links', () => {
+    const outer = `https://eur01.safelinks.example/?url=${encodeURIComponent(q1)}`;
+    expect(run(outer, {}, rules()).removed.map((item) => item.ruleId)).toEqual([
+      'w.safe',
+      'wrapper.proofpoint-v3',
+    ]);
+    const inner =
+      'https://urldefense.com/v3/__https://eur01.safelinks.example/?url=https*3A*2F*2Fexample.net*2Facceso__;JSUlJQ!!A!B$';
+    const r = run(inner, {}, rules());
+    expect(r.output).toBe('https://example.net/acceso');
+    expect(r.removed.map((item) => item.ruleId)).toEqual(['wrapper.proofpoint-v3', 'w.safe']);
+  });
+
+  it('returns an unreadable link exactly as it came, without removing anything (FR-011)', () => {
+    const cut = 'https://urldefense.com/v3/__https://example.net/acceso?utm_source=x';
+    expect(run(cut, {}, rules())).toMatchObject({
+      output: cut,
+      changed: false,
+      removed: [],
+      unwrapped: [],
+      maxPreview: null,
+    });
+  });
+
+  it('does not take a lookalike host for Proofpoint', () => {
+    const url = 'https://urldefense.com.example.net/v3/__https://example.net/__;!!A!B$';
+    expect(run(url, {}, rules())).toMatchObject({ output: url, removed: [] });
+  });
+
+  it('leaves a wrapper without encoding as it was', () => {
+    const r = run('https://eur01.safelinks.example/?data=1', {}, rules());
+    expect(r).toMatchObject({ changed: false, removed: [] });
+  });
+});

@@ -31,6 +31,26 @@ test('unwraps a Google redirect (quickstart 2)', async ({ page }) => {
   await expect(page.locator('#clean-output')).toHaveText('https://ejemplo.com/');
 });
 
+test('reads a Proofpoint URL Defense link without network (015, Q1 and Q3)', async ({
+  page,
+  requests,
+  baseURL,
+}) => {
+  await page.goto('/es/clean');
+  await fill(page, 'URL', 'https://urldefense.com/v3/__https://example.net/acceso__;!!AbCd!EfGh$');
+  await expect(page.locator('#clean-output')).toHaveText('https://example.net/acceso');
+  await expect(page.getByText('Proofpoint URL Defense').first()).toBeVisible();
+  await fill(
+    page,
+    'URL',
+    'https://urldefense.proofpoint.com/v2/url?u=https-3A__example.net_acceso-3Fid-3D7-26utm-5Fsource-3Dx&d=DwMFAg&c=abc&r=def&m=ghi&s=jkl&e=',
+  );
+  await expect(page.locator('#clean-output')).toHaveText('https://example.net/acceso?id=7');
+  await expect(page.getByText('Proofpoint URL Defense').first()).toBeVisible();
+  // SC-004: nothing leaves the page but the metrics, and those never carry the link.
+  expectNoUrlLeak(requests, baseURL ?? '', 'example.net');
+});
+
 test('warns that a cloaked link hides its destination instead of calling it clean (FR-015a)', async ({
   page,
 }) => {

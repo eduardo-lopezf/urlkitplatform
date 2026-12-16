@@ -48,6 +48,39 @@ describe('rule schema', () => {
     expect(validate({ ...base, reason: 'clean.reason.unknown' })).toBe(false);
   });
 
+  describe('wrapper encoding (015, T006)', () => {
+    const wrapper = (match: Record<string, unknown>) => ({
+      id: 'test.wrapper',
+      kind: 'wrapper',
+      mode: 'safe',
+      scope: 'global',
+      match: { hosts: ['urldefense.com'], path: '/v3/*', ...match },
+      exceptions: { domains: [] },
+      platform: 'Proofpoint URL Defense',
+      reason: 'clean.reason.wrapper',
+    });
+
+    it('accepts a Proofpoint v3 wrapper without params', () => {
+      const rule = wrapper({ params: [], encoding: 'proofpoint-v3' });
+      expect(validate(rule), JSON.stringify(validate.errors)).toBe(true);
+    });
+
+    it('accepts v1 and v2 with their param', () => {
+      for (const encoding of ['proofpoint-v1', 'proofpoint-v2']) {
+        expect(validate(wrapper({ params: ['u'], encoding })), encoding).toBe(true);
+      }
+    });
+
+    it('requires a param for every other wrapper', () => {
+      expect(validate(wrapper({ params: [], encoding: 'proofpoint-v1' }))).toBe(false);
+      expect(validate(wrapper({ params: [] }))).toBe(false);
+    });
+
+    it('rejects an unknown encoding', () => {
+      expect(validate(wrapper({ params: ['u'], encoding: 'proofpoint-v4' }))).toBe(false);
+    });
+  });
+
   it('rejects unknown fields', () => {
     expect(validate({ ...base, extra: true })).toBe(false);
   });

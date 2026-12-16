@@ -14,7 +14,7 @@ import type {
 } from '../../../src/tools/reputation/types.ts';
 import type { MessageCode } from '../../../src/codes.ts';
 import type { RuleCatalog } from '../../../src/index.ts';
-import { catalog, checkTable, param } from '../../fixtures/catalog.ts';
+import { catalog, checkTable, param, proofpointWrappers } from '../../fixtures/catalog.ts';
 
 const rules: RuleCatalog = catalog({
   version: '7.0.0-test',
@@ -229,6 +229,20 @@ describe('phase 2: the chain', () => {
     await checkTool.run(
       { url, follow: true },
       { catalog: rules, fetchChain, lookupReputation: lists() },
+    );
+    expect(seen).toEqual([`${url} none`]);
+  });
+
+  it('follows a Proofpoint link as it came, not its destination (015, US2 scenario 3)', async () => {
+    const { fetchChain, seen } = chainOf([hop(0, OK)]);
+    const url = 'https://urldefense.com/v3/__https://example.net/acceso__;!!AbCd!EfGh$';
+    await checkTool.run(
+      { url, follow: true },
+      {
+        catalog: catalog({ ...rules, wrappers: proofpointWrappers() }),
+        fetchChain,
+        lookupReputation: lists(),
+      },
     );
     expect(seen).toEqual([`${url} none`]);
   });

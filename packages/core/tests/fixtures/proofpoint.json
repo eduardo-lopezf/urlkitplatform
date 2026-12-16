@@ -1,0 +1,264 @@
+{
+  "source": "Enlaces de Proofpoint URL Defense para decodeProofpoint (015, T005; SC-001, SC-002). `real` son enlaces publicados en archivos públicos de listas de correo, incidencias de GitHub y los ejemplos de la API de Proofpoint, copiados tal como aparecen; ninguno identifica a una persona, y su `expected` está comprobado en specs/015-proofpoint-unwrap/validation/real-links.md. `broken` se deriva de ellos (o de example.com) y nunca debe desenvolverse.",
+  "reviewed": "2026-12-15",
+  "real": [
+    {
+      "source": "mail-archive.com, ccp4bb",
+      "version": 3,
+      "input": "https://urldefense.com/v3/__http://www.bifi.es/es/biofisica/__;!!D9dNQwwGXtA!XMcmybqK0HPR5lesHR0z2fmHCeayJ5FcnnIgg3d4jkoyOg2CkpZuOjcUUeOrMfxOKrT1yK5tcht0OqR8DJeJA06PTJjkrMGbSg$",
+      "expected": "http://www.bifi.es/es/biofisica/"
+    },
+    {
+      "source": "mail-archive.com, ccp4bb",
+      "version": 3,
+      "input": "https://urldefense.com/v3/__http://www.jiscmail.ac.uk/CCP4BB__;!!D9dNQwwGXtA!QcsCirvGSSOQ779AGoT1ZEsruNSr3LkKxEUfDVhcXI4f1fH72cufVoQcb813Hvn6U2q_rxYvXX8hhDvEioMUjQYnTw6gUmC_6A$",
+      "expected": "http://www.jiscmail.ac.uk/CCP4BB"
+    },
+    {
+      "source": "mail-archive.com, ccp4bb",
+      "version": 3,
+      "input": "https://urldefense.com/v3/__https://mmcif.pdbj.org/converter/__;!!D9dNQwwGXtA!XMcmybqK0HPR5lesHR0z2fmHCeayJ5FcnnIgg3d4jkoyOg2CkpZuOjcUUeOrMfxOKrT1yK5tcht0OqR8DJeJA06PTJioAK6PzQ$",
+      "expected": "https://mmcif.pdbj.org/converter/"
+    },
+    {
+      "source": "mail-archive.com, ccp4bb",
+      "version": 3,
+      "input": "https://urldefense.com/v3/__https://www.jiscmail.ac.uk/cgi-bin/WA-JISC.exe?SUBED1=CCP4BB&A=1__;!!D9dNQwwGXtA!QcsCirvGSSOQ779AGoT1ZEsruNSr3LkKxEUfDVhcXI4f1fH72cufVoQcb813Hvn6U2q_rxYvXX8hhDvEioMUjQYnTw5a0hXSwg$",
+      "expected": "https://www.jiscmail.ac.uk/cgi-bin/WA-JISC.exe?SUBED1=CCP4BB&A=1"
+    },
+    {
+      "source": "mail-archive.com, ccp4bb",
+      "version": 3,
+      "input": "https://urldefense.com/v3/__https://www.jiscmail.ac.uk/policyandsecurity/__;!!D9dNQwwGXtA!QcsCirvGSSOQ779AGoT1ZEsruNSr3LkKxEUfDVhcXI4f1fH72cufVoQcb813Hvn6U2q_rxYvXX8hhDvEioMUjQYnTw5DFGTKgA$",
+      "expected": "https://www.jiscmail.ac.uk/policyandsecurity/"
+    },
+    {
+      "source": "mail-archive.com, mercurial",
+      "version": 3,
+      "input": "https://urldefense.com/v3/__https://foss.heptapod.net/mercurial/hg-website/-/blob/branch/default/CONTRIBUTING.md__;!!J-PWDud9Isc!kvgCguCBaTe_AdPgTtp3p384aK9yWIraruuS9pVqDTQ1C92q-0_yy5PT0YUEryK9p9DhGTTxNRtcpQRnDSHV1lrtpRGNg25O_bOMOfwG$",
+      "expected": "https://foss.heptapod.net/mercurial/hg-website/-/blob/branch/default/CONTRIBUTING.md"
+    },
+    {
+      "source": "mail-archive.com, mercurial",
+      "version": 3,
+      "input": "https://urldefense.com/v3/__https://lists.mercurial-scm.org/mailman/listinfo/mercurial__;!!J-PWDud9Isc!kvgCguCBaTe_AdPgTtp3p384aK9yWIraruuS9pVqDTQ1C92q-0_yy5PT0YUEryK9p9DhGTTxNRtcpQRnDSHV1lrtpRGNg25O_YBKBrNd$",
+      "expected": "https://lists.mercurial-scm.org/mailman/listinfo/mercurial"
+    },
+    {
+      "source": "mail-archive.com, clean-list",
+      "version": 3,
+      "input": "https://urldefense.com/v3/__https://icca-conf.info/__;!!HJOPV4FYYWzcc1jazlU!9l2kCMgqEElJY-Fjrc316bWmmP2mDbxUmDHz2FjmzIMs22iV7M_jABlgYlqA9Qh-8azpsiEqjXXo9L8NqzZZflo$",
+      "expected": "https://icca-conf.info/"
+    },
+    {
+      "source": "mail-archive.com, pd-list",
+      "version": 3,
+      "input": "https://urldefense.com/v3/__https://lists.puredata.info/listinfo/pd-list__;!!Mih3wA!HeOxfrAu6gCwjoq_3FV0bRH4zcDXJd7vd3OpC1XSY2ErH4YsaI6moMZXG98NUFJI1EN6Ry7yAnPsjw1tqFI$",
+      "expected": "https://lists.puredata.info/listinfo/pd-list"
+    },
+    {
+      "source": "mail-archive.com, bvarc",
+      "version": 3,
+      "input": "https://urldefense.com/v3/__https://www.earchi.org/92011endfedfiles/Endfed6_40.pdf__;!!Om87Lau1Cg!JOo4jHKjK_nhbWHbko8FrVQgqkPbyM0AEXmaweHArpZB_p9zQ2rHzipvBio1CUly8V_uIXaPqS_kdQ$",
+      "expected": "https://www.earchi.org/92011endfedfiles/Endfed6_40.pdf"
+    },
+    {
+      "source": "mail-archive.com, bvarc",
+      "version": 3,
+      "input": "https://urldefense.com/v3/__http://mail.bvarc.org/mailman/listinfo/bvarc_bvarc.org__;!!Om87Lau1Cg!JOo4jHKjK_nhbWHbko8FrVQgqkPbyM0AEXmaweHArpZB_p9zQ2rHzipvBio1CUly8V_uIXbJMu2y3Q$",
+      "expected": "http://mail.bvarc.org/mailman/listinfo/bvarc_bvarc.org"
+    },
+    {
+      "source": "lists.w3.org, public-low-vision-a11y-tf",
+      "version": 3,
+      "input": "https://urldefense.com/v3/__https://www.w3.org/WAI/media/av/planning/*-audio-only-checklists__;Iw!!GqivPVa7Brio!NJNE0ENBrW3n3fLgw1MNCC8kIhKXkO54Ma9FWniz9p_9QvOCQMzcGsFVJRRWxafNdkU$",
+      "expected": "https://www.w3.org/WAI/media/av/planning/#-audio-only-checklists"
+    },
+    {
+      "source": "lists.w3.org, public-low-vision-a11y-tf",
+      "version": 3,
+      "input": "https://urldefense.com/v3/__https://www.w3.org/wiki/WAI-images*Other_icons_and_images__;Iw!!GqivPVa7Brio!NJNE0ENBrW3n3fLgw1MNCC8kIhKXkO54Ma9FWniz9p_9QvOCQMzcGsFVJRRWPxFAhbA$",
+      "expected": "https://www.w3.org/wiki/WAI-images#Other_icons_and_images"
+    },
+    {
+      "source": "lists.w3.org, public-low-vision-a11y-tf",
+      "version": 3,
+      "input": "https://urldefense.com/v3/__https:/webaim.org/resources/contrastchecker/?fcolor=EECB0D&bcolor=005C9D__;!!GqivPVa7Brio!KVej9JLDnkm0LMrpz5A2mkcszWJnLbsbyaUluDEsjwg8GRqXB249_qoxJdpjmpIgPOw$",
+      "expected": "https://webaim.org/resources/contrastchecker/?fcolor=EECB0D&bcolor=005C9D"
+    },
+    {
+      "source": "lists.w3.org, public-low-vision-a11y-tf",
+      "version": 3,
+      "input": "https://urldefense.com/v3/__https:/www.myndex.com/SAPC/__;!!GqivPVa7Brio!Kju_qvWssKGLS2nsfkeHc60ibMJT97ZHQoTFT7ojfiLnbScevuKdMZ0XDhyjt2L-h8c$",
+      "expected": "https://www.myndex.com/SAPC/"
+    },
+    {
+      "source": "mail-archive.com, types-announce",
+      "version": 3,
+      "input": "https://urldefense.com/v3/__https://popl25.sigplan.org/home/waw-2025*Call-for-Presentations__;Iw!!IBzWLUs!XT1vSyk78WZvXeXuyZK50cGHN5vp18iEjmkYhmu9gA1CehZh3k6aCwWshkMv0b69YT0vB-Le2EKCmZsDnJZ04W8OXBSGqgoR3C0mjjU$",
+      "expected": "https://popl25.sigplan.org/home/waw-2025#Call-for-Presentations"
+    },
+    {
+      "source": "mail-archive.com, types-announce",
+      "version": 3,
+      "input": "https://urldefense.com/v3/__https://popl25.sigplan.org/home/waw-2025__;!!IBzWLUs!XT1vSyk78WZvXeXuyZK50cGHN5vp18iEjmkYhmu9gA1CehZh3k6aCwWshkMv0b69YT0vB-Le2EKCmZsDnJZ04W8OXBSGqgoROevB4h8$",
+      "expected": "https://popl25.sigplan.org/home/waw-2025"
+    },
+    {
+      "source": "lists.isocpp.org, sg16",
+      "version": 3,
+      "input": "https://urldefense.com/v3/__https:/github.com/sg16-unicode/sg16-meetings*april-13th-2022__;Iw!!EHscmS1ygiU1lA!EyAyxxLfS9do3u8AAkRoUx6REuFYxZUqG3cFjuGOwHqnZVR_J7GCqX4IRN-Cleu1T4TROD8ikWL3fag",
+      "expected": "https://github.com/sg16-unicode/sg16-meetings#april-13th-2022"
+    },
+    {
+      "source": "lists.isocpp.org, sg16",
+      "version": 3,
+      "input": "https://urldefense.com/v3/__https:/raw.githack.com/tahonermann/std-proposals/master/d2572r0.html__;!!EHscmS1ygiU1lA!EyAyxxLfS9do3u8AAkRoUx6REuFYxZUqG3cFjuGOwHqnZVR_J7GCqX4IRN-Cleu1T4TROD8il-sDcPM",
+      "expected": "https://raw.githack.com/tahonermann/std-proposals/master/d2572r0.html"
+    },
+    {
+      "source": "github.com, ClearURLs/Addon#438",
+      "version": 3,
+      "input": "https://urldefense.com/v3/__https:/www.healthaffairs.org/doi/full/10.1377/hlthaff.2024.00452?utm_campaign=march*2025*issue&utm_medium=email&_hsenc=p2ANqtz--1UtwuwdFSFcDhgrRowAjYInCOkvC-i1aM4HIyHQqK2P6fRHtXwrzzgWqPwFKWCQc7WDkHUi6lYzxahogkIm0B-x8KvA&_hsmi=348087923&utm_content=ahead*of*print&utm_source=hat__;KysrKw!!F9wkZZsI-LA!AnYx62yTcCGzXVzIxcCIoMgSHAq-S3UkrBnGvqJIglEbffLc4vDdeJJ0rRYNjF5WfXmGBx3vMgCMELYj7wwKVi0$",
+      "expected": "https://www.healthaffairs.org/doi/full/10.1377/hlthaff.2024.00452?utm_campaign=march+2025+issue&utm_medium=email&_hsenc=p2ANqtz--1UtwuwdFSFcDhgrRowAjYInCOkvC-i1aM4HIyHQqK2P6fRHtXwrzzgWqPwFKWCQc7WDkHUi6lYzxahogkIm0B-x8KvA&_hsmi=348087923&utm_content=ahead+of+print&utm_source=hat"
+    },
+    {
+      "source": "github.com, cardi/proofpoint-url-decoder#4",
+      "version": 3,
+      "input": "https://urldefense.com/v3/__https://contact.framasoft.org/*newsletter__;Iw!!LIr3w8kk_Xxm!6BNqFLJ13q7N5_lf3XQFlmTtgY5CkKjhfcIn4ybAhA1_gx_y07jmQ4uvR2QZ$",
+      "expected": "https://contact.framasoft.org/#newsletter"
+    },
+    {
+      "source": "help.proofpoint.com, URL Decoder API",
+      "version": 3,
+      "input": "https://urldefense.com/v3/__https://google.com:443/search?q=a*test&gs=ps__;Kw!-612Flbf0JvQ3kNJkRi5Jg!Ue6tQudNKaShHg93trcdjqDP8se2ySE65jyCIe2K1D_uNjZ1Lnf6YLQERujngZv9UWf66ujQIQ$",
+      "expected": "https://google.com:443/search?q=a+test&gs=ps"
+    },
+    {
+      "source": "mail-archive.com, emc-pstc",
+      "version": 2,
+      "input": "https://urldefense.proofpoint.com/v2/url?u=https-3A__listserv.ieee.org_cgi-2Dbin_wa-3FSUBED1-3DEMC-2DPSTC-26A-3D1&d=DwMDaQ&c=euGZstcaTDllvimEN8b7jXrwqOf-v5A_CdpgnVfiiMM&r=c9NR2mGfldry-2pM9Bbuww&m=DRzvQBMpj-WwD6xyUgBid8ppyv7j7BkK85n49Ul8bwfkM-CO9V55PArJsLox-xG9&s=doJECholXh_UoUqrICwrJImDUWe3rWt_TzQ0PYI_1C8&e=",
+      "expected": "https://listserv.ieee.org/cgi-bin/wa?SUBED1=EMC-PSTC&A=1"
+    },
+    {
+      "source": "mail-archive.com, emc-pstc",
+      "version": 2,
+      "input": "https://urldefense.proofpoint.com/v2/url?u=https-3A__www.mail-2Darchive.com_emc-2Dpstc-40listserv.ieee.org_&d=DwMDaQ&c=euGZstcaTDllvimEN8b7jXrwqOf-v5A_CdpgnVfiiMM&r=c9NR2mGfldry-2pM9Bbuww&m=DRzvQBMpj-WwD6xyUgBid8ppyv7j7BkK85n49Ul8bwfkM-CO9V55PArJsLox-xG9&s=2oTwsix6oaOPyv0IIAbT8g3bAKkqdYtRRL8yvLnDmyc&e=",
+      "expected": "https://www.mail-archive.com/emc-pstc@listserv.ieee.org/"
+    },
+    {
+      "source": "mail-archive.com, emc-pstc",
+      "version": 2,
+      "input": "https://urldefense.proofpoint.com/v2/url?u=https-3A__www.mail-2Darchive.com_emc-2Dpstc-40listserv.ieee.org_-2520&d=DwMDaQ&c=euGZstcaTDllvimEN8b7jXrwqOf-v5A_CdpgnVfiiMM&r=c9NR2mGfldry-2pM9Bbuww&m=DRzvQBMpj-WwD6xyUgBid8ppyv7j7BkK85n49Ul8bwfkM-CO9V55PArJsLox-xG9&s=KHqxqauZ-Wo72eklWrHPsAu1EpHSO-JOzSozY4ENmiI&e=",
+      "expected": "https://www.mail-archive.com/emc-pstc@listserv.ieee.org/%20"
+    },
+    {
+      "source": "mail-archive.com, emc-pstc",
+      "version": 2,
+      "input": "https://urldefense.proofpoint.com/v2/url?u=http-3A__www.avg.com_email-2Dsignature-3Futm-5Fmedium-3Demail-26utm-5Fsource-3Dlink-26utm-5Fcampaign-3Dsig-2Demail-26utm-5Fcontent-3Demailclient&d=DwMDaQ&c=euGZstcaTDllvimEN8b7jXrwqOf-v5A_CdpgnVfiiMM&r=c9NR2mGfldry-2pM9Bbuww&m=DRzvQBMpj-WwD6xyUgBid8ppyv7j7BkK85n49Ul8bwfkM-CO9V55PArJsLox-xG9&s=1mS2sew-kVjleZxEGVyBEMs2HQ_Mc4tcIFSvC_qxLCU&e=",
+      "expected": "http://www.avg.com/email-signature?utm_medium=email&utm_source=link&utm_campaign=sig-email&utm_content=emailclient"
+    },
+    {
+      "source": "mail-archive.com, users@nifi",
+      "version": 2,
+      "input": "https://urldefense.proofpoint.com/v2/url?u=https-3A__issues.apache.org_jira_browse_NIFIREG-2D437-3F&d=DwIFaQ&c=sWW_bEwW_mLyN3Kx2v57Q8e-CRbmiT9yOhqES_g_wVY&r=nRtn9-9qg4PKzRb3YqAHXrLTXJYN1G0ZisUsm-XYLkObBvdpApuffGYoI9OPgBKm&m=Z9hTZ0OdCBCst-23EzCV6YNkdOQs--8BkHDlBqQlU2k&s=YVW9lyT5J-D2oUEeIGACI2vGYBHemlqdwupU_Q_5HuU&e=",
+      "expected": "https://issues.apache.org/jira/browse/NIFIREG-437?"
+    },
+    {
+      "source": "github.com, ClearURLs/Addon#438",
+      "version": 2,
+      "input": "https://urldefense.proofpoint.com/v2/url?u=https-3A__www.dcnewsnow.com_living-2Dlocal-2Ddmv_best-2Dchampagnes-2Dto-2Dring-2Din-2Dthe-2Dnew-2Dyear-2Dwith-2Dla-2Dboheme_&d=DwMGaQ&c=euGZstcaTDllvimEN8b7jXrwqOf-v5A_CdpgnVfiiMM&r=TzxNEAPVqkZK05S_pt5QBfPwZ2NTW-DyaXcE-WvbnBw&m=SHYmvtp6NSxUTdhJyPMS0re3hFc5wuZwV56k1_8nkDUbh54fvHtSiWYHQd-bUK9q&s=zAfZEmWOYNZcCo5FHAsdf_HDJt_4ImTY2WJe1XY1rww&e=",
+      "expected": "https://www.dcnewsnow.com/living-local-dmv/best-champagnes-to-ring-in-the-new-year-with-la-boheme/"
+    },
+    {
+      "source": "help.proofpoint.com, URL Decoder API",
+      "version": 1,
+      "input": "https://urldefense.proofpoint.com/v1/url?u=http://www.bouncycastle.org/&k=oIvRg1%2BdGAgOoM1BIlLLqw%3D%3D%0A&r=IKM5u8%2B%2F%2Fi8EBhWOS%2BqGbTqCC%2BrMqWI%2FVfEAEsQO%2F0Y%3D%0A&m=Ww6iaHO73mDQpPQwOwfLfN8WMapqHyvtu8jM8SjqmVQ%3D%0A&s=d3583cfa53dade97025bc6274c6c8951dc29fe0f38830cf8e5a447723b9f1c9a",
+      "expected": "http://www.bouncycastle.org/"
+    },
+    {
+      "source": "github.com, ClearURLs/Addon#438",
+      "version": 1,
+      "input": "https://urldefense.proofpoint.com/v1/url?u=http://273581.blogspot.in&k=oIvRg1%2BdGAgOoM1BIlLLqw%3D%3D%0A&r=FGyPC8ZSvBkKihkoeKgCmjuZI2qYJ8xvSchS1aM1v%2Fc%3D%0A&m=qLIznQNR7IEQMWupRLJS911Wa1eCAcyA59ksdF17tcA%3D%0A&s=a5e5b1dc50e65548c1f705fea389d97f2a568882fd391c4f0db20cfe073a7af7",
+      "expected": "http://273581.blogspot.in"
+    }
+  ],
+  "broken": [
+    {
+      "input": "https://urldefense.com/v3/__https://mmcif.pdbj.org/converter/",
+      "why": "v3 cortado antes de __;"
+    },
+    {
+      "input": "https://urldefense.com/v3/__https://contact.framasoft.org/*newsletter__;Iw",
+      "why": "v3 cortado antes del ! que cierra los sustituidos"
+    },
+    {
+      "input": "https://urldefense.com/v3/__https://contact.framasoft.org/*newsletter__;!!LIr3w8kk_Xxm!6BNqFLJ13q7N5_lf3XQFlmTtgY5CkKjhfcIn4ybAhA1_gx_y07jmQ4uvR2QZ$",
+      "why": "v3 con un * y ningún byte sustituido"
+    },
+    {
+      "input": "https://urldefense.com/v3/__https://contact.framasoft.org/*newsletter__;IyM!!LIr3w8kk_Xxm!6BNqFLJ13q7N5_lf3XQFlmTtgY5CkKjhfcIn4ybAhA1_gx_y07jmQ4uvR2QZ$",
+      "why": "v3 con un byte sustituido de más"
+    },
+    {
+      "input": "https://urldefense.com/v3/__https://www.w3.org/wiki/WAI-images*Other_icons*and_images__;Iw!!GqivPVa7Brio!NJNE0ENBrW3n3fLgw1MNCC8kIhKXkO54Ma9FWniz9p_9QvOCQMzcGsFVJRRWPxFAhbA$",
+      "why": "v3 con un byte sustituido de menos"
+    },
+    {
+      "input": "https://urldefense.com/v3/__https://contact.framasoft.org/*newsletter__;I!!LIr3w8kk_Xxm!6BNqFLJ13q7N5_lf3XQFlmTtgY5CkKjhfcIn4ybAhA1_gx_y07jmQ4uvR2QZ$",
+      "why": "v3 con un base64 de longitud imposible"
+    },
+    {
+      "input": "https://urldefense.com/v3/__https://contact.framasoft.org/*newsletter__;I.w!!LIr3w8kk_Xxm!6BNqFLJ13q7N5_lf3XQFlmTtgY5CkKjhfcIn4ybAhA1_gx_y07jmQ4uvR2QZ$",
+      "why": "v3 con un carácter fuera del base64 de URL"
+    },
+    {
+      "input": "https://urldefense.com/v3/__https://example.com/**.test__;IyM!!foo!bar$",
+      "why": "v3 con **X fuera de la tabla"
+    },
+    {
+      "input": "https://urldefense.com/v3/__https://example.com/*__;w60!!foo!bar$",
+      "why": "v3 con un * que parte un carácter de dos bytes"
+    },
+    {
+      "input": "https://urldefense.com/v3/__https://example.com/**A__;__4!!foo!bar$",
+      "why": "v3 cuyos bytes sustituidos no son UTF-8"
+    },
+    {
+      "input": "https://urldefense.com/v3/__https://example.com/a%ZZ__;!!foo!bar$",
+      "why": "v3 con un % inválido"
+    },
+    {
+      "input": "https://urldefense.com/v3/__ftp://example.com/__;!!foo!bar$",
+      "why": "v3 cuyo destino no es http(s)"
+    },
+    {
+      "input": "https://urldefense.com/v3/__/inicio__;!!foo!bar$",
+      "why": "v3 cuyo destino no es una URL absoluta"
+    },
+    {
+      "input": "https://urldefense.proofpoint.com/v2/url?u=&d=DwMDaQ&c=euGZstcaTDllvimEN8b7jXrwqOf-v5A_CdpgnVfiiMM&e=",
+      "why": "v2 con u vacío"
+    },
+    {
+      "input": "https://urldefense.proofpoint.com/v2/url?d=DwMDaQ&c=euGZstcaTDllvimEN8b7jXrwqOf-v5A_CdpgnVfiiMM&e=",
+      "why": "v2 sin u"
+    },
+    {
+      "input": "https://urldefense.proofpoint.com/v2/url?u=https-3A__www.mail-2Darchive.com_-ZZ&d=DwMDaQ&e=",
+      "why": "v2 con un % inválido tras pasar - a %"
+    },
+    {
+      "input": "https://urldefense.proofpoint.com/v2/url?u=javascript-3Aalert-281-29&d=DwMDaQ&e=",
+      "why": "v2 cuyo destino no es http(s)"
+    },
+    {
+      "input": "https://urldefense.proofpoint.com/v1/url?u=&k=oIvRg1%2BdGAgOoM1BIlLLqw%3D%3D%0A",
+      "why": "v1 con u vacío"
+    },
+    {
+      "input": "https://urldefense.proofpoint.com/v1/url?u=http://example.com/%E0%A4&k=oIvRg1%2BdGAgOoM1BIlLLqw%3D%3D%0A",
+      "why": "v1 con un % que no da UTF-8"
+    }
+  ]
+}

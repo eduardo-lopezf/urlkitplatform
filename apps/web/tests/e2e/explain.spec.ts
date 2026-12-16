@@ -8,6 +8,33 @@ test('names the real site behind userinfo (quickstart 9)', async ({ page }) => {
   await expect(page.locator('.signals')).not.toContainText(/seguro|peligroso/i);
 });
 
+test('says where a Proofpoint link leads, without its service data (015, Q9)', async ({ page }) => {
+  await page.goto('/es/explain');
+  await fill(page, 'URL', 'https://urldefense.com/v3/__https://example.net/acceso__;!!AbCd!EfGh$');
+  await expect(page.locator('.parts')).toContainText(
+    'Proofpoint URL Defense lleva aquí, codificado, el destino real: https://example.net/acceso (sitio: example.net).',
+  );
+  await expect(page.locator('main')).not.toContainText('AbCd');
+  await expect(page.locator('main')).not.toContainText('EfGh');
+  await expectAccessible(page);
+});
+
+for (const [lang, said] of [
+  ['es', 'pero su destino no se puede leer'],
+  ['en', 'but its destination can’t be read'],
+  ['de', 'aber sein Ziel lässt sich nicht lesen'],
+] as const) {
+  test(`/${lang}/: an unreadable Proofpoint link is never shown as the real site (015 FR-011, Q10)`, async ({
+    page,
+  }) => {
+    await page.goto(`/${lang}/explain`);
+    await fill(page, 'URL', 'https://urldefense.com/v3/__https://example.net/acceso');
+    await expect(page.locator('.signals')).toContainText(said);
+    await expect(page.locator('#explain-site')).toHaveCount(0);
+    await expect(page.locator('mark')).toHaveCount(0);
+  });
+}
+
 test('explains a campaign URL part by part', async ({ page }) => {
   await page.goto('/es/explain');
   await fill(page, 'URL', 'https://www.tienda.example.com/oferta?utm_source=boletin&color=rojo');

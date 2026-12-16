@@ -27,7 +27,8 @@ Ninguno es una URL viva, y los códigos cortos son inventados.
 > La sección «Mitigación en el ecosistema» describe el comportamiento público de productos de
 > terceros a fecha de **2026-12-12**: cambia sin avisar y debe contrastarse antes de citarlo fuera
 > de aquí. La sección «Cobertura en URL Pocket Knife» está verificada contra el código en esa misma
-> fecha y repasada el 2026-12-13, tras la 013 (catálogo de reglas 1.8.1); si cambia el
+> fecha y repasada el 2026-12-13, tras la 013 (catálogo de reglas 1.8.1), y el 2026-12-16, tras la
+> 015 en local (catálogo 1.12.0); si cambia el
 > comportamiento, cambia aquí.
 
 ---
@@ -531,14 +532,15 @@ token identifica a quien abre.
   redirectores.
 - **Extensiones** como ClearURLs o uBlock Origin con sus listas de redirectores resuelven 7.1 en el
   navegador. **Ningún cliente desenvuelve 7.2 ni 7.3**: no hay forma de leer un destino opaco sin
-  preguntar al servicio.
+  preguntar al servicio. Proofpoint no es opaco: su destino va codificado en el propio enlace, y
+  URL Pocket Knife lo lee sin red desde la 015.
 
 ### Cobertura en URL Pocket Knife
 
 | Variante | Cobertura | Herramienta y señal |
 |---|---|---|
 | 7.1 Destino en claro | **Sí** | `packages/rules/data/wrappers.json`: 15 reglas (Google, YouTube, Facebook, Messenger, Instagram, Threads, LinkedIn, Reddit, DuckDuckGo, VK, Slack, Steam, Disqus, Tumblr y Safe Links de Outlook). **Smart Cleaner** extrae el destino sin red (`clean.reason.wrapper`); **Explain URL** nombra el parámetro que lo lleva (`explain.part.param.wrapper-destination`); **Smart Check** juzga el destino real en la fase 1 (`check.item.real-domain.wrapped`) |
-| 7.2 Seguridad del correo | **Parcial** | Safe Links, **sí** (está en la lista). Proofpoint `urldefense` con su codificación propia y Mimecast con destino opaco, **no** en local: los sigue **Redirect Inspector**, salvo que exijan interacción. Candidata R7 |
+| 7.2 Seguridad del correo | **Parcial** | Safe Links, **sí** (está en la lista). Proofpoint `urldefense`, versiones 1, 2 y 3 en `urldefense.com` y `urldefense.proofpoint.com`, **sí, en local** desde la 015 (R7): Smart Cleaner, Explain URL y la fase 1 de Smart Check leen el destino sin red, y uno ilegible se queda como llegó, sin presentar `urldefense.com` como sitio real. Mimecast, con destino opaco, **no** en local: lo sigue **Redirect Inspector**, salvo que exija interacción |
 | 7.3 Plataformas de envío masivo | **Parcial** | Destino opaco: solo **Redirect Inspector** lo descubre, y seguirlo registra un clic del destinatario identificado en el token. **Smart Cleaner** quita el seguimiento que esté en el catálogo (`tracking-params.json`), pero el token que **es** el enlace no se puede quitar |
 | 7.4 Envoltorio sobre envoltorio | **Sí** | **Smart Cleaner** desenvuelve hasta 10 niveles (`MAX_WRAPPER_DEPTH`, `packages/core/src/tools/clean/clean.ts`), siempre que cada nivel sea de la lista |
 | 7.5 Blanqueo | **Sí, por construcción** | Un envoltorio conocido no se juzga por su dominio sino por el destino que lleva: Smart Check pone delante «el sitio real» del destino. Con destino opaco, hay que seguirlo (fase 2) |
@@ -639,8 +641,8 @@ los enlaces que no dicen a dónde llevan.
 Lo que hoy no se cubre y podría cubrirse, por lo que aporta frente a lo que cuesta. **R1 y R2 están
 hechas y publicadas** (2026-12-12) por la [013](../specs/013-chain-endings/), que enmienda la 001 y
 precisa la 011, y que también cubre el script calculado (5.4); sus comprobaciones contra sitios
-reales también están hechas (013 T030 y T039). **R8 está hecha** como corrección. **R3–R7 no tienen
-spec.**
+reales también están hechas (013 T030 y T039). **R8 está hecha** como corrección. **R7 está hecha en local**
+con la [015](../specs/015-proofpoint-unwrap/), sin publicar; **R3–R6 no tienen spec.**
 Llevarlas a una spec es decisión de la persona; el flujo es el de Spec Kit
 (especificación → aclaración → plan → tareas), y las que tocan Redirect Inspector enmiendan la 001,
 que lo define.
@@ -653,7 +655,7 @@ que lo define.
 | R4 | Número de dominios distintos de la cadena | 3.5 | Lógica pura, informativo | muy bajo | Ya se calcula `domain-change` por salto; sería contarlos y decirlo. No sube nivel por sí sola |
 | R5 | Formulario que se envía al cargar, como salto detectado y no seguido | 5.5 | `logic.ts`, como el script calculado | medio | Se detecta y se informa, nunca se envía: enviar un formulario es una acción, no una lectura |
 | R6 | Distinguir el bucle por cookie | 3.4 | Lógica pura: el salto que vuelve a sí mismo tras un `Set-Cookie` | bajo | No para seguirlo con cookies, que el proyecto no guarda, sino para decir «este sitio exige cookies» en lugar de «bucle». Requiere que el adaptador entregue si hubo `Set-Cookie`, sin su valor |
-| R7 | Proofpoint `urldefense` (v2 y v3) en el catálogo de envoltorios | 7.2 | `packages/rules` y un decodificador en `core` | medio | Formato documentado públicamente pero propio; regla nueva es MINOR. Mimecast y las plataformas de envío no son candidatas: su destino es opaco |
+| R7 | Proofpoint `urldefense` (v1, v2 y v3) en el catálogo de envoltorios | 7.2 | `packages/rules` y un decodificador en `core` | medio | **Hecha en local** con la [015](../specs/015-proofpoint-unwrap/) (2026-12-16), sin publicar; catálogo 1.12.0 (`wrapper.proofpoint-v1`, `-v2` y `-v3`), contrato 1.18.0: Smart Cleaner, Explain URL y la fase 1 de Smart Check, sin red, las tres versiones; URL Diff, fuera. Formato propio, sin norma: el del decodificador que publica Proofpoint, comprobado con 30 enlaces reales (015 `validation/real-links.md`), que corrigen al script en dos puntos: `**X` cuenta bytes, no caracteres, y el `$` final de la v3 no se exige. Mimecast y las plataformas de envío no son candidatas: su destino es opaco |
 | R8 | Heredar el fragmento en las redirecciones `3xx` cuya `Location` no trae uno | 0, 2.8 del compendio de ataques | `logic.ts`, al resolver `Location` | muy bajo | **Hecha el 2026-12-12**, con sus pruebas en `inspect.test.ts`. Era un fallo frente a la norma, no una mejora: RFC 9110 §10.2.2 y WHATWG Fetch. Afecta a lo que se muestra y a las cadenas que llevan la ruta de una aplicación en el fragmento. Solo para `3xx`: `meta refresh`, `Refresh` y scripts no heredan |
 
 Ninguna toca el modelo de amenaza: todas leen lo que el servidor ya recibe o deciden en la lógica

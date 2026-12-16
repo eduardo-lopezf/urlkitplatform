@@ -75,8 +75,22 @@
                 "pattern": "^/",
                 "description": "Exact path, or a prefix when it ends in `*`."
               },
-              "params": { "$ref": "#/$defs/paramList" }
-            }
+              "params": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": { "type": "string", "pattern": "^[a-z0-9_.-]+$" },
+                "description": "Query params that may carry the destination, in priority order."
+              },
+              "encoding": {
+                "enum": ["proofpoint-v1", "proofpoint-v2", "proofpoint-v3"],
+                "description": "How the destination is encoded. Without it, it travels in clear in one of `params`. Only `proofpoint-v3`, whose destination is in the path, may have no params (015)."
+              }
+            },
+            "if": {
+              "properties": { "encoding": { "const": "proofpoint-v3" } },
+              "required": ["encoding"]
+            },
+            "else": { "properties": { "params": { "type": "array", "minItems": 1 } } }
           }
         }
       }

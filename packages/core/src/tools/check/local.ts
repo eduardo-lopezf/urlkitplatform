@@ -8,6 +8,7 @@ import type { ParsedUrl, Result } from '../../types.ts';
 import { hostToUnicode, parseUrl } from '../../url/parse.ts';
 import type { RuleCatalog } from '../clean/catalog.ts';
 import { clean } from '../clean/clean.ts';
+import { readWrapper } from '../clean/wrapper.ts';
 import { signals } from '../explain/index.ts';
 import { isShortener } from '../suggest.ts';
 import type { CheckCondition, LevelRule, LocalCondition, SmartCheck } from './types.ts';
@@ -20,6 +21,8 @@ export interface LocalCheck {
   apparentDomain: string | null;
   tracking: SmartCheck['tracking'];
   wrapped: SmartCheck['wrapped'];
+  /** 015 FR-011: a pass-through link whose encoded destination cannot be read. */
+  unreadable: { platform: string } | null;
 }
 
 export function conditionOf(
@@ -112,13 +115,16 @@ export function checkLocal(input: string, catalog: RuleCatalog): Result<LocalChe
 
   // FR-011: with a pass-through link, the real site is where it leads.
   const site = destinationUrl && there ? { url: destinationUrl, ...there } : { url, ...link };
+  // 015 FR-011: where a link leads that cannot be read is not known, and never the wrapper's host.
+  const reading = site.url.host.kind === 'domain' ? readWrapper(site.url, catalog) : null;
+  const unreadable = reading && !reading.readable ? { platform: reading.rule.platform } : null;
 
   return {
     ok: true,
     value: {
       url,
       conditions,
-      realDomain: realDomainOf(site.url, site.findings),
+      realDomain: unreadable ? null : realDomainOf(site.url, site.findings),
       apparentDomain: site.url.username ? decode(site.url.username) : null,
       tracking:
         params.length > 0 && cleaned.ok
@@ -129,6 +135,7 @@ export function checkLocal(input: string, catalog: RuleCatalog): Result<LocalChe
             }
           : null,
       wrapped,
+      unreadable,
     },
   };
 }

@@ -38,6 +38,7 @@ revisión:
 | 012, etapa A (2026-12-13) | `url.invalid-char`, `explain.signal.backslash`, `explain.signal.invisible-char`, `explain.signal.nested-url-fragment`, `check.reason.backslash`, `check.reason.invisible-char`, `check.reason.nested-url-fragment` | `/de/explain`, `/de/parse` y Smart Check en `/de/`, con las URLs de los escenarios A1–A4 de `specs/012-url-signals/quickstart.md` |
 | 012, etapa B (2026-12-13) | `explain.signal.unicode-separator-absorbed`, `explain.signal.unicode-separator-mapped`, `explain.signal.app-scheme`, `explain.signal.shared-platform`, y los cuatro `check.reason.*` con el mismo sufijo | `/de/explain` y Smart Check en `/de/`, con las URLs de los escenarios B1–B5 de `specs/012-url-signals/quickstart.md` |
 | 012, etapa C (2026-12-14) | `explain.signal.encoded-destination`, `explain.signal.payload-traversal`, `explain.signal.payload-crlf`, `explain.signal.payload-repeated-param`, `explain.signal.payload-internal-target`, `explain.signal.secret-jwt`, `explain.signal.secret-token`, `explain.signal.secret-email` | `/de/explain`, con las URLs de los escenarios C1–C3 de `specs/012-url-signals/quickstart.md` |
+| 015 (2026-12-15) | `explain.part.wrapper-encoded`, `explain.signal.wrapper-unreadable`, `check.reason.wrapper-unreadable`, `check.item.real-domain.unreadable` | `/de/explain/` y `/de/check/`, con un enlace de Proofpoint URL Defense: la parte que lleva el destino codificado y, si está cortado, su aviso y el sitio real desconocido |
 
 ## Glosario
 

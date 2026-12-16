@@ -25,8 +25,10 @@ import type {
   SecurityCriteria,
   AppScheme,
   UnicodeSeparator,
+  WrapperEncoding,
   WrapperRule,
 } from '@urlkit/core';
+import { WRAPPER_ENCODINGS } from '@urlkit/core';
 
 const ROOT = fileURLToPath(new URL('..', import.meta.url));
 const DATA = join(ROOT, 'data');
@@ -158,12 +160,16 @@ export function compile(): RuleCatalog {
     } else if (r.kind === 'wrapper') {
       for (const host of r.match.hosts as string[]) {
         const subdomains = host.startsWith('*.');
+        const encoding = r.match.encoding as string | undefined;
+        if (encoding !== undefined && !(WRAPPER_ENCODINGS as readonly string[]).includes(encoding))
+          throw new Error(`${file}: "${r.id}" uses an encoding the core cannot read: ${encoding}`);
         const compiled: WrapperRule = {
           ...meta,
           kind: 'wrapper',
           path: r.match.path as string,
           params: r.match.params as string[],
           subdomains,
+          ...(encoding === undefined ? {} : { encoding: encoding as WrapperEncoding }),
         };
         (catalog.wrappers[subdomains ? host.slice(2) : host] ??= []).push(compiled);
       }

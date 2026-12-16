@@ -36,6 +36,32 @@ export function wrapper(id: string, overrides: Partial<WrapperRule> = {}): Wrapp
   };
 }
 
+/** The three Proofpoint URL Defense rules of the catalog (015, contracts/catalog-data.md). */
+export function proofpointWrappers(): Record<string, WrapperRule[]> {
+  const platform = 'Proofpoint URL Defense';
+  const rules = [
+    wrapper('wrapper.proofpoint-v1', {
+      platform,
+      path: '/v1/url',
+      params: ['u'],
+      encoding: 'proofpoint-v1',
+    }),
+    wrapper('wrapper.proofpoint-v2', {
+      platform,
+      path: '/v2/url',
+      params: ['u'],
+      encoding: 'proofpoint-v2',
+    }),
+    wrapper('wrapper.proofpoint-v3', {
+      platform,
+      path: '/v3/*',
+      params: [],
+      encoding: 'proofpoint-v3',
+    }),
+  ];
+  return { 'urldefense.com': rules, 'urldefense.proofpoint.com': rules };
+}
+
 export function domainRule(id: string, overrides: Partial<DomainRule> = {}): DomainRule {
   return {
     id,
@@ -108,6 +134,13 @@ export function checkTable(): CheckCatalog {
       row('nested-url', signal('nested-url'), 'info', 'hidden-destination', 'inspect'),
       row('shortener', { local: 'shortener' }, 'info', 'hidden-destination', 'inspect'),
       row('wrapper', { local: 'wrapper' }, 'info', 'hidden-destination', 'inspect'),
+      row(
+        'wrapper-unreadable',
+        signal('wrapper-unreadable'),
+        'info',
+        'hidden-destination',
+        'inspect',
+      ),
       row('cloaked-link', signal('cloaked-link'), 'info', 'hidden-destination', 'inspect'),
       row('tracking', { local: 'tracking' }, 'info', 'tracking', 'clean'),
       // Phase-2 rows: phase 1 must never apply them.

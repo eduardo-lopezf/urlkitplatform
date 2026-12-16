@@ -2039,6 +2039,40 @@
    "trackingParams": []
   },
   {
+   "id": "wrapper-proofpoint-v1",
+   "url": "https://urldefense.proofpoint.com/v1/url?u=https://ejemplo.com/post%3Futm_campaign%3Dx&k=abc&r=def&m=ghi&s=jkl",
+   "mode": "safe",
+   "expected": "https://ejemplo.com/post",
+   "trackingParams": [
+    "utm_campaign"
+   ]
+  },
+  {
+   "id": "wrapper-proofpoint-v2",
+   "url": "https://urldefense.proofpoint.com/v2/url?u=https-3A__ejemplo.com_post-3Fid-3D7-26fbclid-3Dabc&d=DwMFAg&c=abc&r=def&m=ghi&s=jkl&e=",
+   "mode": "safe",
+   "expected": "https://ejemplo.com/post?id=7",
+   "trackingParams": [
+    "fbclid"
+   ]
+  },
+  {
+   "id": "wrapper-proofpoint-v3",
+   "url": "https://urldefense.com/v3/__https://ejemplo.com/post?id=7*utm_source=x__;Jg!!AbCd!EfGh$",
+   "mode": "safe",
+   "expected": "https://ejemplo.com/post?id=7",
+   "trackingParams": [
+    "utm_source"
+   ]
+  },
+  {
+   "id": "wrapper-proofpoint-unreadable",
+   "url": "https://urldefense.com/v3/__https://ejemplo.com/post?utm_source=x",
+   "mode": "safe",
+   "expected": "https://urldefense.com/v3/__https://ejemplo.com/post?utm_source=x",
+   "trackingParams": []
+  },
+  {
    "id": "wrapper-nested-safelinks-google",
    "url": "https://nam12.safelinks.protection.outlook.com/?url=https%3A%2F%2Fwww.google.com%2Furl%3Fq%3Dhttps%253A%252F%252Fdestino.ejemplo.com%252Fa%253Fgclid%253DCj0abc%2526x%253D1&data=05",
    "mode": "safe",

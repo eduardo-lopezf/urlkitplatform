@@ -9,7 +9,8 @@ import { parseUrl } from '../../url/parse.ts';
 import { serializeUrl, toParts } from '../../url/serialize.ts';
 import type { RuleCatalog, RuleMode } from './catalog.ts';
 import { matchCloakedLink } from '../inspect/cloaked.ts';
-import { matchDomainRules, matchParamRule, matchWrapperRules } from './match.ts';
+import { matchDomainRules, matchParamRule } from './match.ts';
+import { readWrapper } from './wrapper.ts';
 
 export interface CleanInput {
   url: string;
@@ -43,7 +44,6 @@ export interface CleanResult {
 }
 
 const MAX_WRAPPER_DEPTH = 10;
-const HTTP = /^https?:\/\//i;
 
 type Tagged = RemovedItem & { mode: RuleMode };
 
@@ -63,6 +63,23 @@ export function clean(input: CleanInput & { catalog: RuleCatalog }): Result<Clea
   for (let depth = 0; depth < MAX_WRAPPER_DEPTH; depth++) {
     const next = unwrapOnce(current, catalog);
     if (!next) break;
+    // FR-011 (015): an encoded destination that cannot be read leaves the link as it came. Its
+    // params may be part of the encoded text, so removing any could change what it says.
+    if (next === 'unreadable') {
+      return {
+        ok: true,
+        value: {
+          input: input.url,
+          output: current.input,
+          mode,
+          changed: wrappers.length > 0,
+          removed: wrappers.map(untag),
+          unwrapped,
+          maxPreview: null,
+          catalogVersion: catalog.version,
+        },
+      };
+    }
     unwrapped.push(current.href);
     wrappers.push(next.item);
     current = next.url;
@@ -110,27 +127,25 @@ function untag({ mode: _mode, ...item }: Tagged): RemovedItem {
   return item;
 }
 
-function unwrapOnce(url: ParsedUrl, catalog: RuleCatalog): { url: ParsedUrl; item: Tagged } | null {
-  for (const rule of matchWrapperRules(url.host.ascii, url.path.raw, catalog)) {
-    for (const name of rule.params) {
-      const value = url.query.find((p) => p.name === name)?.value;
-      if (!value || !HTTP.test(value)) continue;
-      const inner = parseUrl(value);
-      if (!inner.ok || (inner.value.scheme !== 'http' && inner.value.scheme !== 'https')) continue;
-      return {
-        url: inner.value,
-        item: {
-          kind: 'wrapper',
-          name: url.host.ascii,
-          ruleId: rule.id,
-          platform: rule.platform,
-          reason: { code: rule.reason, params: { platform: rule.platform } },
-          mode: rule.mode,
-        },
-      };
-    }
-  }
-  return null;
+function unwrapOnce(
+  url: ParsedUrl,
+  catalog: RuleCatalog,
+): { url: ParsedUrl; item: Tagged } | 'unreadable' | null {
+  const reading = readWrapper(url, catalog);
+  if (!reading) return null;
+  if (!reading.readable) return 'unreadable';
+  const { rule } = reading;
+  return {
+    url: reading.parsed,
+    item: {
+      kind: 'wrapper',
+      name: url.host.ascii,
+      ruleId: rule.id,
+      platform: rule.platform,
+      reason: { code: rule.reason, params: { platform: rule.platform } },
+      mode: rule.mode,
+    },
+  };
 }
 
 function cleanParams(

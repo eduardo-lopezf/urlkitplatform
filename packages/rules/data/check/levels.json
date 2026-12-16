@@ -193,6 +193,16 @@
       "phase": 1
     },
     {
+      "id": "wrapper-unreadable",
+      "when": {
+        "finding": "explain.signal.wrapper-unreadable"
+      },
+      "effect": "info",
+      "item": "hidden-destination",
+      "tool": "inspect",
+      "phase": 1
+    },
+    {
       "id": "cloaked-link",
       "when": {
         "finding": "explain.signal.cloaked-link"

@@ -184,8 +184,10 @@ Candidatas de los compendios **sin spec**, que entran solo si la persona lo deci
 - Del de acortadores ([docs/compendio-acortadores-redirecciones.md](docs/compendio-acortadores-redirecciones.md)):
   reconocer un acortador por su comportamiento en la cadena (R3), contar los dominios distintos de
   la cadena (R4), detectar sin enviarlo el formulario que se envía al cargar (R5), distinguir el
-  bucle que exige cookies (R6) y desenvolver Proofpoint `urldefense` (R7). Las que tocan Redirect
-  Inspector enmiendan la 001.
+  bucle que exige cookies (R6). Las que tocan Redirect Inspector enmiendan la 001. Desenvolver
+  Proofpoint `urldefense` (R7) está implementada en local con la [015](specs/015-proofpoint-unwrap/),
+  sin publicar: Smart Cleaner, Explain URL y Smart Check leen sin red el destino de las versiones 1,
+  2 y 3 (catálogo 1.12.0, contrato 1.18.0).
 
 Lo siguiente de la v3, que **aún no está especificado** y por tanto no existe en el código:
 equipos con varias cuentas por organización, más de un plan de pago y avisos al terminar un lote.

@@ -19,6 +19,12 @@ const deceptive = computed(() =>
   props.result.signals.some((s) => s.id === 'homograph' || s.id === 'mixed-scripts'),
 );
 
+/**
+ * 015 FR-011: a pass-through link whose destination cannot be read has no known real site. Its
+ * notice says so; the host of the wrapper is never shown as the real site.
+ */
+const unreadable = computed(() => props.result.signals.some((s) => s.id === 'wrapper-unreadable'));
+
 /** Host split so the registrable domain can be highlighted. */
 const host = computed(() => {
   const registrable = props.result.url.registrableDomain;
@@ -47,7 +53,7 @@ function partValue(p: { component: string; value: string }): string {
 
 <template>
   <section
-    v-if="host && result.url.host.kind !== 'none'"
+    v-if="host && result.url.host.kind !== 'none' && !unreadable"
     class="uk-card site"
     aria-labelledby="explain-site"
   >

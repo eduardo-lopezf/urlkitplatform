@@ -420,10 +420,11 @@ components:
           # 012 (2026-12-13): backslash, invisible-char and nested-url-fragment (stage A);
           # unicode-separator-*, app-scheme and shared-platform (stage B); 2026-12-14:
           # encoded-destination, payload-* and secret-* (stage C, informative).
+          # 015 (2026-12-15): wrapper-unreadable, a Proofpoint link whose destination cannot be read.
           enum: [userinfo-deception, backslash, ip-host, homograph, mixed-scripts, invisible-char,
                  unicode-separator-absorbed, unicode-separator-mapped, excessive-encoding,
                  double-encoding, dangerous-scheme, app-scheme, unusual-port, nested-url,
-                 nested-url-fragment, encoded-destination, abuse-tld, shared-platform,
+                 nested-url-fragment, wrapper-unreadable, encoded-destination, abuse-tld, shared-platform,
                  cloaked-link, payload-traversal, payload-crlf, payload-repeated-param,
                  payload-internal-target, secret-jwt, secret-token, secret-email]
         severity: { type: string, enum: [info, caution] }

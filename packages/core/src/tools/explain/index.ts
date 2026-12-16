@@ -8,6 +8,7 @@ import { hostToUnicode, parseUrl } from '../../url/parse.ts';
 import { splitRaw } from '../../url/raw.ts';
 import type { RuleCatalog } from '../clean/catalog.ts';
 import { matchParamRule, matchWrapperRules } from '../clean/match.ts';
+import { readWrapper, type WrapperReading } from '../clean/wrapper.ts';
 import { matchCloakedLink } from '../inspect/cloaked.ts';
 import { decodeFragment, encodeFragment, isRecord } from '../share.ts';
 import { invisibleChar } from './invisible.ts';
@@ -34,6 +35,7 @@ export const SIGNAL_IDS = [
   'unusual-port',
   'nested-url',
   'nested-url-fragment',
+  'wrapper-unreadable',
   'encoded-destination',
   'abuse-tld',
   'shared-platform',
@@ -78,8 +80,29 @@ const SPECIAL = new Set(['http', 'https', 'ws', 'wss', 'ftp', 'file']);
 /** The authority as a program that does not treat `\` as `/` reads it: up to `/`, `?` or `#`. */
 const RAW_AUTHORITY = /^[a-z][a-z0-9+.-]*:[/\\]{2}([^/?#]*)/i;
 
+/**
+ * 015: a wrapper whose destination is encoded (Proofpoint URL Defense). Its other params are data of
+ * the service (organisation, message, recipient, signature), and in version 3 everything after the
+ * path is the encoded text: none of it is shown or read for signals (FR-010).
+ */
+function encodedWrapper(url: ParsedUrl, catalog: RuleCatalog): WrapperReading | null {
+  const reading = url.host.kind === 'domain' ? readWrapper(url, catalog) : null;
+  return reading?.rule.encoding ? reading : null;
+}
+
+/** As Smart Check names a real site: in ASCII when its letters imitate others. */
+function honestDomain(url: ParsedUrl): string {
+  const domain = url.registrableDomain ?? url.host.ascii;
+  const labels = url.host.unicode.split('.');
+  return labels.some(isWholeScriptConfusable) || labels.some(isMixedScript)
+    ? domain
+    : hostToUnicode(domain);
+}
+
 function parts(url: ParsedUrl, catalog: RuleCatalog): ExplainedPart[] {
   const out: ExplainedPart[] = [];
+  const wrapped = encodedWrapper(url, catalog);
+  const v3 = wrapped?.rule.encoding === 'proofpoint-v3';
   const add = (component: string, value: string, message: MessageRef, platform?: string) =>
     out.push({ component, value, message, ...(platform ? { platform } : {}) });
 
@@ -111,13 +134,35 @@ function parts(url: ParsedUrl, catalog: RuleCatalog): ExplainedPart[] {
       params: { port: url.port.value },
     });
   }
+  const destination = wrapped?.readable
+    ? {
+        code: 'explain.part.wrapper-encoded' as const,
+        params: {
+          platform: wrapped.rule.platform,
+          destination: wrapped.destination,
+          domain: honestDomain(wrapped.parsed),
+        },
+      }
+    : null;
+  // Version 3: everything after `/v3/` is one encoded text, shown as its destination or not at all.
+  if (v3) {
+    if (wrapped.readable && destination)
+      add('path', wrapped.destination, destination, wrapped.rule.platform);
+    return out;
+  }
   if (url.path.raw !== '' && url.path.raw !== '/')
     add('path', url.path.decoded, { code: 'explain.part.path' });
   // FR-051a: the same wrapper rules Smart Cleaner unwraps with.
   const wrappers =
     url.host.kind === 'domain' ? matchWrapperRules(url.host.ascii, url.path.raw, catalog) : [];
   for (const p of url.query) {
+    if (wrapped && !wrapped.rule.params.includes(p.name)) continue;
     const value = p.value === null ? p.name : `${p.name}=${p.value}`;
+    if (wrapped) {
+      if (destination) add('param', value, destination, wrapped.rule.platform);
+      else add('param', value, { code: 'explain.part.param.functional', params: { name: p.name } });
+      continue;
+    }
     const wrapper = /^https?:\/\/[^/]/i.test(p.value ?? '')
       ? wrappers.find((w) => w.params.includes(p.name))
       : undefined;
@@ -174,6 +219,11 @@ export function signals(url: ParsedUrl, catalog: RuleCatalog): Signal[] {
       evidence,
     });
 
+  const wrapped = encodedWrapper(url, catalog);
+  const v3 = wrapped?.rule.encoding === 'proofpoint-v3';
+  if (wrapped && !wrapped.readable)
+    info('wrapper-unreadable', url.host.ascii, { platform: wrapped.rule.platform });
+
   const real = url.registrableDomain ? hostToUnicode(url.registrableDomain) : url.host.unicode;
   if (url.username || url.password) {
     const shown = decodeURIComponentSafe(url.username + (url.password ? `:${url.password}` : ''));
@@ -222,7 +272,14 @@ export function signals(url: ParsedUrl, catalog: RuleCatalog): Signal[] {
     else info('unicode-separator-mapped', sep.rawHost, params);
   }
 
-  const rawPieces = [url.path.raw, ...url.query.flatMap((p) => [p.rawName, p.rawValue ?? ''])];
+  // 015: the service data and the v3 text are not the link's own (FR-010).
+  const ownQuery = v3
+    ? []
+    : url.query.filter((p) => !wrapped || wrapped.rule.params.includes(p.name));
+  const rawPieces = [
+    ...(v3 ? [] : [url.path.raw]),
+    ...ownQuery.flatMap((p) => [p.rawName, p.rawValue ?? '']),
+  ];
   const encoded = rawPieces.find(
     // Only escapes of ASCII count: text in another script always arrives encoded (UTF-8 bytes).
     (piece) => ENCODED_ALNUM.test(piece) || (piece.match(/%[0-7][0-9A-Fa-f]/g)?.length ?? 0) >= 10,
@@ -242,13 +299,14 @@ export function signals(url: ParsedUrl, catalog: RuleCatalog): Signal[] {
     info('unusual-port', String(url.port.value), { port: url.port.value });
   }
 
-  const nested = nestedUrl(url);
+  // An encoded wrapper already says where it leads, or that it cannot be read.
+  const nested = wrapped ? null : nestedUrl(url);
   if (nested) info('nested-url', nested, { nested });
-  const inFragment = nestedUrlInFragment(url);
+  const inFragment = wrapped ? null : nestedUrlInFragment(url);
   if (inFragment) info('nested-url-fragment', inFragment, { nested: inFragment });
 
   // 012 stage C (FR-030): interpretations of a web address, all informative.
-  if (url.scheme === 'http' || url.scheme === 'https') {
+  if (!wrapped && (url.scheme === 'http' || url.scheme === 'https')) {
     const carried = new Set(
       url.host.kind === 'domain'
         ? matchWrapperRules(url.host.ascii, url.path.raw, catalog).flatMap((w) => w.params)

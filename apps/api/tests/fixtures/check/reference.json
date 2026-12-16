@@ -221,6 +221,26 @@
       "expectedRealDomain": "correos-entrega.xyz"
     },
     {
+      "id": "wrapper-proofpoint-abuse-tld",
+      "input": "https://urldefense.com/v3/__https://example-banco.top/acceso__;!!AbCd!EfGh$",
+      "phase": 1,
+      "expectedLevel": "yellow",
+      "expectedReasons": ["abuse-tld"],
+      "expectedInfo": ["wrapper"],
+      "expectedWhere": ["destination:abuse-tld", "link:wrapper"],
+      "expectedRealDomain": "example-banco.top"
+    },
+    {
+      "id": "wrapper-proofpoint-unreadable",
+      "input": "https://urldefense.com/v3/__https://example-banco.top/acceso",
+      "phase": 1,
+      "expectedLevel": "pending",
+      "expectedReasons": [],
+      "expectedInfo": ["wrapper-unreadable"],
+      "expectedWhere": ["link:wrapper-unreadable"],
+      "expectedRealDomain": null
+    },
+    {
       "id": "wrapper-google-homograph",
       "input": "https://www.google.com/url?q=https%3A%2F%2Fxn--80ak6aa92e.com%2Fid%2Freset&sa=D",
       "phase": 1,

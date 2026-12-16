@@ -283,5 +283,56 @@
     },
     "platform": "Tumblr",
     "reason": "clean.reason.wrapper"
+  },
+  {
+    "id": "wrapper.proofpoint-v1",
+    "kind": "wrapper",
+    "mode": "safe",
+    "scope": "global",
+    "match": {
+      "hosts": ["urldefense.com", "urldefense.proofpoint.com"],
+      "path": "/v1/url",
+      "params": ["u"],
+      "encoding": "proofpoint-v1"
+    },
+    "exceptions": {
+      "domains": []
+    },
+    "platform": "Proofpoint URL Defense",
+    "reason": "clean.reason.wrapper"
+  },
+  {
+    "id": "wrapper.proofpoint-v2",
+    "kind": "wrapper",
+    "mode": "safe",
+    "scope": "global",
+    "match": {
+      "hosts": ["urldefense.com", "urldefense.proofpoint.com"],
+      "path": "/v2/url",
+      "params": ["u"],
+      "encoding": "proofpoint-v2"
+    },
+    "exceptions": {
+      "domains": []
+    },
+    "platform": "Proofpoint URL Defense",
+    "reason": "clean.reason.wrapper"
+  },
+  {
+    "id": "wrapper.proofpoint-v3",
+    "kind": "wrapper",
+    "mode": "safe",
+    "scope": "global",
+    "match": {
+      "hosts": ["urldefense.com", "urldefense.proofpoint.com"],
+      "path": "/v3/*",
+      "params": [],
+      "encoding": "proofpoint-v3"
+    },
+    "exceptions": {
+      "domains": []
+    },
+    "platform": "Proofpoint URL Defense",
+    "reason": "clean.reason.wrapper"
   }
 ]
