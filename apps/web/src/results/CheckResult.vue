@@ -4,7 +4,7 @@
  * the real site against what the link pretends to be, the reasons in plain language, the short
  * list, the version without tracking and the tools that give the detail. Phase 2 (T039) adds where
  * the link goes (FR-022) and the lists consulted and not consulted (FR-025). The `follow` slot,
- * right under the level, is where the island puts the «Comprobar a dónde lleva» button.
+ * right under the level, is where the island puts the «Comprobar el enlace» button.
  *
  * Every URL is plain text, never `InertLink` or `<a>` (FR-050): the checked link may be malicious,
  * and nothing here opens it. The only links go to this site's own tools, with the link in the
@@ -46,14 +46,14 @@ const title = computed(() => {
   const shortener = [...r.reasons, ...r.info].some(
     (c) => c.id === 'shortener' && c.where === 'link',
   );
-  if (r.phase === 'local' && r.level === 'pending' && shortener)
-    return text('ui.check.title.shortener');
+  if (r.phase === 'local' && r.level === 'pending')
+    return text(shortener ? 'ui.check.title.shortener' : 'ui.check.title.pending');
   return text(`check.level.${r.level}` as never);
 });
 /**
  * FR-045: when the chain arrived, «Comprobar seguridad» opens Security Analysis with the final
- * address; with no signals, Smart Cleaner on the final address and Redirect Inspector on the
- * received link. Each opens its page with the input filled in, and runs nothing (FR-042).
+ * address; with no signals, Smart Cleaner on the final address when it carries tracking, and
+ * Redirect Inspector on the received link when there were redirects. Each opens its page with the input filled in, and runs nothing (FR-042).
  */
 const nextSteps = computed(() => {
   const r = props.result;
@@ -68,12 +68,13 @@ const nextSteps = computed(() => {
     },
   ];
   if (r.level === 'no-signals') {
-    steps.push({
-      tool: 'clean',
-      label: text('ui.tool.clean.name'),
-      href: toolHref(props.lang, 'clean', toolInput('clean', final)),
-      primary: false,
-    });
+    if (r.destination?.cleaned)
+      steps.push({
+        tool: 'clean',
+        label: text('ui.tool.clean.name'),
+        href: toolHref(props.lang, 'clean', toolInput('clean', final)),
+        primary: false,
+      });
     if ((r.destination?.hops ?? 0) > 0)
       steps.push({
         tool: 'inspect',

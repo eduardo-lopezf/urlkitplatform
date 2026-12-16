@@ -151,6 +151,21 @@ llevaba, cuando Redirect Inspector sí la mostraba:
   alarma», además, botones a Smart Cleaner con la dirección final y a Redirect Inspector con el
   enlace recibido (FR-045).
 
+### Session 2026-12-16
+
+Surgidas al probar `https://github.com/Taewan-P/gpt_mobile`, un enlace sin ninguna señal. La fase 1
+decía «Falta comprobar a dónde lleva», cuando la dirección ya dice a dónde lleva; el botón prometía
+solo eso, aunque la comprobación también mira si el enlace funciona y si está en listas de fraudes;
+y tras ella se ofrecía Smart Cleaner sin nada que limpiar:
+
+- Q: ¿Qué título lleva la fase 1 de un enlace que no es un acortador conocido? → A: «Sin señales de
+  alarma en la dirección. Falta comprobar el enlace» (FR-046). Dice lo que ya se sabe y lo que falta;
+  el nivel sigue siendo el mismo, y nunca dice que el enlace sea seguro (FR-036).
+- Q: ¿Cómo se llama el botón de la fase 2? → A: «Comprobar el enlace», y el aviso de al lado dice qué
+  hace: ver si funciona, a dónde lleva y si aparece en listas de fraudes (FR-020, FR-021).
+- Q: ¿Cuándo se ofrece Smart Cleaner tras la fase 2? → A: Solo si la dirección final lleva datos de
+  seguimiento según el catálogo, en modo `safe`, con la versión ya limpia (FR-045).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Saber al instante qué dice el propio enlace (Priority: P1)
@@ -363,11 +378,13 @@ Son textos fijos por nivel, así que se entregan con la fase 1 y crecen con la f
 
 **Fase 2, con red** (segunda parte de la entrega)
 
-- **FR-020**: La fase 2 MUST ejecutarse solo cuando la persona pulsa «Comprobar a dónde lleva», en la
+- **FR-020**: La fase 2 MUST ejecutarse solo cuando la persona pulsa «Comprobar el enlace» (hasta el
+  2026-12-16, «Comprobar a dónde lleva»), en la
   página de inicio y en la página propia, también cuando la entrada llegó por un enlace compartible.
 - **FR-021**: Junto al botón MUST aparecer, antes de pulsarlo, que comprobar visita el enlace desde el
-  servidor de URL Pocket Knife, que un enlace de un solo uso puede dejar de funcionar y que quien lo
-  envió podría saber que se ha visitado (no quién).
+  servidor de URL Pocket Knife para ver si funciona, a dónde lleva y si aparece en listas de fraudes,
+  que un enlace de un solo uso puede dejar de funcionar y que quien lo envió podría saber que se ha
+  visitado (no quién).
 - **FR-022**: MUST seguir las redirecciones con las mismas reglas, límites y protección SSRF que
   Redirect Inspector, y MUST destacar el dominio del destino final («Te lleva a…»).
 - **FR-023**: MUST consultar la reputación de cada salto alcanzado como URL Reputation (010, FR-001 a
@@ -443,10 +460,14 @@ Son textos fijos por nivel, así que se entregan con la fase 1 y crecen con la f
   de ese nivel, en español e inglés.
 - **FR-044**: En la fase 1, si el enlace recibido es un acortador conocido, el título MUST ser
   «Enlace acortado. Falta comprobar la dirección de destino». Es un texto, no un nivel nuevo.
+- **FR-046**: En la fase 1, si el nivel es «falta comprobar» y el enlace no es un acortador conocido,
+  el título MUST ser «Sin señales de alarma en la dirección. Falta comprobar el enlace». Es un texto,
+  no un nivel nuevo, y no sustituye el aviso de FR-036 de la fase 2.
 - **FR-045**: Si la fase 2 llega a un destino final, MUST mostrarse bajo «Dónde termina» un botón
   «Comprobar seguridad» que abre Security Analysis con la dirección final (FR-042). Con el nivel «sin
-  señales de alarma» MUST mostrarse además botones a Smart Cleaner, con la dirección final, y a
-  Redirect Inspector, con el enlace recibido si hubo redirecciones. Una herramienta ofrecida como
+  señales de alarma» MUST mostrarse además un botón a Redirect Inspector, con el enlace recibido, si
+  hubo redirecciones, y uno a Smart Cleaner, con la dirección final, solo si esa dirección lleva datos
+  de seguimiento según el catálogo en modo `safe` (precisado el 2026-12-16). Una herramienta ofrecida como
   botón no se repite en «Para saber más». Ningún botón dice ni da a entender que el enlace es
   seguro (FR-036).
 

@@ -2,7 +2,7 @@
 // run `pnpm --filter @urlkit/sdk generate` after changing the contract.
 
 /** Version of the /v1 contract this SDK was generated from. */
-export const CONTRACT_VERSION = "1.18.0";
+export const CONTRACT_VERSION = "1.19.0";
 /** Every tool operation of the contract: path and whether it accepts `?lang`. */
 export const TOOL_OPERATIONS = {
   "cleanUrl": {
@@ -1262,6 +1262,7 @@ export interface components {
                 finalDomain: string | null;
                 last: string;
                 lastDomain: string | null;
+                cleaned: string | null;
                 hops: number;
                 /** @enum {string} */
                 stopReason: "final" | "loop" | "max-hops" | "blocked" | "error" | "timeout" | "challenge" | "computed-redirect";

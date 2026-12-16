@@ -264,7 +264,7 @@ y en `/[lang]/check`, y dice en lenguaje llano qué señales tiene un enlace rec
   los catálogos impide «seguro», «fiable» y sus equivalentes en los textos `check.*`.
 - **Fase 1, sin red**: en el navegador (`runsOn: 'client'`), compone las señales de Explain URL,
   Smart Cleaner en modo `safe` y los acortadores. La web no llama a la API para ella.
-- **Fase 2, solo al pulsar «Comprobar a dónde lleva»**, con el aviso de FR-021 siempre al lado:
+- **Fase 2, solo al pulsar «Comprobar el enlace»** (hasta el 2026-12-16, «Comprobar a dónde lleva»), con el aviso de FR-021 siempre al lado:
   `POST /v1/check` con `follow: true`, que sigue el enlace **tal como llegó** con `fetchChain` y lo
   busca con `reputationOfChain` de la 010. Sin sonda TLS aparte: el certificado lo valida la propia
   cadena. La web envía solo `{ url, follow: true }` del enlace elegido, nunca el resto del texto ni la

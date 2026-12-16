@@ -80,6 +80,7 @@ export const SmartCheckSchema = z
         finalDomain: z.string().nullable(),
         last: z.string(),
         lastDomain: z.string().nullable(),
+        cleaned: z.string().nullable(),
         hops: z.number().int(),
         stopReason: StopReasonSchema,
       })

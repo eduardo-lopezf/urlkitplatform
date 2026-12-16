@@ -139,6 +139,8 @@ export interface SmartCheck {
     /** The last address of the chain, arrived or not, and its registrable domain (FR-027a). */
     last: string;
     lastDomain: string | null;
+    /** The final address without tracking (catalog, safe mode), or null if nothing to remove (FR-045). */
+    cleaned: string | null;
     hops: number;
     stopReason: StopReason;
   } | null;

@@ -39,6 +39,7 @@ revisión:
 | 012, etapa B (2026-12-13) | `explain.signal.unicode-separator-absorbed`, `explain.signal.unicode-separator-mapped`, `explain.signal.app-scheme`, `explain.signal.shared-platform`, y los cuatro `check.reason.*` con el mismo sufijo | `/de/explain` y Smart Check en `/de/`, con las URLs de los escenarios B1–B5 de `specs/012-url-signals/quickstart.md` |
 | 012, etapa C (2026-12-14) | `explain.signal.encoded-destination`, `explain.signal.payload-traversal`, `explain.signal.payload-crlf`, `explain.signal.payload-repeated-param`, `explain.signal.payload-internal-target`, `explain.signal.secret-jwt`, `explain.signal.secret-token`, `explain.signal.secret-email` | `/de/explain`, con las URLs de los escenarios C1–C3 de `specs/012-url-signals/quickstart.md` |
 | 015 (2026-12-15) | `explain.part.wrapper-encoded`, `explain.signal.wrapper-unreadable`, `check.reason.wrapper-unreadable`, `check.item.real-domain.unreadable` | `/de/explain/` y `/de/check/`, con un enlace de Proofpoint URL Defense: la parte que lleva el destino codificado y, si está cortado, su aviso y el sitio real desconocido |
+| 011, 2026-12-16 | `ui.check.title.pending`, `ui.check.follow` («Link prüfen»), `ui.check.followWarning`, `check.item.destination.not-checked`, `check.advice.pending.1`, `check.follow-unavailable` | `/de/check/` con un enlace sin señales, como `https://github.com/Taewan-P/gpt_mobile`: el título, el botón y su aviso |
 
 ## Glosario
 

@@ -41,7 +41,7 @@ Reputation), API, `curl`, Stripe, Mailpit, los nombres de cabeceras, parámetros
 | incompleto | incomplete | Unvollständig |
 | sin señales de alarma | no warning signs | Keine Warnzeichen |
 | «No lo abras» | «Don’t open it» | «Nicht öffnen» |
-| comprobar a dónde lleva | check where it leads | Prüfen, wohin er führt |
+| comprobar el enlace (hasta el 2026-12-16, «comprobar a dónde lleva») | check the link | Link prüfen |
 | reputación | reputation | Reputation |
 | lista (de reputación) | (reputation) list | (Reputations-)Liste |
 | no listado | not listed | nicht gelistet |

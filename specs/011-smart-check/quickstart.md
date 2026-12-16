@@ -24,7 +24,7 @@ implementación. El registro de cada ejecución va en `specs/011-smart-check/val
    | `javascript:alert(1)` | Rojo | Se muestra como texto, nunca como enlace |
    | `https://xn--pypal-4ve.com/` (homógrafo) | Rojo | Recomienda Explain URL |
    | `https://192.0.2.10/login` | Amarillo | — |
-   | `https://bit.ly/abc` | Falta comprobar a dónde lleva | Destino oculto; recomienda Redirect Inspector y, desde la entrega 2, ofrece el botón «Comprobar a dónde lleva» |
+   | `https://bit.ly/abc` | Falta comprobar a dónde lleva | Destino oculto; recomienda Redirect Inspector y, desde la entrega 2, ofrece el botón «Comprobar el enlace» |
    | `https://www.google.com/url?q=https%3A%2F%2Fcorreos-entrega.xyz%2Fpago%3Fref%3D123&sa=D` (enlace de paso) | Amarillo | Sitio real `correos-entrega.xyz` «a través de un enlace de paso de Google», sin red; la extensión `.xyz` como motivo «En la dirección de destino» (FR-011, FR-015) |
    | `www.ejemplo.com/pago` dentro de un texto | Falta comprobar a dónde lleva | Dice que se completó con `https://` |
    | `https://a.example/ https://b.example/` | — | Recomienda URL Diff, sin comprobar |
@@ -46,7 +46,7 @@ implementación. El registro de cada ejecución va en `specs/011-smart-check/val
 
 ## Entrega 2: fase 2, con red
 
-1. Con la API local y las listas de prueba, pulsar «Comprobar a dónde lleva» con:
+1. Con la API local y las listas de prueba, pulsar «Comprobar el enlace» con:
 
    | Enlace (servidor de pruebas local o caso de la lista de prueba) | Nivel esperado |
    |---|---|

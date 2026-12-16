@@ -102,7 +102,7 @@ La respuesta 200 de `POST /v1/check` y lo que pinta `CheckResult.vue`.
 | `apparentDomain` | string \| null | Lo que aparenta el enlace cuando difiere del real (texto antes de `@`, por ejemplo); el del destino, si `wrapped` no es `null` |
 | `tracking` | `{ removed: number; platforms: string[]; cleaned: string } \| null` | De Smart Cleaner en modo `safe`; `null` si no hay nada que quitar |
 | `wrapped` | `{ destination: string; domain: string \| null; platform: string } \| null` | Destino que lleva un envoltorio del catálogo, sin red (FR-013); `null` si no lo es |
-| `destination` | `{ final: string \| null; finalDomain: string \| null; last: string; lastDomain: string \| null; hops: number; stopReason: StopReason } \| null` | Solo con `full`. `last` es la última dirección de la cadena, haya llegado o no, y `lastDomain` su dominio registrable (FR-027a) |
+| `destination` | `{ final: string \| null; finalDomain: string \| null; last: string; lastDomain: string \| null; cleaned: string \| null; hops: number; stopReason: StopReason } \| null` | Solo con `full`. `last` es la última dirección de la cadena, haya llegado o no, y `lastDomain` su dominio registrable (FR-027a). `cleaned` es la dirección final sin datos de seguimiento (catálogo, modo `safe`), o `null` si no llegó o no había nada que quitar (FR-045) |
 | `reputation` | `ReputationCheck \| null` | Solo con `full`: el resultado de `reputationOfChain` (010) sobre la misma cadena, con su esquema sin cambios (`scope`, `sources`, `hops`, `findings`). `null` si la reputación está desactivada |
 | `recommendations` | `Array<{ tool: ToolId; reason: MessageRef }>` | Como mucho tres, más `security` siempre al final (FR-041) |
 | `advice` | `MessageRef[]` | `check.advice.<level>.*` (FR-043) |
@@ -117,7 +117,7 @@ No hay campo de veredicto distinto de `level`, y ningún valor de `level` signif
                     pegar / escribir (fase 1, local)
  (vacío) ──────────────────────────────────────────► red | yellow | pending
                                                           │
-                          pulsar «Comprobar a dónde lleva» │ (fase 2, API)
+                          pulsar «Comprobar el enlace»     │ (fase 2, API)
                                                           ▼
                                    red | yellow | incomplete | no-signals
 ```

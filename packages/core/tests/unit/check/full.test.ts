@@ -145,6 +145,7 @@ describe('phase 2: the chain', () => {
       finalDomain: 'shop.example',
       last: OK,
       lastDomain: 'shop.example',
+      cleaned: null,
       hops: 0,
       stopReason: 'final',
     });
@@ -391,6 +392,17 @@ describe('phase 2: the level', () => {
     ]);
   });
 
+  it('cleans the final address only when it carries tracking (FR-045)', async () => {
+    const tracked = 'https://shop.example/p?id=7&utm_source=sms';
+    const r = await full('https://bit.ly/abc', [
+      redirect(0, 'https://bit.ly/abc'),
+      hop(1, tracked),
+    ]);
+    expect(r.destination?.cleaned).toBe('https://shop.example/p?id=7');
+    const plain = await full(OK, [hop(0, OK)]);
+    expect(plain.destination?.cleaned).toBeNull();
+  });
+
   it('says the last address of the chain, arrived or not (FR-027a)', async () => {
     const gone = 'https://s.gone.example/MEX?CN=1';
     const stopped = await full(
@@ -404,6 +416,7 @@ describe('phase 2: the level', () => {
       finalDomain: null,
       last: gone,
       lastDomain: 'gone.example',
+      cleaned: null,
       hops: 1,
       stopReason: 'blocked',
     });

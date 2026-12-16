@@ -20,7 +20,7 @@ historial, o un lote de tu organización mientras se analiza.
 | URL Parser | **No** | Análisis local con el analizador del propio navegador |
 | URL Diff | **No** | Comparación local |
 | Explain URL | **No** | Reglas fijas, sin IA, ejecutadas localmente |
-| Smart Check | **No**, salvo que pulses «Comprobar a dónde lleva» | La comprobación del propio enlace usa las reglas locales de Explain URL y Smart Cleaner; el botón sigue el enlace desde nuestro servidor, como Redirect Inspector, y lo busca en las listas de URL Reputation |
+| Smart Check | **No**, salvo que pulses «Comprobar el enlace» | La comprobación del propio enlace usa las reglas locales de Explain URL y Smart Cleaner; el botón sigue el enlace desde nuestro servidor, como Redirect Inspector, y lo busca en las listas de URL Reputation |
 | Redirect Inspector | **Sí** | Alguien tiene que seguir los saltos; si lo hiciera tu navegador, visitarías cada destino |
 | HTTP Headers | **Sí** | Hay que pedir la página para ver qué responde el servidor |
 | Metadata | **Sí** | Hay que leer el documento para extraer sus metadatos |
@@ -87,7 +87,7 @@ enlace que te han enviado:
 - **La comprobación del propio enlace se hace en tu navegador** y no envía nada: ni el enlace ni el
   texto que pegues. Usa las mismas reglas que Explain URL y Smart Cleaner.
 - **Seguir el enlace desde nuestro servidor** para ver a dónde lleva y consultarlo en las listas de
-  URL Reputation solo ocurre al pulsar «Comprobar a dónde lleva». Antes de pulsarlo, la página avisa
+  URL Reputation solo ocurre al pulsar «Comprobar el enlace». Antes de pulsarlo, la página avisa
   de lo que implica: un enlace de un solo uso podría gastarse, y quien lo envió podría saber que se
   visitó. Se aplica entonces todo lo dicho para Redirect Inspector y URL Reputation: las listas no
   reciben nada.

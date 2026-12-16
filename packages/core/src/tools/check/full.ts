@@ -8,6 +8,7 @@ import type { ChainObservation } from '../headers/types.ts';
 import { reputationOfChain } from '../reputation/index.ts';
 import type { LookupReputation, ReputationCheck } from '../reputation/types.ts';
 import type { RuleCatalog } from '../clean/catalog.ts';
+import { clean } from '../clean/clean.ts';
 import { hostToUnicode, parseUrl } from '../../url/parse.ts';
 import { conditionOf, type LocalCheck } from './local.ts';
 import type { ChainCondition, CheckCondition, ReputationCondition, SmartCheck } from './types.ts';
@@ -102,6 +103,12 @@ export function checkFull(
     const domain = parsed?.ok ? parsed.value.registrableDomain : null;
     return domain ? hostToUnicode(domain) : null;
   };
+  // FR-045: the final address without tracking, only when there was some to remove.
+  const cleanedFinal = final ? clean({ url: final, mode: 'safe', catalog }) : null;
+  const cleaned =
+    cleanedFinal?.ok && cleanedFinal.value.removed.some((r) => r.kind === 'param')
+      ? cleanedFinal.value.output
+      : null;
   return {
     conditions: [...local.conditions, ...phase2],
     destination: {
@@ -109,6 +116,7 @@ export function checkFull(
       finalDomain: domainOf(final),
       last,
       lastDomain: domainOf(last),
+      cleaned,
       hops: Math.max(chain.hops.length - 1, 0),
       stopReason: chain.stopReason,
     },

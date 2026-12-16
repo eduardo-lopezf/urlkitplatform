@@ -5,7 +5,7 @@
  * A pasted message may hold several links (extractLinks, research R3): two URLs alone are a
  * comparison for URL Diff, and more are offered to choose one.
  *
- * Phase 2 (T039) runs only when the person presses «Comprobar a dónde lleva», with the FR-021
+ * Phase 2 (T039) runs only when the person presses «Comprobar el enlace», with the FR-021
  * warning always next to the button. Its result replaces phase 1 until the input changes; when it
  * fails, phase 1 stays and the reason is said (FR-027).
  */

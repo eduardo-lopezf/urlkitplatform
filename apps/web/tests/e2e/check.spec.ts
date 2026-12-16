@@ -35,15 +35,21 @@ const CASES = [
   {
     text: 'https://bit.ly/abc',
     level: 'pending',
-    // FR-044: a known shortener says so; other pending links keep the general title.
+    // FR-044: a known shortener says so; FR-046: any other pending link, what is known and what is not.
     title: 'Enlace acortado. Falta comprobar la dirección de destino',
     domain: 'bit.ly',
   },
   {
     text: 'Actualice sus datos en www.ejemplo.com/pago hoy',
     level: 'pending',
-    title: 'Falta comprobar a dónde lleva',
+    title: 'Sin señales de alarma en la dirección. Falta comprobar el enlace',
     domain: 'ejemplo.com',
+  },
+  {
+    text: 'https://github.com/Taewan-P/gpt_mobile',
+    level: 'pending',
+    title: 'Sin señales de alarma en la dirección. Falta comprobar el enlace',
+    domain: 'github.com',
   },
 ] as const;
 
@@ -106,8 +112,13 @@ test('a shortener: pending, the follow button with its warning, and Redirect Ins
     'Enlace acortado. Falta comprobar la dirección de destino',
   );
   // FR-021: the warning is visible before pressing, next to the button.
-  await expect(page.getByRole('button', { name: 'Comprobar a dónde lleva' })).toBeVisible();
-  await expect(page.getByText('Nuestro servidor visitará el enlace')).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Comprobar el enlace' })).toBeVisible();
+  // FR-021: the warning says what the check does: works, where it goes, fraud lists.
+  await expect(
+    page.getByText(
+      'Nuestro servidor visitará el enlace para ver si funciona, a dónde lleva y si aparece en listas de fraudes.',
+    ),
+  ).toBeVisible();
   await page
     .getByRole('region', { name: 'Para saber más' })
     .getByRole('link', { name: 'Redirect Inspector' })
@@ -274,8 +285,8 @@ for (const [path, text, first] of [
     'https://paypal.com@pagos.example/',
     'Don’t open the link or reply to the message.',
   ],
-  ['/es/', 'https://bit.ly/abc', 'comprueba a dónde lleva antes de abrirla'],
-  ['/en/', 'https://bit.ly/abc', 'check where it goes before opening it'],
+  ['/es/', 'https://bit.ly/abc', 'compruébalo antes de abrirlo'],
+  ['/en/', 'https://bit.ly/abc', 'check it before opening it'],
 ] as const) {
   test(`${path} shows the advice of its level for ${text}`, async ({ page }) => {
     await page.goto(path);
@@ -399,7 +410,7 @@ function mockCheck(
   });
   return bodies;
 }
-const followButton = (page: Page) => page.getByRole('button', { name: 'Comprobar a dónde lleva' });
+const followButton = (page: Page) => page.getByRole('button', { name: 'Comprobar el enlace' });
 
 test('phase 2: a shortener to a listed page turns red, says where it goes and names the lists', async ({
   page,
@@ -542,6 +553,23 @@ test('phase 2: a computed script redirect is incomplete and says why (013 FR-030
   await expectAccessible(page);
 });
 
+test('phase 2: Smart Cleaner is offered only when the final address carries tracking (FR-045)', async ({
+  page,
+}) => {
+  const final = 'https://tienda.example/encuesta?id=7&utm_source=sms';
+  mockCheck(page, 200, await phase2('https://bit.ly/abc', ['https://bit.ly/abc', final]));
+  await page.goto('/es/check');
+  await paste(page, 'https://bit.ly/abc');
+  await followButton(page).click();
+  await expect(level(page)).toHaveAttribute('data-level', 'no-signals');
+  const cleaner = page
+    .getByRole('region', { name: 'Siguiente paso' })
+    .getByRole('link', { name: 'Smart Cleaner' });
+  const href = (await cleaner.getAttribute('href')) ?? '';
+  expect(href.split('#')[0]).toBe('/es/clean');
+  expect(new URLSearchParams(href.split('#')[1]).get('u')).toBe(final);
+});
+
 test('phase 2: an arrived destination offers «Comprobar seguridad» with the final address (FR-045)', async ({
   page,
   requests,
@@ -557,7 +585,8 @@ test('phase 2: an arrived destination offers «Comprobar seguridad» with the fi
     const href = (await next.getByRole('link', { name }).getAttribute('href')) ?? '';
     return [href.split('#')[0], new URLSearchParams(href.split('#')[1]).get('u')];
   };
-  expect(await target('Smart Cleaner')).toEqual(['/es/clean', final]);
+  // FR-045: nothing to clean in the final address, so no Smart Cleaner.
+  await expect(next.getByRole('link', { name: 'Smart Cleaner' })).toHaveCount(0);
   expect(await target('Redirect Inspector')).toEqual(['/es/inspect', 'https://bit.ly/abc']);
   // FR-036: «Comprobar seguridad» checks; nothing says the link is safe.
   await expect(next).not.toContainText(/\bsegur[oa]s?\b/i);
