@@ -286,8 +286,8 @@ y en `/[lang]/check`, y dice en lenguaje llano qué señales tiene un enlace rec
   producción de SC-002 (en local, p95 2,22 s).
 
 **El final de una cadena** (`specs/013-chain-endings`) está **publicada** desde el 2026-12-12
-(catálogo 1.8.0; `production` está hoy en `5c3f378`, con la 014). Lo hecho después en local (catálogo 1.8.1, los ajustes de
-T039 y T044a) sale en la próxima publicación. Enmienda la 001 y precisa la 011, sin
+(catálogo 1.8.0). Lo hecho después (catálogo 1.8.1, los ajustes de T039 y T044a) salió con la 014,
+el 2026-12-13. Enmienda la 001 y precisa la 011, sin
 herramientas ni endpoints nuevos:
 
 - **Tres fines que no son el destino.** La cabecera HTTP `Refresh` es un salto, `refresh-header`, con
@@ -312,7 +312,8 @@ herramientas ni endpoints nuevos:
   SC-006 se cumple en local (T051, p95 2,19 s).
 
 **Las señales nuevas de URL** (`specs/012-url-signals`, 69 tareas) tienen las **tres etapas
-implementadas en local** (A y B el 2026-12-13, C el 2026-12-14; catálogo 1.10.0, contrato 1.17.0). Es la
+publicadas** desde el 2026-12-15 (`production` en `00cd2f4`; catálogo 1.10.0, contrato 1.17.0).
+Se implementaron en local A y B el 2026-12-13 y C el 2026-12-14. Es la
 feature activa de Spec Kit (`.specify/feature.json`). Nueve señales sobre la forma de una URL, sin red, sin herramienta ni
 endpoint nuevos, que amplían Explain URL y URL Parser, en tres etapas que se entregan por separado:
 
@@ -367,7 +368,7 @@ Enmienda FR-007 de la 001: la web está en español, inglés y alemán estándar
 - **Solo la web.** La API (`?lang`), los correos y los informes siguen en español e inglés: `Lang`
   (`es | en | de`) es el de la web y `ApiLang` (`es | en`) el del contrato, y `toApiLang('de')` da
   `'en'`. Lo que llega de la API a `/de/` se ve en inglés. El contrato `/v1` no cambió.
-- **Está publicada** desde el 2026-12-13 (`production` en `5c3f378`), y la persona decidió el
+- **Está publicada** desde el 2026-12-13 (`production` en `5c3f378`, hoy en `00cd2f4`), y la persona decidió el
   2026-12-15 mantenerla así: las dos revisiones se hacen con la web en línea. Siguen pendientes la del
   alemán por una persona nativa o con dominio de de-CH (**T040**, preparada en
   `validation/translation-review.md`; la traducción inicial es de Claude) y la legal de la cruz suiza

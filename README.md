@@ -164,7 +164,7 @@ Pendiente:
 - Las cifras de tiempo en producción de Smart Check y de la v2, y las pruebas de usabilidad con
   personas.
 
-Señales nuevas de URL ([012](specs/012-url-signals/)), con las **tres etapas implementadas en local**: los huecos del catálogo que salieron de cruzar las señales actuales con las técnicas de ataque conocidas
+Señales nuevas de URL ([012](specs/012-url-signals/)), con las **tres etapas publicadas** (2026-12-15): los huecos del catálogo que salieron de cruzar las señales actuales con las técnicas de ataque conocidas
 ([docs/compendio-ataques-url.md](docs/compendio-ataques-url.md)): nueve señales en tres etapas,
 según lo que necesita cada una (candidatas A2, A3, A5, A7–A12; A1 y A6 se descartaron). La etapa A
 (caracteres invisibles, barra invertida y URL en el fragmento: A2, A5 y A12) y la B (separadores

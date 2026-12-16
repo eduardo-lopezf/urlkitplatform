@@ -270,3 +270,15 @@ dice ahora que va en la ruta.
 **Puertas el mismo día, tras T066**: lint, typecheck y boundaries en verde; `pnpm test`, 2917 pasan y
 102 se saltan. e2e, build y size, en verde en T064, sin cambios de código desde entonces. `pnpm lhci`, en verde
 el 2026-12-15; su FCP de las páginas de la cuenta está explicado en T064.
+
+## Publicación (2026-12-15)
+
+La persona hizo los commits `2037520` (la 014 y los compendios) y `00cd2f4` (la 012) y llevó `main` y
+`production` a `00cd2f4`. Comprobado contra el despliegue el mismo día:
+
+- La API responde a Explain URL con `catalogVersion` 1.10.0 y la señal `nested-url-fragment`, y
+  `/v1/openapi.json` declara la 1.17.0, con `invisible-char`, `secret-token` y `url.invalid-char`.
+  Una primera lectura, durante el despliegue, aún daba la 1.14.0.
+- La web sirve en `/es/explain/` los textos de la etapa C (`explain.signal.secret-token`).
+
+El resultado de CI de `00cd2f4` no se pudo consultar desde aquí (`gh` sin sesión).
