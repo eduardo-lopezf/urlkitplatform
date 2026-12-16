@@ -193,7 +193,8 @@ con la misma entrada. Pasar el ratón muestra «English». axe AA pasa y la pág
   accesible lo pone el `alt`.
 - [X] T015 [P] [US2] Crear `apps/web/public/flags/ch.svg`: cuadrada (`viewBox="0 0 32 32"`), rojo
   `#FF0000` y cruz blanca de brazos 6 de ancho y 20 de punta a punta, centrada
-  ([research R4](./research.md)). Mismas reglas que T014. No se muestra hasta US1.
+  ([research R4](./research.md)). Mismas reglas que T014. No se muestra hasta US1. *(Desde el
+  2026-12-15, rectangular 2:3, `viewBox="0 0 48 32"`, por decisión de la persona.)*
 - [X] T016 [US2] Crear `apps/web/public/flags/mx.svg` a mano (*cambiado el 2026-12-13 por decisión
   de la persona: las tres banderas se generan aquí y son pequeñas; no se descarga nada*):
   - proporción 4:7 (`viewBox="0 0 21 12"`);

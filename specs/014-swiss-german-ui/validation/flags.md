@@ -5,7 +5,7 @@ Están en `apps/web/public/flags/` y se muestran a 18 px de alto con su proporci
 
 | Fichero | Bytes | Proporción | Construcción |
 |---|---|---|---|
-| `ch.svg` | 186 | 1:1 | Campo rojo `#FF0000`, el valor para pantallas que publica la Confederación. Cruz blanca centrada de brazos 6/32 de ancho y 20/32 de punta a punta (brazos 1/6 más largos que anchos) |
+| `ch.svg` | 187 | 2:3 | Campo rojo `#FF0000`, el valor para pantallas que publica la Confederación. Cruz blanca centrada de brazos 6/32 de ancho y 20/32 de punta a punta (brazos 1/6 más largos que anchos), en un campo de 48 × 32: la proporción de la bandera suiza de navegación. Era cuadrada hasta el 2026-12-15, cuando la persona pidió que fuera rectangular como las otras dos |
 | `gb.svg` | 551 | 1:2 | Union Flag en `viewBox 0 0 60 30`. Azul `#012169`, rojo `#C8102E`. San Andrés en blanco de 6; San Patricio en rojo de 4, en contracambio, con un recorte de cuatro triángulos; San Jorge en blanco de 10 con rojo de 6. Es la construcción geométrica de la especificación de 1:2 |
 | `mx.svg` | 621 | 4:7 | Tres franjas verticales: verde `#006847`, blanco y rojo `#CE1126`. Escudo **simplificado**: águila, nopal y corona de ramas en unas pocas formas |
 

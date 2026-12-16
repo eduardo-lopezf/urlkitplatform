@@ -19,7 +19,7 @@ const { lang, title, description, page } = Astro.props;
 const [brandStart, ...brandRest] = t('ui.site.name', lang).split(' ');
 // One flag per language that exists, in the fixed order (014, contracts/ui-language.md).
 const FLAG_FILES = {
-  de: { src: '/flags/ch.svg', width: 18 },
+  de: { src: '/flags/ch.svg', width: 27 },
   en: { src: '/flags/gb.svg', width: 36 },
   es: { src: '/flags/mx.svg', width: 32 },
 } as const;

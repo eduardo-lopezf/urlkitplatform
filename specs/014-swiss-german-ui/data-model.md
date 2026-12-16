@@ -68,8 +68,8 @@ Para la 404 y la raíz, que no usan `Base.astro` ni tienen islas, no hay bloque.
 |---|---|---|---|
 | Idioma | `de` | `en` | `es` |
 | Fichero | `/flags/ch.svg` | `/flags/gb.svg` | `/flags/mx.svg` |
-| Proporción | 1:1 | 1:2 | 4:7 |
-| Tamaño mostrado | 18 × 18 | 36 × 18 | 32 × 18 |
+| Proporción | 2:3 (1:1 hasta el 2026-12-15) | 1:2 | 4:7 |
+| Tamaño mostrado | 27 × 18 | 36 × 18 | 32 × 18 |
 | `title` y `alt` | Schwiizerdütsch | English | Español |
 | `hreflang` y `lang` | `de-CH` | `en` | `es` |
 

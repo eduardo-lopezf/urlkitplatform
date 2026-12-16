@@ -111,7 +111,9 @@ se queda en `/de/` (decisión de la persona) y la etiqueta lingüística dice la
   de bytes cada uno:
   - **Suiza**: cuadrada. Rojo `#FF0000`, que es el valor para pantallas que publica la
     Confederación. Cruz blanca de brazos 1/6 más largos que anchos: en un campo de 32, los brazos
-    miden 6 de ancho y la cruz 20 de punta a punta.
+    miden 6 de ancho y la cruz 20 de punta a punta. *(Cambiado el 2026-12-15 por decisión de la
+    persona)*: rectangular, 2:3, como la bandera suiza de navegación, para que las tres banderas
+    tengan forma de rectángulo. La cruz no cambia de tamaño y queda centrada en un campo de 48 × 32.
   - **Reino Unido**: Union Flag en proporción 1:2, con las cruces de San Jorge, San Andrés y San
     Patricio en su contracambio. Azul `#012169` y rojo `#C8102E`.
 - **México, también SVG escrito a mano** (*corregido el 2026-12-13 por decisión de la persona*):
