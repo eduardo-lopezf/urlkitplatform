@@ -176,11 +176,11 @@ positivos medidos sobre 219 URLs legítimas.
 
 Candidatas de los compendios **sin spec**, que entran solo si la persona lo decide:
 
-- Del de seguimiento ([docs/compendio-seguimiento-enlaces.md](docs/compendio-seguimiento-enlaces.md)),
-  reglas nuevas del catálogo, que son MINOR y no necesitan spec propia: `s` y `t` del botón de
-  compartir de X (T1), Adobe `adobe_mc` (T2), AT Internet `xtor` (T3), redes de afiliación en modo
-  `max` (T5) y una prueba de que ninguna regla toca parámetros de firma (T7). Los parámetros dentro
-  del fragmento (T4) sí la necesitan, porque cambian lo que hace Smart Cleaner (001 FR-010).
+- Del de seguimiento ([docs/compendio-seguimiento-enlaces.md](docs/compendio-seguimiento-enlaces.md)):
+  los parámetros dentro del fragmento (T4), que necesitan spec porque cambian lo que hace Smart
+  Cleaner (001 FR-010). T1, T2, T3, T5 y T7 están hechas en local en el catálogo 1.11.0, sin
+  publicar: `s` y `t` del botón de compartir de X, Adobe `adobe_mc`, AT Internet `xtor`, las redes de
+  afiliación en modo `max` y una prueba de que ninguna regla toca parámetros de firma.
 - Del de acortadores ([docs/compendio-acortadores-redirecciones.md](docs/compendio-acortadores-redirecciones.md)):
   reconocer un acortador por su comportamiento en la cadena (R3), contar los dominios distintos de
   la cadena (R4), detectar sin enviarlo el formulario que se envía al cargar (R5), distinguir el

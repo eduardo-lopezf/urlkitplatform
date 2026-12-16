@@ -19,5 +19,19 @@
     },
     "platform": "Varias (referencia)",
     "reason": "clean.reason.affiliate"
+  },
+  {
+    "id": "tracking.affiliate-networks",
+    "kind": "tracking-param",
+    "mode": "max",
+    "scope": "global",
+    "match": {
+      "names": ["awc", "cjevent", "sscid", "tduid", "ransiteid", "raneaid"]
+    },
+    "exceptions": {
+      "domains": []
+    },
+    "platform": "Redes de afiliación (Awin, CJ, ShareASale, Tradedoubler, Rakuten)",
+    "reason": "clean.reason.affiliate"
   }
 ]

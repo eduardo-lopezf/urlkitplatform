@@ -103,6 +103,19 @@ describe('secret-token (012 FR-033)', () => {
       expect(r.ok && r.value.signals.map((s) => s.id)).toEqual([]);
     }
   });
+
+  it('counts a rule scoped to other sites as unknown here (catalog 1.11.0, tracking.x-share)', () => {
+    const rules = catalog({
+      version: '9.9.0',
+      exact: { t: [param('t.x', { domains: ['x.com'] })] },
+    });
+    const found = (url: string) => {
+      const r = explain({ url, catalog: rules });
+      return r.ok && r.value.signals.map((s) => s.id);
+    };
+    expect(found(`https://x.com/a/status/1?t=${HEX32}`)).toEqual([]);
+    expect(found(`https://example.com/x?t=${HEX32}`)).toEqual(['secret-token']);
+  });
 });
 
 describe('the value never appears whole (FR-033, data-model)', () => {

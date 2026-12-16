@@ -254,6 +254,22 @@
     "reason": "clean.reason.social"
   },
   {
+    "id": "tracking.x-share",
+    "kind": "tracking-param",
+    "mode": "safe",
+    "scope": {
+      "domains": ["twitter.com", "x.com"]
+    },
+    "match": {
+      "names": ["s", "t"]
+    },
+    "exceptions": {
+      "domains": []
+    },
+    "platform": "X (Twitter)",
+    "reason": "clean.reason.social"
+  },
+  {
     "id": "tracking.ttclid",
     "kind": "tracking-param",
     "mode": "safe",
@@ -398,6 +414,34 @@
       "domains": []
     },
     "platform": "Adobe Analytics",
+    "reason": "clean.reason.campaign"
+  },
+  {
+    "id": "tracking.adobe-mc",
+    "kind": "tracking-param",
+    "mode": "safe",
+    "scope": "global",
+    "match": {
+      "names": ["adobe_mc"]
+    },
+    "exceptions": {
+      "domains": []
+    },
+    "platform": "Adobe Experience Cloud",
+    "reason": "clean.reason.analytics"
+  },
+  {
+    "id": "tracking.xtor",
+    "kind": "tracking-param",
+    "mode": "safe",
+    "scope": "global",
+    "match": {
+      "names": ["xtor"]
+    },
+    "exceptions": {
+      "domains": []
+    },
+    "platform": "AT Internet / Piano",
     "reason": "clean.reason.campaign"
   },
   {

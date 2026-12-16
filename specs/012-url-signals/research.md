@@ -254,6 +254,13 @@ umbral se decida con datos (SC-005), no por intuición.
 - Umbral: 3,5 bits por carácter, decidido por la persona el 2026-12-14 (T062). La medida está en
   [validation/false-positives.md](./validation/false-positives.md).
 
+**Precisión del 2026-12-15 (catálogo 1.11.0)**: «que no esté en el catálogo» quiere decir que no lo
+nombre una regla que se aplica a ese sitio: global o acotada a su dominio. Las excepciones de la regla
+no cuentan, porque marcan el nombre como funcional. Hasta entonces bastaba con que el nombre estuviera
+en el catálogo para cualquier dominio. Con `tracking.x-share` (`s` y `t`, solo en X), eso habría
+silenciado `secret-token` en `?t=…` en todos los sitios; ahora `t` solo se ignora en X. La medida de
+falsos positivos sobre las 219 URLs legítimas no cambia.
+
 ---
 
 ## R8. El `meta refresh` ya está hecho (hallazgo)

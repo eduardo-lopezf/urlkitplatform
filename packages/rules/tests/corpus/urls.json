@@ -2168,6 +2168,35 @@
    "trackingParams": []
   },
   {
+   "id": "special-affiliate-awin-max",
+   "url": "https://www.decathlon.co.uk/p/mens-running-shoes/_/R-p-123456?awc=6512_1797300000_f396d719f0b67247f126a90bd2898cf0&mc=8551234",
+   "mode": "max",
+   "expected": "https://www.decathlon.co.uk/p/mens-running-shoes/_/R-p-123456?mc=8551234",
+   "trackingParams": [
+    "awc"
+   ]
+  },
+  {
+   "id": "special-affiliate-networks-max",
+   "url": "https://www.example-shop.com/product/123?cjevent=8a1b2c3d4e5f11ef8a1b2c3d4e5f6a7b&sscid=b1k7_abc12&tduid=95bea3983aeea3374b6c2aff3b180be8&ranSiteID=AbCdEfGhIjK-1a2B3c4D5e6F7g8H9i0J&ranEAID=AbCdEfGhIjK&color=azul",
+   "mode": "max",
+   "expected": "https://www.example-shop.com/product/123?color=azul",
+   "trackingParams": [
+    "cjevent",
+    "sscid",
+    "tduid",
+    "ranSiteID",
+    "ranEAID"
+   ]
+  },
+  {
+   "id": "special-affiliate-kept-in-safe",
+   "url": "https://www.decathlon.co.uk/p/mens-running-shoes/_/R-p-123456?awc=6512_1797300000_f396d719f0b67247f126a90bd2898cf0&tduid=95bea3983aeea3374b6c2aff3b180be8",
+   "mode": "safe",
+   "expected": "https://www.decathlon.co.uk/p/mens-running-shoes/_/R-p-123456?awc=6512_1797300000_f396d719f0b67247f126a90bd2898cf0&tduid=95bea3983aeea3374b6c2aff3b180be8",
+   "trackingParams": []
+  },
+  {
    "id": "special-amazon-max",
    "url": "https://www.amazon.es/Altavoz-Inteligente-Alexa/dp/B08N5WRWNW/ref=sr_1_3?crid=2XYZ&keywords=altavoz&qid=1730000000&sr=8-3",
    "mode": "max",
@@ -2652,6 +2681,44 @@
    "expected": "https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=PL1234567890AbCd&index=4&t=42s&lc=UgxAbCdEf",
    "trackingParams": [
     "si"
+   ]
+  },
+  {
+   "id": "special-x-share-s-t",
+   "url": "https://x.com/NASA/status/1867000000000000000?s=46&t=AbCdEfGhIjKlMnOpQrStUv",
+   "mode": "safe",
+   "expected": "https://x.com/NASA/status/1867000000000000000",
+   "trackingParams": [
+    "s",
+    "t"
+   ]
+  },
+  {
+   "id": "special-twitter-share-s-t",
+   "url": "https://twitter.com/NASA/status/1867000000000000000?s=20&t=AbCdEfGhIjKlMnOpQrStUv",
+   "mode": "safe",
+   "expected": "https://twitter.com/NASA/status/1867000000000000000",
+   "trackingParams": [
+    "s",
+    "t"
+   ]
+  },
+  {
+   "id": "special-adobe-mc",
+   "url": "https://www.adobe.com/products/photoshop.html?adobe_mc=MCMID%3D12345678901234567890123456789012345678%7CMCORGID%3D9E1005A551ED61CA0A490D45%2540AdobeOrg%7CTS%3D1797300000",
+   "mode": "safe",
+   "expected": "https://www.adobe.com/products/photoshop.html",
+   "trackingParams": [
+    "adobe_mc"
+   ]
+  },
+  {
+   "id": "special-xtor",
+   "url": "https://www.lemonde.fr/international/article/2026/12/15/article_6500000_3210.html?xtor=RSS-3208",
+   "mode": "safe",
+   "expected": "https://www.lemonde.fr/international/article/2026/12/15/article_6500000_3210.html",
+   "trackingParams": [
+    "xtor"
    ]
   },
   {

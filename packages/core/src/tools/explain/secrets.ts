@@ -48,11 +48,20 @@ function isJwt(value: string): boolean {
   }
 }
 
-/** A tracking parameter or a functional exception of the catalog, on any domain (research R7). */
-function knownParam(name: string, catalog: RuleCatalog): boolean {
+/**
+ * A tracking parameter or a functional exception of the catalog on this site (research R7): a rule
+ * that names it and applies here, global or scoped to this domain. Its exceptions do not matter, as
+ * they mark the name as functional. A rule scoped to other sites does not count, so `t` of
+ * `tracking.x-share` (catalog 1.11.0) stays a possible token everywhere but on X.
+ */
+function knownParam(name: string, domain: string | null, catalog: RuleCatalog): boolean {
   const lower = name.toLowerCase();
-  return (
-    Object.hasOwn(catalog.exact, lower) || catalog.prefixes.some((p) => lower.startsWith(p.prefix))
+  const rules = [
+    ...(Object.hasOwn(catalog.exact, lower) ? (catalog.exact[lower] ?? []) : []),
+    ...catalog.prefixes.filter((p) => lower.startsWith(p.prefix)).map((p) => p.rule),
+  ];
+  return rules.some(
+    (rule) => rule.domains === null || (domain !== null && rule.domains.includes(domain)),
   );
 }
 
@@ -76,7 +85,7 @@ export function secrets(url: ParsedUrl, catalog: RuleCatalog): Secrets {
       value.length >= TOKEN_MIN_LENGTH &&
       TOKEN_CHARS.test(value) &&
       entropy(value) > TOKEN_ENTROPY &&
-      !knownParam(p.name, catalog) &&
+      !knownParam(p.name, url.registrableDomain, catalog) &&
       base64Destination(value) === null // a destination, encoded-destination's (FR-031)
     ) {
       found.token ??= { name: p.name, evidence };

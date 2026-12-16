@@ -356,6 +356,15 @@ los 1000 ms del límite desde la 006 y la 007, con o sin la 012 (012 `validation
 desde `<head>` se probó y empeora la cifra. Todos los textos
 nuevos están también en `de.json` y en la lista de revisión de 014/T040.
 
+**Catálogo 1.11.0**, en local y sin publicar (2026-12-15): T1, T2, T3, T5 y T7 del compendio de
+seguimiento, sin spec, porque son reglas nuevas (MINOR). `tracking.x-share` (`s` y `t`, solo en X;
+regla nueva, porque ampliar `tracking.twitter-share` sería MAJOR), `tracking.adobe-mc` y
+`tracking.xtor`, globales, y `tracking.affiliate-networks` en `max` (`awc`, `cjevent`, `sscid`, `tduid`,
+`ranSiteID`, `ranEAID`; no `clickid` ni `aff_id`, genéricos). `packages/rules/tests/signatures.test.ts` garantiza que ninguna regla toca
+los parámetros de una URL firmada (AWS, CloudFront, Google Cloud Storage, Azure) ni los nombres
+genéricos de firma. Precisa la 012 (research R7): `secret-token` ignora un nombre del catálogo solo
+donde su regla se aplica, así que `?t=…` con forma de token sigue avisando fuera de X.
+
 **El alemán suizo en la web** (`specs/014-swiss-german-ui`) está **implementado en local** con las
 puertas de calidad en verde (2026-12-13). Ya no es la feature activa de Spec Kit: lo es la 012.
 Enmienda FR-007 de la 001: la web está en español, inglés y alemán estándar suizo (de-CH):
