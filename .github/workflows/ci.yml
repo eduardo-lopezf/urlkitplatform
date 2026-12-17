@@ -57,6 +57,8 @@ jobs:
       # The API runs in production mode and refuses to start without it (006). Mailpit has no
       # profile, so the selfhosted `up` starts it too; the first step only needs the URL.
       SMTP_URL: smtp://mailpit:1025
+      # The runner's egress proxy holds 127.0.0.2:443: Caddy publishes on loopback only here.
+      COMPOSE_FILE: docker-compose.yml:infrastructure/ci/caddy-loopback.yml
     steps:
       - uses: actions/checkout@v7
       - name: Start Valkey, API and egress-guard on Docker Engine
@@ -86,11 +88,6 @@ jobs:
             s.on('timeout', () => process.exit(1)); s.on('error', () => process.exit(1));"; }
           if probe 169.254.169.254 80; then echo 'reached metadata'; exit 1; fi
           probe 1.1.1.1 443 || { echo 'public egress broken'; exit 1; }
-      # Diagnostic: something on the runner holds 443 and Caddy cannot bind it. Remove once fixed.
-      - name: Who holds 443
-        run: |
-          sudo ss -ltnup 'sport = :443' || true
-          systemctl list-units --type=service --state=running --no-pager | head -50
       # The same check as on the VPS (T111), here on Linux Docker Engine: the whole selfhosted
       # stack behind Caddy with its local CA (API_DOMAIN defaults to localhost, no .env in CI).
       - name: Selfhosted stack passes infrastructure/check-selfhosted.sh

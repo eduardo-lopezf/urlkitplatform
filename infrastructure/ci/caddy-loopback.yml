@@ -1,0 +1,10 @@
+# CI only (egress-linux), layered through COMPOSE_FILE: never on the VPS.
+# GitHub's runner holds 127.0.0.2:443 with its own egress proxy (`outbound-proxy`), so Caddy cannot
+# publish on 0.0.0.0:443. Publishing on 127.0.0.1 alone avoids the clash, and check-selfhosted.sh
+# still reaches it at localhost.
+services:
+  caddy:
+    ports: !override
+      - '127.0.0.1:80:80'
+      - '127.0.0.1:443:443'
+      - '127.0.0.1:443:443/udp'
