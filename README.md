@@ -13,11 +13,14 @@ conservan por ahora ese nombre.
 > servidor propio, y los escenarios de validación ya se han ejecutado contra ese despliegue. Las
 > once herramientas y la API `/v1` anónima funcionan para cualquiera, sin cuenta.
 >
-> Lo que **todavía no está abierto**: las cuentas, porque falta dar de alta el proveedor de correo,
-> y con ellas el historial y los informes personales; y los pagos, que están validados contra
+> Las **cuentas** funcionan desde el 2026-12-16, con el código de entrada enviado por Scaleway
+> Transactional Email, y con ellas el historial y los informes personales; antes de anunciarlas
+> falta saber cuánto conserva el proveedor el contenido de los correos.
+>
+> Lo que **todavía no está abierto**: los pagos, que están validados contra
 > Stripe en modo de prueba pero desactivados en producción. Las claves de API, las cuotas por plan,
-> los lotes y el SDK de TypeScript están implementados y desplegados, pero sin cuentas no hay
-> todavía forma de pedir una clave uno mismo. Quedan también las pruebas de usabilidad con
+> los lotes y el SDK de TypeScript están implementados y desplegados, y con una cuenta cada persona
+> ya puede crear sus propias claves. Quedan también las pruebas de usabilidad con
 > personas.
 
 ## Qué resuelve
@@ -160,8 +163,10 @@ su dominio definitivo**.
 
 Pendiente:
 
-- Abrir las cuentas: el proveedor de correo está elegido (Scaleway Transactional Email) y falta
-  darlo de alta ([infrastructure/README.md](infrastructure/README.md), "Correo de las cuentas").
+- Anunciar las cuentas: el correo sale por Scaleway Transactional Email desde el 2026-12-16
+  ([infrastructure/README.md](infrastructure/README.md), "Correo de las cuentas"); falta que Scaleway
+  diga cuánto conserva el contenido de los correos, para su fila en
+  [docs/privacidad.md](docs/privacidad.md).
 - Abrir los pagos: faltan el precio definitivo y las condiciones del servicio.
 - Publicar en [docs/privacidad.md](docs/privacidad.md) los proveedores elegidos y lo que guardan
   sus registros (001, T114).

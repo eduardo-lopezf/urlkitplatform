@@ -299,17 +299,35 @@ códigos de acceso sobra. Su fila está en `docs/privacidad.md`.
 registro `MX` en el dominio remitente, y el `MX` del ápex es el reenvío de correo de Porkbun: si se
 sustituye, se pierde el reenvío. Con un subdominio conviven los dos.
 
-Pasos, cuando toque abrir las cuentas:
+Pasos, que se siguieron el 2026-12-16 (registro en
+`specs/001-mvp-url-toolkit/validation/deployment-run.md`, "Correo de las cuentas"):
 
-1. En Scaleway, Transactional Email: añadir el dominio `mail.urlpocketknife.com` y copiar los
-   registros que pida (`SPF`, `DKIM` y `MX`, y conviene un `DMARC`).
-2. En Cloudflare, en la zona `urlpocketknife.com`, crearlos **en modo «solo DNS»**: son de correo,
-   no de HTTP, y el proxy no pinta nada. **No tocar el `MX` ni el `TXT` del SPF del ápex.**
-3. Esperar a que Scaleway verifique el dominio.
-4. En el `.env` del VPS, `SMTP_URL` con las credenciales SMTP que da Scaleway y
+1. En Scaleway, Transactional Email: añadir el dominio `mail.urlpocketknife.com`. Los registros que
+   pide están en la pestaña **DNS Records** del dominio: `SPF`, `DKIM` y `DMARC` (`TXT`) y un `MX`
+   `10 blackhole.tem.scaleway.com`, que no recibe nada y solo da al remitente un `MX` válido. **No
+   activar «Autoconfiguration»**: solo sirve con el DNS en Scaleway.
+2. En Cloudflare, en la zona `urlpocketknife.com`, crearlos **en modo «solo DNS»**, con el nombre
+   relativo a la zona (`mail`, `<id>._domainkey.mail`, `_dmarc.mail`). En el `MX`, el `10` va en
+   _Priority_ y el servidor en _Mail server_. **No tocar el `MX` ni el `TXT` del SPF del ápex.**
+3. Pulsar **Check status** en Scaleway hasta que los dé por verificados.
+4. En IAM, una _application_ propia para el envío (`urlpocketknife-smtp`), con una _policy_ cuya
+   única regla da el _permission set_ de Transactional Email **solo sobre el proyecto del dominio**,
+   y una clave de API de esa aplicación. La pestaña _Overview_ de la aplicación solo lista lo que ya
+   tiene: la _policy_ se crea en _Groups & Policies_ o en IAM → _Policies_.
+5. Credenciales SMTP: servidor `smtp.tem.scaleway.com`, usuario el **Project ID** y contraseña la
+   **secret key** de esa clave. La consola no las muestra en la ficha del dominio. **Puerto 587**
+   (STARTTLS, `smtp://`): Hetzner bloquea por defecto la salida por el 25 y el 465. Se comprueba
+   desde el VPS, antes de tocar `.env`, con
+   `docker compose exec api node -e "require('net').connect(587,'smtp.tem.scaleway.com').on('connect',()=>{console.log('ok');process.exit(0)}).on('error',e=>{console.log(e.code);process.exit(1)})"`.
+   Es tráfico de salida: el cortafuegos de Hetzner no necesita regla mientras no tenga reglas
+   _Outbound_.
+6. En el `.env` del VPS, `SMTP_URL=smtp://<PROJECT_ID>:<SECRET_KEY>@smtp.tem.scaleway.com:587` y
    `MAIL_FROM=URL Pocket Knife <no-reply@mail.urlpocketknife.com>`; después,
-   `docker compose stop mailpit` y reiniciar la API.
-5. Enviarse un código a uno mismo y comprobar que llega y que no cae en spam.
+   `docker compose --profile selfhosted up -d` y `docker compose stop mailpit`, en ese orden: Mailpit
+   no tiene perfil y `up -d` lo vuelve a arrancar. Si queda en marcha no estorba, porque nadie le
+   envía nada.
+7. Enviarse un código a uno mismo y comprobar que llega, que no cae en spam y que SPF, DKIM y DMARC
+   dan `PASS` en la cabecera del correo.
 
 `SMTP_URL` lleva la contraseña, así que es un secreto: vive en el `.env` del servidor y no se
 commitea.

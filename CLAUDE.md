@@ -78,9 +78,8 @@ quedaba del aparcamiento de Porkbun y atrapaba cualquier nombre no declarado. El
 API admite es el ápex. La API **no
 tiene endpoint de salud**: un
 404 `request.invalid` en `/v1/health` es la respuesta correcta, no un fallo.
-El correo apunta a Mailpit (`smtp://mailpit:1025`) porque la imagen fija `NODE_ENV=production` y la
-API no arranca sin `SMTP_URL`; atrapa el correo y no lo envía, así que no vale para abrir las
-cuentas. El registro está en `specs/001-mvp-url-toolkit/validation/deployment-run.md`. **No hay copias fuera
+Desde el 2026-12-16 el correo sale por **Scaleway Transactional Email** (antes apuntaba a Mailpit,
+que lo atrapaba sin enviarlo). El registro está en `specs/001-mvp-url-toolkit/validation/deployment-run.md`. **No hay copias fuera
 del servidor, y es una decisión** (2026-12-08): la única copia vive en la máquina que protege. No
 es un pendiente; no lo trates como tal ni propongas implementarlo. Lo analizado por si algún día se
 decide lo contrario está en `infrastructure/README.md`, "Copias de seguridad".
@@ -170,8 +169,11 @@ local** con las puertas de calidad en verde; su despliegue va con el resto (T112
 - `pnpm size` mide el JS de cada página (`apps/web/.size-limit.mjs`), no la suma de todas.
 - El proveedor de correo elegido (2026-12-08) es **Scaleway Transactional Email**, región `fr-par`,
   con envío desde el subdominio `mail.urlpocketknife.com` para no tocar el `MX` del ápex, que es el
-  reenvío de Porkbun. Falta darlo de alta y poner `SMTP_URL`: los pasos están en
-  `infrastructure/README.md`, "Correo de las cuentas". Queda también la prueba de SC-001 con
+  reenvío de Porkbun. **Está dado de alta desde el 2026-12-16**: un código pedido en producción llegó
+  y sirvió para entrar. Usa el **puerto 587**, porque Hetzner bloquea por defecto la salida por el 25
+  y el 465; el usuario SMTP es el Project ID y la contraseña, la secret key de una aplicación de IAM
+  limitada a Transactional Email (`infrastructure/README.md`, "Correo de las cuentas"). Antes de
+  anunciar las cuentas falta saber cuánto conserva Scaleway el contenido de los correos (T114). Queda también la prueba de SC-001 con
   personas (`validation/usability.md`, primera del grupo B).
 
 La v3, quinta parte (`specs/007-analysis-history`, historial personal), está **implementada en

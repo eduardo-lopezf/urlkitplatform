@@ -223,6 +223,26 @@ de `infrastructure/check-selfhosted.sh` de esta publicación no se revisó aquí
 | La web, «Comprobar el enlace» con el enlace de GitHub | ✅ «Sin señales de alarma»; «Siguiente paso» solo con «Comprobar seguridad», sin Smart Cleaner (FR-045) |
 | La web, «Comprobar el enlace» con `utm_source` | ✅ «Siguiente paso» con «Comprobar seguridad» y Smart Cleaner (`m=safe`) |
 
+## Correo de las cuentas (2026-12-16)
+
+Scaleway Transactional Email, región `fr-par`, con los pasos de `infrastructure/README.md`,
+"Correo de las cuentas". Desde hoy, `SMTP_URL` del VPS ya no apunta a Mailpit.
+
+| Comprobación | Resultado |
+|---|---|
+| Dominio `mail.urlpocketknife.com` en Scaleway, con `SPF`, `DKIM`, `DMARC` y `MX` creados en Cloudflare en «solo DNS» | ✅ Scaleway los da por verificados con **Check status** |
+| Los registros, vistos desde fuera de Scaleway | ✅ `TXT` `v=spf1 include:_spf.tem.scaleway.com -all`, `MX` `10 blackhole.tem.scaleway.com.` y `_dmarc.mail` `v=DMARC1; p=none`. El `DKIM` no se consultó aquí |
+| El correo del ápex | ✅ intactos los dos `MX` de Porkbun y su `TXT` del SPF |
+| Clave de API de una _application_ propia, `urlpocketknife-smtp`, con Transactional Email solo sobre el proyecto del dominio | ✅ |
+| Salida del contenedor de la API a `smtp.tem.scaleway.com:587` | ✅ `ok`, sin reglas nuevas en el cortafuegos de Hetzner |
+| `SMTP_URL` con el Project ID y la secret key, en el 587; `MAIL_FROM` de `.env.example` | ✅ |
+| Código pedido en `/es/account/sign-in/` con la dirección de la persona | ✅ llegó y la persona entró en la cuenta |
+
+No se comunicó aquí, y queda por comprobar: si el correo cayó en spam, el resultado de SPF, DKIM y
+DMARC en su cabecera, la salida de `infrastructure/check-selfhosted.sh` tras el cambio y si Mailpit
+quedó parado (`up -d` lo arranca de nuevo; no estorba). Para abrir las cuentas al público sigue
+faltando la respuesta de Scaleway sobre cuánto conserva el contenido de los correos (T114).
+
 ## Copias de seguridad
 
 | Qué | Estado |
