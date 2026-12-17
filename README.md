@@ -165,8 +165,9 @@ Pendiente:
 - Abrir los pagos: faltan el precio definitivo y las condiciones del servicio.
 - Publicar en [docs/privacidad.md](docs/privacidad.md) los proveedores elegidos y lo que guardan
   sus registros (001, T114): solo falta la respuesta de Hetzner.
-- Las cifras de tiempo en producción de Smart Check y de la v2, y las pruebas de usabilidad con
-  personas.
+- Las pruebas de usabilidad con personas. Los tiempos en producción ya están medidos: la v2 el
+  2026-12-02, URL Reputation el 2026-12-05 y la fase 2 de Smart Check el 2026-12-17, todas por debajo
+  del objetivo; falta solo la fase 1 de Smart Check (011, SC-001), que se mide en el navegador.
 
 Señales nuevas de URL ([012](specs/012-url-signals/)), con las **tres etapas publicadas** (2026-12-15): los huecos del catálogo que salieron de cruzar las señales actuales con las técnicas de ataque conocidas
 ([docs/compendio-ataques-url.md](docs/compendio-ataques-url.md)): nueve señales en tres etapas,

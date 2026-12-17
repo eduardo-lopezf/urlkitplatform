@@ -82,4 +82,4 @@ están en `check-reference.test.ts`; 375 px y axe, en `check.spec.ts`.
 ## Lo que no cubre
 
 - La medida con personas (SC-006 y SC-007), en `usability.md`.
-- Las cifras de producción de SC-001 y SC-002, que van con el despliegue.
+- La cifra de producción de SC-001. La de SC-002 se tomó el 2026-12-17 (`quality-gates.md`: p95 0,85 s).

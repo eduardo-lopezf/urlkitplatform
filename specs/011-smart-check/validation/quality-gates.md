@@ -97,3 +97,24 @@ hora); la siguiente fase 2 respondió `429 quota.exceeded` y una fase 1 del mism
 **Presupuesto de JS** (SC-009, `pnpm size`): en la entrega 1, `/es/` 143,39 KB y `/es/check/` y
 `/en/check/` 141,8 KB. Tras la entrega 2 y el quickstart (2026-12-11), `/es/` 146,62 KB y `/es/check/`
 145,03 KB. Todas por debajo de 150 KB, pero el margen de la página de inicio ya es de 3,4 KB.
+
+## SC-002 en producción (2026-12-17)
+
+Contra la API desplegada (`production` en `39d1623`, catálogo 1.12.0, listas reales de TweetFeed),
+desde la máquina de desarrollo, con el mismo método y los mismos diez sitios. Diez muestras caben en
+la cuota anónima de `check` (10 por hora).
+
+```bash
+node apps/api/scripts/reference-check.ts --timing https://api.urlpocketknife.com --limit 10 --only check
+```
+
+| Herramienta | Muestras | p50 | p95 | Máximo | Por debajo del objetivo | Objetivo | De ellas, error | 429 |
+|---|---|---|---|---|---|---|---|---|
+| check (`follow: true`) | 10 | 0,34 s | 0,85 s | 0,85 s | 10/10 (100 %) | < 5 s | 0 | 0 |
+
+Las más lentas: `https://www.google.com/` 0,85 s, `https://www.amazon.com/` 0,84 s y
+`https://github.com/` 0,53 s. Node v26.5.0.
+
+**Resultado: se cumple en producción**, y por debajo de la cifra local (p95 2,22 s). Lo más probable es que
+se deba a la salida de red del VPS, que es quien sigue la cadena, pero no se ha comprobado. SC-001, que se mide en el navegador desde el
+pegado, no se ha repetido contra la web desplegada.

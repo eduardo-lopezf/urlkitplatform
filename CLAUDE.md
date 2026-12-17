@@ -97,7 +97,6 @@ la misma imagen de la API y su comprobación en producción forma parte de T113.
 
 - T098b, la prueba de usabilidad de Security Analysis: protocolo, enlaces y ensayo en
   `validation/usability.md`; solo faltan los participantes, los mismos de T103.
-- La cifra de producción de T098a (tiempos de SC-001, ya medidos en local), que va en T113.
 
 La muestra de SC-003 (segunda mitad) y SC-004 se cerró el 2026-11-15 con la revisión de Claude
 (40/40 cada una), por decisión de la persona y sin revisión humana: `validation/reference-sets.md`,
@@ -289,7 +288,7 @@ y en `/[lang]/check`, y dice en lenguaje llano qué señales tiene un enlace rec
 - `CheckResult.vue` pinta la caja del nivel y el sitio real en el primer fotograma y el resto dos
   fotogramas después: así se cumple SC-001 (p95 72 ms con CPU ×4). Quitarlo lo vuelve a romper.
 - Quedan la prueba con personas (`validation/usability.md`, grupo A, tras URL Reputation) y la cifra de
-  producción de SC-002 (en local, p95 2,22 s).
+  producción de SC-001. SC-002 se cumple también en producción (2026-12-17, p95 0,85 s; en local, 2,22 s).
 
 **El final de una cadena** (`specs/013-chain-endings`) está **publicada** desde el 2026-12-12
 (catálogo 1.8.0). Lo hecho después (catálogo 1.8.1, los ajustes de T039 y T044a) salió con la 014,
