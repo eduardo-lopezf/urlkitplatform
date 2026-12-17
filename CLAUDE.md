@@ -172,8 +172,12 @@ local** con las puertas de calidad en verde; su despliegue va con el resto (T112
   reenvío de Porkbun. **Está dado de alta desde el 2026-12-16**: un código pedido en producción llegó
   y sirvió para entrar. Usa el **puerto 587**, porque Hetzner bloquea por defecto la salida por el 25
   y el 465; el usuario SMTP es el Project ID y la contraseña, la secret key de una aplicación de IAM
-  limitada a Transactional Email (`infrastructure/README.md`, "Correo de las cuentas"). Antes de
-  anunciar las cuentas falta saber cuánto conserva Scaleway el contenido de los correos (T114). Queda también la prueba de SC-001 con
+  limitada a Transactional Email (`infrastructure/README.md`, "Correo de las cuentas"). Su fila de
+  `docs/privacidad.md` se cerró el 2026-12-17 con su política publicada: el contenido se borra al
+  entregarse, pero destinatario y asunto se guardan mientras el dominio de envío siga activo, también
+  los de una cuenta ya borrada. Qué hacer con eso (decirlo en la tabla de la cuenta o pedir a Scaleway
+  que los borre) **queda pendiente por decisión del 2026-12-17, hasta que haya más cuentas**: no lo
+  propongas antes. Queda también la prueba de SC-001 con
   personas (`validation/usability.md`, primera del grupo B).
 
 La v3, quinta parte (`specs/007-analysis-history`, historial personal), está **implementada en

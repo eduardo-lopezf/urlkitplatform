@@ -237,11 +237,12 @@ Scaleway Transactional Email, región `fr-par`, con los pasos de `infrastructure
 | Salida del contenedor de la API a `smtp.tem.scaleway.com:587` | ✅ `ok`, sin reglas nuevas en el cortafuegos de Hetzner |
 | `SMTP_URL` con el Project ID y la secret key, en el 587; `MAIL_FROM` de `.env.example` | ✅ |
 | Código pedido en `/es/account/sign-in/` con la dirección de la persona | ✅ llegó y la persona entró en la cuenta |
+| Dónde cayó el correo | ✅ en la bandeja principal, no en spam |
+| `infrastructure/check-selfhosted.sh` tras el cambio (2026-12-17) | ✅ `Todo correcto.`: 17 reglas, contador de `DROP` 96 → 99 → 102, copia de las últimas 26 horas y registros sin IPs, URLs ni datos de la petición |
 
-No se comunicó aquí, y queda por comprobar: si el correo cayó en spam, el resultado de SPF, DKIM y
-DMARC en su cabecera, la salida de `infrastructure/check-selfhosted.sh` tras el cambio y si Mailpit
-quedó parado (`up -d` lo arranca de nuevo; no estorba). Para abrir las cuentas al público sigue
-faltando la respuesta de Scaleway sobre cuánto conserva el contenido de los correos (T114).
+No se comunicó aquí: el resultado de SPF, DKIM y DMARC en la cabecera del correo y si Mailpit quedó
+parado (`up -d` lo arranca de nuevo; no estorba). La fila de Scaleway en `docs/privacidad.md` se
+cerró el 2026-12-17 con su política de Transactional Email.
 
 ## Copias de seguridad
 

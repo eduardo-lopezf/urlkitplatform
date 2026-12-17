@@ -14,8 +14,7 @@ conservan por ahora ese nombre.
 > once herramientas y la API `/v1` anónima funcionan para cualquiera, sin cuenta.
 >
 > Las **cuentas** funcionan desde el 2026-12-16, con el código de entrada enviado por Scaleway
-> Transactional Email, y con ellas el historial y los informes personales; antes de anunciarlas
-> falta saber cuánto conserva el proveedor el contenido de los correos.
+> Transactional Email, y con ellas el historial y los informes personales.
 >
 > Lo que **todavía no está abierto**: los pagos, que están validados contra
 > Stripe en modo de prueba pero desactivados en producción. Las claves de API, las cuotas por plan,
@@ -163,13 +162,9 @@ su dominio definitivo**.
 
 Pendiente:
 
-- Anunciar las cuentas: el correo sale por Scaleway Transactional Email desde el 2026-12-16
-  ([infrastructure/README.md](infrastructure/README.md), "Correo de las cuentas"); falta que Scaleway
-  diga cuánto conserva el contenido de los correos, para su fila en
-  [docs/privacidad.md](docs/privacidad.md).
 - Abrir los pagos: faltan el precio definitivo y las condiciones del servicio.
 - Publicar en [docs/privacidad.md](docs/privacidad.md) los proveedores elegidos y lo que guardan
-  sus registros (001, T114).
+  sus registros (001, T114): solo falta la respuesta de Hetzner.
 - Las cifras de tiempo en producción de Smart Check y de la v2, y las pruebas de usabilidad con
   personas.
 

@@ -378,8 +378,8 @@ copiarlo.
 
 > **Borrador (T114).** El despliegue ya está hecho (T111–T113) y la mayoría de las filas son
 > definitivas. Lo que sigue marcado como _por confirmar_ o _por elegir_ todavía no es un
-> compromiso: qué registra Hetzner y cuánto conserva Scaleway el contenido de los correos. Lo que dicen los proveedores se consultó el 2026-11-12,
-> y Porkbun el 2026-12-08 (ver [Fuentes](#fuentes-de-los-proveedores)).
+> compromiso: qué registra Hetzner. Lo que dicen los proveedores se consultó el 2026-11-12,
+> Porkbun el 2026-12-08 y Scaleway el 2026-12-17 (ver [Fuentes](#fuentes-de-los-proveedores)).
 
 | Pieza | Quién | Qué recibe de tu visita | Qué registra |
 |---|---|---|---|
@@ -393,7 +393,7 @@ copiarlo.
 | Certificado TLS | La autoridad que usa Caddy (Let's Encrypt por defecto) | Nada de tus visitas: solo el nombre de la API al emitir el certificado | — |
 | Pagos (si contratas el plan de pago) | **Stripe**, con una cuenta registrada en **México**, que es la que emitirá los cobros | De nuestro servidor, solo tu correo y el identificador de tu organización. En **sus propias páginas** (Checkout y el portal de cliente, que no son nuestras): tu tarjeta, tu nombre, tu dirección, tu identificador fiscal y, mientras las usas, tu IP y tu navegador. Nosotros no vemos ni guardamos ningún dato de pago: de la suscripción solo conservamos identificadores, estado y fechas, y una prueba recorre todas las columnas de esa tabla para que siga siendo verdad | Lo que establecen su [política de privacidad](https://stripe.com/mx/privacy) y su acuerdo de tratamiento de datos. Stripe **no publica un plazo concreto**: dice que conserva los datos «de conformidad con los períodos de limitación y la obligación de retención de registros impuestas por la legislación aplicable», que para registros de pago son años. Y **el tratamiento no ocurre en la UE**: la cuenta es mexicana y Stripe dice que la mayoría de sus proveedores están en la Unión Europea, Estados Unidos e India, así que si pagas desde la UE tus datos de pago salen de ella. Sin pagar, nada de esto ocurre |
 | Listas de URL Reputation | TweetFeed (`api.tweetfeed.live`, servido por Cloudflare), con licencia CC0 | Nada de tus visitas: nuestro servidor descarga la lista entera cada 30 minutos, con su `User-Agent` y el `ETag` de la descarga anterior. Nunca tu enlace, tu IP ni nada que dependa de lo que compruebas | Sus condiciones (§5) dicen que el tráfico pasa por un Cloudflare Worker y que el abusivo se puede limitar. **No publica** qué registra de las descargas ni durante cuánto tiempo; esta tabla lo declara así. Lo único que puede ver es la IP de nuestro servidor, nunca nada tuyo |
-| Envío de correo de las cuentas | **Scaleway Transactional Email**, en su región `fr-par` (Francia), que es la única del servicio. Se envía desde un subdominio propio, para no tocar el correo del dominio | Si tienes cuenta: tu dirección y el contenido de cada correo, que es un código de seis cifras o un enlace de acceso. Nada más: no hay boletines ni seguimiento de aperturas | Su consola guarda la actividad de cada envío —remitente, destinatario, estado e intentos— y permite filtrarla hasta «el último año», así que la dirección es visible ahí al menos ese tiempo. Scaleway **no publica** cuánto conserva el contenido del mensaje. Es una empresa francesa y el servicio solo existe en Francia, así que el tratamiento ocurre en la UE. Sin cuenta, nada |
+| Envío de correo de las cuentas | **Scaleway Transactional Email**, en su región `fr-par` (Francia), que es la única del servicio. Se envía desde un subdominio propio, para no tocar el correo del dominio | Si tienes cuenta: tu dirección y el contenido de cada correo, que es un código de seis cifras o un enlace de acceso. Nada más: no hay boletines ni seguimiento de aperturas | Según la política de privacidad del servicio, el **contenido** del correo se borra en cuanto el servidor del destinatario lo acepta (o al primer rechazo definitivo, o tras 36 horas de reintentos), y sus copias cifradas duran 7 días. Los **datos de cada envío** —remitente, tu dirección, el asunto, la IP que lo envió, que es la de nuestro servidor, el estado y los intentos— se guardan **mientras nuestro dominio de envío siga activo**: hoy no tienen un plazo fijo, y Scaleway anuncia que lo acortará en 2027. Se le puede pedir que borre registros o direcciones concretas. No añade píxeles de seguimiento ni reescribe enlaces. Todo se guarda y procesa en Francia, sin copias fuera de la UE. Sin cuenta, nada |
 
 El repositorio y el build de la web están en GitHub y Cloudflare; ninguno de los dos recibe datos
 de quien visita la web.
@@ -438,8 +438,10 @@ nadie sostiene o dejar la promesa en suspenso.
   [capacidades y límites de Transactional Email](https://www.scaleway.com/en/docs/transactional-email/reference-content/tem-capabilities-and-limits/)
   (solo región `fr-par`, relé SMTP) y
   [actividad de los envíos](https://www.scaleway.com/en/docs/transactional-email/how-to/manage-email-activity/)
-  (la consola filtra hasta «el último año»), consultadas el 2026-12-08. No publica cuánto conserva
-  el contenido de los mensajes.
+  (la consola filtra hasta «el último año»), consultadas el 2026-12-08, y la
+  [política de privacidad de Transactional Email](https://www.scaleway.com/en/docs/transactional-email/reference-content/data-privacy/)
+  (revisada por Scaleway el 2026-10-19), consultada el 2026-12-17: plazos del contenido y de los
+  datos de cada envío.
 - Stripe: [política de privacidad](https://stripe.com/mx/privacy), consultada el 2026-12-08. No fija
   un plazo de conservación; lo liga a las obligaciones legales de retención de registros. Dice que
   la mayoría de sus proveedores están en la Unión Europea, Estados Unidos e India.
@@ -451,21 +453,23 @@ no sirve la zona; la del DNS, sin el nombre provisional; la ubicación del servi
 la web, con lo que ocurrió con la analítica de Cloudflare; la del correo, con el proveedor elegido;
 la de Stripe, con la cuenta, el plazo que no publica y el hecho de que el tratamiento no ocurre en
 la UE; y los plazos que Cloudflare y TweetFeed no publican, declarados como tales en vez de dejarlos
-en _por confirmar_. Queda, y **cada punto es una decisión o una respuesta ajena**, no una redacción:
+en _por confirmar_. Cerrado el 2026-12-17: la fila de Scaleway, con los plazos de su política de
+Transactional Email, y el subdominio de envío, dado de alta el 2026-12-16. Queda, y **cada punto es una decisión o una respuesta ajena**, no una redacción:
 
 - **Preguntar a Hetzner** qué registra del tráfico de red de un servidor cloud y durante cuánto
   tiempo. La pregunta está redactada en
   `specs/001-mvp-url-toolkit/validation/hetzner-question.md` y la envía la persona responsable
-  desde su cuenta. Si no contesta, declararlo como se ha hecho con Cloudflare, TweetFeed y
-  Scaleway.
+  desde su cuenta. Si no contesta, declararlo como se ha hecho con Cloudflare y TweetFeed.
 - **Decidir si hay copias fuera del servidor.** Hoy **no las hay**: la copia diaria vive en la
   misma máquina que protege, y por eso no aparece ningún destino externo en la tabla. Es una
   decisión consciente, no un descuido. Si algún día se guardan fuera, ese destino necesita su fila
   aquí antes de recibir la primera copia, aunque la reciba cifrada: dentro van direcciones de
   cuentas y URLs de historiales.
-- **Preguntar a Scaleway cuánto conserva el contenido de los correos** y, si no contesta,
-  declararlo como con los demás. El proveedor ya está elegido y su fila escrita; lo que falta es
-  ese plazo, y **dar de alta el subdominio de envío antes de abrir las cuentas al público**.
+- **Decidir qué hacer con las direcciones que Scaleway conserva** de las cuentas borradas. Sus datos
+  de envío guardan la dirección mientras el dominio siga activo, aunque la cuenta ya no exista,
+  mientras que la tabla de la cuenta dice «hasta que borres la cuenta». Las opciones son decirlo
+  también allí o pedir a Scaleway por soporte que borre esas direcciones. Pendiente por decisión
+  del 2026-12-17: se decide cuando haya más cuentas.
 - Repasar las fuentes, porque las políticas cambian, y actualizar la fecha de la cabecera.
 
 ## Cómo verificarlo
