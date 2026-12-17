@@ -371,6 +371,10 @@ En el panel de Stripe (no en el código):
 5. Un endpoint de avisos en `https://<API_DOMAIN>/v1/billing/webhook` con estos seis tipos:
    `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`,
    `customer.subscription.deleted`, `invoice.paid` e `invoice.payment_failed`.
+6. En _Settings → Public details_, la URL de las condiciones del servicio
+   (`https://urlpocketknife.com/es/terms`). Desde la enmienda del 2026-12-17 la página de pago exige
+   aceptarlas, y **sin esa URL Stripe rechaza crear la sesión de pago**, también en el entorno de
+   prueba (009 research R13).
 
 La API llama a `api.stripe.com` por HTTPS: las reglas de salida lo permiten (es una dirección
 pública). El aviso solo hace que la API lea la suscripción en Stripe; además, cada hora repasa las que

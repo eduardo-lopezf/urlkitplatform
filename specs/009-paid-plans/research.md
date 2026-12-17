@@ -183,3 +183,33 @@ gana métodos; sus tipos se regeneran.
   (no en CI: no hay cuenta de Stripe en CI; está documentado como la excepción de `requires.ts`).
 - e2e con `/v1/account/billing` simulado: el precio, los botones, la vuelta con `?billing=done` y los
   avisos de estado; axe; ninguna página de herramienta menciona el plan de pago (FR-071).
+
+## R13. Condiciones del servicio (enmienda del 2026-12-17)
+
+**Decisión**:
+
+- La aceptación la pide Stripe en su Checkout, con `consent_collection[terms_of_service]=required`:
+  una casilla obligatoria antes de pagar. El enlace a nuestra página va en
+  `custom_text[terms_of_service_acceptance][message]`, con la URL de la versión en el idioma de la
+  sesión (`/es/terms` o `/en/terms`). Stripe guarda la aceptación con la sesión, así que URLkit no
+  añade ningún dato (FR-015, R8).
+- Stripe exige además una URL de condiciones en los datos públicos de la cuenta (_Public details_)
+  para aceptar `consent_collection`. Es configuración del panel: va con el resto en
+  `contracts/stripe.md` e `infrastructure/README.md`, también en el entorno de prueba.
+- La página es `apps/web/src/pages/[lang]/terms.astro`, con el texto escrito en la propia página por
+  idioma, como `about.astro`. Su fecha de entrada en vigor es una constante de la web. Mientras sea
+  `null`, `getStaticPaths` no genera la página y el pie y la cuenta no muestran el enlace (FR-073).
+  Ponerla, junto con el texto aprobado, es lo que publica las condiciones.
+- Desde `/de/`, la API recibe `en` (014: el contrato solo habla español e inglés), así que la casilla
+  enlaza a `/en/terms`. Dar alemán a la API cambiaría el contrato `/v1` para un solo enlace.
+
+**Alternativas descartadas**:
+
+- **Una casilla propia en la cuenta, antes de ir a Stripe**: obligaría a guardar quién aceptó qué
+  versión y cuándo, un dato personal nuevo, cuando Stripe ya lo registra con el pago.
+- **Solo un enlace, sin casilla**: no deja constancia de la aceptación.
+- **El texto en Markdown o en el catálogo de textos**: la página de privacidad ya escribe su texto en
+  la página por idioma. Un texto legal largo no es un texto de interfaz, y en el catálogo se cargaría
+  en el JSON de cada página (regla 4 de `CLAUDE.md`).
+- **Publicar el borrador con un aviso**: dejaría en línea un texto legal sin revisar (Clarifications).
+

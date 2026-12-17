@@ -190,6 +190,21 @@ Incrementos utilizables, en el orden de la spec (Principio VII):
    - protocolo de SC-007 (grupo B, modo de prueba);
    - quickstart con Stripe en modo de prueba (necesita la cuenta de prueba de la persona) y puertas.
 
+## Enmienda del 2026-12-17: condiciones del servicio
+
+FR-015, FR-072, FR-073 y SC-009, con research R13. Sin migración, sin cambios en el contrato `/v1` y
+sin tocar `packages/core`:
+
+- `apps/api/src/billing/stripe.ts`: la sesión de pago exige aceptar las condiciones y enlaza a la
+  página en su idioma.
+- `apps/web/src/lib/terms.ts`: la fecha de entrada en vigor, `null` hasta que se apruebe el texto.
+- `apps/web/src/pages/[lang]/terms.astro`: la página, en los tres idiomas, que solo existe con fecha.
+- `apps/web/src/layouts/Base.astro` y `apps/web/src/islands/AccountIsland.vue`: los dos enlaces, con
+  sus textos en `packages/i18n` (`es`, `en` y `de`).
+- El texto lo redacta Claude como borrador en `validation/terms-draft.md`, con los datos de quien
+  vende que dé la persona, y solo pasa a la página cuando la persona y una revisión jurídica lo
+  aprueban.
+
 ## Complexity Tracking
 
 Sin infracciones de la constitución que justificar. El único endpoint público sin clave ni sesión que

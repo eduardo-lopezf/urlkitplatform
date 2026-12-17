@@ -106,6 +106,7 @@ describe('Stripe provider (009)', () => {
         organizationId: 'org-1',
         successUrl: 'http://localhost:4321/es/account?billing=done',
         cancelUrl: 'http://localhost:4321/es/account?billing=cancelled',
+        termsUrl: 'http://localhost:4321/es/terms',
         locale: 'es',
       },
       'k2',
@@ -130,8 +131,38 @@ describe('Stripe provider (009)', () => {
       'tax_id_collection[enabled]': 'true',
       client_reference_id: 'org-1',
       'subscription_data[metadata][organization_id]': 'org-1',
+      'consent_collection[terms_of_service]': 'required',
+      'custom_text[terms_of_service_acceptance][message]':
+        'Acepto las [condiciones del servicio](http://localhost:4321/es/terms) de URL Pocket Knife.',
     });
     expect(seen[0]?.headers['idempotency-key']).toBe('k2');
+  });
+
+  it('asks to accept the terms of service in the language of the session (009 FR-015, SC-009)', async () => {
+    reply = () => ({
+      status: 200,
+      body: {
+        id: 'cs_2',
+        url: 'https://checkout.stripe.com/c/pay/cs_2',
+        expires_at: 1_797_100_000,
+      },
+    });
+    await provider().createCheckout(
+      {
+        customerId: 'cus_1',
+        organizationId: 'org-1',
+        successUrl: 'http://localhost:4321/en/account?billing=done',
+        cancelUrl: 'http://localhost:4321/en/account?billing=cancelled',
+        termsUrl: 'http://localhost:4321/en/terms',
+        locale: 'en',
+      },
+      'k3',
+    );
+    const form = Object.fromEntries(seen[0]?.form ?? []);
+    expect(form['consent_collection[terms_of_service]']).toBe('required');
+    expect(form['custom_text[terms_of_service_acceptance][message]']).toBe(
+      'I agree to the URL Pocket Knife [terms of service](http://localhost:4321/en/terms).',
+    );
   });
 
   it('reuses a Checkout session only while it is open', async () => {

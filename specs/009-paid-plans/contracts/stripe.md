@@ -13,7 +13,7 @@ Todas a `https://api.stripe.com/v1`, con `Authorization: Bearer <STRIPE_SECRET_K
 | Operación | Llamada | Qué se envía | Qué se usa de la respuesta |
 |---|---|---|---|
 | Crear cliente | `POST /customers` | `email` de la cuenta, `metadata[organization_id]` | `id` |
-| Sesión de pago | `POST /checkout/sessions` | `mode=subscription`, `customer`, `line_items[0][price]=STRIPE_PRICE_ORGANIZATION`, `line_items[0][quantity]=1`, `success_url`, `cancel_url`, `locale`, `automatic_tax[enabled]=true`, `customer_update[address]=auto`, `customer_update[name]=auto`, `tax_id_collection[enabled]=true`, `client_reference_id=<organización>`, `subscription_data[metadata][organization_id]` | `id`, `url`, `expires_at` |
+| Sesión de pago | `POST /checkout/sessions` | `mode=subscription`, `customer`, `line_items[0][price]=STRIPE_PRICE_ORGANIZATION`, `line_items[0][quantity]=1`, `success_url`, `cancel_url`, `locale`, `automatic_tax[enabled]=true`, `customer_update[address]=auto`, `customer_update[name]=auto`, `tax_id_collection[enabled]=true`, `client_reference_id=<organización>`, `subscription_data[metadata][organization_id]`, `consent_collection[terms_of_service]=required` y `custom_text[terms_of_service_acceptance][message]` con la URL de `/<idioma>/terms` (enmienda del 2026-12-17, research R13) | `id`, `url`, `expires_at` |
 | Sesión abierta | `GET /checkout/sessions/{id}` | — | `status`, `url`: se reutiliza mientras está `open` (SC-006) |
 | Cerrar sesión de pago | `POST /checkout/sessions/{id}/expire` | — | — (antes de borrar una cuenta, si sigue `open`) |
 | Sesión de gestión | `POST /billing_portal/sessions` | `customer`, `return_url`, `locale` | `url` |
@@ -47,7 +47,10 @@ Se documenta en `infrastructure/README.md`:
 - el Customer Portal con: facturas, medio de pago, datos de facturación y cancelación **al final del
   periodo**; sin cambio de plan (solo hay uno);
 - reintentos inteligentes de cobro y, al agotarse, **cancelar la suscripción**;
-- el endpoint de avisos con los seis tipos de arriba.
+- el endpoint de avisos con los seis tipos de arriba;
+- la URL de las condiciones del servicio en los datos públicos de la cuenta (_Public details_):
+  `https://urlpocketknife.com/es/terms`. Sin ella, Stripe rechaza `consent_collection` y no se crea
+  ninguna sesión de pago (research R13).
 
 ## Modos de fallo
 

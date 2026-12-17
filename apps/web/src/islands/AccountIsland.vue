@@ -24,6 +24,7 @@ import {
 } from '../lib/account-session.ts';
 import { LIMIT_ROWS } from '../lib/api-limits.ts';
 import { API_URL } from '../lib/config.ts';
+import { TERMS_EFFECTIVE } from '../lib/terms.ts';
 import { LOCALE, toApiLang, useText, type Lang } from '../lib/i18n.ts';
 import type { TextKey } from '@urlkit/i18n/runtime';
 
@@ -394,6 +395,9 @@ onBeforeUnmount(() => stop?.());
             }}
           </p>
           <p class="uk-muted">{{ text('ui.account.billing.buyNote') }}</p>
+          <p v-if="TERMS_EFFECTIVE !== null">
+            <a :href="`/${props.lang}/terms`">{{ text('ui.account.billing.terms') }}</a>
+          </p>
           <p v-if="!billing.organizationActive">{{ text('ui.account.billing.inactive') }}</p>
           <p v-else>
             <button

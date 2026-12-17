@@ -55,6 +55,7 @@ describe('billing service: buying (009, US1)', () => {
     expect(checkout).toMatchObject({
       successUrl: `${WEB}/en/account?billing=done`,
       cancelUrl: `${WEB}/en/account?billing=cancelled`,
+      termsUrl: `${WEB}/en/terms`,
       locale: 'en',
       organizationId: t.org.id,
     });

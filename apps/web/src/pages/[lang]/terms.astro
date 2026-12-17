@@ -1,0 +1,58 @@
+---
+/**
+ * Terms of service of the paid plan (009 FR-072). Built only once `TERMS_EFFECTIVE` has a date
+ * (FR-073): until then there is no page, and `/xx/terms` is the 404. The text, approved by the
+ * person responsible and a legal review, is written here per language, like the privacy page
+ * (009/T047g).
+ */
+import { LANGS, LOCALE, type Lang } from '@urlkit/i18n';
+import Base from '../../layouts/Base.astro';
+import { TERMS_EFFECTIVE } from '../../lib/terms.ts';
+
+export const getStaticPaths = () =>
+  TERMS_EFFECTIVE === null ? [] : LANGS.map((lang) => ({ params: { lang } }));
+const lang = Astro.params.lang as Lang;
+const pick = <T,>(texts: Record<Lang, T>): T => texts[lang];
+const effective = new Date(`${TERMS_EFFECTIVE}T00:00:00Z`).toLocaleDateString(LOCALE[lang], {
+  dateStyle: 'long',
+  timeZone: 'UTC',
+});
+---
+
+<Base
+  lang={lang}
+  page="terms"
+  title={pick({
+    es: 'Condiciones del servicio · URL Pocket Knife',
+    en: 'Terms of service · URL Pocket Knife',
+    de: 'Nutzungsbedingungen · URL Pocket Knife',
+  })}
+  description={pick({
+    es: 'Las condiciones del plan de pago de URL Pocket Knife.',
+    en: 'The terms of the URL Pocket Knife paid plan.',
+    de: 'Die Bedingungen des kostenpflichtigen Plans von URL Pocket Knife.',
+  })}
+>
+  <article class="prose">
+    <h1>
+      {
+        pick({
+          es: 'Condiciones del servicio',
+          en: 'Terms of service',
+          de: 'Nutzungsbedingungen',
+        })
+      }
+    </h1>
+    <p class="uk-muted">
+      {
+        pick({
+          es: `En vigor desde el ${effective}.`,
+          en: `In force since ${effective}.`,
+          de: `Gültig seit ${effective}.`,
+        })
+      }
+    </p>
+    {/* 009/T047g: the approved text, per language. */}
+  </article>
+</Base>
+

@@ -4,6 +4,7 @@
  * are fake URLs answered locally: the test checks where the page navigates, not Stripe.
  */
 import type { Page, Route } from '@playwright/test';
+import { TERMS_EFFECTIVE } from '../../src/lib/terms.ts';
 import { expect, expectAccessible, test } from './fixtures.ts';
 
 const TOKEN = `uks_abcdefghjkmn_${'s'.repeat(43)}`;
@@ -85,6 +86,18 @@ test('shows the price and goes to the provider to pay, in Spanish', async ({ pag
   await plan(page).getByRole('button', { name: 'Pasar al plan de pago' }).click();
   await page.waitForURL(CHECKOUT_URL);
   expect(calls.find((c) => c.path === '/billing/checkout')?.body).toEqual({ lang: 'es' });
+});
+
+test('the offer links to the terms of service only once they are in force (FR-072, FR-073)', async ({
+  page,
+}) => {
+  await fakeApi(page, [OFFER]);
+  await withSession(page);
+  await page.goto('/es/account');
+  await expect(plan(page)).toContainText('29,00 €');
+  const link = plan(page).getByRole('link', { name: 'Condiciones del servicio del plan de pago' });
+  if (TERMS_EFFECTIVE === null) await expect(link).toHaveCount(0);
+  else await expect(link).toHaveAttribute('href', '/es/terms');
 });
 
 test('shows the price in English, and works at 320 px', async ({ page }) => {

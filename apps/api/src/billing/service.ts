@@ -221,6 +221,7 @@ export function createBillingService({
         organizationId: org.id,
         successUrl: `${webOrigin}/${lang}/account?billing=done`,
         cancelUrl: `${webOrigin}/${lang}/account?billing=cancelled`,
+        termsUrl: `${webOrigin}/${lang}/terms`,
         locale: lang,
       },
       // With what came before: the same key would get back a session already paid or closed.

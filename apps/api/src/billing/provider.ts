@@ -31,6 +31,8 @@ export interface CheckoutRequest {
   organizationId: string;
   successUrl: string;
   cancelUrl: string;
+  /** The web page of the terms of service, in the session's language (009 FR-015). */
+  termsUrl: string;
   locale: 'es' | 'en';
 }
 

@@ -21,7 +21,9 @@ defecto) y de `docs/arquitectura.md` (pila: «Pagos — Planes y API de pago»).
 Cubre **solo la suscripción de una organización a un plan de pago por autoservicio**: que una persona
 con cuenta pase su organización del plan de prueba al plan de pago, pague cada mes, consulte y
 descargue sus facturas, cambie su medio de pago y cancele, y que los límites de la organización sigan
-en todo momento a lo que tiene pagado.
+en todo momento a lo que tiene pagado. Desde la enmienda del 2026-12-17, cubre también **las
+condiciones del servicio**: dónde se publican y que quien paga las acepta antes de pagar. Su texto
+es decisión de la persona responsable, no de esta especificación.
 
 En esta parte hay **un único plan de pago**: el que hoy se llama `organization` (Clarifications), con
 sus límites actuales. Su precio se fija como dato versionado antes de abrir los pagos.
@@ -57,6 +59,23 @@ que fallan.
 - Q: ¿Qué hay que cubrir de impuestos y facturas? → A: Lo cubre el proveedor de pagos: calcula los
   impuestos según el país, emite las facturas y guarda los datos fiscales. URLkit no guarda nada de
   eso; la cuenta enlaza a las facturas.
+
+### Session 2026-12-17 (enmienda: condiciones del servicio)
+
+Antes de abrir los pagos faltaban las condiciones del servicio, y la web no las publicaba en ningún
+sitio ni la página de pago pedía aceptarlas.
+
+- Q: ¿Cómo acepta las condiciones quien paga? → A: Con una casilla obligatoria en la página de pago
+  del proveedor, que enlaza a nuestra página de condiciones. El proveedor registra la aceptación;
+  URLkit no guarda nada nuevo.
+- Q: ¿En qué idiomas se publican? → A: En los tres de la web: español, inglés y alemán estándar
+  suizo (014). La traducción alemana entra en la revisión de idioma de 014/T040, que no es una
+  revisión jurídica.
+- Q: ¿Desde dónde se enlazan? → A: Desde el pie de todas las páginas, junto a «Privacidad», y desde
+  la oferta del plan de pago en la cuenta. El enlace del pie es neutro y no anuncia el pago (FR-071).
+- Q: ¿Qué se ve mientras el texto no está aprobado? → A: Nada: ni la página ni sus enlaces se
+  publican hasta que el texto tiene fecha de entrada en vigor. Nunca hay en línea un texto legal sin
+  revisar.
 
 ## User Scenarios & Testing *(mandatory)*
 
@@ -173,6 +192,11 @@ cuenta muestra el aviso y la organización conserva el plan de pago; agotados lo
   y dice que los planes de pago aún no están disponibles; nada más cambia.
 - **Precio cambiado después de suscribirse**: las suscripciones existentes conservan su precio hasta
   que el operador las cambie con el aviso previo que fijen las condiciones; las nuevas pagan el nuevo.
+- **Condiciones cambiadas**: la página muestra solo la versión vigente y su fecha de entrada en vigor.
+  Avisar a quien ya paga lo hace el operador, como digan las propias condiciones; no hay función nueva
+  para ello.
+- **Página de pago abierta desde `/de/`**: la API solo habla español e inglés (014), así que la casilla
+  enlaza a la versión inglesa; la alemana sigue en el pie de `/de/`.
 
 ## Requirements *(mandatory)*
 
@@ -199,6 +223,9 @@ cuenta muestra el aviso y la organización conserva el plan de pago; agotados lo
 - **FR-013**: Una organización MUST tener como mucho una suscripción activa; iniciar otra con una
   activa MUST llevar a la gestión de la existente, nunca a un segundo cobro.
 - **FR-014**: Una organización desactivada MUST NOT poder iniciar una suscripción.
+- **FR-015** (enmienda del 2026-12-17): Toda página de pago del proveedor MUST exigir que la persona
+  acepte las condiciones del servicio antes de pagar, con un enlace a su versión en el idioma de la
+  cuenta. URLkit MUST NOT guardar la aceptación: la registra el proveedor con el pago.
 
 **Gestionar**
 
@@ -264,6 +291,11 @@ cuenta muestra el aviso y la organización conserva el plan de pago; agotados lo
   inglés, cumplir WCAG 2.2 AA y funcionar con teclado y desde 320 px (Principio III).
 - **FR-071**: Ninguna página de herramienta MUST mostrar anuncios del plan de pago ni pedir pagar
   (SC-009 de la 001).
+- **FR-072** (enmienda del 2026-12-17): Las condiciones del servicio MUST publicarse en una página
+  propia de la web, en español, inglés y alemán estándar suizo, con su fecha de entrada en vigor, y
+  enlazarse desde el pie de todas las páginas y desde la oferta del plan de pago de la cuenta.
+- **FR-073** (enmienda del 2026-12-17): Mientras el texto no tenga fecha de entrada en vigor, la web
+  MUST NOT publicar la página ni sus enlaces.
 
 ### Key Entities
 
@@ -295,6 +327,8 @@ cuenta muestra el aviso y la organización conserva el plan de pago; agotados lo
   al plan de pago en modo de prueba y localizan después una factura, sin ayuda.
 - **SC-008**: El 100 % de las pruebas existentes de herramientas, cuentas, lotes, historial e informes
   pasan sin cambios, y las páginas de herramientas no muestran nada del plan de pago.
+- **SC-009** (enmienda del 2026-12-17): El 100 % de las páginas de pago creadas exigen aceptar las
+  condiciones del servicio, verificado por las pruebas de la llamada al proveedor.
 
 ## Assumptions
 
@@ -303,7 +337,9 @@ cuenta muestra el aviso y la organización conserva el plan de pago; agotados lo
   plan, y su fila en `docs/privacidad.md` se completa antes de abrir los pagos.
 - **Precio y condiciones**: el precio mensual y las condiciones del servicio (aviso previo de cambios
   de precio, reembolsos) son decisiones de la persona responsable del producto, y se fijan antes de
-  abrir los pagos. La implementación se valida en el modo de prueba del proveedor.
+  abrir los pagos. La implementación se valida en el modo de prueba del proveedor. El texto de las
+  condiciones lo aprueba la persona responsable, con una revisión jurídica, antes de ponerle fecha de
+  entrada en vigor (FR-073).
 - **Impuestos y facturas**: los calcula, emite y conserva el proveedor (Clarifications); URLkit no es
   quien guarda las facturas ni los datos fiscales.
 - **Una cuenta por organización** (006): quien tiene la cuenta es quien paga. Los equipos quedan fuera.

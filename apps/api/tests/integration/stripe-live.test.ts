@@ -32,6 +32,9 @@ describe.skipIf(!KEY.startsWith('sk_test_') || !PRICE)('Stripe test mode (009, o
         organizationId: org,
         successUrl: 'http://localhost:4321/es/account?billing=done',
         cancelUrl: 'http://localhost:4321/es/account?billing=cancelled',
+        // The test account needs a terms URL in its public details, or Stripe refuses the
+        // terms checkbox (009 research R13).
+        termsUrl: 'http://localhost:4321/es/terms',
         locale: 'es',
       },
       `test-checkout-${org}`,

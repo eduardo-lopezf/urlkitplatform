@@ -26,6 +26,15 @@ const STATES = new Set([
 
 type Json = Record<string, any>; // eslint-disable-line @typescript-eslint/no-explicit-any
 
+/**
+ * The text of Checkout's terms checkbox, which replaces Stripe's own and carries the link (009
+ * research R13). It is shown on Stripe's page, so it lives here, like the mails in their templates.
+ */
+const termsMessage = (locale: 'es' | 'en', url: string) =>
+  locale === 'es'
+    ? `Acepto las [condiciones del servicio](${url}) de URL Pocket Knife.`
+    : `I agree to the URL Pocket Knife [terms of service](${url}).`;
+
 const date = (seconds: unknown) => (typeof seconds === 'number' ? new Date(seconds * 1000) : null);
 
 function subscriptionOf(s: Json): ProviderSubscription {
@@ -140,6 +149,13 @@ export function createStripeProvider({
             'tax_id_collection[enabled]': 'true',
             client_reference_id: input.organizationId,
             'subscription_data[metadata][organization_id]': input.organizationId,
+            // 009 FR-015, research R13: Stripe asks to accept the terms and records it with the
+            // payment; it needs the terms URL in the account's public details, or it refuses this.
+            'consent_collection[terms_of_service]': 'required',
+            'custom_text[terms_of_service_acceptance][message]': termsMessage(
+              input.locale,
+              input.termsUrl,
+            ),
           },
           idempotencyKey,
         ),

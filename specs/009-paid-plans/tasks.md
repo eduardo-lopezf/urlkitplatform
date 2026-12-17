@@ -185,6 +185,21 @@ después a `canceled` o `unpaid` (vuelta a `trial`) (spec, US3)
 - [X] T047 With the person's Stripe test account (blocked until they provide it), run quickstart scenarios 2, 4–14, 16 and 17 with `stripe listen` and a test clock, and record them in `validation/quickstart.md`
   - Done as: every scenario run in a Stripe sandbox (13 with another test card; 11–14 with the clock's customer created beforehand). Finding 1 (subscribing again was charged and not applied) fixed test-first and run again; then 2–5, also test-first (contract 1.9.0, `endedReason`) and 6, found while checking them (deleting an account closes its open Checkout). All recorded in `validation/quickstart.md`.
 
+## Amendment 2026-12-17: terms of service (FR-015, FR-072, FR-073, SC-009)
+
+Before opening payments: the web published no terms of service and Checkout did not ask to accept them. Research R13. No migration, no `/v1` contract change, no change to `packages/core`.
+
+- [X] T047a Tests first in `apps/api/tests/unit/billing/stripe.test.ts`: the Checkout session call sends `consent_collection[terms_of_service]=required` and `custom_text[terms_of_service_acceptance][message]` with a link to `${webOrigin}/${lang}/terms` for `es` and `en` (SC-009); see them fail
+- [X] T047b Make T047a pass in `apps/api/src/billing/stripe.ts` (and `service.ts` if the provider needs the terms URL passed in), with the message in Spanish or English by the session's locale; update the T013 fake Stripe server and `apps/api/tests/integration/stripe-live.test.ts` if they reject the new parameters
+  - Done as (2026-12-17): `CheckoutRequest` gains `termsUrl`, which the service builds as `${webOrigin}/${lang}/terms`; the checkbox text lives in `stripe.ts`, in Spanish and English, like the mail templates. The fake Stripe server is the one inside `stripe.test.ts`; `stripe-live.test.ts` passes the URL and says the test account needs it in its public details. Not yet run against Stripe test mode: the parameter names come from Stripe's API and are checked with T047h.
+- [X] T047c [P] Create `apps/web/src/lib/terms.ts` exporting `TERMS_EFFECTIVE` (an ISO date or `null`, `null` until the text is approved) and `apps/web/src/pages/[lang]/terms.astro`, like `about.astro`, whose `getStaticPaths` returns no path while it is `null` (FR-073); the page shows the effective date and the text in `es`, `en` and `de-CH` (FR-072)
+- [X] T047d [P] Add the link to the terms in the footer of `apps/web/src/layouts/Base.astro` and next to the offer of `apps/web/src/islands/AccountIsland.vue`, both only when `TERMS_EFFECTIVE` is set; texts in `packages/i18n/src/es.json`, `en.json` and `de.json`, the German ones on the 014/T040 review list
+- [X] T047e [P] e2e: `apps/web/tests/e2e/pages.spec.ts` covers `/es/terms`, `/en/terms` and `/de/terms` (axe, 320 px) when `TERMS_EFFECTIVE` is set, and expects a 404 and no footer link when it is `null`; `apps/web/tests/e2e/billing.spec.ts` checks the offer's link the same way; FR-071 still holds on the tool pages
+  - Done as (2026-12-17): T047c–T047e with `TERMS_EFFECTIVE = null`, so nothing is published; the page has its title and effective date and waits for the text (T047g). Gates: lint, typecheck, boundaries, `pnpm test` (3144 passed), `pnpm test:e2e` 466/466, `pnpm build` and `pnpm size` (`/es/account/` 39.55 kB). With a temporary date, `pages.spec.ts` and `billing.spec.ts` 62/62, `/es/terms`, `/en/terms` and `/de/terms` accessible at 320 px; the date was set back to `null`.
+- [ ] T047f Write the draft of the terms in Spanish in `specs/009-paid-plans/validation/terms-draft.md`, from this spec (price, limits, monthly billing, cancellation at period end, notice before a price change, refunds made by the operator, plan back to trial without losing data, no availability guarantee, privacy in `docs/privacidad.md`) and the seller's details the person gives; mark what needs the legal review
+- [ ] T047g Once the person and the legal review approve the text: write it into `terms.astro` in `es`, `en` and `de-CH`, set `TERMS_EFFECTIVE`, and add the German page to the 014/T040 review list
+- [ ] T047h Document the new dashboard setting (_Public details_ → terms URL) in `infrastructure/README.md`, «Pagos (Stripe)»; update `CLAUDE.md` («La v3, séptima parte») and `docs/privacidad.md` if the acceptance changes what Stripe records; run the quality gates and record them in `validation/quality-gates.md`
+
 ---
 
 ## Dependencies & Execution Order
@@ -199,6 +214,8 @@ después a `canceled` o `unpaid` (vuelta a `trial`) (spec, US3)
   `AccountIsland.vue`
 - **Polish (Phase 6)**: depends on the stories it covers. T044–T046 come last; T047 waits for the
   person's Stripe test account
+- **Amendment 2026-12-17**: T047a → T047b; T047c → T047d → T047e; T047f waits for the seller's details
+  and T047g for the approval of the text; T047h last
 
 ### Within Each User Story
 
@@ -250,7 +267,7 @@ T020 billing/service.ts → T021 routes/v1/billing.ts → T022 server.ts, y T023
 2. US2 → validar (gestionar, cancelar, borrar la cuenta).
 3. US3 → validar (cobros fallidos).
 4. Solo entonces se abren los pagos, después de T037 (privacidad), T039 (configuración de Stripe), el
-   precio definitivo en `plans.json` y en Stripe, y las condiciones del servicio.
+   precio definitivo en `plans.json` y en Stripe, y las condiciones del servicio publicadas (T047a–T047h).
 
 ### Notes
 

@@ -1,4 +1,5 @@
 /** The pages that are not tools: axe AA and no horizontal scroll, also at 320 px (T101a, SC-008). */
+import { TERMS_EFFECTIVE } from '../../src/lib/terms.ts';
 import { expect, expectAccessible, test } from './fixtures.ts';
 
 const PAGES = [
@@ -15,6 +16,8 @@ const PAGES = [
   '/de/api',
   '/de/account/sign-in',
   '/404',
+  // The terms of service exist only once they are in force (009 FR-073).
+  ...(TERMS_EFFECTIVE === null ? [] : ['/es/terms', '/en/terms', '/de/terms']),
 ];
 
 for (const path of PAGES) {
@@ -53,3 +56,15 @@ for (const lang of ['es', 'en']) {
     await expect(page.locator('main')).not.toContainText('urlkit.example');
   });
 }
+
+test('the terms of service and their footer link exist only once they are in force (009 FR-072, FR-073)', async ({
+  page,
+}) => {
+  for (const lang of ['es', 'en', 'de']) {
+    const response = await page.goto(`/${lang}/terms`);
+    expect(response?.status(), lang).toBe(TERMS_EFFECTIVE === null ? 404 : 200);
+    await page.goto(`/${lang}/`);
+    const link = page.locator(`footer a[href="/${lang}/terms"]`);
+    await expect(link).toHaveCount(TERMS_EFFECTIVE === null ? 0 : 1);
+  }
+});
