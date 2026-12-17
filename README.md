@@ -126,7 +126,7 @@ Guía de contribución y puertas de calidad: [CONTRIBUTING.md](CONTRIBUTING.md).
 | [docs/compendio-acortadores-redirecciones.md](docs/compendio-acortadores-redirecciones.md) | Acortadores y redirecciones: abusos, mitigaciones y cobertura          |
 | [docs/compendio-seguimiento-enlaces.md](docs/compendio-seguimiento-enlaces.md)             | Seguimiento en enlaces: qué cuenta cada parámetro y qué se limpia      |
 | [infrastructure/README.md](infrastructure/README.md)                                       | Despliegue autogestionado y publicación de versiones                   |
-| [specs/](specs/)                                                                           | Especificación, plan, decisiones y tareas de cada parte (001–014)      |
+| [specs/](specs/)                                                                           | Especificación, plan, decisiones y tareas de cada parte (001–015)      |
 | [SECURITY.md](SECURITY.md)                                                                 | Cómo reportar una vulnerabilidad                                       |
 
 ## Hoja de ruta
@@ -153,6 +153,10 @@ su dominio definitivo**.
 - **Alemán suizo en la web** ([014](specs/014-swiss-german-ui/)): `/de/` con las mismas páginas que
   `/es/` y `/en/`. Publicado desde el 2026-12-13; la revisión del alemán por una persona nativa
   (T040) y la revisión legal de las banderas se hacen con la web en línea.
+- **Desenvolver Proofpoint URL Defense** ([015](specs/015-proofpoint-unwrap/)): Smart Cleaner,
+  Explain URL y Smart Check leen sin red el destino de las versiones 1, 2 y 3 de `urldefense`
+  ([docs/compendio-acortadores-redirecciones.md](docs/compendio-acortadores-redirecciones.md),
+  candidata R7). Publicado el 2026-12-16 (catálogo 1.12.0).
 
 Pendiente:
 
@@ -178,16 +182,15 @@ Candidatas de los compendios **sin spec**, que entran solo si la persona lo deci
 
 - Del de seguimiento ([docs/compendio-seguimiento-enlaces.md](docs/compendio-seguimiento-enlaces.md)):
   los parámetros dentro del fragmento (T4), que necesitan spec porque cambian lo que hace Smart
-  Cleaner (001 FR-010). T1, T2, T3, T5 y T7 están hechas en local en el catálogo 1.11.0, sin
-  publicar: `s` y `t` del botón de compartir de X, Adobe `adobe_mc`, AT Internet `xtor`, las redes de
+  Cleaner (001 FR-010). T1, T2, T3, T5 y T7 están hechas en el catálogo 1.11.0, publicado
+  el 2026-12-16: `s` y `t` del botón de compartir de X, Adobe `adobe_mc`, AT Internet `xtor`, las redes de
   afiliación en modo `max` y una prueba de que ninguna regla toca parámetros de firma.
 - Del de acortadores ([docs/compendio-acortadores-redirecciones.md](docs/compendio-acortadores-redirecciones.md)):
   reconocer un acortador por su comportamiento en la cadena (R3), contar los dominios distintos de
   la cadena (R4), detectar sin enviarlo el formulario que se envía al cargar (R5), distinguir el
   bucle que exige cookies (R6). Las que tocan Redirect Inspector enmiendan la 001. Desenvolver
-  Proofpoint `urldefense` (R7) está implementada en local con la [015](specs/015-proofpoint-unwrap/),
-  sin publicar: Smart Cleaner, Explain URL y Smart Check leen sin red el destino de las versiones 1,
-  2 y 3 (catálogo 1.12.0, contrato 1.18.0).
+  Proofpoint `urldefense` (R7) ya no es candidata: es la [015](specs/015-proofpoint-unwrap/),
+  publicada.
 
 Lo siguiente de la v3, que **aún no está especificado** y por tanto no existe en el código:
 equipos con varias cuentas por organización, más de un plan de pago y avisos al terminar un lote.

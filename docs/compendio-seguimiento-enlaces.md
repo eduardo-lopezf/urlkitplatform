@@ -32,7 +32,7 @@ cuando el parámetro solo se entiende con el servicio que lo pone.
 > pocas versiones y las plataformas cambian sus parámetros sin avisar. Contrástese antes de citarlo
 > fuera de aquí. La sección «Cobertura en URL Pocket Knife» está verificada contra el código en esa
 > misma fecha (catálogo de reglas 1.7.0) y repasada el 2026-12-15 con el catálogo 1.11.0 (T1, T2, T3,
-> T5 y T7, en local y sin publicar); si cambia una regla, cambia aquí.
+> T5 y T7, publicado el 2026-12-16); si cambia una regla, cambia aquí.
 >
 > Y una tercera, propia de este tema: **nada de esto es asesoramiento legal.** Cuándo un
 > identificador es dato personal lo deciden el RGPD, la directiva ePrivacy y quien las aplica, no
@@ -93,7 +93,7 @@ destinatario, y entonces es la técnica 3 con otro nombre.
 | `utm_*` | **Sí** | `tracking.utm` (prefijo `utm_`, `safe`, global), motivo `clean.reason.campaign` |
 | Matomo | **Sí** | `tracking.matomo`: `pk_*` y prefijo `mtm_` |
 | Adobe, Webtrends | **Sí** | `tracking.adobe` (`s_cid`), `tracking.webtrends` (`wt.mc_id`) |
-| AT Internet / Piano `xtor` | **En la consulta** (catálogo 1.11.0, en local) | `tracking.xtor`, global, `safe`, motivo `campaign`. En el fragmento, donde también se usa, no: depende de T4 |
+| AT Internet / Piano `xtor` | **En la consulta** (catálogo 1.11.0, publicado) | `tracking.xtor`, global, `safe`, motivo `campaign`. En el fragmento, donde también se usa, no: depende de T4 |
 | Identificador dentro de `utm_content` | **No, y no se distingue** | Se quita con el resto de `utm_*`, así que el efecto práctico es el correcto; lo que no se dice es que ese valor identificaba a alguien |
 
 ---
@@ -241,7 +241,7 @@ conversación donde se pegó sea privada y cifrada.
 | Facebook | **Sí** | `tracking.facebook-share` (`mibextid`, `rdid`, `share_url`…); `tracking.meta-share` (`fb_action_ids`, `fb_source`…) |
 | LinkedIn | **Sí** | `tracking.linkedin-share` (`rcm`, `lipi`, `trkemail`…) y `tracking.linkedin-trk` |
 | YouTube `feature`, `pp` | **Sí, en `max`** | `tracking.youtube-feature`: no identifican a nadie, pero tampoco cambian el vídeo |
-| X `s` y `t` | **Sí** (catálogo 1.11.0, en local) | `tracking.x-share`, acotada a `x.com` y `twitter.com`, `safe`. Es una regla nueva y no una ampliación de `tracking.twitter-share`, que solo cubre `ref_src` y `ref_url`: cambiar lo que hace una regla existente es MAJOR (`docs/arquitectura.md` §7) |
+| X `s` y `t` | **Sí** (catálogo 1.11.0, publicado) | `tracking.x-share`, acotada a `x.com` y `twitter.com`, `safe`. Es una regla nueva y no una ampliación de `tracking.twitter-share`, que solo cubre `ref_src` y `ref_url`: cambiar lo que hace una regla existente es MAJOR (`docs/arquitectura.md` §7) |
 
 ---
 
@@ -283,7 +283,7 @@ tu historial.
 |---|---|---|
 | Google Analytics | **Sí** | `tracking.ga-linker` (`_ga`, `_gl`), motivo `clean.reason.analytics` |
 | Branch, Openstat, WickedReports | **Sí** | `tracking.branch`, `.openstat`, `.wicked` |
-| Adobe `adobe_mc` | **Sí** (catálogo 1.11.0, en local) | `tracking.adobe-mc`, global, `safe`, motivo `analytics` |
+| Adobe `adobe_mc` | **Sí** (catálogo 1.11.0, publicado) | `tracking.adobe-mc`, global, `safe`, motivo `analytics` |
 | Alibaba `spm`, `scm` | **Sí** | `tracking.alibaba-spm`, acotado a AliExpress y Alibaba |
 
 ---
@@ -324,7 +324,7 @@ página de origen de un formulario).
 | `ref`, `ref_` | **Sí, solo en `max`** | `tracking.ref`, en `domains/functional-exceptions.json`: global, pero solo en limpieza máxima, porque en muchos sitios es funcional |
 | Amazon `tag`, `/ref=…`, `qid` | **Sí, en `max`**, por otra vía | `canonical.amazon-product` reduce la página de producto a `/dp/<ASIN>` y quita la consulta: desaparecen la afiliación, la ruta de búsqueda y los parámetros de sesión, con motivo `clean.reason.canonical`. Fuera de la página de producto, `tag` se conserva |
 | eBay, AliExpress, Etsy | **Sí, en `max`** | `canonical.ebay-item`, `.aliexpress-item`, `.etsy-listing` |
-| Otras redes (`awc`, `clickid`, `aff_id`) | **Sí, en `max`** (catálogo 1.11.0, en local), salvo `clickid` y `aff_id` | `tracking.affiliate-networks`, global, motivo `clean.reason.affiliate`: `awc` (Awin), `cjevent` (CJ), `sscid` (ShareASale), `tduid` (Tradedoubler), `ranSiteID` y `ranEAID` (Rakuten), cada uno documentado como identificador de clic que la red añade a la página de destino. `clickid` y `aff_id` no son de una red concreta y quedan fuera |
+| Otras redes (`awc`, `clickid`, `aff_id`) | **Sí, en `max`** (catálogo 1.11.0, publicado), salvo `clickid` y `aff_id` | `tracking.affiliate-networks`, global, motivo `clean.reason.affiliate`: `awc` (Awin), `cjevent` (CJ), `sscid` (ShareASale), `tduid` (Tradedoubler), `ranSiteID` y `ranEAID` (Rakuten), cada uno documentado como identificador de clic que la red añade a la página de destino. `clickid` y `aff_id` no son de una red concreta y quedan fuera |
 
 ---
 
@@ -415,7 +415,7 @@ la persona deja de usarla (8.2, 8.3). Las dos cosas le quitan valor a la limpiez
 |---|---|---|
 | No prometer anonimato (8.1) | **Sí** | Los textos dicen qué hace cada parámetro quitado, no que el enlace quede anónimo. `docs/privacidad.md` explica qué se mide y qué no |
 | No romper lo funcional (8.2) | **Sí, por diseño** | Solo se quita lo catalogado (001 FR-013). Los nombres ambiguos se acotan por dominio (`si`, `trk`, `spm`, `ref_src`) o van a `max` (`ref`, `feature`, `usp`). `t` de YouTube no está en ninguna regla. **Explain URL** marca un parámetro desconocido como «que el sitio puede usar para mostrar el contenido» (`explain.part.param.functional`), no como seguimiento |
-| No romper lo firmado (8.3) | **Sí, garantizado** (catálogo 1.11.0, en local) | `packages/rules/tests/signatures.test.ts` limpia en los dos modos URLs firmadas de AWS S3, CloudFront, Google Cloud Storage y Azure, en su host y en un dominio propio, y los nombres genéricos (`signature`, `sig`, `token`, `expires`…) en todos los hosts de las reglas, y exige que salgan intactos. Una regla que tocara uno falla antes de publicarse. Las reglas acotadas sí pueden usar uno de esos nombres en su plataforma, que no sirve URLs firmadas de otros: `tracking.si` quita `si` en YouTube y Spotify, y el `si` de Azure no llega ahí |
+| No romper lo firmado (8.3) | **Sí, garantizado** (catálogo 1.11.0, publicado) | `packages/rules/tests/signatures.test.ts` limpia en los dos modos URLs firmadas de AWS S3, CloudFront, Google Cloud Storage y Azure, en su host y en un dominio propio, y los nombres genéricos (`signature`, `sig`, `token`, `expires`…) en todos los hosts de las reglas, y exige que salgan intactos. Una regla que tocara uno falla antes de publicarse. Las reglas acotadas sí pueden usar uno de esos nombres en su plataforma, que no sirve URLs firmadas de otros: `tracking.si` quita `si` en YouTube y Spotify, y el `si` de Azure no llega ahí |
 | Dejar decidir a la persona | **Sí** | Cada elemento quitado puede conservarse (FR-014), y `max` enseña antes lo que añade (FR-012) |
 | Smart Check | **Sí, sin alarmar** | El seguimiento cuenta en su apartado propio («Lleva datos de seguimiento ({count})») con efecto `info`: **no cambia el nivel**, porque es un asunto de privacidad, no de seguridad (011, decisión de la spec) |
 
@@ -449,13 +449,13 @@ propia sino una revisión del catálogo, salvo T4 y T6, que cambian lo que hace 
 
 | # | Candidata | Técnica | Dónde iría | Coste | Notas |
 |---|---|---|---|---|---|
-| T1 | X: `s` y `t` del botón de compartir | 4 | `tracking-params.json`, acotada a `x.com` y `twitter.com`, `safe` | muy bajo | **Hecha** en local (catálogo 1.11.0, 2026-12-15), sin publicar: `tracking.x-share`, regla nueva en vez de ampliar `tracking.twitter-share` (cambiarla sería MAJOR). Comprobado contra el proveedor `twitter` de ClearURLs, que quita `s` y `t`. Un `t` con forma de token fuera de X sigue dando `secret-token` (012 research R7) |
-| T2 | Adobe `adobe_mc` | 5 | `tracking-params.json`, global, `safe`, motivo `analytics` | muy bajo | **Hecha** en local (catálogo 1.11.0, 2026-12-15), sin publicar: `tracking.adobe-mc`. Lleva el identificador de visitante entre dominios |
-| T3 | AT Internet / Piano `xtor` | 1 | `tracking-params.json`, global, `safe`, motivo `campaign` | muy bajo | **Hecha** en local (catálogo 1.11.0, 2026-12-15), sin publicar: `tracking.xtor`, en la consulta. En el fragmento depende de T4 |
+| T1 | X: `s` y `t` del botón de compartir | 4 | `tracking-params.json`, acotada a `x.com` y `twitter.com`, `safe` | muy bajo | **Hecha** (catálogo 1.11.0, 2026-12-15), publicada el 2026-12-16: `tracking.x-share`, regla nueva en vez de ampliar `tracking.twitter-share` (cambiarla sería MAJOR). Comprobado contra el proveedor `twitter` de ClearURLs, que quita `s` y `t`. Un `t` con forma de token fuera de X sigue dando `secret-token` (012 research R7) |
+| T2 | Adobe `adobe_mc` | 5 | `tracking-params.json`, global, `safe`, motivo `analytics` | muy bajo | **Hecha** (catálogo 1.11.0, 2026-12-15), publicada el 2026-12-16: `tracking.adobe-mc`. Lleva el identificador de visitante entre dominios |
+| T3 | AT Internet / Piano `xtor` | 1 | `tracking-params.json`, global, `safe`, motivo `campaign` | muy bajo | **Hecha** (catálogo 1.11.0, 2026-12-15), publicada el 2026-12-16: `tracking.xtor`, en la consulta. En el fragmento depende de T4 |
 | T4 | Parámetros catalogados dentro del fragmento | 7 | `core` (Smart Cleaner) | medio | Solo con fragmentos de forma `clave=valor&…` y solo nombres del catálogo. Riesgo: las aplicaciones de una sola página usan el fragmento como ruta. Cambia 001 FR-010; necesita spec o enmienda |
-| T5 | Redes de afiliación (`awc`, `clickid`, `aff_id`…) | 6 | `domains/functional-exceptions.json`, `max` | bajo | **Hecha** en local (catálogo 1.11.0, 2026-12-15), sin publicar: `tracking.affiliate-networks` en `max`, con `awc`, `cjevent`, `sscid`, `tduid`, `ranSiteID` y `ranEAID`. Ninguno aparece en el corpus ni en las 219 URLs legítimas de la 012. `clickid` y `aff_id` quedan fuera: son nombres genéricos sin red propia. `ranMID` también, porque es un ajuste del comercio y no un parámetro de la página |
+| T5 | Redes de afiliación (`awc`, `clickid`, `aff_id`…) | 6 | `domains/functional-exceptions.json`, `max` | bajo | **Hecha** (catálogo 1.11.0, 2026-12-15), publicada el 2026-12-16: `tracking.affiliate-networks` en `max`, con `awc`, `cjevent`, `sscid`, `tduid`, `ranSiteID` y `ranEAID`. Ninguno aparece en el corpus ni en las 219 URLs legítimas de la 012. `clickid` y `aff_id` quedan fuera: son nombres genéricos sin red propia. `ranMID` también, porque es un ajuste del comercio y no un parámetro de la página |
 | T6 | Avisar del identificador por destinatario sin nombre conocido | 3 | Lo cubre la 012, etapa C (FR-033, token aparente) | — | **Hecha** (2026-12-14), publicada el 2026-12-15: `secret-token`, como información y no como limpieza, que rompería enlaces |
-| T7 | Prueba de que ninguna regla toca parámetros de firma | 8.3 | `packages/rules/tests` | muy bajo | Una lista de nombres que nunca deben coincidir (`X-Amz-*`, `signature`, `sig`, `token`, `expires`…) comprobada contra todas las reglas del catálogo. Convierte «por construcción» en garantía. **Hecha** en local (2026-12-15), sin publicar: `packages/rules/tests/signatures.test.ts` |
+| T7 | Prueba de que ninguna regla toca parámetros de firma | 8.3 | `packages/rules/tests` | muy bajo | Una lista de nombres que nunca deben coincidir (`X-Amz-*`, `signature`, `sig`, `token`, `expires`…) comprobada contra todas las reglas del catálogo. Convierte «por construcción» en garantía. **Hecha** (2026-12-15), publicada el 2026-12-16: `packages/rules/tests/signatures.test.ts` |
 
 ---
 

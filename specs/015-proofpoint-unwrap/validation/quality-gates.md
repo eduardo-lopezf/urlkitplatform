@@ -109,3 +109,17 @@ como con Safe Links desde la 001 (US2, escenario 2), y el destino va en la parte
 | `pnpm lhci` | ✅ 14 URLs, 48 pasadas, sin aserciones fallidas, a la primera |
 
 **Resultado: todas en verde.** La 015 queda implementada en local, sin publicar.
+
+## Publicación (2026-12-16)
+
+La persona hizo los commits `f695ce5` (catálogo 1.11.0), `ed81db7` (la 015) y `39d1623`
+(011/T048g–T048i) y llevó `main` y `production` a `39d1623`. Comprobado contra el despliegue el
+mismo día (registro completo en `specs/001-mvp-url-toolkit/validation/deployment-run.md`):
+
+- `/v1/openapi.json` declara la 1.19.0, que incluye la 1.18.0 de esta feature.
+- `POST /v1/check` sin `follow` con un enlace de Proofpoint v3 hacia `example.com` da `pending`,
+  `realDomain: "example.com"` y `wrapped` con la plataforma «Proofpoint URL Defense».
+- `POST /v1/check` con `follow: true` responde con `catalogVersion` 1.12.0.
+
+El resultado de CI de `39d1623` y la salida de `infrastructure/check-selfhosted.sh` de esta
+publicación no se revisaron desde aquí.

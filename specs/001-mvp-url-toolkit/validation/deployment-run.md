@@ -205,6 +205,24 @@ actualizaron seguidos, para que la web nueva no llamara a una API sin `last`.
 | La web, «Comprobar a dónde lleva» | ✅ «El destino no responde», «Sitio real: lili.ly», «Iba a kfcvisit.com»; en «Dónde termina», la última dirección de la cadena, «Redirecciones seguidas: 1.» y TweetFeed consultada; sin «Comprobar seguridad» (FR-027a) |
 | La web, `https://example.com/` con «Comprobar a dónde lleva» | ✅ «Sin señales de alarma» y «Te lleva a example.com»; «Siguiente paso» con «Comprobar seguridad» (`/es/security` con la dirección final) y Smart Cleaner; sin Redirect Inspector, porque no hubo redirecciones, y nada repetido en «Para saber más» (FR-045) |
 
+## La 014 rectangular, el catálogo 1.11.0, la 015 y «Comprobar el enlace» (2026-12-16)
+
+`main` y `production` avanzaron a `39d1623`, con cinco commits sobre `00cd2f4`: la bandera suiza 2:3
+(`d5597d0`), el registro de la publicación de la 012 (`898e2e7`), el catálogo 1.11.0 (`f695ce5`), la
+015, Proofpoint URL Defense (`ed81db7`, catálogo 1.12.0 y contrato 1.18.0), y 011/T048g–T048i
+(`39d1623`, contrato 1.19.0, `destination.cleaned`). Sin cambios en las reglas de salida. La salida
+de `infrastructure/check-selfhosted.sh` de esta publicación no se revisó aquí.
+
+| Comprobación | Resultado |
+|---|---|
+| `GET /v1/openapi.json` | ✅ contrato 1.19.0 |
+| `POST /v1/check` con `follow: true` y `https://github.com/Taewan-P/gpt_mobile` | ✅ `no-signals`, `catalogVersion` 1.12.0, `cleaned: null` |
+| `POST /v1/check` con `follow: true` y `https://example.com/?utm_source=sms&id=7` | ✅ `no-signals`, `cleaned: "https://example.com/?id=7"` |
+| `POST /v1/check` sin `follow` y un enlace de Proofpoint v3 hacia `example.com` | ✅ `pending`, `realDomain: "example.com"`, `wrapped` con la plataforma «Proofpoint URL Defense» |
+| La web, fase 1 del enlace de GitHub | ✅ título «Sin señales de alarma en la dirección. Falta comprobar el enlace» (FR-046); botón «Comprobar el enlace» con el aviso nuevo (FR-020, FR-021); «Aún no sabemos si funciona ni a dónde lleva» y el consejo nuevo |
+| La web, «Comprobar el enlace» con el enlace de GitHub | ✅ «Sin señales de alarma»; «Siguiente paso» solo con «Comprobar seguridad», sin Smart Cleaner (FR-045) |
+| La web, «Comprobar el enlace» con `utm_source` | ✅ «Siguiente paso» con «Comprobar seguridad» y Smart Cleaner (`m=safe`) |
+
 ## Copias de seguridad
 
 | Qué | Estado |

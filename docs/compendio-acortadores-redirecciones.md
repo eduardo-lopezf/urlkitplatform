@@ -28,7 +28,7 @@ Ninguno es una URL viva, y los códigos cortos son inventados.
 > terceros a fecha de **2026-12-12**: cambia sin avisar y debe contrastarse antes de citarlo fuera
 > de aquí. La sección «Cobertura en URL Pocket Knife» está verificada contra el código en esa misma
 > fecha y repasada el 2026-12-13, tras la 013 (catálogo de reglas 1.8.1), y el 2026-12-16, tras la
-> 015 en local (catálogo 1.12.0); si cambia el
+> 015 (catálogo 1.12.0, publicado el mismo día); si cambia el
 > comportamiento, cambia aquí.
 
 ---
@@ -641,8 +641,8 @@ los enlaces que no dicen a dónde llevan.
 Lo que hoy no se cubre y podría cubrirse, por lo que aporta frente a lo que cuesta. **R1 y R2 están
 hechas y publicadas** (2026-12-12) por la [013](../specs/013-chain-endings/), que enmienda la 001 y
 precisa la 011, y que también cubre el script calculado (5.4); sus comprobaciones contra sitios
-reales también están hechas (013 T030 y T039). **R8 está hecha** como corrección. **R7 está hecha en local**
-con la [015](../specs/015-proofpoint-unwrap/), sin publicar; **R3–R6 no tienen spec.**
+reales también están hechas (013 T030 y T039). **R8 está hecha** como corrección. **R7 está hecha**
+con la [015](../specs/015-proofpoint-unwrap/), publicada el 2026-12-16; **R3–R6 no tienen spec.**
 Llevarlas a una spec es decisión de la persona; el flujo es el de Spec Kit
 (especificación → aclaración → plan → tareas), y las que tocan Redirect Inspector enmiendan la 001,
 que lo define.
@@ -655,7 +655,7 @@ que lo define.
 | R4 | Número de dominios distintos de la cadena | 3.5 | Lógica pura, informativo | muy bajo | Ya se calcula `domain-change` por salto; sería contarlos y decirlo. No sube nivel por sí sola |
 | R5 | Formulario que se envía al cargar, como salto detectado y no seguido | 5.5 | `logic.ts`, como el script calculado | medio | Se detecta y se informa, nunca se envía: enviar un formulario es una acción, no una lectura |
 | R6 | Distinguir el bucle por cookie | 3.4 | Lógica pura: el salto que vuelve a sí mismo tras un `Set-Cookie` | bajo | No para seguirlo con cookies, que el proyecto no guarda, sino para decir «este sitio exige cookies» en lugar de «bucle». Requiere que el adaptador entregue si hubo `Set-Cookie`, sin su valor |
-| R7 | Proofpoint `urldefense` (v1, v2 y v3) en el catálogo de envoltorios | 7.2 | `packages/rules` y un decodificador en `core` | medio | **Hecha en local** con la [015](../specs/015-proofpoint-unwrap/) (2026-12-16), sin publicar; catálogo 1.12.0 (`wrapper.proofpoint-v1`, `-v2` y `-v3`), contrato 1.18.0: Smart Cleaner, Explain URL y la fase 1 de Smart Check, sin red, las tres versiones; URL Diff, fuera. Formato propio, sin norma: el del decodificador que publica Proofpoint, comprobado con 30 enlaces reales (015 `validation/real-links.md`), que corrigen al script en dos puntos: `**X` cuenta bytes, no caracteres, y el `$` final de la v3 no se exige. Mimecast y las plataformas de envío no son candidatas: su destino es opaco |
+| R7 | Proofpoint `urldefense` (v1, v2 y v3) en el catálogo de envoltorios | 7.2 | `packages/rules` y un decodificador en `core` | medio | **Hecha** con la [015](../specs/015-proofpoint-unwrap/), publicada el 2026-12-16; catálogo 1.12.0 (`wrapper.proofpoint-v1`, `-v2` y `-v3`), contrato 1.18.0: Smart Cleaner, Explain URL y la fase 1 de Smart Check, sin red, las tres versiones; URL Diff, fuera. Formato propio, sin norma: el del decodificador que publica Proofpoint, comprobado con 30 enlaces reales (015 `validation/real-links.md`), que corrigen al script en dos puntos: `**X` cuenta bytes, no caracteres, y el `$` final de la v3 no se exige. Mimecast y las plataformas de envío no son candidatas: su destino es opaco |
 | R8 | Heredar el fragmento en las redirecciones `3xx` cuya `Location` no trae uno | 0, 2.8 del compendio de ataques | `logic.ts`, al resolver `Location` | muy bajo | **Hecha el 2026-12-12**, con sus pruebas en `inspect.test.ts`. Era un fallo frente a la norma, no una mejora: RFC 9110 §10.2.2 y WHATWG Fetch. Afecta a lo que se muestra y a las cadenas que llevan la ruta de una aplicación en el fragmento. Solo para `3xx`: `meta refresh`, `Refresh` y scripts no heredan |
 
 Ninguna toca el modelo de amenaza: todas leen lo que el servidor ya recibe o deciden en la lógica

@@ -356,11 +356,11 @@ los 1000 ms del límite desde la 006 y la 007, con o sin la 012 (012 `validation
 desde `<head>` se probó y empeora la cifra. Todos los textos
 nuevos están también en `de.json` y en la lista de revisión de 014/T040.
 
-**Desenvolver Proofpoint URL Defense** (`specs/015-proofpoint-unwrap`) está **implementada en local** con las puertas de calidad en verde (2026-12-16), sin publicar, y es la feature activa de Spec Kit. El formato es el del decodificador que publica Proofpoint (GPL v3: no se copia), y tres detalles de la v3 se comprueban con enlaces reales antes de implementar (research R1 y R6). Sus 31 tareas están cerradas: Smart Cleaner, Explain URL y Smart Check leen las tres versiones (catálogo 1.12.0, contrato 1.18.0); 30 enlaces reales en `validation/real-links.md`; el `$` final de la v3 no se exige y `**X` cuenta bytes, no caracteres, porque un enlace real contradice al script de Proofpoint. **Con un enlace ilegible nunca se muestra `urldefense.com` como sitio real** (FR-011): Smart Check da `realDomain: null` y Explain URL no pinta su caja «Sitio real», solo el aviso. Es la candidata R7 del compendio de
+**Desenvolver Proofpoint URL Defense** (`specs/015-proofpoint-unwrap`) está **publicada** desde el 2026-12-16 (`production` en `39d1623`, con 011/T048g–T048i y el contrato 1.19.0), y es la feature activa de Spec Kit. Se implementó en local el mismo día, con las puertas de calidad en verde. El formato es el del decodificador que publica Proofpoint (GPL v3: no se copia), y tres detalles de la v3 se comprueban con enlaces reales antes de implementar (research R1 y R6). Sus 31 tareas están cerradas: Smart Cleaner, Explain URL y Smart Check leen las tres versiones (catálogo 1.12.0, contrato 1.18.0); 30 enlaces reales en `validation/real-links.md`; el `$` final de la v3 no se exige y `**X` cuenta bytes, no caracteres, porque un enlace real contradice al script de Proofpoint. **Con un enlace ilegible nunca se muestra `urldefense.com` como sitio real** (FR-011): Smart Check da `realDomain: null` y Explain URL no pinta su caja «Sitio real», solo el aviso. Es la candidata R7 del compendio de
 acortadores: enmienda la 001 (FR-011, FR-051a) y precisa la 011 (FR-013) para leer sin red el destino
 codificado de las versiones 1, 2 y 3, y dice cuándo no se puede leer. URL Diff queda fuera.
 
-**Catálogo 1.11.0**, en local y sin publicar (2026-12-15): T1, T2, T3, T5 y T7 del compendio de
+**Catálogo 1.11.0**, hecho en local el 2026-12-15 y publicado el 2026-12-16: T1, T2, T3, T5 y T7 del compendio de
 seguimiento, sin spec, porque son reglas nuevas (MINOR). `tracking.x-share` (`s` y `t`, solo en X;
 regla nueva, porque ampliar `tracking.twitter-share` sería MAJOR), `tracking.adobe-mc` y
 `tracking.xtor`, globales, y `tracking.affiliate-networks` en `max` (`awc`, `cjevent`, `sscid`, `tduid`,
@@ -381,7 +381,7 @@ Enmienda FR-007 de la 001: la web está en español, inglés y alemán estándar
 - **Solo la web.** La API (`?lang`), los correos y los informes siguen en español e inglés: `Lang`
   (`es | en | de`) es el de la web y `ApiLang` (`es | en`) el del contrato, y `toApiLang('de')` da
   `'en'`. Lo que llega de la API a `/de/` se ve en inglés. El contrato `/v1` no cambió.
-- **Está publicada** desde el 2026-12-13 (`production` en `5c3f378`, hoy en `00cd2f4`), y la persona decidió el
+- **Está publicada** desde el 2026-12-13 (`production` en `5c3f378`, hoy en `39d1623`), y la persona decidió el
   2026-12-15 mantenerla así: las dos revisiones se hacen con la web en línea. Siguen pendientes la del
   alemán por una persona nativa o con dominio de de-CH (**T040**, preparada en
   `validation/translation-review.md`; la traducción inicial es de Claude) y la legal de la cruz suiza
