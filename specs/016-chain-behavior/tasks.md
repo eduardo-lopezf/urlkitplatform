@@ -255,6 +255,14 @@ bucle.
 
 ## Phase 5: User Story 3 - Un acortador que la lista no conoce (Priority: P3) — etapa C
 
+> **Retirada el 2026-12-17** (decisión de la persona). Se implementó entera, con las puertas en verde,
+> pero T054 no cumplió SC-004: la marca salía en 30 de 35 acortadores no listados (86 %) y también en
+> 19 de 29 enlaces legítimos (66 %), casi todos cambios de dominio que conservan la ruta
+> (`twitter.com/nasa` → `x.com/nasa`), y ningún ajuste de las constantes los separa
+> (`validation/shortener-like.md`). Se quitó su código y la 016 sale con las etapas A y B; T041–T053 y
+> T055 quedan sin marcar porque su resultado ya no está en el árbol. Volver a R3 exige otra señal y una
+> spec nueva.
+
 **Goal**: un salto que es una redirección HTTP a otro dominio, desde un host que no está en la lista y
 con una ruta corta, lleva la marca `shortener-like`; Smart Check lo muestra como información en
 «destino oculto», sin cambiar el nivel.
@@ -323,13 +331,16 @@ con una ruta corta, lleva la marca `shortener-like`; Smart Check lo muestra como
   `specs/014-swiss-german-ui/validation/translation-review.md` en una fila «016, etapa C». La web ya
   pinta `ui.inspect.flag.${flag}` en `apps/web/src/results/InspectResult.vue` y los motivos en
   `CheckResult.vue` (T046 en verde)
-- [ ] T054 [US3] SC-004 (quickstart, etapa C), antes de publicar la etapa: con la API local, al menos 30
+- [x] T054 [US3] SC-004 (quickstart, etapa C), antes de publicar la etapa: con la API local, al menos 30
   acortadores reales que **no** están en `packages/rules/data/inspect/shorteners.json` (de marca o
   autoalojados) y al menos 100 enlaces legítimos con redirección a otro dominio (de marca, de idioma, de
   inicio de sesión), cada uno con su resultado en `specs/016-chain-behavior/validation/shortener-like.md`.
   Objetivo: la marca en al menos el 80 % de los primeros y como mucho en el 5 % de los segundos. Si no
   se cumple, ajustar las constantes de T047 con la medida registrada y repetir; si ningún ajuste lo
   cumple, volver a la spec antes de publicar
+  **Medido el 2026-12-17 y no se cumple**: 30 de 35 acortadores (86 %), pero 19 de 29 enlaces legítimos
+  (66 %), casi todos cambios de dominio que conservan la ruta (`twitter.com/nasa` → `x.com/nasa`). Ningún
+  ajuste de las constantes lo arregla: hay que volver a la spec (`validation/shortener-like.md`).
 - [ ] T055 [US3] Puertas de calidad de la etapa y su resultado en
   `specs/016-chain-behavior/validation/quality-gates.md`
 
@@ -339,17 +350,18 @@ con una ruta corta, lleva la marca `shortener-like`; Smart Check lo muestra como
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-- [ ] T056 [P] Comprobar que los lotes, el historial y los informes aceptan `domains`, `cookie-loop` y
-  `shortener-like` sin columna nueva en el CSV (`ROW_COLUMNS` de `apps/api/src/reports/rows.ts` no
+- [ ] T056 [P] Comprobar que los lotes, el historial y los informes aceptan `domains` y `cookie-loop` sin
+  columna nueva en el CSV (`ROW_COLUMNS` de `apps/api/src/reports/rows.ts` no
   cambia, ni `URLkit-Report-Format`), con un caso de `cookie-loop` en `apps/api/tests/unit/reports/rows.test.ts`
 - [ ] T057 [P] SC-002: repetir la medida de tiempos de la fase 2 de Smart Check de 011 SC-002 en local
-  (`node apps/api/scripts/reference-check.ts --timing … --only check`) con las tres etapas activas y
+  (`node apps/api/scripts/reference-check.ts --timing … --only check`) con las etapas A y B activas y
   anotarla en `specs/016-chain-behavior/validation/quality-gates.md`; debe seguir en su presupuesto
 - [ ] T058 [P] `packages/i18n/tests/check-wording.test.ts` y `packages/i18n/tests/parity.test.ts` en
   verde con todos los textos nuevos
 - [ ] T059 [P] En `docs/compendio-acortadores-redirecciones.md` (013 FR-005): las filas de cobertura de
-  1.3, 1.4, 3.4 y 3.5 dicen lo que hace ahora el producto, y el anexo A marca R3, R4 y R6 como hechas,
-  con la etapa y la versión de cada una
+  1.3, 1.4, 3.4 y 3.5 dicen lo que hace ahora el producto, y el anexo A marca R4 y R6 como hechas,
+  con la etapa y la versión de cada una, y R3 como medida y descartada, con las cifras de
+  `validation/shortener-like.md`
 - [ ] T060 Ejecutar el [quickstart](./quickstart.md) completo, con `pnpm lhci` además; todo en verde, o
   el fallo aceptado de `/es/account/sign-in/` descrito en `CLAUDE.md`
 - [ ] T061 Actualizar el estado de la 016 en `CLAUDE.md` («Estado actual»: implementada en local, qué
@@ -417,7 +429,8 @@ T031 codes.ts · T035 levels.json + criteria.schema.json · T036 contrato · T03
 
 1. Etapa A → publicar.
 2. Etapa B → publicar: corrige un mensaje que hoy engaña sobre sitios legítimos.
-3. Etapa C → solo cuando T054 cumpla SC-004 → publicar.
+3. Etapa C → solo cuando T054 cumpla SC-004 → publicar. **Retirada el 2026-12-17**: T054 no lo
+   cumplió.
 4. Polish: compendio, medidas y estado.
 
 ### Notes

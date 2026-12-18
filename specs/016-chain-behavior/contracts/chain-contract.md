@@ -5,7 +5,8 @@ interna adaptador → núcleo (`HopResponse`) no cambia.
 
 ## Público (`/v1`)
 
-Una MINOR por etapa: la siguiente libre al implementar (hoy, 1.20.0, 1.21.0 y 1.22.0). Cada una añade
+Una MINOR por etapa: la siguiente libre al implementar (1.20.0 y 1.21.0; la 1.22.0 de la etapa C no se
+publica, porque la etapa se retiró el 2026-12-17). Cada una añade
 a `info.description` una frase como las anteriores.
 
 | Esquema | Campo | Etapa | Antes | Después |

@@ -18,7 +18,8 @@ Tres señales nuevas sobre la cadena de redirecciones que ya se sigue, todas dec
   con el motivo nuevo `cookie-loop` y `final: null` ([R4](./research.md), [R5](./research.md)). Smart
   Check da «incompleto» y Security Analysis da la parte de redirecciones por incompleta. Del
   `Set-Cookie` solo se mira que existe.
-- **C — R3, acortador por su comportamiento** (P3): la marca de salto `shortener-like` para una
+- **C — R3, acortador por su comportamiento** (P3), **retirada el 2026-12-17** porque T054 no cumplió SC-004 (spec,
+  Clarifications; `validation/shortener-like.md`); lo que sigue queda como registro: la marca de salto `shortener-like` para una
   redirección HTTP a otro dominio, desde un host que la lista no conoce y con una ruta corta
   ([R6](./research.md)). Información en Smart Check, sin cambiar el nivel ([R7](./research.md)).
 

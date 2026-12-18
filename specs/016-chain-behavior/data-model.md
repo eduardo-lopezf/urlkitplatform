@@ -31,7 +31,7 @@ Invariantes:
 
 | Campo | Tipo | Etapa | Regla |
 |---|---|---|---|
-| `flags` | `HopFlag[]` | C | Gana `shortener-like` cuando se cumplen las cinco condiciones de [R6](./research.md). Va siempre junto a `domain-change` |
+| `flags` | `HopFlag[]` | C (retirada) | Gana `shortener-like` cuando se cumplen las cinco condiciones de [R6](./research.md). Va siempre junto a `domain-change` |
 | `error` | `MessageRef` | B | `{ code: 'inspect.cookie-loop' }` en el último salto de un bucle por cookie |
 
 No gana ningún campo sobre cookies: si una respuesta fijó una cookie no se devuelve (FR-013).
@@ -54,7 +54,7 @@ No gana ningún campo sobre cookies: si una respuesta fijó una cookie no se dev
 | Valor | Etapa | Cuándo | Fila de `levels.json` |
 |---|---|---|---|
 | `cookie-loop` | B | `stopReason === 'cookie-loop'` | `chain-cookie-loop`, `incomplete` |
-| `shortener-like` | C | Algún salto lleva la marca `shortener-like` | `shortener-like`, `info` |
+| `shortener-like` | C (retirada) | Algún salto lleva la marca `shortener-like` | `shortener-like`, `info` |
 
 Las filas están en [contracts/catalog-data.md](./contracts/catalog-data.md).
 

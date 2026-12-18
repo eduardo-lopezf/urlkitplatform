@@ -133,8 +133,10 @@ Descartado.
    - tiene 1 o 2 segmentos no vacíos (`/abc`, `/r/abc`), nunca la raíz;
    - mide como mucho **24** caracteres sin la barra inicial, sin contar la consulta ni el fragmento;
    - ningún segmento contiene un punto (no es un fichero, como `/index.html`);
-   - ningún segmento es una etiqueta de idioma o región (`es`, `en-us`, `pt-BR`: de 2 a 3 letras y un
-     sufijo opcional de 2 a 4), que es la redirección de idioma del edge case de la spec.
+   - el primer segmento no es una etiqueta de idioma o región (`es`, `en-us`, `pt-BR`: de 2 a 3 letras
+     y un sufijo opcional de 2 a 4), que es la redirección de idioma del edge case de la spec. Solo el
+     primero (precisado al implementar, 2026-12-17): mirar todos rechazaba `/r/abc`, el caso de un
+     acortador con prefijo.
 5. Vale para **cualquier salto** de la cadena (FR-021, decisión de la persona).
 
 La consulta no cuenta: un enlace corto compartido a menudo lleva `utm_*` añadidos.
@@ -161,6 +163,12 @@ La consulta no cuenta: un enlace corto compartido a menudo lleva `utm_*` añadid
   todos los servidores mandan un cuerpo mínimo igual. La spec lo deja fuera (Assumptions).
 - *Umbrales como datos del catálogo*: no son reglas revisables por sitio, sino la definición de una
   señal; cambiarlos es cambiar el código de la señal. Descartado, como en la 012 (research R2).
+
+**Resultado (2026-12-17)**: medida con enlaces reales (T054), la regla no cumple SC-004: 30 de 35
+acortadores no listados (86 %), pero también 19 de 29 enlaces legítimos (66 %). Los falsos positivos son
+cambios de dominio o alias que conservan la ruta (`twitter.com/nasa` → `x.com/nasa`), con la misma forma
+que un acortador. Ninguna constante los separa, y «no marcar si el destino repite un segmento de la
+ruta» deja los acortadores en el 51 %. La etapa C se retiró de la 016 y este código no está en el árbol.
 
 ## R7 — Smart Check: condiciones y efectos
 

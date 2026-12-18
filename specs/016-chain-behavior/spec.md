@@ -24,7 +24,7 @@ Cubre tres cosas que una cadena de redirecciones ya enseña al seguirla y que ho
 |---|---|---|---|
 | **R4** — dominios de la cadena | A | Cada salto que cambia de dominio registrable lleva la marca «Cambia de sitio», pero nadie dice cuántos sitios distintos recorre la cadena entera | Redirect Inspector y Smart Check dicen cuántos dominios distintos atravesó el enlace, sin cambiar el nivel |
 | **R6** — bucle por cookie | B | Un sitio que fija una cookie y redirige a sí mismo da «bucle», como uno roto o malicioso, porque el analizador no guarda cookies | Se dice que el sitio exige cookies y que por eso no se llegó al destino |
-| **R3** — acortador por su comportamiento | C | Un acortador con dominio propio o autoalojado (`go.example.com`) no se reconoce, porque la lista es de nombres exactos | Al seguir la cadena, un salto que se comporta como acortador se marca como tal, como información |
+| **R3** — acortador por su comportamiento | C, **retirada el 2026-12-17** | Un acortador con dominio propio o autoalojado (`go.example.com`) no se reconoce, porque la lista es de nombres exactos | Al seguir la cadena, un salto que se comporta como acortador se marca como tal, como información |
 
 El origen de cada una, con sus variantes y ejemplos, está en
 `docs/compendio-acortadores-redirecciones.md` (técnicas 3.5, 3.4, 1.3 y 1.4, anexo A), que esta spec
@@ -40,6 +40,8 @@ además un mensaje que hoy es engañoso para sitios legítimos («las redireccio
 - **B (R6)**: necesita saber si una respuesta fijó una cookie, algo que el núcleo ya recibe con las
   cabeceras (013) y que hoy no mira.
 - **C (R3)**: la de más riesgo de falsos positivos; se mide sobre enlaces reales antes de publicarse.
+  **retirada el 2026-12-17**: la medida de SC-004 no se cumplió y la 016 sale con A y B (ver
+  Clarifications).
 
 **Esta spec enmienda la 001** (Redirect Inspector, FR-031 y FR-035) y precisa la **011** (Smart Check,
 fase 2). No añade herramientas ni endpoints.
@@ -100,6 +102,14 @@ Decisiones tomadas al redactar esta spec, a partir del compendio y del código:
   bucle con algún salto por script o `meta refresh` sigue siendo `loop`: lo más probable es que el
   analizador siga scripts condicionales que un navegador no ejecutaría juntos
   (`validation/cookie-loops.md`).
+- Q: ¿Qué se hace con la etapa C, que no cumple SC-004? → A: Se retira de la 016 (decisión de la
+  persona del 2026-12-17). Se implementó y midió (T054): la marca salía en 30 de 35 acortadores no
+  listados (86 %), pero también en 19 de 29 enlaces legítimos (66 %, el límite era el 5 %). Casi todos
+  son cambios de dominio o alias que conservan la ruta (`twitter.com/nasa` → `x.com/nasa`,
+  `fb.com/help` → `facebook.com/help`), que por su forma son iguales a un acortador, y ningún ajuste de
+  la ruta corta los separa (`validation/shortener-like.md`). La US3, FR-020–FR-024 y SC-004 quedan
+  como registro y no se implementan; volver a R3 exige otra señal y una spec nueva.
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Cuántos sitios recorre el enlace (Priority: P1) — etapa A
@@ -161,7 +171,10 @@ Smart Check da «incompleto».
 
 ---
 
-### User Story 3 - Un acortador que la lista no conoce (Priority: P3) — etapa C
+### User Story 3 - Un acortador que la lista no conoce (Priority: P3) — etapa C, **retirada el 2026-12-17**
+
+> Retirada por no cumplir SC-004 (Clarifications): esta historia queda como registro y no se
+> implementa.
 
 Alguien comprueba `https://go.tienda-ejemplo.com/xk2` en Smart Check. Es un acortador de marca
 (o uno que el atacante instaló en su propio dominio), pero su nombre no está en la lista, así que la
@@ -251,7 +264,8 @@ redirección de marca legítima (`example.com/tienda` → `shop.example.com`) y 
   y el valor de una cookie MUST NOT guardarse, registrarse, devolverse ni mostrarse, y MUST NOT
   enviarse en ninguna petición posterior.
 
-**Etapa C — acortador por su comportamiento (R3)**
+**Etapa C — acortador por su comportamiento (R3)**, **retirada el 2026-12-17**: FR-020–FR-024 quedan como registro y
+no se implementan (Clarifications).
 
 - **FR-020**: Un salto MUST llevar la marca «se comporta como un acortador» cuando se cumplan todas
   estas condiciones: su dirección no está en la lista de acortadores del catálogo; la respuesta es una
@@ -299,7 +313,7 @@ redirección de marca legítima (`example.com/tienda` → `shop.example.com`) y 
 - **SC-003** (B): En el 100 % de los bucles de prueba con una cookie fijada dentro del bucle, el
   resultado dice que el sitio exige cookies; en el 100 % de los bucles sin cookie, sigue diciendo
   «bucle». Ninguna respuesta de la API ni ningún registro contiene el nombre o el valor de una cookie.
-- **SC-004** (C): Sobre un conjunto de al menos 30 acortadores reales que no están en la lista (de
+- **SC-004** (C, retirado el 2026-12-17: no se cumplió, 86 % y 66 %): Sobre un conjunto de al menos 30 acortadores reales que no están en la lista (de
   marca o autoalojados), la marca sale en al menos el 80 %; sobre un conjunto de al menos 100 enlaces
   legítimos con redirección (de marca, de idioma, de inicio de sesión), sale como mucho en el 5 %. Los
   dos conjuntos y sus cifras quedan registrados en la validación de la feature.

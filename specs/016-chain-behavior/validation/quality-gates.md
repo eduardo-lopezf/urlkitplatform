@@ -73,3 +73,45 @@ Solo cuentan como `cookie-loop` los bucles de saltos HTTP (`3xx` y `Refresh`). T
 `inspect.test.ts`; dos fallaron antes del cambio y la del `Refresh` ya pasaba. Después: `lint`,
 `typecheck` y `boundaries` en verde y `pnpm test` con 3196 pruebas. No se repitieron `test:e2e`,
 `build` ni `size`: el cambio solo toca la lógica del núcleo, y las e2e usan resultados simulados.
+
+
+## Etapa C (T055, 2026-12-17)
+
+En local con Node v26.5.0, todo en verde. Catálogo 1.14.0, contrato `/v1` 1.22.0.
+
+| Puerta | Resultado |
+|---|---|
+| `pnpm lint` | Sin avisos |
+| `pnpm typecheck` | Sin errores |
+| `pnpm boundaries` | Sin infracciones (269 módulos) |
+| `pnpm test` | 3237 pruebas pasan, 102 saltadas |
+| `PW_CHANNEL=chrome pnpm test:e2e` | 478/478, las dos nuevas en escritorio y a 320 px, con axe |
+| `pnpm build && pnpm size` | Bien; `/es/check/` 122,36 kB y `/es/inspect/` 114,3 kB comprimidos |
+
+Antes de implementar fallaron la prueba de la ruta corta (el módulo no existía), 7 del núcleo y la de
+Smart Check. Al implementar, la regla de idioma rechazaba `/r/abc`, un caso que la tarea da por bueno:
+ahora solo mira el primer segmento (research R6, precisado).
+
+Lo que cambió fuera de lo previsto: `shortener-like` en el `enum` de `flags` del `openapi.yaml`
+diseñado de la 001, y la fila en el catálogo sintético de las pruebas del núcleo.
+
+**SC-004 no se cumple** (`validation/shortener-like.md`): la etapa C no debe publicarse sin volver
+antes a la spec. `pnpm lhci` queda para el cierre (T060).
+
+## Retirada de la etapa C (2026-12-17)
+
+Por decisión de la persona, tras la medida de SC-004. Se quitaron su código, sus pruebas y sus textos;
+el catálogo vuelve a 1.13.0 (misma huella que en la etapa B) y el contrato `/v1` a 1.21.0. Resultado
+de las puertas después de quitarla, todo en verde y con las mismas cifras que la etapa B:
+
+| Puerta | Resultado |
+|---|---|
+| `pnpm lint` | Sin avisos |
+| `pnpm typecheck` | Sin errores |
+| `pnpm boundaries` | Sin infracciones (268 módulos) |
+| `pnpm test` | 3196 pruebas pasan, 102 saltadas |
+| `PW_CHANNEL=chrome pnpm test:e2e` | 474/474 |
+| `pnpm build && pnpm size` | Bien; `/es/check/` 122,17 kB y `/es/inspect/` 114,14 kB comprimidos |
+
+Con esto quedan comprobados también en el navegador los cambios de la precisión de FR-010, que antes
+no se habían repetido.

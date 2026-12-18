@@ -68,6 +68,9 @@ Esperado: todo en verde. Las pruebas nuevas del núcleo se ven en rojo antes de 
 
 ## Etapa C — acortador por su comportamiento
 
+> **Retirada el 2026-12-17**: la medida de SC-004 no se cumplió (`validation/shortener-like.md`). Lo
+> que sigue queda como registro.
+
 1. Las pruebas de la ruta corta:
 
    ```bash
