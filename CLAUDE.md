@@ -287,8 +287,9 @@ y en `/[lang]/check`, y dice en lenguaje llano qué señales tiene un enlace rec
   `check`, con los límites de `inspect`.
 - `CheckResult.vue` pinta la caja del nivel y el sitio real en el primer fotograma y el resto dos
   fotogramas después: así se cumple SC-001 (p95 72 ms con CPU ×4). Quitarlo lo vuelve a romper.
-- Quedan la prueba con personas (`validation/usability.md`, grupo A, tras URL Reputation) y la cifra de
-  producción de SC-001. SC-002 se cumple también en producción (2026-12-17, p95 0,85 s; en local, 2,22 s).
+- Queda la prueba con personas (`validation/usability.md`, grupo A, tras URL Reputation). SC-001 y
+  SC-002 se cumplen también en producción: SC-001 el 2026-12-18 (p95 79–86 ms, como en local) y SC-002
+  el 2026-12-17 (p95 0,85 s; en local, 2,22 s).
 
 **El final de una cadena** (`specs/013-chain-endings`) está **publicada** desde el 2026-12-12
 (catálogo 1.8.0). Lo hecho después (catálogo 1.8.1, los ajustes de T039 y T044a) salió con la 014,

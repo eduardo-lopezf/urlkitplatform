@@ -117,4 +117,26 @@ Las más lentas: `https://www.google.com/` 0,85 s, `https://www.amazon.com/` 0,8
 
 **Resultado: se cumple en producción**, y por debajo de la cifra local (p95 2,22 s). Lo más probable es que
 se deba a la salida de red del VPS, que es quien sigue la cadena, pero no se ha comprobado. SC-001, que se mide en el navegador desde el
-pegado, no se ha repetido contra la web desplegada.
+pegado, se midió contra la web desplegada al día siguiente (abajo).
+
+## SC-001 en producción (2026-12-18)
+
+Contra la web desplegada (`https://urlpocketknife.com`, `production` en `39d1623`), desde la máquina
+de desarrollo, con el método de T047 y T025j: Chrome instalado con Playwright 1.65.0, emulación de
+Moto G4, CPU ×4 por CDP (aplicada tras cargar la página y antes de pegar), un evento `paste` real
+sobre el campo de la isla ya hidratada y el cronómetro hasta el primer fotograma con `section.level`
+visible. Cada muestra es una página nueva (primer pegado); 20 muestras por página y texto. Node
+v26.5.0.
+
+| Página | Texto | Mediana | p95 | Máximo |
+|---|---|---|---|---|
+| `/es/` | Mensaje de prueba | 74 ms | 79 ms | 84 ms |
+| `/es/` | Enlace de paso | 74 ms | 85 ms | 139 ms |
+| `/es/check/` | Mensaje de prueba | 75 ms | 86 ms | 90 ms |
+| `/es/check/` | Enlace de paso | 74 ms | 86 ms | 99 ms |
+
+**Resultado: se cumple en producción**, con las mismas cifras que en local (p95 77–85 ms el
+2026-12-11). Era de esperar: la fase 1 no usa la red y la medida empieza con la página ya cargada, así
+que solo cambia que el JS lo sirve Cloudflare Pages. El máximo de 139 ms es una muestra suelta (la
+siguiente, 85 ms) y queda fuera del 95 %. La medida no usa un móvil real, sino la emulación de
+siempre: el criterio de «gama media» sigue apoyándose en el freno de CPU ×4.
