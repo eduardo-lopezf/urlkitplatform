@@ -71,8 +71,8 @@ describe('report rows (008)', () => {
     expect(rowOf('inspect', flagged).flags).toBe('domain-change; https-downgrade');
   });
 
-  it.each(['challenge', 'computed-redirect'])(
-    'writes the 013 stop reason %s in the same stop column, with no final URL',
+  it.each(['challenge', 'computed-redirect', 'cookie-loop'])(
+    'writes the 013 and 016 stop reason %s in the same stop column, with no final URL',
     (stopReason) => {
       const r = results.inspect as Result;
       const cells = rowOf('inspect', { ...r, final: null, stopReason });
@@ -80,6 +80,13 @@ describe('report rows (008)', () => {
       expect(Object.keys(cells).sort()).toEqual(ROW_COLUMNS.inspect.map((c) => c.name).sort());
     },
   );
+
+  it('adds no column for the domains of a chain (016 T056: the CSV format does not change)', () => {
+    const r = results.inspect as Result;
+    const cells = rowOf('inspect', { ...r, domains: 3 });
+    expect(Object.keys(cells).sort()).toEqual(ROW_COLUMNS.inspect.map((c) => c.name).sort());
+    expect(Object.values(cells)).not.toContain(3);
+  });
 
   it('counts Security Analysis findings by severity and lists the high codes', () => {
     const findings = [

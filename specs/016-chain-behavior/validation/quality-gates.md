@@ -115,3 +115,29 @@ de las puertas después de quitarla, todo en verde y con las mismas cifras que l
 
 Con esto quedan comprobados también en el navegador los cambios de la precisión de FR-010, que antes
 no se habían repetido.
+
+## Cierre (T056–T061, 2026-12-17)
+
+En local con Node v26.5.0, con las etapas A y B (catálogo 1.13.0, contrato `/v1` 1.21.0).
+
+- **T056**: `ROW_COLUMNS` y `URLkit-Report-Format` no cambian. Dos pruebas nuevas en
+  `apps/api/tests/unit/reports/rows.test.ts`: `cookie-loop` va en la columna `stop` sin URL final, como
+  los fines de la 013, y `domains` no añade columna. Los lotes y el historial guardan el resultado
+  entero, con `domains`, sin tocar nada.
+- **T057**, SC-002 de la 011 con las dos etapas, contra la API local (`api-8788` de
+  `.claude/launch.json`, listas reales de TweetFeed):
+
+  ```bash
+  node apps/api/scripts/reference-check.ts --timing http://localhost:8788 --limit 10 --only check
+  ```
+
+  | Herramienta | Muestras | p50 | p95 | Máximo | Por debajo de 5 s | Errores | 429 |
+  |---|---|---|---|---|---|---|---|
+  | check (`follow: true`) | 10 | 0,32 s | 0,97 s | 0,97 s | 10/10 | 0 | 0 |
+
+  Las más lentas: `www.google.com` 0,97 s, `github.com` 0,72 s y `www.wikipedia.org` 0,55 s. Sigue en
+  su presupuesto (antes de la 016, en local, p95 2,22 s).
+- **T058**: `check-wording.test.ts`, `parity.test.ts` y `lang.test.ts` de `packages/i18n`, 23/23.
+- **T060**: el quickstart de las etapas A y B (corpus de dominios, adaptador contra el servidor local y
+  privacidad de la cookie, 40/40) y las puertas de la sección anterior; `pnpm lhci`, en verde a la
+  primera (14 URLs, 48 pasadas). La etapa C del quickstart quedó como registro.

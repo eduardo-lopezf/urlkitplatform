@@ -128,7 +128,7 @@ Guía de contribución y puertas de calidad: [CONTRIBUTING.md](CONTRIBUTING.md).
 | [docs/compendio-acortadores-redirecciones.md](docs/compendio-acortadores-redirecciones.md) | Acortadores y redirecciones: abusos, mitigaciones y cobertura          |
 | [docs/compendio-seguimiento-enlaces.md](docs/compendio-seguimiento-enlaces.md)             | Seguimiento en enlaces: qué cuenta cada parámetro y qué se limpia      |
 | [infrastructure/README.md](infrastructure/README.md)                                       | Despliegue autogestionado y publicación de versiones                   |
-| [specs/](specs/)                                                                           | Especificación, plan, decisiones y tareas de cada parte (001–015)      |
+| [specs/](specs/)                                                                           | Especificación, plan, decisiones y tareas de cada parte (001–016)      |
 | [SECURITY.md](SECURITY.md)                                                                 | Cómo reportar una vulnerabilidad                                       |
 
 ## Hoja de ruta
@@ -159,6 +159,12 @@ su dominio definitivo**.
   Explain URL y Smart Check leen sin red el destino de las versiones 1, 2 y 3 de `urldefense`
   ([docs/compendio-acortadores-redirecciones.md](docs/compendio-acortadores-redirecciones.md),
   candidata R7). Publicado el 2026-12-16 (catálogo 1.12.0).
+- **Lo que dice el recorrido de una cadena** ([016](specs/016-chain-behavior/)): Redirect Inspector
+  y Smart Check dicen cuántos dominios distintos recorre un enlace (R4) y distinguen el bucle de
+  redirecciones en el que el sitio exige cookies (R6), que Smart Check da por incompleto. Hecha en
+  local el 2026-12-17 (catálogo 1.13.0, contrato 1.21.0), sin publicar. Reconocer un acortador por su
+  comportamiento (R3) se midió con enlaces reales y se descartó: marcaba también dos de cada tres
+  cambios de dominio legítimos.
 
 Pendiente:
 
@@ -187,11 +193,9 @@ Candidatas de los compendios **sin spec**, que entran solo si la persona lo deci
   el 2026-12-16: `s` y `t` del botón de compartir de X, Adobe `adobe_mc`, AT Internet `xtor`, las redes de
   afiliación en modo `max` y una prueba de que ninguna regla toca parámetros de firma.
 - Del de acortadores ([docs/compendio-acortadores-redirecciones.md](docs/compendio-acortadores-redirecciones.md)):
-  reconocer un acortador por su comportamiento en la cadena (R3), contar los dominios distintos de
-  la cadena (R4), detectar sin enviarlo el formulario que se envía al cargar (R5), distinguir el
-  bucle que exige cookies (R6). Las que tocan Redirect Inspector enmiendan la 001. Desenvolver
-  Proofpoint `urldefense` (R7) ya no es candidata: es la [015](specs/015-proofpoint-unwrap/),
-  publicada.
+  detectar sin enviarlo el formulario que se envía al cargar (R5), que enmendaría la 001. R4 y R6
+  están hechas con la [016](specs/016-chain-behavior/), R3 se descartó en ella y R7 es la
+  [015](specs/015-proofpoint-unwrap/), publicada.
 
 Lo siguiente de la v3, que **aún no está especificado** y por tanto no existe en el código:
 equipos con varias cuentas por organización, más de un plan de pago y avisos al terminar un lote.

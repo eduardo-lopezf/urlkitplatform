@@ -350,21 +350,21 @@ con una ruta corta, lleva la marca `shortener-like`; Smart Check lo muestra como
 
 ## Phase 6: Polish & Cross-Cutting Concerns
 
-- [ ] T056 [P] Comprobar que los lotes, el historial y los informes aceptan `domains` y `cookie-loop` sin
+- [x] T056 [P] Comprobar que los lotes, el historial y los informes aceptan `domains` y `cookie-loop` sin
   columna nueva en el CSV (`ROW_COLUMNS` de `apps/api/src/reports/rows.ts` no
   cambia, ni `URLkit-Report-Format`), con un caso de `cookie-loop` en `apps/api/tests/unit/reports/rows.test.ts`
-- [ ] T057 [P] SC-002: repetir la medida de tiempos de la fase 2 de Smart Check de 011 SC-002 en local
+- [x] T057 [P] SC-002: repetir la medida de tiempos de la fase 2 de Smart Check de 011 SC-002 en local
   (`node apps/api/scripts/reference-check.ts --timing … --only check`) con las etapas A y B activas y
   anotarla en `specs/016-chain-behavior/validation/quality-gates.md`; debe seguir en su presupuesto
-- [ ] T058 [P] `packages/i18n/tests/check-wording.test.ts` y `packages/i18n/tests/parity.test.ts` en
+- [x] T058 [P] `packages/i18n/tests/check-wording.test.ts` y `packages/i18n/tests/parity.test.ts` en
   verde con todos los textos nuevos
-- [ ] T059 [P] En `docs/compendio-acortadores-redirecciones.md` (013 FR-005): las filas de cobertura de
+- [x] T059 [P] En `docs/compendio-acortadores-redirecciones.md` (013 FR-005): las filas de cobertura de
   1.3, 1.4, 3.4 y 3.5 dicen lo que hace ahora el producto, y el anexo A marca R4 y R6 como hechas,
   con la etapa y la versión de cada una, y R3 como medida y descartada, con las cifras de
   `validation/shortener-like.md`
-- [ ] T060 Ejecutar el [quickstart](./quickstart.md) completo, con `pnpm lhci` además; todo en verde, o
+- [x] T060 Ejecutar el [quickstart](./quickstart.md) completo, con `pnpm lhci` además; todo en verde, o
   el fallo aceptado de `/es/account/sign-in/` descrito en `CLAUDE.md`
-- [ ] T061 Actualizar el estado de la 016 en `CLAUDE.md` («Estado actual»: implementada en local, qué
+- [x] T061 Actualizar el estado de la 016 en `CLAUDE.md` («Estado actual»: implementada en local, qué
   queda) y en `README.md` (hoja de ruta)
 
 ---

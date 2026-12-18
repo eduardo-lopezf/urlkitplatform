@@ -361,9 +361,31 @@ los 1000 ms del límite desde la 006 y la 007, con o sin la 012 (012 `validation
 desde `<head>` se probó y empeora la cifra. Todos los textos
 nuevos están también en `de.json` y en la lista de revisión de 014/T040.
 
-**Desenvolver Proofpoint URL Defense** (`specs/015-proofpoint-unwrap`) está **publicada** desde el 2026-12-16 (`production` en `39d1623`, con 011/T048g–T048i y el contrato 1.19.0), y es la feature activa de Spec Kit. Se implementó en local el mismo día, con las puertas de calidad en verde. El formato es el del decodificador que publica Proofpoint (GPL v3: no se copia), y tres detalles de la v3 se comprueban con enlaces reales antes de implementar (research R1 y R6). Sus 31 tareas están cerradas: Smart Cleaner, Explain URL y Smart Check leen las tres versiones (catálogo 1.12.0, contrato 1.18.0); 30 enlaces reales en `validation/real-links.md`; el `$` final de la v3 no se exige y `**X` cuenta bytes, no caracteres, porque un enlace real contradice al script de Proofpoint. **Con un enlace ilegible nunca se muestra `urldefense.com` como sitio real** (FR-011): Smart Check da `realDomain: null` y Explain URL no pinta su caja «Sitio real», solo el aviso. Es la candidata R7 del compendio de
+**Desenvolver Proofpoint URL Defense** (`specs/015-proofpoint-unwrap`) está **publicada** desde el 2026-12-16 (`production` en `39d1623`, con 011/T048g–T048i y el contrato 1.19.0). Fue la feature activa de Spec Kit hasta la 016. Se implementó en local el mismo día, con las puertas de calidad en verde. El formato es el del decodificador que publica Proofpoint (GPL v3: no se copia), y tres detalles de la v3 se comprueban con enlaces reales antes de implementar (research R1 y R6). Sus 31 tareas están cerradas: Smart Cleaner, Explain URL y Smart Check leen las tres versiones (catálogo 1.12.0, contrato 1.18.0); 30 enlaces reales en `validation/real-links.md`; el `$` final de la v3 no se exige y `**X` cuenta bytes, no caracteres, porque un enlace real contradice al script de Proofpoint. **Con un enlace ilegible nunca se muestra `urldefense.com` como sitio real** (FR-011): Smart Check da `realDomain: null` y Explain URL no pinta su caja «Sitio real», solo el aviso. Es la candidata R7 del compendio de
 acortadores: enmienda la 001 (FR-011, FR-051a) y precisa la 011 (FR-013) para leer sin red el destino
 codificado de las versiones 1, 2 y 3, y dice cuándo no se puede leer. URL Diff queda fuera.
+
+**Lo que dice el recorrido de una cadena** (`specs/016-chain-behavior`) está **hecha en local** con
+las puertas de calidad en verde (2026-12-17), **sin publicar**, y es la feature activa de Spec Kit.
+Enmienda la 001 (Redirect Inspector) y precisa la 011 (Smart Check, fase 2), sin herramientas ni
+endpoints nuevos y sin ninguna petición más:
+
+- **Etapa A (R4)**: `domains`, los dominios registrables distintos de la cadena, con la misma regla
+  que la marca `domain-change`. Redirect Inspector y Smart Check lo dicen a partir de dos; **nunca
+  cambia el nivel**. Contrato 1.20.0.
+- **Etapa B (R6)**: un bucle **de redirecciones HTTP** (`3xx` o la cabecera `Refresh`) en el que
+  alguna respuesta fijó una cookie termina en `cookie-loop`, con `final: null`: «el sitio exige
+  cookies», y Smart Check da «incompleto». Solo se mira que hubo `set-cookie`, **nunca su nombre ni
+  su valor**, que no se guarda, registra, devuelve ni reenvía (una prueba lo vigila). Un bucle con
+  algún salto por script o `meta refresh` sigue siendo `loop`: la persona lo decidió el 2026-12-17,
+  porque el único bucle con cookie entre 85 sitios reales era de dos scripts de idioma
+  (`validation/cookie-loops.md`). Catálogo 1.13.0, contrato 1.21.0.
+- **Etapa C (R3), retirada**: marcar un salto que «se comporta como un acortador» se implementó y se
+  midió, y se quitó (2026-12-17): marcaba el 86 % de los acortadores no listados, pero también el
+  66 % de las redirecciones legítimas, porque un cambio de dominio que conserva la ruta
+  (`twitter.com/nasa` → `x.com/nasa`) tiene la misma forma (`validation/shortener-like.md`). No la
+  vuelvas a proponer sin otra señal que los separe.
+- El CSV de los informes no cambia: `domains` no tiene columna y `cookie-loop` va en la de `stop`.
 
 **Catálogo 1.11.0**, hecho en local el 2026-12-15 y publicado el 2026-12-16: T1, T2, T3, T5 y T7 del compendio de
 seguimiento, sin spec, porque son reglas nuevas (MINOR). `tracking.x-share` (`s` y `t`, solo en X;
@@ -450,7 +472,7 @@ de las specs que salen de ellos:
 | Compendio | Candidatas (anexo A) | Qué salió de él |
 |---|---|---|
 | `docs/compendio-ataques-url.md` | A1–A13 | La 012 |
-| `docs/compendio-acortadores-redirecciones.md` | R1–R8 | La 013 (R1, R2 y el script calculado) y la corrección R8 del fragmento en los `3xx` |
+| `docs/compendio-acortadores-redirecciones.md` | R1–R8 | La 013 (R1, R2 y el script calculado), la corrección R8 del fragmento en los `3xx`, la 015 (R7) y la 016 (R4 y R6; R3 medida y descartada) |
 | `docs/compendio-seguimiento-enlaces.md` | T1–T7 | Nada todavía |
 
 Los tres tienen la misma forma: técnicas con su tabla de cobertura, recomendaciones (§9), el anexo A
