@@ -167,6 +167,8 @@ function chain(
           final: end.stop === 'final' ? (urls.at(-1) ?? null) : null,
           stopReason: end.stop,
           totalMs: 1,
+          // 016: the synthetic chain counts its hosts, which here are all of different sites.
+          domains: new Set(urls.map((u) => new URL(u).hostname)).size,
         },
         finalResponse: null,
       },
@@ -201,10 +203,26 @@ describe('POST /v1/check with follow: true (phase 2)', () => {
     expect(body).toMatchObject({
       phase: 'full',
       level: 'no-signals',
-      destination: { final: url, finalDomain: 'shop.example', hops: 0, stopReason: 'final' },
+      destination: {
+        final: url,
+        finalDomain: 'shop.example',
+        hops: 0,
+        stopReason: 'final',
+        domains: 1,
+      },
       disclaimer: { code: 'check.disclaimer.no-signals' },
     });
     expect(body.reputation?.scope.consulted.sort()).toEqual(['fixture-domains', 'fixture-urls']);
+  });
+
+  it('says how many domains the chain went through (1.20.0, 016 US1)', async () => {
+    const urls = ['https://go.example/a', 'https://t.example/c', 'https://shop.example/'];
+    const { app } = followApp(urls);
+    const res = await post(app, '/v1/check', { url: urls[0], follow: true });
+    const body = (await conforms(res, 'post', '/check')) as Body & {
+      destination: { domains: number };
+    };
+    expect(body.destination.domains).toBe(3);
   });
 
   it.each<[string, string[], Parameters<typeof chain>[1], string, string]>([

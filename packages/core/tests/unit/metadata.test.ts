@@ -43,6 +43,7 @@ function observe(
       final,
       stopReason: 'final',
       totalMs: 1,
+      domains: 1,
     },
     finalResponse: {
       status: 200,

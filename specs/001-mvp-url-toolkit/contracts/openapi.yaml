@@ -370,7 +370,7 @@ components:
 
     RedirectChain:
       type: object
-      required: [input, hops, final, stopReason, totalMs]
+      required: [input, hops, final, stopReason, totalMs, domains]
       properties:
         input: { type: string }
         hops: { type: array, maxItems: 21, items: { $ref: '#/components/schemas/Hop' } }
@@ -378,6 +378,8 @@ components:
         # 013 (contrato 1.14.0): challenge y computed-redirect, finales que no son el destino.
         stopReason: { type: string, enum: [final, loop, max-hops, blocked, error, timeout, challenge, computed-redirect] }
         totalMs: { type: integer }
+        # 016 (contrato 1.20.0): dominios registrables distintos de los saltos.
+        domains: { type: integer, minimum: 1 }
         catalogVersion: { type: string }
 
     Difference:

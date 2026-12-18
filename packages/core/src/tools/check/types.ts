@@ -143,6 +143,8 @@ export interface SmartCheck {
     cleaned: string | null;
     hops: number;
     stopReason: StopReason;
+    /** The chain's distinct domains; context only, it never changes the level (016 FR-003). */
+    domains: number;
   } | null;
   reputation: ReputationCheck | null;
   recommendations: Array<{ tool: ToolId; reason: MessageRef }>;

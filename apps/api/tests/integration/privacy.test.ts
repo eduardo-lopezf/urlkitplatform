@@ -105,6 +105,7 @@ describe('v2 network tools', () => {
     final: url,
     stopReason: 'final' as const,
     totalMs: 1,
+    domains: 1,
   };
   const cert = {
     subject: 'CN=CERT-SUBJECT',

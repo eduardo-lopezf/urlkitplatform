@@ -40,6 +40,11 @@ export interface RedirectChain {
   final: string | null;
   stopReason: StopReason;
   totalMs: number;
+  /**
+   * Distinct registrable domains of the hops (the host when there is none), the same rule as the
+   * `domain-change` flag: 1 when the chain never leaves its site (016 FR-001, research R2).
+   */
+  domains: number;
   /** Catalog the chain was resolved with (FR-037a); only when one was injected. */
   catalogVersion?: string;
 }

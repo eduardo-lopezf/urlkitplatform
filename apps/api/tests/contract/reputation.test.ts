@@ -68,6 +68,9 @@ const chain =
         final: blockedAt ? null : (urls.at(-1) ?? null),
         stopReason: blockedAt ? ('blocked' as const) : ('final' as const),
         totalMs: 1,
+        domains: new Set(
+          [...urls, ...(blockedAt ? [blockedAt] : [])].map((u) => new URL(u).hostname),
+        ).size,
       },
       finalResponse: null,
     },

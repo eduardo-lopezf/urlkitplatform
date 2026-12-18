@@ -83,6 +83,7 @@ function adapters(c: Case): { fetchChain: FetchChain; lookupReputation: LookupRe
     final: stop === 'final' ? (hops.at(-1)?.url ?? null) : null,
     stopReason: stop,
     totalMs: 1,
+    domains: Math.max(new Set(hops.map((h) => new URL(h.url).hostname)).size, 1),
   };
   const fetchChain: FetchChain = async () => ({
     ok: true,

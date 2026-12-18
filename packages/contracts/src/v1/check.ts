@@ -83,6 +83,8 @@ export const SmartCheckSchema = z
         cleaned: z.string().nullable(),
         hops: z.number().int(),
         stopReason: StopReasonSchema,
+        // 1.20.0 (016): the chain's distinct domains; it never changes the level.
+        domains: z.number().int().min(1),
       })
       .nullable(),
     // A union, not .nullable(): on a $ref the generator writes an allOf that rejects null.

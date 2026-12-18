@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import type { FetchHop, HopResponse } from '@urlkit/core';
 import { post, testApp } from '../helpers.ts';
 import { expectContract } from './harness.ts';
+import { conforms } from './published.ts';
 
 const fake =
   (map: Record<string, HopResponse>): (() => FetchHop) =>
@@ -36,7 +37,14 @@ describe('POST /v1/inspect contract', () => {
       stopReason: 'final',
       final: 'https://ejemplo.com/',
       hops: [{ status: 301 }, { status: 200 }],
+      domains: 2,
     });
+  });
+
+  it('declares domains as an integer from 1 in the published contract (1.20.0, 016 US1)', async () => {
+    const { app } = testApp({ inspectFetcher: fake({}) });
+    const res = await post(app, '/v1/inspect', { url: 'https://a.example/' });
+    expect(await conforms(res, 'post', '/inspect')).toMatchObject({ domains: 1 });
   });
 
   it('200 returns a chain that stops on a challenge page (1.14.0, 013 US1)', async () => {

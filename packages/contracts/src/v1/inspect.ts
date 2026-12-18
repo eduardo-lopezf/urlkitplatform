@@ -30,6 +30,8 @@ export const RedirectChainSchema = z
     final: z.string().nullable(),
     stopReason: StopReasonSchema,
     totalMs: z.number().int(),
+    /** 1.20.0 (016): distinct registrable domains of the hops, the host when there is none. */
+    domains: z.number().int().min(1),
     /** Catalog the chain was resolved with (001 FR-037a, research R23). */
     catalogVersion: z.string().optional(),
   })

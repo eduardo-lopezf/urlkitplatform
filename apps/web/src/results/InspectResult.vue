@@ -22,6 +22,10 @@ const { text } = useText(props.lang);
         text('ui.inspect.total', { count: result.hops.length, ms: result.totalMs })
       }}</span>
     </p>
+    <!-- 016 FR-002: from two sites; absent in results saved before the 016 (FR-033). -->
+    <p v-if="(result.domains ?? 1) >= 2" data-testid="inspect-domains">
+      {{ text('ui.inspect.domains', { count: result.domains }) }}
+    </p>
     <ol class="hops">
       <li v-for="hop in result.hops" :key="hop.index" class="uk-card" :data-type="hop.type">
         <div class="uk-row head">

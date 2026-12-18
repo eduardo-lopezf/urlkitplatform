@@ -54,7 +54,7 @@ se leen, no se guardan, no se registran, no se devuelven y no se envían en ning
 
 **Purpose**: dónde se registra lo que se comprueba a mano.
 
-- [ ] T001 Crear `specs/016-chain-behavior/validation/` con `cookie-loops.md` (bucles por cookie reales
+- [x] T001 Crear `specs/016-chain-behavior/validation/` con `cookie-loops.md` (bucles por cookie reales
   que se encuentren: fecha, dominio y respuesta de `/v1/inspect`) y `shortener-like.md` (los dos
   conjuntos de SC-004: acortadores no listados y enlaces legítimos con redirección, con columnas fecha,
   enlace, marca sí/no y motivo si falla), cada uno con sus apartados vacíos y la nota de que no se
@@ -67,7 +67,7 @@ se leen, no se guardan, no se registran, no se devuelven y no se envían en ning
 **Purpose**: nada bloquea a las tres historias a la vez. Cada etapa trae sus propios tipos, su contrato
 y sus textos, para poder publicarse sola (plan, «Delivery Order»).
 
-- [ ] T002 Ejecutar `pnpm lint && pnpm typecheck && pnpm boundaries && pnpm test` antes de empezar y
+- [x] T002 Ejecutar `pnpm lint && pnpm typecheck && pnpm boundaries && pnpm test` antes de empezar y
   anotar en `specs/016-chain-behavior/validation/quality-gates.md` (nuevo) que todo está en verde, o qué
   falla ya y no es de esta feature
 
@@ -88,7 +88,7 @@ de Smart Check que antes.
 
 > Escríbelas primero y comprueba que fallan antes de implementar.
 
-- [ ] T010 [P] [US1] Pruebas del núcleo en `packages/core/tests/unit/inspect.test.ts`:
+- [x] T010 [P] [US1] Pruebas del núcleo en `packages/core/tests/unit/inspect.test.ts`:
   - la cadena del escenario 1 de la US1 → `domains: 3`;
   - `example.com` → `www.example.com/inicio` → `domains: 1` (escenario 3);
   - `a` → `b` → `a` con rutas distintas, sin bucle → `domains: 2` (Edge Cases);
@@ -97,16 +97,16 @@ de Smart Check que antes.
     el bloqueado incluido (escenario 4);
   - invariantes de [data-model.md](./data-model.md): «`1 ≤ domains ≤ hops.length`» y, sin vueltas a un
     dominio anterior, `domains` es 1 más el número de saltos con `domain-change`
-- [ ] T011 [P] [US1] Corpus de SC-001 en `packages/core/tests/unit/inspect-domains-corpus.test.ts`: al
+- [x] T011 [P] [US1] Corpus de SC-001 en `packages/core/tests/unit/inspect-domains-corpus.test.ts`: al
   menos 20 cadenas sintéticas (subdominios, IP, `http`→`https`, vueltas, sufijos públicos de dos
   niveles como `example.co.uk`), cada una con su recuento esperado escrito a mano; el 100 % coincide
-- [ ] T012 [P] [US1] Prueba en `packages/core/tests/unit/check/full.test.ts`: en fase 2,
+- [x] T012 [P] [US1] Prueba en `packages/core/tests/unit/check/full.test.ts`: en fase 2,
   `destination.domains` es el `domains` de la cadena, y el nivel y las condiciones son los mismos con
   `domains` 1 o 5 (FR-003)
-- [ ] T013 [P] [US1] Prueba de contrato en `apps/api/tests/contract/inspect.test.ts`: la respuesta de
+- [x] T013 [P] [US1] Prueba de contrato en `apps/api/tests/contract/inspect.test.ts`: la respuesta de
   `/v1/inspect` lleva `domains` entero ≥ 1 y valida contra `openapi.json`; lo mismo para la cadena de
   `/v1/headers` y para `destination.domains` de `/v1/check`
-- [ ] T014 [P] [US1] e2e en `apps/web/tests/e2e/inspect.spec.ts` y `apps/web/tests/e2e/check.spec.ts`
+- [x] T014 [P] [US1] e2e en `apps/web/tests/e2e/inspect.spec.ts` y `apps/web/tests/e2e/check.spec.ts`
   con resultados simulados (`apps/web/tests/e2e/tool-results.ts`): con `domains: 3`, Redirect Inspector
   muestra `ui.inspect.domains` junto al resumen y Smart Check `ui.check.domains` en «Dónde termina»;
   con `domains: 1`, ninguno de los dos; un resultado sin `domains` (guardado antes de la etapa) se pinta
@@ -114,30 +114,34 @@ de Smart Check que antes.
 
 ### Implementation for User Story 1
 
-- [ ] T015 [US1] Añadir `domains: number` a `RedirectChain` en `packages/core/src/tools/inspect/types.ts`
+- [x] T015 [US1] Añadir `domains: number` a `RedirectChain` en `packages/core/src/tools/inspect/types.ts`
   y calcularlo en `done()` de `packages/core/src/tools/inspect/logic.ts` como el número de valores
   distintos de `siteOf(hop.url)` sobre `hops` (research R2) (T010 y T011 en verde)
-- [ ] T016 [US1] Añadir `domains: number` a `destination` en `packages/core/src/tools/check/types.ts` y
+- [x] T016 [US1] Añadir `domains: number` a `destination` en `packages/core/src/tools/check/types.ts` y
   rellenarlo en `packages/core/src/tools/check/full.ts` con `chain.domains` (T012 en verde)
-- [ ] T017 [P] [US1] Contrato: `domains: z.number().int().min(1)` en `RedirectChain` de
+- [x] T017 [P] [US1] Contrato: `domains: z.number().int().min(1)` en `RedirectChain` de
   `packages/contracts/src/v1/inspect.ts` y en `destination` de `packages/contracts/src/v1/check.ts`; en
   `packages/contracts/src/openapi.ts`, versión **1.20.0** y la frase de `info.description` («La 1.20.0
   añade, de forma compatible, `domains` a la cadena de redirecciones y al destino de Smart Check»);
   regenerar `packages/contracts/openapi.json` (T013 en verde)
-- [ ] T018 [US1] Regenerar el SDK con `pnpm --filter @urlkit/sdk generate` (`packages/sdk/src/generated/`,
+  Además, `specs/001-mvp-url-toolkit/contracts/openapi.yaml` exige `domains` en `RedirectChain` (el
+  arnés de contrato valida contra él), y la instantánea de
+  `apps/api/tests/contract/anonymous-unchanged.test.ts` gana la clave.
+- [x] T018 [US1] Regenerar el SDK con `pnpm --filter @urlkit/sdk generate` (`packages/sdk/src/generated/`,
   sin tocarlo a mano)
-- [ ] T019 [P] [US1] Textos `ui.inspect.domains` y `ui.check.domains`, con el parámetro `{count}` y el
+- [x] T019 [P] [US1] Textos `ui.inspect.domains` y `ui.check.domains`, con el parámetro `{count}` y el
   sentido de [chain-contract.md](./contracts/chain-contract.md), en `packages/i18n/src/es.json`,
   `packages/i18n/src/en.json` y `packages/i18n/src/de.json` (de-CH, «ss» y nunca «ß»)
-- [ ] T020 [US1] En `apps/web/src/results/InspectResult.vue`, la línea `ui.inspect.domains` junto al
+- [x] T020 [US1] En `apps/web/src/results/InspectResult.vue`, la línea `ui.inspect.domains` junto al
   resumen cuando `result.domains >= 2`; en `apps/web/src/results/CheckResult.vue`, `ui.check.domains` en
   «Dónde termina» cuando `destination.domains >= 2`. Los dos tratan `domains` ausente como «no se
   muestra» (FR-033) (T014 en verde)
-- [ ] T021 [P] [US1] Añadir las claves alemanas de T019 a la lista de revisión de
+- [x] T021 [P] [US1] Añadir las claves alemanas de T019 a la lista de revisión de
   `specs/014-swiss-german-ui/validation/translation-review.md` (014/T040), en una fila «016, etapa A»
-- [ ] T022 [US1] Puertas de calidad de la etapa (quickstart, «Puertas de calidad») y la comprobación
+- [x] T022 [US1] Puertas de calidad de la etapa (quickstart, «Puertas de calidad») y la comprobación
   de la etapa A del [quickstart](./quickstart.md); resultado en
   `specs/016-chain-behavior/validation/quality-gates.md`
+  Hecho el 2026-12-17: todo en verde (3177 pruebas, 470 e2e, `size` bien); `lhci` queda para T060.
 
 **Checkpoint**: etapa A completa y publicable sola.
 

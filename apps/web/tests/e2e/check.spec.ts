@@ -321,6 +321,8 @@ async function phase2(
     disabled?: boolean;
     challenge?: boolean;
     computed?: boolean;
+    /** 016: the distinct domains of the chain; by default, its different hosts. */
+    domains?: number;
   } = {},
 ): Promise<SmartCheck> {
   const fetchChain: FetchChain = async (input) => ({
@@ -363,6 +365,7 @@ async function phase2(
               ? ('blocked' as const)
               : ('final' as const),
         totalMs: 1,
+        domains: opts.domains ?? new Set(hops.map((u) => new URL(u).hostname)).size,
       },
       finalResponse: null,
     },
@@ -647,4 +650,35 @@ test('phase 2: no button for a link the server cannot follow', async ({ page }) 
   await paste(page, 'javascript:alert(1)');
   await expect(level(page)).toHaveAttribute('data-level', 'red');
   await expect(followButton(page)).toHaveCount(0);
+});
+
+test('phase 2: says how many sites the link went through, only from two (016 US1)', async ({
+  page,
+}) => {
+  const hops = ['https://go.example/a', 'https://t.example/c', 'https://tienda.example/'];
+  for (const [lang, follow, text] of [
+    ['es', 'Comprobar el enlace', 'El enlace pasó por 3 sitios distintos.'],
+    ['en', 'Check the link', 'The link went through 3 different sites.'],
+    ['de', 'Link prüfen', 'Der Link führte über 3 verschiedene Websites.'],
+  ] as const) {
+    mockCheck(page, 200, await phase2(hops[0]!, hops));
+    await page.goto(`/${lang}/check`);
+    await paste(page, hops[0]!);
+    await page.getByRole('button', { name: follow }).click();
+    await expect(page.getByText(text)).toBeVisible();
+    await page.unroute('**/v1/check');
+  }
+  await expectAccessible(page);
+
+  const url = 'https://tienda.example/';
+  mockCheck(
+    page,
+    200,
+    await phase2(url, [url, 'https://www.tienda.example/inicio'], { domains: 1 }),
+  );
+  await page.goto('/es/check');
+  await paste(page, url);
+  await followButton(page).click();
+  await expect(level(page)).toHaveAttribute('data-level', 'no-signals');
+  await expect(page.getByText(/sitios distintos/)).toHaveCount(0);
 });

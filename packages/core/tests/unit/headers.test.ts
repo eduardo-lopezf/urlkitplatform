@@ -26,6 +26,7 @@ function chain(urls: string[], stopReason: RedirectChain['stopReason'] = 'final'
     final: stopReason === 'final' ? (urls.at(-1) ?? null) : null,
     stopReason,
     totalMs: urls.length,
+    domains: 1,
   };
 }
 

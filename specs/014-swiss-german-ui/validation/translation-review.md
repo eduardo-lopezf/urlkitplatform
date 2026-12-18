@@ -41,6 +41,7 @@ revisión:
 | 015 (2026-12-15) | `explain.part.wrapper-encoded`, `explain.signal.wrapper-unreadable`, `check.reason.wrapper-unreadable`, `check.item.real-domain.unreadable` | `/de/explain/` y `/de/check/`, con un enlace de Proofpoint URL Defense: la parte que lleva el destino codificado y, si está cortado, su aviso y el sitio real desconocido |
 | 011, 2026-12-16 | `ui.check.title.pending`, `ui.check.follow` («Link prüfen»), `ui.check.followWarning`, `check.item.destination.not-checked`, `check.advice.pending.1`, `check.follow-unavailable` | `/de/check/` con un enlace sin señales, como `https://github.com/Taewan-P/gpt_mobile`: el título, el botón y su aviso |
 | 009, enmienda del 2026-12-17 | `ui.nav.terms` («Bedingungen»), `ui.account.billing.terms`, y el título y la fecha de `/de/terms` | El pie de todas las páginas, la oferta del plan de pago en `/de/account/` y `/de/terms`, que solo existen con las condiciones aprobadas (009 FR-073). El texto de las condiciones entra aquí con 009/T047g y necesita además la revisión jurídica |
+| 016, etapa A (2026-12-17) | `ui.inspect.domains` («Führt über {count} verschiedene Websites.»), `ui.check.domains` («Der Link führte über {count} verschiedene Websites.») | `/de/inspect/` y la fase 2 de `/de/check/` con un enlace que pase por dos sitios o más, como un acortador: la línea junto al resumen de la cadena y en «Wo er endet» |
 
 ## Glosario
 

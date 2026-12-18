@@ -75,6 +75,7 @@ exports[`anonymous use does not change (003, SC-002) > keeps status, response sh
     "authenticate": null,
     "keys": [
       "catalogVersion",
+      "domains",
       "final",
       "hops",
       "input",

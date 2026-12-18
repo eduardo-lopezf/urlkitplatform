@@ -306,6 +306,7 @@ export async function inspect(
       final,
       stopReason,
       totalMs: hops.reduce((sum, h) => sum + h.durationMs, 0),
+      domains: new Set(hops.map((h) => siteOf(h.url))).size,
       ...(catalog ? { catalogVersion: catalog.version } : {}),
     },
   });

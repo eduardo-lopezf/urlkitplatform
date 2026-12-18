@@ -31,6 +31,7 @@ function observation(url: string): ChainObservation {
       final: `${url}fin`,
       stopReason: 'final',
       totalMs: 7,
+      domains: 1,
     },
     finalResponse: {
       status: 200,
@@ -92,6 +93,7 @@ describe('POST /v1/headers contract', () => {
         final: null,
         stopReason: 'blocked',
         totalMs: 0,
+        domains: 1,
       },
       finalResponse: null,
     });

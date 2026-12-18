@@ -18,6 +18,7 @@ function observation(url: string, contentType = 'text/html'): ChainObservation {
       final: url,
       stopReason: 'final',
       totalMs: 3,
+      domains: 1,
     },
     finalResponse: {
       status: 200,

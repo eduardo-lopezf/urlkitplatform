@@ -119,6 +119,7 @@ export function checkFull(
       cleaned,
       hops: Math.max(chain.hops.length - 1, 0),
       stopReason: chain.stopReason,
+      domains: chain.domains,
     },
     reputation,
     arrived: chain.stopReason === 'final',

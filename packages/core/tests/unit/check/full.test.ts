@@ -59,7 +59,7 @@ const challenged = (index: number, url: string) =>
     rule: 'challenge.cloudflare',
   });
 
-function chainOf(hops: Hop[], stopReason: RedirectChain['stopReason'] = 'final') {
+function chainOf(hops: Hop[], stopReason: RedirectChain['stopReason'] = 'final', domains = 1) {
   const seen: string[] = [];
   const fetchChain: FetchChain = async (input, opts) => {
     seen.push(`${input} ${opts.body}`);
@@ -72,6 +72,7 @@ function chainOf(hops: Hop[], stopReason: RedirectChain['stopReason'] = 'final')
           final: stopReason === 'final' ? (hops.at(-1)?.url ?? null) : null,
           stopReason,
           totalMs: 1,
+          domains,
         },
         finalResponse: null,
       } as ChainObservation,
@@ -115,11 +116,12 @@ async function full(
   hops: Hop[],
   opts: {
     stop?: RedirectChain['stopReason'];
+    domains?: number;
     lookup?: LookupReputation | null;
     catalog?: RuleCatalog;
   } = {},
 ): Promise<SmartCheck> {
-  const { fetchChain } = chainOf(hops, opts.stop);
+  const { fetchChain } = chainOf(hops, opts.stop, opts.domains);
   const r = await checkTool.run(
     { url, follow: true },
     {
@@ -148,6 +150,7 @@ describe('phase 2: the chain', () => {
       cleaned: null,
       hops: 0,
       stopReason: 'final',
+      domains: 1,
     });
     expect(r.reputation?.scope.consulted).toEqual(['a']);
   });
@@ -255,6 +258,26 @@ describe('phase 2: the chain', () => {
       { catalog: rules, fetchChain, lookupReputation: lists() },
     );
     expect(r).toMatchObject({ ok: false, error: { code: 'url.unsupported-scheme' } });
+  });
+});
+
+describe('phase 2: the distinct domains of the chain (016 US1, FR-003)', () => {
+  it('says how many domains the chain went through, as the chain counted them', async () => {
+    const r = await full(
+      OK,
+      [redirect(0, OK), redirect(1, 'https://t.example/c'), hop(2, 'https://www.other.example/x')],
+      { domains: 3 },
+    );
+    expect(r.destination?.domains).toBe(3);
+  });
+
+  it('never changes the level or the conditions', async () => {
+    const hops = [redirect(0, OK), hop(1, 'https://www.other.example/x')];
+    const one = await full(OK, hops, { domains: 1 });
+    const five = await full(OK, hops, { domains: 5 });
+    expect(five.level).toBe(one.level);
+    expect(five.reasons).toEqual(one.reasons);
+    expect(five.items).toEqual(one.items);
   });
 });
 
@@ -408,7 +431,7 @@ describe('phase 2: the level', () => {
     const stopped = await full(
       'https://bit.ly/abc',
       [redirect(0, 'https://bit.ly/abc'), failed(1, gone, 'inspect.blocked.unresolvable')],
-      { stop: 'blocked' },
+      { stop: 'blocked', domains: 2 },
     );
     expect(stopped.level).toBe('incomplete');
     expect(stopped.destination).toEqual({
@@ -419,6 +442,7 @@ describe('phase 2: the level', () => {
       cleaned: null,
       hops: 1,
       stopReason: 'blocked',
+      domains: 2,
     });
     const arrived = await full(OK, [redirect(0, OK), hop(1, 'https://www.other.example/x')]);
     expect(arrived.destination).toMatchObject({

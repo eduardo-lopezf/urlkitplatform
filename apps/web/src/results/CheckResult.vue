@@ -278,6 +278,10 @@ onBeforeUnmount(() => cancelAnimationFrame(frame));
           })
         }}
       </p>
+      <!-- 016 FR-003: context only, from two sites; absent in results saved before the 016. -->
+      <p v-if="(result.destination.domains ?? 1) >= 2" class="note" data-testid="check-domains">
+        {{ text('ui.check.domains', { count: result.destination.domains }) }}
+      </p>
       <p class="note" data-testid="check-lists">
         <template v-if="lists && lists.consulted.length > 0">
           {{ text('ui.check.lists', { lists: lists.consulted.join(', ') }) }}

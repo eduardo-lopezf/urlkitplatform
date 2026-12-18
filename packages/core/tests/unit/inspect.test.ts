@@ -920,3 +920,87 @@ describe('the Refresh header (013 US2, FR-010–FR-013, research R1)', () => {
     expect(fetchHop.calls).toEqual([exitPage, 'https://dest.example/']);
   });
 });
+
+describe('distinct domains of the chain (016 US1, FR-001, research R2)', () => {
+  const domainsOf = async (input: string, map: Record<string, HopResponse>) => {
+    const r = await inspect(input, server(map));
+    if (!r.ok) throw new Error('inspect failed');
+    return r.value;
+  };
+
+  it('counts the registrable domains a chain goes through (US1, 1)', async () => {
+    const chain = await domainsOf('https://a.example/x', {
+      'https://a.example/x': redirect(301, 'https://b.example/y'),
+      'https://b.example/y': redirect(302, 'https://www.b.example/z'),
+      'https://www.b.example/z': redirect(302, 'https://c.example/'),
+    });
+    expect(chain.domains).toBe(3);
+  });
+
+  it('counts one when the chain does not leave its domain (US1, 3)', async () => {
+    const chain = await domainsOf('https://example.com/', {
+      'https://example.com/': redirect(301, 'https://www.example.com/inicio'),
+    });
+    expect(chain.domains).toBe(1);
+  });
+
+  it('counts a domain visited twice once', async () => {
+    const chain = await domainsOf('https://a.example/1', {
+      'https://a.example/1': redirect(302, 'https://b.example/'),
+      'https://b.example/': redirect(302, 'https://a.example/2'),
+    });
+    expect(chain.domains).toBe(2);
+  });
+
+  it('counts an address without a registrable domain by its host', async () => {
+    const chain = await domainsOf('https://a.example/', {
+      'https://a.example/': redirect(302, 'http://192.0.2.10/'),
+      'http://192.0.2.10/': redirect(302, 'http://192.0.2.11/'),
+    });
+    expect(chain.domains).toBe(3);
+  });
+
+  it('counts the hops reached when the chain does not arrive (US1, 4)', async () => {
+    const blocked = await domainsOf('https://a.example/', {
+      'https://a.example/': redirect(302, 'http://169.254.169.254/'),
+      'http://169.254.169.254/': {
+        kind: 'blocked',
+        code: 'inspect.blocked.private-address',
+        durationMs: 0,
+      },
+    });
+    expect(blocked).toMatchObject({ stopReason: 'blocked', domains: 2 });
+
+    const loop = await domainsOf('https://a.example/', {
+      'https://a.example/': redirect(302, 'https://b.example/'),
+      'https://b.example/': redirect(302, 'https://a.example/'),
+    });
+    expect(loop).toMatchObject({ stopReason: 'loop', domains: 2 });
+
+    const timeout = await domainsOf('https://a.example/', {
+      'https://a.example/': redirect(302, 'https://b.example/'),
+      'https://b.example/': { kind: 'error', code: 'inspect.timeout', durationMs: 5000 },
+    });
+    expect(timeout).toMatchObject({ stopReason: 'timeout', domains: 2 });
+
+    const map: Record<string, HopResponse> = {};
+    for (let i = 0; i <= MAX_HOPS + 1; i++) {
+      map[`https://s${i}.example/`] = redirect(302, `https://s${i + 1}.example/`);
+    }
+    const long = await domainsOf('https://s0.example/', map);
+    expect(long.stopReason).toBe('max-hops');
+    expect(long.domains).toBe(long.hops.length);
+  });
+
+  it('keeps the invariants of data-model.md', async () => {
+    const chain = await domainsOf('https://a.example/', {
+      'https://a.example/': redirect(301, 'https://www.a.example/'),
+      'https://www.a.example/': redirect(302, 'https://b.example/'),
+      'https://b.example/': redirect(302, 'https://c.example/'),
+    });
+    expect(chain.domains).toBeGreaterThanOrEqual(1);
+    expect(chain.domains).toBeLessThanOrEqual(chain.hops.length);
+    const changes = chain.hops.filter((h) => h.flags.includes('domain-change')).length;
+    expect(chain.domains).toBe(changes + 1);
+  });
+});

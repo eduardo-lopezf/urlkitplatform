@@ -392,8 +392,13 @@ describe('consumer side: the web inspect client typed from the contract', () => 
       final: 'https://ejemplo.com/',
       stopReason: 'final',
       totalMs: 42,
+      domains: 2,
     };
     expect(RedirectChainSchema.safeParse(chain).success).toBe(true);
+    // 1.20.0 (016): domains is required and counts at least the input's own site.
+    const { domains: _omitted, ...withoutDomains } = chain;
+    expect(RedirectChainSchema.safeParse(withoutDomains).success).toBe(false);
+    expect(RedirectChainSchema.safeParse({ ...chain, domains: 0 }).success).toBe(false);
     expect(RedirectChainSchema.safeParse({ ...chain, stopReason: 'unknown' }).success).toBe(false);
   });
 });

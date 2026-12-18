@@ -83,6 +83,7 @@ export function testApp(overrides: Partial<AppDeps> = {}) {
           final: url,
           stopReason: 'final',
           totalMs: 5,
+          domains: 1,
         },
         finalResponse: {
           status: 200,

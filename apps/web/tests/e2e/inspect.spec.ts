@@ -270,3 +270,47 @@ test('a shared #u= link fills the input but never runs the inspection on its own
   await page.waitForTimeout(500);
   expect(calls).toBe(0);
 });
+
+test('says how many sites the chain goes through, only from two (016 US1)', async ({ page }) => {
+  for (const [lang, button, text] of [
+    ['es', 'Inspeccionar', 'Pasa por 3 sitios distintos.'],
+    ['en', 'Inspect', 'Goes through 3 different sites.'],
+    ['de', 'Untersuchen', 'Führt über 3 verschiedene Websites.'],
+  ] as const) {
+    await page.route('**/v1/inspect', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'Access-Control-Allow-Origin': '*' },
+        body: JSON.stringify({ ...CHAIN, domains: 3 }),
+      }),
+    );
+    await page.goto(`/${lang}/inspect`);
+    await fill(page, 'URL', 'https://bit.example/x');
+    await page.getByRole('button', { name: button }).click();
+    await expect(page.getByText(text)).toBeVisible();
+    await page.unroute('**/v1/inspect');
+  }
+  await expectAccessible(page);
+
+  // One site, and a result saved before the 016 (no domains at all, FR-033): no line.
+  for (const body of [
+    { ...CHAIN, hops: [CHAIN.hops[2]], domains: 1 },
+    { ...CHAIN, hops: [CHAIN.hops[2]] },
+  ]) {
+    await page.route('**/v1/inspect', (route) =>
+      route.fulfill({
+        status: 200,
+        contentType: 'application/json',
+        headers: { 'Access-Control-Allow-Origin': '*' },
+        body: JSON.stringify(body),
+      }),
+    );
+    await page.goto('/es/inspect');
+    await fill(page, 'URL', 'https://bit.example/x');
+    await page.getByRole('button', { name: 'Inspeccionar' }).click();
+    await expect(page.getByText('Llegó al destino.')).toBeVisible();
+    await expect(page.getByText(/sitios distintos/)).toHaveCount(0);
+    await page.unroute('**/v1/inspect');
+  }
+});

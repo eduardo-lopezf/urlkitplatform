@@ -23,6 +23,7 @@ function chain(
     final: stopReason === 'final' ? (urls.at(-1) ?? null) : null,
     stopReason,
     totalMs: 1,
+    domains: 1,
   };
 }
 

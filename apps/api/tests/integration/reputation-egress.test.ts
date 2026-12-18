@@ -84,6 +84,7 @@ describe('SC-005: what leaves the server towards the reputation sources', () => 
               final: url,
               stopReason: 'final',
               totalMs: 1,
+              domains: 1,
             },
             finalResponse: null,
           },

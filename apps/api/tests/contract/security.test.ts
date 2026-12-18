@@ -32,6 +32,7 @@ const observation = (url: string): ChainObservation => ({
     final: 'http://plain.example.com/',
     stopReason: 'final',
     totalMs: 2,
+    domains: 1,
   },
   finalResponse: {
     status: 200,

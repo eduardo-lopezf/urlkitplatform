@@ -65,6 +65,7 @@ const redirects = (flags: RedirectChain['hops'][number]['flags'] = []): Redirect
   final: 'http://shop.example/',
   stopReason: 'final',
   totalMs: 2,
+  domains: 1,
 });
 
 const headers = {
@@ -358,6 +359,7 @@ describe('securityTool', () => {
       final: url,
       stopReason: 'final',
       totalMs: 1,
+      domains: 1,
     },
     finalResponse: {
       status: 200,
@@ -420,6 +422,7 @@ describe('securityTool', () => {
         final: null,
         stopReason: 'blocked',
         totalMs: 0,
+        domains: 1,
       },
       finalResponse: null,
     };
@@ -466,6 +469,7 @@ describe('securityTool', () => {
         final: null,
         stopReason: 'challenge',
         totalMs: 1,
+        domains: 1,
       },
       finalResponse: null,
     };
@@ -507,6 +511,7 @@ describe('securityTool', () => {
         final: null,
         stopReason: 'computed-redirect',
         totalMs: 1,
+        domains: 1,
       },
       finalResponse: null,
     };
