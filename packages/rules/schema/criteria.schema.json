@@ -305,7 +305,8 @@
                     "network",
                     "unresolvable",
                     "challenge",
-                    "computed-redirect"
+                    "computed-redirect",
+                    "cookie-loop"
                   ]
                 }
               }

@@ -321,6 +321,8 @@ async function phase2(
     disabled?: boolean;
     challenge?: boolean;
     computed?: boolean;
+    /** 016 US2: the last hop redirects back because the site asks for cookies. */
+    cookieLoop?: boolean;
     /** 016: the distinct domains of the chain; by default, its different hosts. */
     domains?: number;
   } = {},
@@ -354,16 +356,28 @@ async function phase2(
                   error: { code: 'inspect.computed-redirect' as const },
                 }
               : {}),
+            ...(last && opts.cookieLoop
+              ? {
+                  status: 302,
+                  type: 'temporary' as const,
+                  error: { code: 'inspect.cookie-loop' as const },
+                }
+              : {}),
           };
         }),
-        final: opts.error || opts.challenge || opts.computed ? null : (hops.at(-1) ?? null),
+        final:
+          opts.error || opts.challenge || opts.computed || opts.cookieLoop
+            ? null
+            : (hops.at(-1) ?? null),
         stopReason: opts.challenge
           ? ('challenge' as const)
-          : opts.computed
-            ? ('computed-redirect' as const)
-            : opts.error
-              ? ('blocked' as const)
-              : ('final' as const),
+          : opts.cookieLoop
+            ? ('cookie-loop' as const)
+            : opts.computed
+              ? ('computed-redirect' as const)
+              : opts.error
+                ? ('blocked' as const)
+                : ('final' as const),
         totalMs: 1,
         domains: opts.domains ?? new Set(hops.map((u) => new URL(u).hostname)).size,
       },
@@ -681,4 +695,31 @@ test('phase 2: says how many sites the link went through, only from two (016 US1
   await followButton(page).click();
   await expect(level(page)).toHaveAttribute('data-level', 'no-signals');
   await expect(page.getByText(/sitios distintos/)).toHaveCount(0);
+});
+
+test('phase 2: a site that asks for cookies is incomplete, not a loop (016 US2)', async ({
+  page,
+}) => {
+  const last = 'https://tienda.example/comprobar';
+  for (const [lang, follow, title] of [
+    ['es', 'Comprobar el enlace', 'El sitio exige cookies'],
+    ['en', 'Check the link', 'The site requires cookies'],
+    ['de', 'Link prüfen', 'Die Website verlangt Cookies'],
+  ] as const) {
+    mockCheck(
+      page,
+      200,
+      await phase2('https://tienda.example/', ['https://tienda.example/', last], {
+        cookieLoop: true,
+      }),
+    );
+    await page.goto(`/${lang}/check`);
+    await paste(page, 'https://tienda.example/');
+    await page.getByRole('button', { name: follow }).click();
+    await expect(level(page)).toHaveAttribute('data-level', 'incomplete');
+    await expect(level(page)).toContainText(title);
+    await expect(page.getByTestId('check-last')).toHaveText(last);
+    await page.unroute('**/v1/check');
+  }
+  await expectAccessible(page);
 });

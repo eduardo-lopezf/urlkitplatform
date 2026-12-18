@@ -189,7 +189,8 @@ components:
     StopReason:
       type: string
       # 013 (contrato 1.14.0): challenge y computed-redirect.
-      enum: [final, loop, max-hops, blocked, error, timeout, challenge, computed-redirect]
+      # 016 (contrato 1.21.0): cookie-loop.
+      enum: [final, loop, max-hops, blocked, error, timeout, challenge, computed-redirect, cookie-loop]
     Severity:
       type: string
       enum: [high, medium, low, info]

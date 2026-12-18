@@ -19,7 +19,9 @@ export type StopReason =
   | 'error'
   | 'timeout'
   | 'challenge'
-  | 'computed-redirect';
+  | 'computed-redirect'
+  // 016 FR-010: a loop in which some response set a cookie; the destination was not seen.
+  | 'cookie-loop';
 
 export interface Hop {
   index: number;

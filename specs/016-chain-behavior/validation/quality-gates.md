@@ -34,3 +34,42 @@ Lo que cambió fuera de lo previsto en las tareas:
 `pnpm lhci` no se ejecutó en esta etapa; el quickstart lo deja para el cierre (T060). La comprobación
 con un enlace real del quickstart (§ etapa A, pasos 2 y 3) no se hizo: la cubren las pruebas de
 integración del adaptador, que ya corren en `pnpm test`, y las e2e con resultados simulados.
+
+## Etapa B (T040, 2026-12-17)
+
+En local con Node v26.5.0, todo en verde. Catálogo 1.13.0, contrato `/v1` 1.21.0.
+
+| Puerta | Resultado |
+|---|---|
+| `pnpm lint` | Sin avisos |
+| `pnpm typecheck` | Sin errores |
+| `pnpm boundaries` | Sin infracciones (268 módulos) |
+| `pnpm test` | 3193 pruebas pasan, 102 saltadas (tras la etapa A, 3177) |
+| `PW_CHANNEL=chrome pnpm test:e2e` | 474/474, las dos nuevas en escritorio y a 320 px, con axe |
+| `pnpm build && pnpm size` | Bien; `/es/check/` 122,14 kB y `/es/inspect/` 114,11 kB comprimidos |
+
+Antes de implementar fallaron 8 pruebas del núcleo, Smart Check y Security Analysis, y las 2 de
+integración, todas porque no existía `cookie-loop`. Los escenarios 3 y 4, el corte por el máximo de
+saltos y la de privacidad del núcleo ya pasaban: protegen lo que no debía cambiar.
+
+Lo que cambió fuera de lo previsto en las tareas:
+
+- Los contratos diseñados de la 001 y la 002 (`openapi.yaml`) añaden `cookie-loop` a `StopReason`,
+  porque el arnés de contrato valida contra ellos.
+- La fila `chain-cookie-loop` también va en el catálogo sintético de las pruebas del núcleo
+  (`packages/core/tests/fixtures/catalog.ts`).
+- La prueba de privacidad (T027) no exige el nivel `incomplete` en `/v1/check`: su servidor es una IP
+  local por `http`, que ya da amarillo por sí sola. Exige el motivo `chain-cookie-loop`, que es lo que
+  añade la cadena.
+- La prueba de integración (T026) llama a `inspect()` con el cliente HTTP real y el catálogo real,
+  como el resto de `apps/api/tests/integration/inspect.test.ts`; la ruta `/v1/inspect` completa la
+  recorre la de privacidad (T027).
+
+`pnpm lhci` queda para el cierre (T060). La comprobación con sitios reales (T039) no se hizo.
+
+### Precisión de FR-010 (2026-12-17, tras T039)
+
+Solo cuentan como `cookie-loop` los bucles de saltos HTTP (`3xx` y `Refresh`). Tres pruebas nuevas en
+`inspect.test.ts`; dos fallaron antes del cambio y la del `Refresh` ya pasaba. Después: `lint`,
+`typecheck` y `boundaries` en verde y `pnpm test` con 3196 pruebas. No se repitieron `test:e2e`,
+`build` ni `size`: el cambio solo toca la lógica del núcleo, y las e2e usan resultados simulados.

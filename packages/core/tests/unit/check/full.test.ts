@@ -214,6 +214,21 @@ describe('phase 2: the chain', () => {
       'chain-computed-redirect',
       'incomplete',
     ],
+    // 016 FR-011: the site asks for cookies, so the destination was not seen.
+    [
+      'cookie loop',
+      [
+        redirect(0, OK),
+        hop(1, 'https://shop.example/b', {
+          status: 302,
+          type: 'temporary',
+          error: { code: 'inspect.cookie-loop' },
+        }),
+      ],
+      'cookie-loop',
+      'chain-cookie-loop',
+      'incomplete',
+    ],
   ])('%s gives %s', async (_name, hops, stop, id, level) => {
     const r = await full(OK, hops, { stop });
     expect(reasons(r)).toContain(id);
@@ -302,6 +317,23 @@ describe('phase 2: a chain that ends on a challenge (013 US1)', () => {
     );
     expect(r.level).toBe('red');
     expect(reasons(r)).toEqual(expect.arrayContaining(['listed-url', 'chain-challenge']));
+  });
+
+  it('a red from an earlier hop wins over a cookie loop too (016 US2)', async () => {
+    const r = await full(
+      'https://sho.rt/abc',
+      [
+        redirect(0, 'https://sho.rt/abc'),
+        hop(1, 'https://phish.example/login', {
+          status: 302,
+          type: 'temporary',
+          error: { code: 'inspect.cookie-loop' },
+        }),
+      ],
+      { stop: 'cookie-loop', lookup: lists({ urls: ['sho.rt/abc'] }) },
+    );
+    expect(r.level).toBe('red');
+    expect(reasons(r)).toEqual(expect.arrayContaining(['listed-url', 'chain-cookie-loop']));
   });
 });
 

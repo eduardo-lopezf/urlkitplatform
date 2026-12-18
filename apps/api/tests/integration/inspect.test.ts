@@ -80,6 +80,12 @@ beforeAll(async () => {
       return void res
         .writeHead(403, { 'content-type': 'text/html', 'cf-mitigated': 'challenge' })
         .end('<script>location.href = "/end";</script>');
+    // 016 US2: a cookie check that redirects to itself, and the same loop without a cookie.
+    if (path === '/cookie-check')
+      return void res
+        .writeHead(302, { location: '/cookie-check', 'set-cookie': 'ok=1; Path=/' })
+        .end();
+    if (path === '/plain-loop') return void res.writeHead(302, { location: '/plain-loop' }).end();
     if (path === '/404') return void res.writeHead(404).end();
     if (path === '/500') return void res.writeHead(500).end();
     res.writeHead(200).end();
@@ -187,6 +193,24 @@ describe('fetchHop with real undici', () => {
         ],
       },
     });
+  });
+
+  it('tells a loop caused by a cookie from a plain loop, with the real catalog (016 US2, SC-003)', async () => {
+    seen.length = 0;
+    const cookie = await inspect(`${base}/cookie-check`, hop(), catalog);
+    expect(cookie).toMatchObject({
+      ok: true,
+      value: {
+        stopReason: 'cookie-loop',
+        final: null,
+        hops: [{ status: 302, error: { code: 'inspect.cookie-loop' } }],
+      },
+    });
+    // The analyzer keeps no cookies: the request that closes the loop is never made.
+    expect(seen.map((s) => s.path)).toEqual(['/cookie-check']);
+    expect(seen.every((s) => s.headers.cookie === undefined)).toBe(true);
+    const plain = await inspect(`${base}/plain-loop`, hop(), catalog);
+    expect(plain).toMatchObject({ ok: true, value: { stopReason: 'loop' } });
   });
 
   it('follows a Refresh header as its own hop (013 US2)', async () => {

@@ -295,7 +295,10 @@ export async function inspect(
   }
 
   const hops: Hop[] = [];
-  const seen = new Set<string>();
+  // Loop key → index of the first hop that requested it, and, per hop, whether its response set
+  // any cookie (016 research R5). Only the presence of the header counts: its value is never read.
+  const seen = new Map<string, number>();
+  const setCookie: boolean[] = [];
   let url = start.value.href;
   let lastReached: string | null = null;
   const done = (stopReason: StopReason, final: string | null): Result<RedirectChain> => ({
@@ -315,7 +318,7 @@ export async function inspect(
     const rule = cloakedRuleFor(url, catalog?.cloaked ?? []);
     const rewritten = rule ? cloakedRequestUrl(url, rule) : null;
     if (rewritten) url = rewritten;
-    seen.add(loopKey(url));
+    if (!seen.has(loopKey(url))) seen.set(loopKey(url), hops.length);
     const response = await fetchHop(url);
     const hop: Hop = {
       index: hops.length,
@@ -328,6 +331,10 @@ export async function inspect(
       ...(rewritten && rule ? { rule: rule.id } : {}),
     };
     hops.push(hop);
+    setCookie.push(
+      response.kind === 'response' &&
+        response.headers.some(([name]) => name.toLowerCase() === 'set-cookie'),
+    );
 
     if (response.kind === 'blocked') {
       hop.error = { code: response.code };
@@ -410,7 +417,21 @@ export async function inspect(
     }
     hop.location = resolved;
     hop.flags = flagsFor(url, resolved);
-    if (seen.has(loopKey(resolved))) return done('loop', url);
+    const first = seen.get(loopKey(resolved));
+    if (first !== undefined) {
+      // 016 FR-010: a cookie set inside a loop of HTTP redirects means the site waits for it to be
+      // sent back. A script hop in the loop says more about the scripts than about the cookie.
+      const http = hops
+        .slice(first)
+        .every(
+          (h) => h.type === 'permanent' || h.type === 'temporary' || h.type === 'refresh-header',
+        );
+      if (http && setCookie.slice(first).some(Boolean)) {
+        hop.error = { code: 'inspect.cookie-loop' };
+        return done('cookie-loop', null);
+      }
+      return done('loop', url);
+    }
     if (hops.length > MAX_HOPS) return done('max-hops', url);
     url = resolved;
   }

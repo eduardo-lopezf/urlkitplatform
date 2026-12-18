@@ -34,6 +34,8 @@ export const CODES = [
   // 013: the chain stopped on a page that is not the destination ({provider})
   'inspect.challenge',
   'inspect.computed-redirect',
+  // 016: the site redirects to itself until a cookie is kept; the analyzer keeps none
+  'inspect.cookie-loop',
 
   // Input and parser warnings (ParsedUrl.warnings)
   'input.multiple-urls',
@@ -225,6 +227,7 @@ export const CODES = [
   'check.reason.chain-unresolvable',
   'check.reason.chain-challenge',
   'check.reason.chain-computed-redirect',
+  'check.reason.chain-cookie-loop',
   'check.item.real-domain.ok',
   'check.item.real-domain.warn',
   'check.item.real-domain.problem',

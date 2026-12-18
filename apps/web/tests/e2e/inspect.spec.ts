@@ -314,3 +314,45 @@ test('says how many sites the chain goes through, only from two (016 US1)', asyn
     await page.unroute('**/v1/inspect');
   }
 });
+
+test('a site that asks for cookies does not say the redirects loop (016 US2)', async ({ page }) => {
+  await page.route('**/v1/inspect', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      headers: { 'Access-Control-Allow-Origin': '*' },
+      body: JSON.stringify({
+        input: 'https://tienda.example/',
+        hops: [
+          {
+            index: 0,
+            url: 'https://tienda.example/',
+            status: 302,
+            type: 'temporary',
+            location: 'https://tienda.example/',
+            durationMs: 40,
+            flags: [],
+            error: { code: 'inspect.cookie-loop' },
+          },
+        ],
+        final: null,
+        stopReason: 'cookie-loop',
+        totalMs: 40,
+        domains: 1,
+        catalogVersion: '1.13.0',
+      }),
+    }),
+  );
+  for (const [lang, button, text] of [
+    ['es', 'Inspeccionar', 'Se detuvo: el sitio exige cookies'],
+    ['en', 'Inspect', 'Stopped: the site requires cookies'],
+    ['de', 'Untersuchen', 'Abgebrochen: Die Website verlangt Cookies'],
+  ] as const) {
+    await page.goto(`/${lang}/inspect`);
+    await fill(page, 'URL', 'https://tienda.example/');
+    await page.getByRole('button', { name: button }).click();
+    await expect(page.getByText(text)).toBeVisible();
+  }
+  await expect(page.getByText(/bucle|loop|Schleife/i)).toHaveCount(0);
+  await expectAccessible(page);
+});

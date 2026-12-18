@@ -1004,3 +1004,114 @@ describe('distinct domains of the chain (016 US1, FR-001, research R2)', () => {
     expect(chain.domains).toBe(changes + 1);
   });
 });
+
+describe('a loop caused by a cookie (016 US2, FR-010-FR-013, research R5)', () => {
+  const SECRET = 'uk-cookie-name-7f3a=uk-cookie-value-91c2';
+  const withCookie = (r: HopResponse, name = 'Set-Cookie', value = SECRET): HopResponse =>
+    r.kind === 'response' ? { ...r, headers: [...r.headers, [name, value]] } : r;
+  const run = async (input: string, map: Record<string, HopResponse>) => {
+    const r = await inspect(input, server(map));
+    if (!r.ok) throw new Error('expected ok');
+    return r.value;
+  };
+
+  it('a page that redirects to itself after setting a cookie ends with cookie-loop (scenario 1)', async () => {
+    const chain = await run('https://shop.example/', {
+      'https://shop.example/': withCookie(redirect(302, 'https://shop.example/')),
+    });
+    expect(chain).toMatchObject({ stopReason: 'cookie-loop', final: null });
+    expect(chain.hops).toHaveLength(1);
+    expect(chain.hops[0]?.error).toEqual({ code: 'inspect.cookie-loop' });
+  });
+
+  it('A → B → A with the cookie set by B is a cookie loop too (scenario 2)', async () => {
+    const chain = await run('https://shop.example/', {
+      'https://shop.example/': redirect(302, 'https://login.example/check'),
+      'https://login.example/check': withCookie(redirect(302, 'https://shop.example/')),
+    });
+    expect(chain).toMatchObject({ stopReason: 'cookie-loop', final: null });
+    expect(chain.hops.at(-1)?.error).toEqual({ code: 'inspect.cookie-loop' });
+  });
+
+  it('a loop without any cookie stays a loop, as before (scenario 3)', async () => {
+    const chain = await run('https://shop.example/', {
+      'https://shop.example/': redirect(302, 'https://login.example/check'),
+      'https://login.example/check': redirect(302, 'https://shop.example/'),
+    });
+    expect(chain).toMatchObject({ stopReason: 'loop', final: 'https://login.example/check' });
+    expect(chain.hops.at(-1)?.error).toBeUndefined();
+  });
+
+  it('a cookie set before the loop starts does not count (scenario 4)', async () => {
+    const chain = await run('https://x.example/', {
+      'https://x.example/': withCookie(redirect(302, 'https://shop.example/')),
+      'https://shop.example/': redirect(302, 'https://login.example/check'),
+      'https://login.example/check': redirect(302, 'https://shop.example/'),
+    });
+    expect(chain.stopReason).toBe('loop');
+  });
+
+  it.each([
+    ['Set-Cookie', SECRET],
+    ['SET-COOKIE', SECRET],
+    ['set-cookie', ''],
+  ])('counts the header %s whatever its value', async (name, value) => {
+    const chain = await run('https://shop.example/', {
+      'https://shop.example/': withCookie(redirect(302, 'https://shop.example/'), name, value),
+    });
+    expect(chain.stopReason).toBe('cookie-loop');
+  });
+
+  // Decision of 2026-12-17 (validation/cookie-loops.md): only loops of HTTP redirects, where the
+  // cookie travels back with the next request; a script loop with cookies stays a loop.
+  it('a loop of script redirects stays a loop even when its pages set cookies', async () => {
+    const script = (to: string) =>
+      withCookie(page(`<script>window.location.href = "${to}";</script>`));
+    const chain = await run('https://bank.example/', {
+      'https://bank.example/': script('https://bank.example/espanol'),
+      'https://bank.example/espanol': script('https://bank.example/'),
+    });
+    expect(chain.hops.map((h) => h.type)).toEqual(['javascript', 'javascript']);
+    expect(chain).toMatchObject({ stopReason: 'loop', final: 'https://bank.example/espanol' });
+  });
+
+  it('a loop that mixes a script hop with a cookie redirect stays a loop', async () => {
+    const chain = await run('https://bank.example/', {
+      'https://bank.example/': page('<script>window.location.href = "/a";</script>'),
+      'https://bank.example/a': withCookie(redirect(302, 'https://bank.example/')),
+    });
+    expect(chain.stopReason).toBe('loop');
+  });
+
+  it('a Refresh header that reloads the page after setting a cookie is a cookie loop', async () => {
+    const chain = await run('https://shop.example/', {
+      'https://shop.example/': withCookie({
+        kind: 'response',
+        status: 200,
+        location: null,
+        html: null,
+        headers: [['Refresh', '0; url=https://shop.example/']],
+        durationMs: 20,
+      }),
+    });
+    expect(chain.hops.map((h) => h.type)).toEqual(['refresh-header']);
+    expect(chain.stopReason).toBe('cookie-loop');
+  });
+
+  it('a chain cut by the hop limit before it repeats stays max-hops', async () => {
+    const map: Record<string, HopResponse> = {};
+    for (let i = 0; i < 40; i++)
+      map[`https://a.example/${i}`] = withCookie(redirect(302, `https://a.example/${i + 1}`));
+    expect((await run('https://a.example/0', map)).stopReason).toBe('max-hops');
+  });
+
+  it('never returns the name or the value of the cookie (FR-013)', async () => {
+    const chain = await run('https://shop.example/', {
+      'https://shop.example/': redirect(302, 'https://login.example/check'),
+      'https://login.example/check': withCookie(redirect(302, 'https://shop.example/')),
+    });
+    const text = JSON.stringify(chain);
+    expect(text).not.toContain('uk-cookie-name-7f3a');
+    expect(text).not.toContain('uk-cookie-value-91c2');
+  });
+});

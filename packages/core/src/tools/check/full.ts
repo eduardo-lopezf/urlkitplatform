@@ -24,6 +24,8 @@ export function chainConditions(chain: RedirectChain): ChainCondition[] {
   }
   const code = chain.hops.at(-1)?.error?.code;
   if (chain.stopReason === 'loop') found.add('loop');
+  // 016 FR-011: the site asks for cookies, so the destination was not seen.
+  else if (chain.stopReason === 'cookie-loop') found.add('cookie-loop');
   else if (chain.stopReason === 'max-hops') found.add('max-hops');
   else if (code === 'inspect.tls') found.add('tls-invalid');
   else if (code === 'inspect.blocked.unresolvable') found.add('unresolvable');

@@ -313,6 +313,16 @@
       "phase": 2
     },
     {
+      "id": "chain-cookie-loop",
+      "when": {
+        "chain": "cookie-loop"
+      },
+      "effect": "incomplete",
+      "item": "destination",
+      "tool": "inspect",
+      "phase": 2
+    },
+    {
       "id": "chain-max-hops",
       "when": {
         "chain": "max-hops"

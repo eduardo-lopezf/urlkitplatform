@@ -26,12 +26,14 @@ const { text } = useText(props.lang);
  * FR-027a and 013 FR-025: the chain stopped before the destination, and why, as the key of its
  * title. The address where it stopped is shown in both cases.
  */
-const STOPPED: Record<string, 'down' | 'challenge' | 'computed-redirect'> = {
+const STOPPED: Record<string, 'down' | 'challenge' | 'computed-redirect' | 'cookie-loop'> = {
   'chain-unresolvable': 'down',
   'chain-network': 'down',
   'chain-timeout': 'down',
   'chain-challenge': 'challenge',
   'chain-computed-redirect': 'computed-redirect',
+  // 016 FR-011: the site asks for cookies, so the destination was not seen.
+  'chain-cookie-loop': 'cookie-loop',
 };
 const stopped = computed(() =>
   props.result.destination !== null && props.result.destination.final === null

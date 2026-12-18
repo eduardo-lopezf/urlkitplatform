@@ -93,7 +93,9 @@ Descartado.
   bucle son los saltos desde ese índice hasta el actual, ambos incluidos.
 - Una respuesta «fijó una cookie» si alguna de sus cabeceras se llama `set-cookie`, sin distinguir
   mayúsculas, sea cual sea su valor (también vacío). No se lee el valor.
-- Si alguna respuesta del bucle fijó una cookie, el fin es `cookie-loop`; si no, `loop`, como hoy.
+- Si alguna respuesta del bucle fijó una cookie y todos sus saltos son redirecciones HTTP (`permanent`,
+  `temporary` o `refresh-header`), el fin es `cookie-loop`; si no, `loop`, como hoy. La condición de
+  los saltos HTTP se añadió el 2026-12-17, tras T039 (ver abajo).
 - El núcleo lo guarda solo en una variable local de `inspect()`: no entra en `Hop` ni en
   `RedirectChain`.
 
@@ -111,6 +113,11 @@ Descartado.
   tienen que ver con la cookie de un salto anterior. Descartado.
 - *Exigir además que el bucle sea a la misma URL*: deja fuera `A → B → A` con la cookie en `B`, que la
   spec incluye. Descartado.
+- *Cualquier tipo de salto en el bucle* (la decisión inicial): T039 solo encontró en 85 sitios reales
+  un bucle por cookie, `www.chase.com`, y era de dos redirecciones por script de elección de idioma
+  (`/` → `/espanol` → `/`), que un navegador no ejecuta juntas. En un salto por script la cookie no
+  vuelve en una redirección, así que decir «exige cookies» explica peor que «bucle». Descartado el
+  2026-12-17 por decisión de la persona.
 
 ## R6 — R3: qué salto «se comporta como un acortador»
 

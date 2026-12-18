@@ -376,7 +376,8 @@ components:
         hops: { type: array, maxItems: 21, items: { $ref: '#/components/schemas/Hop' } }
         final: { type: [string, 'null'] }
         # 013 (contrato 1.14.0): challenge y computed-redirect, finales que no son el destino.
-        stopReason: { type: string, enum: [final, loop, max-hops, blocked, error, timeout, challenge, computed-redirect] }
+        # 016 (contrato 1.21.0): cookie-loop, un bucle en el que el sitio fijó una cookie.
+        stopReason: { type: string, enum: [final, loop, max-hops, blocked, error, timeout, challenge, computed-redirect, cookie-loop] }
         totalMs: { type: integer }
         # 016 (contrato 1.20.0): dominios registrables distintos de los saltos.
         domains: { type: integer, minimum: 1 }

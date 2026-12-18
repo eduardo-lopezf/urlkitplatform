@@ -42,6 +42,7 @@ revisión:
 | 011, 2026-12-16 | `ui.check.title.pending`, `ui.check.follow` («Link prüfen»), `ui.check.followWarning`, `check.item.destination.not-checked`, `check.advice.pending.1`, `check.follow-unavailable` | `/de/check/` con un enlace sin señales, como `https://github.com/Taewan-P/gpt_mobile`: el título, el botón y su aviso |
 | 009, enmienda del 2026-12-17 | `ui.nav.terms` («Bedingungen»), `ui.account.billing.terms`, y el título y la fecha de `/de/terms` | El pie de todas las páginas, la oferta del plan de pago en `/de/account/` y `/de/terms`, que solo existen con las condiciones aprobadas (009 FR-073). El texto de las condiciones entra aquí con 009/T047g y necesita además la revisión jurídica |
 | 016, etapa A (2026-12-17) | `ui.inspect.domains` («Führt über {count} verschiedene Websites.»), `ui.check.domains` («Der Link führte über {count} verschiedene Websites.») | `/de/inspect/` y la fase 2 de `/de/check/` con un enlace que pase por dos sitios o más, como un acortador: la línea junto al resumen de la cadena y en «Wo er endet» |
+| 016, etapa B (2026-12-17) | `inspect.cookie-loop`, `check.reason.chain-cookie-loop`, `ui.inspect.stop.cookie-loop`, `ui.check.title.cookie-loop` («Die Website verlangt Cookies») | `/de/inspect/` y la fase 2 de `/de/check/` con un sitio que redirige a sí mismo tras fijar una cookie: el motivo de fin, el error del salto, el título y su motivo |
 
 ## Glosario
 

@@ -161,7 +161,7 @@ la cookie sale del núcleo.
 
 > Escríbelas primero y comprueba que fallan antes de implementar.
 
-- [ ] T023 [P] [US2] Pruebas del núcleo en `packages/core/tests/unit/inspect.test.ts`:
+- [x] T023 [P] [US2] Pruebas del núcleo en `packages/core/tests/unit/inspect.test.ts`:
   - `A` responde `302` a `A` con `Set-Cookie` → `stopReason: "cookie-loop"`, `final: null`, último salto
     con `error: { code: "inspect.cookie-loop" }` (escenario 1);
   - `A → B → A` con la cookie en la respuesta de `B` → `cookie-loop` (escenario 2);
@@ -171,72 +171,82 @@ la cookie sale del núcleo.
   - un bucle que se corta por el máximo de saltos antes de repetirse → `max-hops`, como hoy;
   - en ningún caso aparece el nombre ni el valor de la cookie en el resultado
     (`JSON.stringify(result)` no contiene el valor de prueba)
-- [ ] T024 [P] [US2] Pruebas en `packages/core/tests/unit/check/full.test.ts`: `stopReason: "cookie-loop"`
+- [x] T024 [P] [US2] Pruebas en `packages/core/tests/unit/check/full.test.ts`: `stopReason: "cookie-loop"`
   da la condición `chain-cookie-loop`, efecto `incomplete`, apartado `destination`, nunca «sin señales»;
   con una señal roja de reputación en un salto anterior, manda el rojo
-- [ ] T025 [P] [US2] Prueba en `packages/core/tests/unit/security-review.test.ts`: con
+- [x] T025 [P] [US2] Prueba en `packages/core/tests/unit/security-review.test.ts`: con
   `stopReason: "cookie-loop"`, la parte `redirects` es `incomplete` con `inspect.cookie-loop`
-- [ ] T026 [P] [US2] Prueba de integración en `apps/api/tests/integration/inspect.test.ts` contra el
+- [x] T026 [P] [US2] Prueba de integración en `apps/api/tests/integration/inspect.test.ts` contra el
   servidor local: una ruta que responde `302` a sí misma con `Set-Cookie` → `/v1/inspect` da
   `cookie-loop` con el catálogo real cargado; otra sin cookie → `loop` (SC-003)
-- [ ] T027 [P] [US2] Prueba de privacidad en `apps/api/tests/integration/cookie-privacy.test.ts` (nueva):
+  Hecho con `inspect()`, el cliente HTTP real y el catálogo real, como el resto del fichero; la ruta
+  `/v1/inspect` completa la recorre T027.
+- [x] T027 [P] [US2] Prueba de privacidad en `apps/api/tests/integration/cookie-privacy.test.ts` (nueva):
   la misma ruta con un nombre y un valor de cookie inconfundibles; ni el cuerpo de la respuesta de
   `/v1/inspect`, `/v1/security` y `/v1/check` ni lo que escribe el registro de la API contienen ese
   nombre ni ese valor; y la segunda petición del bucle no lleva cabecera `Cookie` (FR-013, SC-003)
-- [ ] T028 [P] [US2] Añadir al conjunto de referencia de Smart Check
+  `/v1/check` da amarillo con este servidor (IP local por `http`); la prueba exige el motivo
+  `chain-cookie-loop`, no el nivel.
+- [x] T028 [P] [US2] Añadir al conjunto de referencia de Smart Check
   `apps/api/tests/fixtures/check/reference.json` un caso de fase 2 con bucle por cookie, nivel esperado
   `incomplete` y motivo `chain-cookie-loop`; comprobar que `apps/api/tests/unit/check-reference.test.ts`
   lo ejecuta y que el resto de casos mantiene su nivel (SC-005)
-- [ ] T029 [P] [US2] Pruebas del catálogo: `packages/rules/tests/` valida `levels.json` con la fila nueva
+- [x] T029 [P] [US2] Pruebas del catálogo: `packages/rules/tests/` valida `levels.json` con la fila nueva
   contra `packages/rules/schema/criteria.schema.json`, y la versión y el *lock* cuadran
   (`packages/rules/tests/version.test.ts`)
-- [ ] T030 [P] [US2] e2e en `apps/web/tests/e2e/inspect.spec.ts` y `apps/web/tests/e2e/check.spec.ts` con
+- [x] T030 [P] [US2] e2e en `apps/web/tests/e2e/inspect.spec.ts` y `apps/web/tests/e2e/check.spec.ts` con
   resultados simulados: Redirect Inspector muestra `ui.inspect.stop.cookie-loop`, nunca «las
   redirecciones forman un bucle»; Smart Check muestra el título `ui.check.title.cookie-loop` y la
   última dirección; en los tres idiomas; axe sin infracciones nuevas
 
 ### Implementation for User Story 2
 
-- [ ] T031 [P] [US2] Añadir los códigos `inspect.cookie-loop` y `check.reason.chain-cookie-loop` (sin
+- [x] T031 [P] [US2] Añadir los códigos `inspect.cookie-loop` y `check.reason.chain-cookie-loop` (sin
   parámetros) a `packages/core/src/codes.ts`, junto a los de su grupo
-- [ ] T032 [US2] En `packages/core/src/tools/inspect/types.ts`, `'cookie-loop'` en `StopReason`; en
+- [x] T032 [US2] En `packages/core/src/tools/inspect/types.ts`, `'cookie-loop'` en `StopReason`; en
   `packages/core/src/tools/inspect/logic.ts`, `seen` pasa a `Map<string, number>` (clave → índice del
   primer salto que la pidió), un `boolean[]` local con «alguna cabecera `set-cookie`, sin distinguir
   mayúsculas, sea cual sea su valor» por salto, y al detectar el bucle: si alguna respuesta entre el
   índice guardado y el salto actual, ambos incluidos, fijó una cookie, el último salto lleva
   `error: { code: 'inspect.cookie-loop' }` y la cadena termina con `done('cookie-loop', null)`; si no,
   `done('loop', url)` como hoy. El valor de la cabecera no se lee (research R5) (T023 en verde)
-- [ ] T033 [US2] `'cookie-loop'` en `ChainCondition` de `packages/core/src/tools/check/types.ts` y en
+- [x] T033 [US2] `'cookie-loop'` en `ChainCondition` de `packages/core/src/tools/check/types.ts` y en
   `chainConditions` de `packages/core/src/tools/check/full.ts`, en lugar de caer en `network` (T024 en
   verde)
-- [ ] T034 [US2] En `packages/core/src/tools/security/index.ts`, `cookie-loop` entra en la lista de
+- [x] T034 [US2] En `packages/core/src/tools/security/index.ts`, `cookie-loop` entra en la lista de
   motivos que dejan la parte `redirects` `incomplete` con el `error` del último salto (T025 en verde)
-- [ ] T035 [P] [US2] Catálogo: la fila `{ "id": "chain-cookie-loop", "when": { "chain": "cookie-loop" },
+- [x] T035 [P] [US2] Catálogo: la fila `{ "id": "chain-cookie-loop", "when": { "chain": "cookie-loop" },
   "effect": "incomplete", "item": "destination", "tool": "inspect", "phase": 2 }` en
   `packages/rules/data/check/levels.json`, junto a `chain-loop`; `cookie-loop` en el `enum` de `chain`
   de `packages/rules/schema/criteria.schema.json`; `packages/rules/package.json` a **1.13.0** y
   `packages/rules/catalog.lock.json` regenerado; actualizar las pruebas que fijan la versión del
   catálogo (`apps/api/tests/contract/reputation.test.ts`) (T028 y T029 en verde)
-- [ ] T036 [P] [US2] Contrato: `'cookie-loop'` en `StopReasonSchema` de `packages/contracts/src/v1/common.ts`
+- [x] T036 [P] [US2] Contrato: `'cookie-loop'` en `StopReasonSchema` de `packages/contracts/src/v1/common.ts`
   con el comentario de su versión; `packages/contracts/src/openapi.ts` a **1.21.0** con su frase en
   `info.description`; `packages/contracts/openapi.json` y el SDK regenerados
   (`pnpm --filter @urlkit/sdk generate`) (T026 en verde)
-- [ ] T037 [P] [US2] Textos `inspect.cookie-loop`, `check.reason.chain-cookie-loop`,
+  Además, `cookie-loop` en `StopReason` de los `openapi.yaml` diseñados de la 001 y la 002, contra
+  los que valida el arnés.
+- [x] T037 [P] [US2] Textos `inspect.cookie-loop`, `check.reason.chain-cookie-loop`,
   `ui.inspect.stop.cookie-loop` y `ui.check.title.cookie-loop` en `packages/i18n/src/es.json`,
   `packages/i18n/src/en.json` y `packages/i18n/src/de.json`, con el sentido de
   [chain-contract.md](./contracts/chain-contract.md) y sin «seguro», «fiable» ni sus equivalentes; las
   claves alemanas, a `specs/014-swiss-german-ui/validation/translation-review.md` en una fila «016,
   etapa B»
-- [ ] T038 [US2] En `apps/web/src/results/CheckResult.vue`, `cookie-loop` usa `ui.check.title.cookie-loop`
+- [x] T038 [US2] En `apps/web/src/results/CheckResult.vue`, `cookie-loop` usa `ui.check.title.cookie-loop`
   en el mapa de motivo → título y muestra la última dirección como los demás fines incompletos;
   `apps/web/src/results/InspectResult.vue` y `apps/web/src/results/HeadersResult.vue` ya pintan
   `ui.inspect.stop.${stopReason}` y solo necesitan el texto (T027 y T030 en verde)
-- [ ] T039 [US2] Comprobación real (quickstart, etapa B): buscar sitios públicos que fijan una cookie y
+- [x] T039 [US2] Comprobación real (quickstart, etapa B): buscar sitios públicos que fijan una cookie y
   redirigen a sí mismos (por ejemplo, comprobaciones de cookies de tiendas o de prensa) y anotar en
   `specs/016-chain-behavior/validation/cookie-loops.md` el dominio, la fecha y el resultado de
   `/v1/inspect`; si no se encuentra ninguno, anotarlo así
-- [ ] T040 [US2] Puertas de calidad de la etapa y su resultado en
+  Hecho el 2026-12-17 sobre 85 sitios: un solo `cookie-loop` (`www.chase.com`), por script y no `3xx`;
+  ningún bucle `302` real. Decidido el mismo día: solo cuentan los bucles de saltos HTTP (`3xx` y
+  `Refresh`); FR-010 y research R5 precisados, con sus pruebas en `inspect.test.ts`.
+- [x] T040 [US2] Puertas de calidad de la etapa y su resultado en
   `specs/016-chain-behavior/validation/quality-gates.md`
+  Hecho el 2026-12-17: todo en verde (3193 pruebas, 474 e2e, `size` bien); `lhci` queda para T060.
 
 **Checkpoint**: etapa B completa y publicable sola: un sitio que exige cookies ya no aparece como un
 bucle.

@@ -59,7 +59,8 @@ export type ChainCondition =
   | 'network'
   | 'unresolvable'
   | 'challenge'
-  | 'computed-redirect';
+  | 'computed-redirect'
+  | 'cookie-loop';
 
 export type ReputationCondition = 'url' | 'domain' | 'domain-shared' | 'not-consulted';
 

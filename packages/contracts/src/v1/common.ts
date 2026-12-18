@@ -55,6 +55,8 @@ export const StopReasonSchema = z.enum([
   // 1.14.0 (013): the chain reached a page that is not the destination.
   'challenge',
   'computed-redirect',
+  // 1.21.0 (016): a loop in which the site set a cookie; the destination was not seen.
+  'cookie-loop',
 ]);
 
 export const UrlInputSchema = z.string().min(1).max(32_000).openapi('UrlInput');

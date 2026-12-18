@@ -448,6 +448,43 @@ describe('securityTool', () => {
       });
   });
 
+  it('marks the redirects incomplete when the site asks for cookies (016 FR-010)', async () => {
+    const reason = { code: 'inspect.cookie-loop' } as const;
+    const looped: ChainObservation = {
+      chain: {
+        input: 'https://shop.example.com/',
+        hops: [
+          {
+            index: 0,
+            url: 'https://shop.example.com/',
+            status: 302,
+            type: 'temporary',
+            location: 'https://shop.example.com/',
+            durationMs: 1,
+            flags: [],
+            error: reason,
+          },
+        ],
+        final: null,
+        stopReason: 'cookie-loop',
+        totalMs: 1,
+        domains: 1,
+      },
+      finalResponse: null,
+    };
+    const r = await securityTool.run(
+      { url: 'https://shop.example.com/' },
+      {
+        catalog: CATALOG,
+        fetchChain: async () => ({ ok: true, value: looped }),
+        probeTls: async () => ({ kind: 'error', code: 'tls.timeout' }),
+        queryDns: async () => ({ kind: 'unavailable' }),
+      },
+    );
+    if (!r.ok) throw new Error('expected ok');
+    expect(r.value.parts.redirects).toEqual({ state: 'incomplete', reason });
+  });
+
   it('marks the redirects incomplete when the chain ends on a challenge page (013 FR-027)', async () => {
     const reason = { code: 'inspect.challenge', params: { provider: 'Cloudflare' } } as const;
     const challenged: ChainObservation = {

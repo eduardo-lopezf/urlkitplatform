@@ -1077,6 +1077,28 @@
       "expectedInfo": []
     },
     {
+      "id": "p2-cookie-loop",
+      "input": "https://tienda.example/",
+      "phase": 2,
+      "chain": {
+        "hops": [
+          {
+            "url": "https://tienda.example/",
+            "status": 302
+          },
+          {
+            "url": "https://login.tienda.example/check",
+            "status": 302,
+            "error": "inspect.cookie-loop"
+          }
+        ],
+        "stop": "cookie-loop"
+      },
+      "expectedLevel": "incomplete",
+      "expectedReasons": ["chain-cookie-loop"],
+      "expectedInfo": []
+    },
+    {
       "id": "p2-computed-redirect",
       "input": "https://sho.rt/abc",
       "phase": 2,

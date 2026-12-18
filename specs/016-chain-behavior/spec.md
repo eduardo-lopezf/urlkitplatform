@@ -94,7 +94,12 @@ Decisiones tomadas al redactar esta spec, a partir del compendio y del código:
   redirección HTTP inmediata, sin página intermedia.
 - Q: ¿R3 vale para un acortador que ya está en la lista? → A: No: ese ya se reconoce por su nombre
   (011, fase 1). R3 solo marca lo que la lista no conoce, para no decir lo mismo dos veces.
-
+- Q: ¿Un bucle de redirecciones por script cuenta como bucle por cookie? → A: No (decisión de la
+  persona del 2026-12-17, tras T039): solo los bucles en los que todos los saltos son redirecciones
+  HTTP, `3xx` o la cabecera `Refresh`, en las que la cookie vuelve con la petición siguiente. Un
+  bucle con algún salto por script o `meta refresh` sigue siendo `loop`: lo más probable es que el
+  analizador siga scripts condicionales que un navegador no ejecutaría juntos
+  (`validation/cookie-loops.md`).
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Cuántos sitios recorre el enlace (Priority: P1) — etapa A
@@ -233,7 +238,9 @@ redirección de marca legítima (`example.com/tienda` → `shop.example.com`) y 
 
 - **FR-010**: Cuando una cadena termine en bucle (001 FR-031) y alguna de las respuestas que forman el
   bucle haya fijado una cookie, el resultado MUST distinguirlo del bucle sin cookie con un motivo
-  propio y un código de mensaje público.
+  propio y un código de mensaje público. Solo cuenta si todos los saltos del bucle son redirecciones
+  HTTP (`3xx` o la cabecera `Refresh`); con algún salto por script o `meta refresh`, sigue siendo un
+  bucle (precisado el 2026-12-17).
 - **FR-011**: Redirect Inspector MUST decir, en ese caso, que el sitio exige cookies, que el
   analizador no las guarda y que por eso el destino no se ha visto.
 - **FR-012**: Smart Check MUST dar «incompleto» por ese motivo, como por una verificación anti-robots

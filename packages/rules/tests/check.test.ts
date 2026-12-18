@@ -119,6 +119,16 @@ describe('compiled check catalog', () => {
     const domains = catalog.check?.sharedPlatforms.map((p) => p.domain) ?? [];
     expect(new Set(domains).size).toBe(domains.length);
   });
+
+  it('leaves a loop caused by a cookie incomplete, never yellow (016 FR-011, catalog 1.13.0)', () => {
+    expect(catalog.check?.levels.find((r) => r.id === 'chain-cookie-loop')).toMatchObject({
+      when: { chain: 'cookie-loop' },
+      effect: 'incomplete',
+      item: 'destination',
+      tool: 'inspect',
+      phase: 2,
+    });
+  });
 });
 
 /**
