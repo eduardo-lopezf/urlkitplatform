@@ -37,6 +37,23 @@ está publicado es el registro del tráfico de red, que es lo único que se preg
 
 ## Respuesta
 
-_Pendiente._ Cuando llegue, se escribe el plazo en la fila de Hetzner de `docs/privacidad.md` y se
-cita aquí. Si Hetzner no contesta o no lo publica, la fila lo declara así, como ya se hace con
-Cloudflare, TweetFeed y Scaleway.
+Recibida el 2026-12-18 por correo, firmada por su departamento de Data Protection and Information
+Security Management. No enlaza ningún documento publicado: la fuente es la respuesta misma. Resumen,
+pregunta por pregunta:
+
+1. **Qué registra**: analiza los datos generales de los flujos de red del servidor y los evalúa de
+   forma automática para detectar patrones de ataque, abuso o interrupción de su infraestructura,
+   comparándolos con su experiencia y con patrones de referencia de bases de datos externas. No
+   publica sus métodos de análisis, para evitar que se eludan. Si detecta algo, limita o bloquea
+   conexiones, hace más comprobaciones y envía un aviso de abuso, al que se puede responder antes de
+   que decida si mantiene las medidas.
+2. **Cuánto tiempo**: los datos de flujo, 7 días como máximo. Si hubo aviso de abuso, la
+   comunicación y los datos de flujo relacionados, 3 años (§§ 195 y 199 del BGB, el plazo de
+   prescripción).
+3. **Base jurídica y acceso**: art. 6.1.b del RGPD (prestar el servicio contratado de forma fiable
+   y segura) y 6.1.f (interés legítimo en la seguridad de sus sistemas). Solo accede el personal
+   responsable del análisis de seguridad y de los casos de abuso. **No contestó** si los cede a
+   terceros fuera de un requerimiento legal; la fila de `docs/privacidad.md` lo dice así.
+4. **Helsinki frente a Alemania**: lo mismo, esté donde esté el servidor.
+
+Llevado a la fila de Hetzner de `docs/privacidad.md` el 2026-12-18, con lo que se cierra T114.

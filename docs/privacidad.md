@@ -376,15 +376,14 @@ copiarlo.
 
 ## Proveedores y qué registran
 
-> **Borrador (T114).** El despliegue ya está hecho (T111–T113) y la mayoría de las filas son
-> definitivas. Lo que sigue marcado como _por confirmar_ o _por elegir_ todavía no es un
-> compromiso: qué registra Hetzner. Lo que dicen los proveedores se consultó el 2026-11-12,
-> Porkbun el 2026-12-08 y Scaleway el 2026-12-17 (ver [Fuentes](#fuentes-de-los-proveedores)).
+> Tabla completa desde el 2026-12-18 (T114), con todos los proveedores del despliegue. Lo que dicen
+> los proveedores se consultó el 2026-11-12, Porkbun el 2026-12-08, Scaleway el 2026-12-17 y Hetzner
+> respondió por escrito el 2026-12-18 (ver [Fuentes](#fuentes-de-los-proveedores)).
 
 | Pieza | Quién | Qué recibe de tu visita | Qué registra |
 |---|---|---|---|
 | Web: páginas, código y catálogo de reglas | Cloudflare Pages | Tu IP, tu navegador y la página que abres (`/es/clean`). Nunca la URL que escribes: no sale del navegador, y en un enlace compartido va en el fragmento | Cloudflare trata tu IP y los datos de la conexión para servir la página y proteger su red. Para los registros que pone a nuestra disposición actúa como encargado del tratamiento, con su acuerdo de tratamiento de datos (DPA). No publica cuánto tiempo los guarda. El dominio de la web está en Cloudflare, así que su panel muestra al menos 31 días de analítica de tráfico en el plan gratuito; no la exportamos ni la usamos. No usamos Bot Fight Mode ni Zaraz. **Web Analytics**: Cloudflare inyecta su script de analítica por defecto en los dominios que pasan por su proxy; el 2026-12-08 se desactivó esa inyección, y se comprobó que la página no la lleva y que el navegador no contacta con `static.cloudflareinsights.com`. El sitio figura dado de alta en Web Analytics porque **desactivarla exige darlo de alta**; sin script no recibe nada |
-| Servidor de la API | Hetzner Cloud, un CPX22 en **Helsinki (Finlandia)**, es decir, en la Unión Europea | Tráfico cifrado: IPs, puertos y volumen. No ve rutas, consultas ni la URL que inspeccionas, porque el cifrado termina en nuestro Caddy | Actúa como encargado del tratamiento con un DPA. Su documentación dice que, con una ubicación de producto dentro de la UE, «los datos de tu servidor y los relacionados se guardan y procesan exclusivamente dentro de la UE», que las copias y las instantáneas se quedan también en la UE, y que «en general, no tenemos acceso a los datos procesados y almacenados en tu servidor». Lo que **no** dice, ni ahí ni en su política de privacidad, es qué registra del **tráfico de red** de un servidor cloud ni durante cuánto tiempo. _Por confirmar_ con Hetzner |
+| Servidor de la API | Hetzner Cloud, un CPX22 en **Helsinki (Finlandia)**, es decir, en la Unión Europea | Tráfico cifrado: IPs, puertos y volumen. No ve rutas, consultas ni la URL que inspeccionas, porque el cifrado termina en nuestro Caddy | Actúa como encargado del tratamiento con un DPA. Su documentación dice que, con una ubicación de producto dentro de la UE, «los datos de tu servidor y los relacionados se guardan y procesan exclusivamente dentro de la UE», que las copias y las instantáneas se quedan también en la UE, y que «en general, no tenemos acceso a los datos procesados y almacenados en tu servidor». Del **tráfico de red**, según su respuesta por escrito del 2026-12-18: analiza los datos generales de los flujos de red (no el contenido, que va cifrado) y los evalúa de forma automática para detectar ataques y abusos, comparándolos con su experiencia y con patrones de referencia de bases de datos externas. Guarda esos datos de flujo **7 días como máximo**. Si detecta un abuso y nos envía un aviso, guarda esa comunicación con los datos de flujo relacionados **3 años** (§§ 195 y 199 del Código Civil alemán). Base jurídica: el contrato y su interés legítimo en la seguridad de su red (art. 6.1.b y 6.1.f del RGPD). Solo accede el personal de seguridad y de gestión de abusos. Vale igual para Helsinki que para Alemania. No detalla sus métodos de análisis, por seguridad, ni dijo si cede esos datos a terceros fuera de un requerimiento legal |
 | Proxy TLS | Caddy, en nuestro servidor | La petición completa | Nada de la petición. El sitio de la API no tiene registro de accesos, y los errores llevan solo mensaje, estado y duración. Tampoco lo tiene el servidor que redirige de HTTP a HTTPS, que es otro servidor: hasta el 2026-12-02 su registro incluía la ruta y la consulta dentro de la cabecera `Location` de la respuesta, y ese día se corrigió. Comprobado el 2026-12-02 contra el servidor desplegado, y vigilado en cada ejecución de `infrastructure/check-selfhosted.sh`, cuya prueba de redirección lleva ruta y consulta a propósito |
 | Contadores de cuota | Valkey, en nuestro servidor | El seudónimo del día | El contador, que caduca con su ventana |
 | DNS del dominio | **Cloudflare**, DNS autoritativo de `urlpocketknife.com` desde el 2026-12-07. El nombre de la API está en modo «solo DNS»: Cloudflare resuelve el nombre y no ve ni una de tus peticiones a la API. El de la web sí pasa por su proxy, porque lo exige el alojamiento, y ya figura en la fila de arriba | Las consultas por el nombre de la API, que normalmente hace tu resolvedor y no tu dispositivo | Cloudflare **no publica** cuánto tiempo guarda las consultas a su DNS autoritativo, y se le ha preguntado sin respuesta publicada: esta tabla lo declara así en vez de prometer un plazo |
@@ -426,7 +425,9 @@ Consultadas el 2026-11-12:
   (DPA, ubicación de los datos, tratamiento exclusivo en la UE y falta de acceso a los datos del
   servidor; revisada el 2026-12-08) y
   [política de privacidad](https://www.hetzner.com/legal/privacy-policy/). Ninguna de las dos trata
-  el tráfico de red de los servidores cloud; la pregunta va a `data-protection@hetzner.com`.
+  el tráfico de red de los servidores cloud, así que se preguntó a su equipo de protección de datos;
+  su respuesta por escrito, del 2026-12-18, está resumida en
+  `specs/001-mvp-url-toolkit/validation/hetzner-question.md`.
 
 No se encontró documentación oficial sobre cuánto guarda Cloudflare las visitas a Pages ni las
 consultas a su DNS autoritativo, ni TweetFeed sobre las descargas de sus listas. La tabla lo dice
@@ -446,7 +447,7 @@ nadie sostiene o dejar la promesa en suspenso.
   un plazo de conservación; lo liga a las obligaciones legales de retención de registros. Dice que
   la mayoría de sus proveedores están en la Unión Europea, Estados Unidos e India.
 
-### Antes de quitar la marca de borrador
+### Lo que se cerró y lo que queda por decidir
 
 Cerrado el 2026-12-08: la fila de Porkbun, con su política enlazada y qué recibe ahora que su DNS ya
 no sirve la zona; la del DNS, sin el nombre provisional; la ubicación del servidor (Helsinki); la de
@@ -454,17 +455,18 @@ la web, con lo que ocurrió con la analítica de Cloudflare; la del correo, con 
 la de Stripe, con la cuenta, el plazo que no publica y el hecho de que el tratamiento no ocurre en
 la UE; y los plazos que Cloudflare y TweetFeed no publican, declarados como tales en vez de dejarlos
 en _por confirmar_. Cerrado el 2026-12-17: la fila de Scaleway, con los plazos de su política de
-Transactional Email, y el subdominio de envío, dado de alta el 2026-12-16. Queda, y **cada punto es una decisión o una respuesta ajena**, no una redacción:
+Transactional Email, y el subdominio de envío, dado de alta el 2026-12-16. Cerrado el 2026-12-18: la
+fila de Hetzner, con su respuesta por escrito sobre el tráfico de red. Con ella la tabla deja de ser un
+borrador.
 
-- **Preguntar a Hetzner** qué registra del tráfico de red de un servidor cloud y durante cuánto
-  tiempo. La pregunta está redactada en
-  `specs/001-mvp-url-toolkit/validation/hetzner-question.md` y la envía la persona responsable
-  desde su cuenta. Si no contesta, declararlo como se ha hecho con Cloudflare y TweetFeed.
-- **Decidir si hay copias fuera del servidor.** Hoy **no las hay**: la copia diaria vive en la
-  misma máquina que protege, y por eso no aparece ningún destino externo en la tabla. Es una
-  decisión consciente, no un descuido. Si algún día se guardan fuera, ese destino necesita su fila
-  aquí antes de recibir la primera copia, aunque la reciba cifrada: dentro van direcciones de
-  cuentas y URLs de historiales.
+Decidido el 2026-12-08: **no hay copias fuera del servidor**. La copia diaria vive en la misma
+máquina que protege, y por eso no aparece ningún destino externo en la tabla. Es una decisión
+consciente, no un descuido. Si algún día se cambia, ese destino necesita su fila aquí antes de
+recibir la primera copia, aunque la reciba cifrada: dentro van direcciones de cuentas y URLs de
+historiales.
+
+Lo que sigue son **decisiones** pendientes o repasos, no redacción:
+
 - **Decidir qué hacer con las direcciones que Scaleway conserva** de las cuentas borradas. Sus datos
   de envío guardan la dirección mientras el dominio siga activo, aunque la cuenta ya no exista,
   mientras que la tabla de la cuenta dice «hasta que borres la cuenta». Las opciones son decirlo

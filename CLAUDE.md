@@ -42,10 +42,11 @@ Si no modificaste ningún fichero, dilo explícitamente.
 
 El MVP está **implementado y en validación**: las cinco herramientas, la API `/v1` y la web
 funcionan en local con todas las puertas de calidad en verde. En `specs/001-mvp-url-toolkit/tasks.md`
-hay 150 de 152 tareas marcadas (T108a–T108h, T093a–T093e y T055a, enlaces encubiertos de Brave y aviso de Google en
+hay 151 de 152 tareas marcadas (T108a–T108h, T093a–T093e y T055a, enlaces encubiertos de Brave y aviso de Google en
 Redirect Inspector y en la sonda de cadena de la v2, su etiqueta en la web, su aviso en Explain URL, el parámetro de destino de los envoltorios en Explain URL y el aviso de enlace encubierto en Smart Cleaner, se añadieron y cerraron el 2026-12-08 en local). Quedan abiertas T103 (prueba de usabilidad con personas; el
-protocolo está ensayado y se hace en una sesión conjunta con 002/T098b) y **T114** (la tabla de
-proveedores, que espera decisiones). La guía está en `infrastructure/README.md`, "Despliegue
+protocolo está ensayado y se hace en una sesión conjunta con 002/T098b). **T114 está hecha**
+(2026-12-18): con la respuesta de Hetzner (datos de flujo de red, 7 días; 3 años si hubo aviso de
+abuso) la tabla de proveedores de `docs/privacidad.md` dejó de ser un borrador. La guía está en `infrastructure/README.md`, "Despliegue
 autogestionado".
 
 **T112 y T113 están hechas** (2026-12-07 y 2026-12-08): la web se publica desde Pages en
@@ -85,7 +86,7 @@ es un pendiente; no lo trates como tal ni propongas implementarlo. Lo analizado 
 decide lo contrario está en `infrastructure/README.md`, "Copias de seguridad".
 
 Todo lo que se podía preparar en local está hecho: el build se reprodujo con Node 24 y la tabla de proveedores de
-`docs/privacidad.md` (T114) solo espera decisiones y respuestas de los proveedores. El registro de
+`docs/privacidad.md` (T114) está completa. El registro de
 lo ejecutado está en `specs/001-mvp-url-toolkit/validation/`. La rama de trabajo es `main`. Spec Kit no crea ramas en
 este proyecto: la feature activa la indica `.specify/feature.json`.
 
@@ -433,7 +434,7 @@ Despliegue, lo que no se deduce del código:
   también falla sin reglas. Si cambias Compose, Caddy o egress-guard, ejecútalo.
 - Las copias de PostgreSQL las hace `infrastructure/backup.sh` (cron del servidor), cifradas para un
   certificado cuya clave privada **nunca** está en el servidor, y borra las vencidas aunque la copia
-  falle. Si lo cambias, ejecuta `infrastructure/check-backup.sh`. Queda elegir el destino externo.
+  falle. Si lo cambias, ejecuta `infrastructure/check-backup.sh`. No hay destino externo, por decisión (2026-12-08).
 - Se publica desde la rama `production`, no desde `main`: la web y el VPS la siguen, y solo avanza
   a commits que ya pasaron CI (`infrastructure/README.md`, "Publicar una versión").
 - La web envía HSTS sin `preload` a propósito; no lo añadas. Sentry y OTLP van vacíos en

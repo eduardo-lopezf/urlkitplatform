@@ -169,8 +169,6 @@ su dominio definitivo**.
 Pendiente:
 
 - Abrir los pagos: faltan el precio definitivo y las condiciones del servicio.
-- Publicar en [docs/privacidad.md](docs/privacidad.md) los proveedores elegidos y lo que guardan
-  sus registros (001, T114): solo falta la respuesta de Hetzner.
 - Las pruebas de usabilidad con personas. Los tiempos en producción ya están todos medidos: la v2 el
   2026-12-02, URL Reputation el 2026-12-05, la fase 2 de Smart Check el 2026-12-17 y la fase 1
   el 2026-12-18, todas por debajo del objetivo.
