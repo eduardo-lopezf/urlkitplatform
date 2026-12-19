@@ -223,6 +223,22 @@ de `infrastructure/check-selfhosted.sh` de esta publicación no se revisó aquí
 | La web, «Comprobar el enlace» con el enlace de GitHub | ✅ «Sin señales de alarma»; «Siguiente paso» solo con «Comprobar seguridad», sin Smart Cleaner (FR-045) |
 | La web, «Comprobar el enlace» con `utm_source` | ✅ «Siguiente paso» con «Comprobar seguridad» y Smart Cleaner (`m=safe`) |
 
+## La 016 y las condiciones del servicio en Checkout (2026-12-18)
+
+`main` y `production` avanzaron de `39d1623` a `2e057d4`. Entre lo publicado están la 016
+(`935f321`, `779d321`, `312a674`, `0eb5fb8` y `8a7ef68`; catálogo 1.13.0 y contrato 1.21.0) y
+009/T047a–T047e (`890a7df`: aceptar las condiciones en Checkout, con la página de las condiciones
+oculta hasta aprobarlas). El resto son documentos. Sin cambios en las reglas de salida. Ni el resultado
+de CI ni la salida de `infrastructure/check-selfhosted.sh` de esta publicación se revisaron aquí, y
+009/T047a–T047e no se comprobó contra el despliegue: los pagos siguen sin abrirse.
+
+| Comprobación | Resultado |
+|---|---|
+| `GET /v1/openapi.json` | ✅ contrato 1.21.0 |
+| `POST /v1/inspect` con `https://twitter.com/nasa` | ✅ `twitter.com` → `x.com/nasa`, `domains: 2`, `stopReason: "final"`, `catalogVersion` 1.13.0 |
+| `POST /v1/check` con `follow: true` y el mismo enlace | ✅ `no-signals`, `catalogVersion` 1.13.0, `destination.domains: 2` |
+| La web, `/es/`, `/en/` y `/de/`, páginas de Redirect Inspector y Smart Check | ✅ llevan `ui.inspect.domains`, `ui.check.domains`, `ui.check.title.cookie-loop`, `inspect.cookie-loop` y `chain-cookie-loop` |
+
 ## Correo de las cuentas (2026-12-16)
 
 Scaleway Transactional Email, región `fr-par`, con los pasos de `infrastructure/README.md`,

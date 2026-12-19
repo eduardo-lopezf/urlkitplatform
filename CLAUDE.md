@@ -367,8 +367,9 @@ nuevos están también en `de.json` y en la lista de revisión de 014/T040.
 acortadores: enmienda la 001 (FR-011, FR-051a) y precisa la 011 (FR-013) para leer sin red el destino
 codificado de las versiones 1, 2 y 3, y dice cuándo no se puede leer. URL Diff queda fuera.
 
-**Lo que dice el recorrido de una cadena** (`specs/016-chain-behavior`) está **hecha en local** con
-las puertas de calidad en verde (2026-12-17), **sin publicar**, y es la feature activa de Spec Kit.
+**Lo que dice el recorrido de una cadena** (`specs/016-chain-behavior`) está **publicada** desde el
+2026-12-18 (`production` en `2e057d4`; catálogo 1.13.0, contrato 1.21.0). Fue la feature activa de
+Spec Kit hasta la 017. Se hizo en local el 2026-12-17, con las puertas de calidad en verde.
 Enmienda la 001 (Redirect Inspector) y precisa la 011 (Smart Check, fase 2), sin herramientas ni
 endpoints nuevos y sin ninguna petición más:
 

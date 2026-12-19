@@ -141,3 +141,22 @@ En local con Node v26.5.0, con las etapas A y B (catálogo 1.13.0, contrato `/v1
 - **T060**: el quickstart de las etapas A y B (corpus de dominios, adaptador contra el servidor local y
   privacidad de la cookie, 40/40) y las puertas de la sección anterior; `pnpm lhci`, en verde a la
   primera (14 URLs, 48 pasadas). La etapa C del quickstart quedó como registro.
+
+## Publicación (2026-12-18)
+
+La persona llevó `main` y `production` a `2e057d4`, que publica la 016 con sus etapas A y B. Comprobado
+contra el despliegue el mismo día (registro en `specs/001-mvp-url-toolkit/validation/deployment-run.md`):
+
+- `/v1/openapi.json` declara la 1.21.0.
+- `POST /v1/inspect` con `https://twitter.com/nasa`: cadena `twitter.com` → `x.com/nasa`,
+  `domains: 2`, `stopReason: "final"`, `catalogVersion` 1.13.0.
+- `POST /v1/check` con `follow: true` y el mismo enlace: `catalogVersion` 1.13.0, nivel `no-signals` y
+  `destination.domains: 2`; el número de dominios no cambia el nivel (FR-004).
+- La web publicada en `/es/`, `/en/` y `/de/` lleva en las páginas de Redirect Inspector y Smart Check
+  los textos `ui.inspect.domains`, `ui.check.domains`, `ui.check.title.cookie-loop` e
+  `inspect.cookie-loop`, y el motivo `chain-cookie-loop`.
+
+No se comprobó un `cookie-loop` real en producción, porque no hay un sitio conocido que lo provoque
+(T039: el único bucle con cookie entre 85 sitios era de scripts y sigue siendo `loop`). Tampoco se
+revisaron desde aquí el resultado de CI de `2e057d4` ni la salida de
+`infrastructure/check-selfhosted.sh` de esta publicación.

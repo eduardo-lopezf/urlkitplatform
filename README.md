@@ -161,8 +161,8 @@ su dominio definitivo**.
   candidata R7). Publicado el 2026-12-16 (catálogo 1.12.0).
 - **Lo que dice el recorrido de una cadena** ([016](specs/016-chain-behavior/)): Redirect Inspector
   y Smart Check dicen cuántos dominios distintos recorre un enlace (R4) y distinguen el bucle de
-  redirecciones en el que el sitio exige cookies (R6), que Smart Check da por incompleto. Hecha en
-  local el 2026-12-17 (catálogo 1.13.0, contrato 1.21.0), sin publicar. Reconocer un acortador por su
+  redirecciones en el que el sitio exige cookies (R6), que Smart Check da por incompleto. Publicado
+  el 2026-12-18 (catálogo 1.13.0, contrato 1.21.0). Reconocer un acortador por su
   comportamiento (R3) se midió con enlaces reales y se descartó: marcaba también dos de cada tres
   cambios de dominio legítimos.
 
