@@ -47,6 +47,14 @@ const { text } = useText(props.lang);
           >
         </div>
         <p class="mono url">{{ hop.url }}</p>
+        <!-- 017 FR-020: where the form would go, as plain text; it is never submitted. -->
+        <p
+          v-if="hop.type === 'form-submit' && hop.location"
+          class="mono url"
+          data-testid="inspect-form-action"
+        >
+          {{ hop.method ?? 'GET' }} → {{ hop.location }}
+        </p>
         <ul v-if="hop.flags.length" class="flags">
           <li v-for="flag in hop.flags" :key="flag">{{ text(`ui.inspect.flag.${flag}`) }}</li>
         </ul>

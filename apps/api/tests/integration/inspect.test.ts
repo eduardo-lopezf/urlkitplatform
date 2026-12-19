@@ -86,6 +86,14 @@ beforeAll(async () => {
         .writeHead(302, { location: '/cookie-check', 'set-cookie': 'ok=1; Path=/' })
         .end();
     if (path === '/plain-loop') return void res.writeHead(302, { location: '/plain-loop' }).end();
+    // 017 US1: a page that submits a form on load to another route, which must never be asked.
+    if (path === '/form-post')
+      return void res
+        .writeHead(200, { 'content-type': 'text/html; charset=utf-8' })
+        .end(
+          '<form id="f" method="post" action="/recoger"><input type="hidden" name="t" value="x"></form>' +
+            '<script>document.getElementById("f").submit()</script>',
+        );
     if (path === '/404') return void res.writeHead(404).end();
     if (path === '/500') return void res.writeHead(500).end();
     res.writeHead(200).end();
@@ -193,6 +201,29 @@ describe('fetchHop with real undici', () => {
         ],
       },
     });
+  });
+
+  it('reports a form submitted on load and never asks for its address (017 US1)', async () => {
+    seen.length = 0;
+    const r = await inspect(`${base}/form-post`, hop(), catalog);
+    expect(r).toMatchObject({
+      ok: true,
+      value: {
+        stopReason: 'form-submit',
+        final: null,
+        catalogVersion: catalog.version,
+        hops: [
+          {
+            status: 200,
+            type: 'form-submit',
+            method: 'POST',
+            location: `${base}/recoger`,
+            error: { code: 'inspect.form-submit', params: { method: 'POST' } },
+          },
+        ],
+      },
+    });
+    expect(seen.map((s) => s.path)).toEqual(['/form-post']);
   });
 
   it('tells a loop caused by a cookie from a plain loop, with the real catalog (016 US2, SC-003)', async () => {

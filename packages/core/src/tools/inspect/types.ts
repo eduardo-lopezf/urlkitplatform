@@ -9,6 +9,8 @@ export type HopType =
   | 'refresh-header'
   | 'javascript'
   | 'interstitial'
+  // 017: a form the page submits on load, reported and never submitted.
+  | 'form-submit'
   | 'final';
 export type HopFlag = 'https-downgrade' | 'domain-change';
 export type StopReason =
@@ -21,7 +23,9 @@ export type StopReason =
   | 'challenge'
   | 'computed-redirect'
   // 016 FR-010: a loop in which some response set a cookie; the destination was not seen.
-  | 'cookie-loop';
+  | 'cookie-loop'
+  // 017 FR-010: the page submits a form on load; the analyzer never submits it.
+  | 'form-submit';
 
 export interface Hop {
   index: number;
@@ -34,6 +38,8 @@ export interface Hop {
   error?: MessageRef;
   /** Catalog rule that decided this hop: a cloaked link (FR-037a) or a challenge marker (013). */
   rule?: string;
+  /** Only on a `form-submit` hop whose form is known (017): how the browser would send it. */
+  method?: 'GET' | 'POST';
 }
 
 export interface RedirectChain {

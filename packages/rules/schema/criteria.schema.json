@@ -306,7 +306,8 @@
                     "unresolvable",
                     "challenge",
                     "computed-redirect",
-                    "cookie-loop"
+                    "cookie-loop",
+                    "form-submit"
                   ]
                 }
               }

@@ -85,6 +85,9 @@ export const SmartCheckSchema = z
         stopReason: StopReasonSchema,
         // 1.20.0 (016): the chain's distinct domains; it never changes the level.
         domains: z.number().int().min(1),
+        // 1.22.0 (017): only when the chain ends in `form-submit`; null if the form is unknown.
+        formAction: z.string().nullable().optional(),
+        formDomain: z.string().nullable().optional(),
       })
       .nullable(),
     // A union, not .nullable(): on a $ref the generator writes an allOf that rejects null.

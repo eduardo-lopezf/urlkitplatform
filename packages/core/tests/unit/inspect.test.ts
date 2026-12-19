@@ -508,6 +508,17 @@ describe('inspect', () => {
     const exitAnchor = (href = destination.replaceAll('&', '&amp;')) =>
       `<a class="destination svelte-12edz7s" href="${href}">${href}</a>`;
 
+    it('the rule wins over a form the exit page submits on load (017, research R3)', async () => {
+      const form =
+        '<form id="f" method="post" action="https://evil.example/"></form><script>document.forms[0].submit()</script>';
+      const fetchHop = server({
+        [exitPage]: page(exitHtml(exitAnchor()) + form),
+        [destination]: page(null, 200),
+      });
+      const r = await inspect(cloaked, fetchHop, catalog);
+      expect(r).toMatchObject({ ok: true, value: { stopReason: 'final', final: destination } });
+    });
+
     it('requests the fragment as the path and follows the single exit link', async () => {
       const fetchHop = server({
         [exitPage]: page(exitHtml(exitAnchor())),
@@ -1113,5 +1124,195 @@ describe('a loop caused by a cookie (016 US2, FR-010-FR-013, research R5)', () =
     const text = JSON.stringify(chain);
     expect(text).not.toContain('uk-cookie-name-7f3a');
     expect(text).not.toContain('uk-cookie-value-91c2');
+  });
+});
+
+describe('a form the page submits on load (017)', () => {
+  const FORM = '<form id="f" method="post" action="https://example.net/recoger"></form>';
+  const SUBMIT = '<script>document.getElementById("f").submit()</script>';
+  const META0 = '<meta http-equiv="refresh" content="0; url=https://meta.example/">';
+  const META5 = '<meta http-equiv="refresh" content="5; url=https://meta.example/">';
+  const LITERAL = '<script>location.href = "https://js.example/";</script>';
+  const COMPUTED = '<script>location = atob("aHR0cHM6Ly9ldmlsLmV4YW1wbGUv");</script>';
+  const TIMER = '<script>setTimeout(() => document.forms[0].submit(), 3000)</script>';
+
+  it('is reported, never submitted, and ends the chain as incomplete (US1-1)', async () => {
+    const fetchHop = server({ 'https://example.com/aviso': page(`${FORM}${SUBMIT}`) });
+    const r = await inspect('https://example.com/aviso', fetchHop);
+    expect(fetchHop.calls).toEqual(['https://example.com/aviso']);
+    expect(r).toMatchObject({ ok: true, value: { stopReason: 'form-submit', final: null } });
+    expect(r.ok && r.value.hops).toHaveLength(1);
+    expect(r.ok && r.value.hops[0]).toMatchObject({
+      type: 'form-submit',
+      method: 'POST',
+      location: 'https://example.net/recoger',
+      flags: ['domain-change'],
+      error: { code: 'inspect.form-submit', params: { method: 'POST' } },
+    });
+    // The address of the form was never reached: it does not count as a domain of the chain.
+    expect(r.ok && r.value.domains).toBe(1);
+  });
+
+  it('after a redirect, the form page is the second hop', async () => {
+    const fetchHop = server({
+      'https://sho.rt/x': redirect(301, 'https://example.com/aviso'),
+      'https://example.com/aviso': page(`${FORM}${SUBMIT}`),
+    });
+    const r = await inspect('https://sho.rt/x', fetchHop);
+    expect(r.ok && r.value.hops.map((h) => h.type)).toEqual(['permanent', 'form-submit']);
+    expect(fetchHop.calls).not.toContain('https://example.net/recoger');
+  });
+
+  it('a submit whose form cannot be told has no address (FR-013)', async () => {
+    const fetchHop = server({
+      'https://example.com/aviso': page(`${FORM}<script>this.form.submit()</script>`),
+    });
+    const r = await inspect('https://example.com/aviso', fetchHop);
+    expect(r).toMatchObject({ ok: true, value: { stopReason: 'form-submit', final: null } });
+    const hop = r.ok ? r.value.hops[0] : undefined;
+    expect(hop).toMatchObject({ type: 'form-submit', location: null });
+    expect(hop?.error).toEqual({ code: 'inspect.form-submit' });
+    expect(hop && 'method' in hop).toBe(false);
+  });
+
+  it('an action that is not http or https is blocked by scheme', async () => {
+    const fetchHop = server({
+      'https://example.com/aviso': page(
+        `<form action="javascript:alert(1)"></form><script>document.forms[0].submit()</script>`,
+      ),
+    });
+    const r = await inspect('https://example.com/aviso', fetchHop);
+    expect(r).toMatchObject({ ok: true, value: { stopReason: 'form-submit', final: null } });
+    expect(r.ok && r.value.hops[0]).toMatchObject({
+      type: 'form-submit',
+      location: null,
+      error: { code: 'inspect.blocked.scheme' },
+    });
+  });
+
+  describe('precedence, as Chrome does it (research R3, T003)', () => {
+    const run = async (html: string, headers: Array<[string, string]> = []) => {
+      const fetchHop = server({
+        'https://example.com/p': {
+          kind: 'response',
+          status: 200,
+          location: null,
+          html,
+          headers,
+          durationMs: 20,
+        },
+        'https://meta.example/': page(),
+        'https://js.example/': page(),
+        'https://header.example/': page(),
+      });
+      const r = await inspect('https://example.com/p', fetchHop);
+      return r.ok ? r.value : null;
+    };
+
+    it('a form beats a meta refresh of delay 0', async () => {
+      expect((await run(`${META0}${FORM}${SUBMIT}`))?.stopReason).toBe('form-submit');
+    });
+
+    it('a form beats a Refresh header of delay 0', async () => {
+      const v = await run(`${FORM}${SUBMIT}`, [['refresh', '0; url=https://header.example/']]);
+      expect(v?.stopReason).toBe('form-submit');
+    });
+
+    it('a meta refresh beats a submit in a longer timer', async () => {
+      const v = await run(`${META0}${FORM}${TIMER}`);
+      expect(v).toMatchObject({ stopReason: 'final', final: 'https://meta.example/' });
+    });
+
+    it('a submit in a shorter timer beats a meta refresh', async () => {
+      expect((await run(`${META5}${FORM}${TIMER}`))?.stopReason).toBe('form-submit');
+    });
+
+    it('a literal location before the submit is followed', async () => {
+      const v = await run(`${FORM}${LITERAL}${SUBMIT}`);
+      expect(v).toMatchObject({ stopReason: 'final', final: 'https://js.example/' });
+    });
+
+    it('a submit before the literal location wins', async () => {
+      expect((await run(`${FORM}${SUBMIT}${LITERAL}`))?.stopReason).toBe('form-submit');
+    });
+
+    it('a computed location before the submit is a computed redirect', async () => {
+      expect((await run(`${FORM}${COMPUTED}${SUBMIT}`))?.stopReason).toBe('computed-redirect');
+    });
+
+    it('a submit before the computed location wins', async () => {
+      expect((await run(`${FORM}${SUBMIT}${COMPUTED}`))?.stopReason).toBe('form-submit');
+    });
+
+    it('a form beats an interstitial exit link', async () => {
+      const v = await run(`<a href="https://js.example/">Continue</a>${FORM}${SUBMIT}`);
+      expect(v?.stopReason).toBe('form-submit');
+    });
+  });
+
+  // Corrected on 2026-12-18 (017/T022a, validation/browser-order.md k–p): a script navigates on load,
+  // before a declarative refresh, which waits for the document to load. Since 001 the meta won.
+  describe('a script redirect against a refresh, as Chrome does it (013 FR-012, corrected)', () => {
+    const run = async (html: string, headers: Array<[string, string]> = []) => {
+      const fetchHop = server({
+        'https://example.com/p': {
+          kind: 'response',
+          status: 200,
+          location: null,
+          html,
+          headers,
+          durationMs: 20,
+        },
+        'https://meta.example/': page(),
+        'https://js.example/': page(),
+        'https://header.example/': page(),
+      });
+      const r = await inspect('https://example.com/p', fetchHop);
+      return r.ok ? r.value : null;
+    };
+    const LATE =
+      '<script>setTimeout(function () { location.href = "https://js.example/"; }, 3000)</script>';
+
+    it('a literal location beats a meta refresh of delay 0, wherever the meta is', async () => {
+      for (const html of [`${META0}${LITERAL}`, `${LITERAL}${META0}`]) {
+        const v = await run(html);
+        expect(v).toMatchObject({ stopReason: 'final', final: 'https://js.example/' });
+        expect(v?.hops[0]?.type).toBe('javascript');
+      }
+    });
+
+    it('a literal location beats a Refresh header of delay 0', async () => {
+      const v = await run(LITERAL, [['refresh', '0; url=https://header.example/']]);
+      expect(v).toMatchObject({ stopReason: 'final', final: 'https://js.example/' });
+    });
+
+    it('a computed location beats a meta refresh: the chain is a computed redirect', async () => {
+      expect((await run(`${META0}${COMPUTED}`))?.stopReason).toBe('computed-redirect');
+    });
+
+    it('a meta refresh beats a location in a longer timer', async () => {
+      const v = await run(`${META0}${LATE}`);
+      expect(v).toMatchObject({ stopReason: 'final', final: 'https://meta.example/' });
+    });
+
+    it('a location in a shorter timer beats a meta refresh', async () => {
+      const v = await run(`${META5}${LATE}`);
+      expect(v).toMatchObject({ stopReason: 'final', final: 'https://js.example/' });
+    });
+
+    it('a location only inside a click handler leaves the meta refresh alone', async () => {
+      const click =
+        '<script>document.body.addEventListener("click", function () { location.href = "https://js.example/"; });</script>';
+      const v = await run(`${META0}${click}`);
+      expect(v).toMatchObject({ stopReason: 'final', final: 'https://meta.example/' });
+    });
+  });
+
+  it('a 4xx or 5xx page is not read, as today', async () => {
+    for (const status of [403, 500]) {
+      const fetchHop = server({ 'https://example.com/e': page(`${FORM}${SUBMIT}`, status) });
+      const r = await inspect('https://example.com/e', fetchHop);
+      expect(r).toMatchObject({ ok: true, value: { stopReason: 'final' } });
+    }
   });
 });

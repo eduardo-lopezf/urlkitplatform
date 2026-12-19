@@ -36,6 +36,8 @@ export const CODES = [
   'inspect.computed-redirect',
   // 016: the site redirects to itself until a cookie is kept; the analyzer keeps none
   'inspect.cookie-loop',
+  // 017: the page submits a form on load; the analyzer never submits it (param `method`, if known)
+  'inspect.form-submit',
 
   // Input and parser warnings (ParsedUrl.warnings)
   'input.multiple-urls',
@@ -228,6 +230,7 @@ export const CODES = [
   'check.reason.chain-challenge',
   'check.reason.chain-computed-redirect',
   'check.reason.chain-cookie-loop',
+  'check.reason.chain-form-submit',
   'check.item.real-domain.ok',
   'check.item.real-domain.warn',
   'check.item.real-domain.problem',

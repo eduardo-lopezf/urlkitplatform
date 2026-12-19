@@ -359,7 +359,8 @@ components:
         url: { type: string }
         status: { type: [integer, 'null'] }
         # 013 (contrato 1.14.0): refresh-header, el salto por la cabecera HTTP Refresh.
-        type: { type: string, enum: [permanent, temporary, meta-refresh, refresh-header, javascript, interstitial, final] }
+        # 017 (contrato 1.22.0): form-submit, un formulario que la página envía al cargar, nunca enviado.
+        type: { type: string, enum: [permanent, temporary, meta-refresh, refresh-header, javascript, interstitial, form-submit, final] }
         location: { type: [string, 'null'] }
         durationMs: { type: integer }
         flags:
@@ -367,6 +368,8 @@ components:
           items: { type: string, enum: [https-downgrade, domain-change] }
         error: { $ref: '#/components/schemas/MessageRef' }
         rule: { type: string, description: 'Regla del catálogo que decidió el salto: un enlace encubierto (FR-037a) o una marca de verificación (013 FR-024)' }
+        # 017 (contrato 1.22.0): solo en un salto form-submit cuyo formulario se conoce.
+        method: { type: string, enum: [GET, POST] }
 
     RedirectChain:
       type: object
@@ -377,7 +380,8 @@ components:
         final: { type: [string, 'null'] }
         # 013 (contrato 1.14.0): challenge y computed-redirect, finales que no son el destino.
         # 016 (contrato 1.21.0): cookie-loop, un bucle en el que el sitio fijó una cookie.
-        stopReason: { type: string, enum: [final, loop, max-hops, blocked, error, timeout, challenge, computed-redirect, cookie-loop] }
+        # 017 (contrato 1.22.0): form-submit, la página envía un formulario al cargar.
+        stopReason: { type: string, enum: [final, loop, max-hops, blocked, error, timeout, challenge, computed-redirect, cookie-loop, form-submit] }
         totalMs: { type: integer }
         # 016 (contrato 1.20.0): dominios registrables distintos de los saltos.
         domains: { type: integer, minimum: 1 }

@@ -323,6 +323,8 @@ async function phase2(
     computed?: boolean;
     /** 016 US2: the last hop redirects back because the site asks for cookies. */
     cookieLoop?: boolean;
+    /** 017 US1: the last page submits a form on load to this address. */
+    formTo?: string;
     /** 016: the distinct domains of the chain; by default, its different hosts. */
     domains?: number;
   } = {},
@@ -363,21 +365,31 @@ async function phase2(
                   error: { code: 'inspect.cookie-loop' as const },
                 }
               : {}),
+            ...(last && opts.formTo
+              ? {
+                  type: 'form-submit' as const,
+                  method: 'POST' as const,
+                  location: opts.formTo,
+                  error: { code: 'inspect.form-submit' as const, params: { method: 'POST' } },
+                }
+              : {}),
           };
         }),
         final:
-          opts.error || opts.challenge || opts.computed || opts.cookieLoop
+          opts.error || opts.challenge || opts.computed || opts.cookieLoop || opts.formTo
             ? null
             : (hops.at(-1) ?? null),
         stopReason: opts.challenge
           ? ('challenge' as const)
-          : opts.cookieLoop
-            ? ('cookie-loop' as const)
-            : opts.computed
-              ? ('computed-redirect' as const)
-              : opts.error
-                ? ('blocked' as const)
-                : ('final' as const),
+          : opts.formTo
+            ? ('form-submit' as const)
+            : opts.cookieLoop
+              ? ('cookie-loop' as const)
+              : opts.computed
+                ? ('computed-redirect' as const)
+                : opts.error
+                  ? ('blocked' as const)
+                  : ('final' as const),
         totalMs: 1,
         domains: opts.domains ?? new Set(hops.map((u) => new URL(u).hostname)).size,
       },
@@ -722,4 +734,40 @@ test('phase 2: a site that asks for cookies is incomplete, not a loop (016 US2)'
     await page.unroute('**/v1/check');
   }
   await expectAccessible(page);
+});
+
+test('phase 2: a page that submits a form on load is incomplete, with its domain (017 US1)', async ({
+  page,
+}) => {
+  const last = 'https://tienda.example/aviso';
+  for (const [lang, follow, title, domainText] of [
+    ['es', 'Comprobar el enlace', 'La página envía un formulario al abrirse', 'a example.net'],
+    ['en', 'Check the link', 'The page submits a form when it opens', 'to example.net'],
+    ['de', 'Link prüfen', 'Die Seite sendet beim Öffnen ein Formular ab', 'an example.net'],
+  ] as const) {
+    mockCheck(
+      page,
+      200,
+      await phase2('https://tienda.example/', ['https://tienda.example/', last], {
+        formTo: 'https://www.example.net/recoger',
+      }),
+    );
+    await page.goto(`/${lang}/check`);
+    await paste(page, 'https://tienda.example/');
+    await page.getByRole('button', { name: follow }).click();
+    await expect(level(page)).toHaveAttribute('data-level', 'incomplete');
+    await expect(level(page)).toContainText(title);
+    await expect(page.getByTestId('check-form-domain')).toContainText(domainText);
+    await page.unroute('**/v1/check');
+  }
+  await expectAccessible(page);
+});
+
+test('phase 2: without a form, there is no form line (017)', async ({ page }) => {
+  mockCheck(page, 200, await phase2('https://tienda.example/', ['https://tienda.example/']));
+  await page.goto('/es/check');
+  await paste(page, 'https://tienda.example/');
+  await followButton(page).click();
+  await expect(level(page)).toHaveAttribute('data-level', 'no-signals');
+  await expect(page.getByTestId('check-form-domain')).toHaveCount(0);
 });

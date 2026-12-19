@@ -215,3 +215,66 @@ describe('reputationTool', () => {
     expect(reputationTool).toMatchObject({ id: 'reputation', runsOn: 'server' });
   });
 });
+
+describe('the address of a form submitted on load (017 FR-022, research R7)', () => {
+  const formHop = (location: string | null) =>
+    hop(0, 'https://go.example.net/aviso', {
+      type: 'form-submit',
+      location,
+      ...(location ? { method: 'POST' as const } : {}),
+      error: { code: 'inspect.form-submit', ...(location ? { params: { method: 'POST' } } : {}) },
+    });
+
+  it('is looked up too, last, and its listing is reported; the chain stays incomplete', async () => {
+    const { asked, lookup } = recorder();
+    const r = await reputationTool.run(
+      { url: 'https://go.example.net/aviso' },
+      {
+        catalog: CATALOG,
+        lookupReputation: lookup,
+        fetchChain: chainOf([formHop('https://phish.example.com/login')], 'form-submit'),
+      },
+    );
+    expect(asked.at(-1)?.map((k) => k.url)).toEqual(['go.example.net/aviso', LISTED]);
+    expect(r.ok && r.value.hops.map((h) => [h.url, h.sources[0]?.state])).toEqual([
+      ['https://go.example.net/aviso', 'not-listed'],
+      ['https://phish.example.com/login', 'listed'],
+    ]);
+    expect(r.ok && r.value.chain).toMatchObject({ state: 'incomplete', stopReason: 'form-submit' });
+  });
+
+  it('without an address, nothing more is looked up', async () => {
+    const { asked, lookup } = recorder();
+    await reputationTool.run(
+      { url: 'https://go.example.net/aviso' },
+      {
+        catalog: CATALOG,
+        lookupReputation: lookup,
+        fetchChain: chainOf([formHop(null)], 'form-submit'),
+      },
+    );
+    expect(asked.at(-1)?.map((k) => k.url)).toEqual(['go.example.net/aviso']);
+  });
+
+  it('the location of the last hop is not looked up for any other ending', async () => {
+    const { asked, lookup } = recorder();
+    await reputationTool.run(
+      { url: 'https://go.example.net/aviso' },
+      {
+        catalog: CATALOG,
+        lookupReputation: lookup,
+        fetchChain: chainOf(
+          [
+            hop(0, 'https://go.example.net/aviso', {
+              type: 'javascript',
+              location: 'https://phish.example.com/login',
+              error: { code: 'inspect.computed-redirect' },
+            }),
+          ],
+          'computed-redirect',
+        ),
+      },
+    );
+    expect(asked.at(-1)?.map((k) => k.url)).toEqual(['go.example.net/aviso']);
+  });
+});

@@ -90,7 +90,8 @@ export const securityTool: ToolDefinition<{ url: string }, SecurityReview> = {
             chain.stopReason === 'error' ||
             chain.stopReason === 'challenge' ||
             chain.stopReason === 'computed-redirect' ||
-            chain.stopReason === 'cookie-loop'
+            chain.stopReason === 'cookie-loop' ||
+            chain.stopReason === 'form-submit'
           ? { state: 'incomplete', reason: stop ?? { code: 'inspect.network' }, value: chain }
           : { state: 'complete', value: chain };
     const headers: Part<HeadersAnalysis> =

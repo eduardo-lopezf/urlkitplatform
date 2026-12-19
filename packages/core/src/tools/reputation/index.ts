@@ -50,6 +50,13 @@ export function reputationOfChain(
     const keys = reputationKeys(hop.url);
     if (keys.ok) reached.push({ url: hop.url, keys: keys.value });
   }
+  // 017 FR-022, research R7: where a form submitted on load would go is looked up too. It was never
+  // reached, but the lookup is local and that address is where the person would land.
+  const last = chain.hops.at(-1);
+  if (chain.stopReason === 'form-submit' && last?.location) {
+    const keys = reputationKeys(last.location);
+    if (keys.ok) reached.push({ url: last.location, keys: keys.value });
+  }
   const found = lookupReputation(reached.map((h) => h.keys));
   if ('kind' in found) return 'disabled';
   const stop = chain.hops.at(-1)?.error;

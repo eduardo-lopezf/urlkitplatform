@@ -57,6 +57,8 @@ export const StopReasonSchema = z.enum([
   'computed-redirect',
   // 1.21.0 (016): a loop in which the site set a cookie; the destination was not seen.
   'cookie-loop',
+  // 1.22.0 (017): the page submits a form on load, which the analyzer never submits.
+  'form-submit',
 ]);
 
 export const UrlInputSchema = z.string().min(1).max(32_000).openapi('UrlInput');

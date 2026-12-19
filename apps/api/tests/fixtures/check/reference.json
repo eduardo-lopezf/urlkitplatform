@@ -1099,6 +1099,28 @@
       "expectedInfo": []
     },
     {
+      "id": "p2-form-submit",
+      "input": "https://sho.rt/form",
+      "phase": 2,
+      "chain": {
+        "hops": [
+          {
+            "url": "https://sho.rt/form",
+            "status": 301
+          },
+          {
+            "url": "https://aviso.example/",
+            "status": 200,
+            "error": "inspect.form-submit"
+          }
+        ],
+        "stop": "form-submit"
+      },
+      "expectedLevel": "incomplete",
+      "expectedReasons": ["chain-form-submit"],
+      "expectedInfo": []
+    },
+    {
       "id": "p2-computed-redirect",
       "input": "https://sho.rt/abc",
       "phase": 2,

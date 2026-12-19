@@ -180,6 +180,7 @@ export function checkTable(): CheckCatalog {
       ),
       row('chain-challenge', { chain: 'challenge' }, 'incomplete', 'destination', 'inspect', 2),
       row('chain-cookie-loop', { chain: 'cookie-loop' }, 'incomplete', 'destination', 'inspect', 2),
+      row('chain-form-submit', { chain: 'form-submit' }, 'incomplete', 'destination', 'inspect', 2),
       row(
         'chain-computed-redirect',
         { chain: 'computed-redirect' },

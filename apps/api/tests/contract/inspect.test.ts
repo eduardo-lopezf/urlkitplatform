@@ -75,6 +75,57 @@ describe('POST /v1/inspect contract', () => {
     });
   });
 
+  it('200 returns a chain that stops on a form submitted on load (1.22.0, 017 US1)', async () => {
+    const { app } = testApp({
+      inspectFetcher: fake({
+        'https://example.com/aviso': {
+          kind: 'response',
+          status: 200,
+          location: null,
+          html: '<form id="f" method="post" action="https://example.net/recoger"></form><script>document.getElementById("f").submit()</script>',
+          headers: [],
+          durationMs: 12,
+        },
+      }),
+    });
+    const res = await post(app, '/v1/inspect', { url: 'https://example.com/aviso' });
+    expect(res.status).toBe(200);
+    const body = await expectContract(res, 'post', '/inspect');
+    expect(body).toMatchObject({
+      stopReason: 'form-submit',
+      final: null,
+      hops: [
+        {
+          status: 200,
+          type: 'form-submit',
+          method: 'POST',
+          location: 'https://example.net/recoger',
+          error: { code: 'inspect.form-submit', params: { method: 'POST' } },
+        },
+      ],
+    });
+  });
+
+  it('declares form-submit and the hop method in the published contract (1.22.0, 017)', async () => {
+    const { app } = testApp({
+      inspectFetcher: fake({
+        'https://example.com/aviso': {
+          kind: 'response',
+          status: 200,
+          location: null,
+          html: '<form action="/a"></form><script>document.forms[0].submit()</script>',
+          headers: [],
+          durationMs: 12,
+        },
+      }),
+    });
+    const res = await post(app, '/v1/inspect', { url: 'https://example.com/aviso' });
+    expect(await conforms(res, 'post', '/inspect')).toMatchObject({
+      stopReason: 'form-submit',
+      hops: [{ type: 'form-submit', method: 'GET', location: 'https://example.com/a' }],
+    });
+  });
+
   it('never returns more than 21 hops', async () => {
     const map: Record<string, HopResponse> = {};
     for (let i = 0; i < 30; i++)

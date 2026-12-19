@@ -60,7 +60,8 @@ export type ChainCondition =
   | 'unresolvable'
   | 'challenge'
   | 'computed-redirect'
-  | 'cookie-loop';
+  | 'cookie-loop'
+  | 'form-submit';
 
 export type ReputationCondition = 'url' | 'domain' | 'domain-shared' | 'not-consulted';
 
@@ -146,6 +147,12 @@ export interface SmartCheck {
     stopReason: StopReason;
     /** The chain's distinct domains; context only, it never changes the level (016 FR-003). */
     domains: number;
+    /**
+     * Only when the chain ends in `form-submit` (017 FR-021): where the form would send the browser
+     * and its registrable domain, or null if the form cannot be told.
+     */
+    formAction?: string | null;
+    formDomain?: string | null;
   } | null;
   reputation: ReputationCheck | null;
   recommendations: Array<{ tool: ToolId; reason: MessageRef }>;

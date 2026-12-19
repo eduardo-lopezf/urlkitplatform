@@ -241,7 +241,13 @@ ejemplo), que pasarían de «sin señales» a «incompleto».
   refresh`, la redirección JavaScript literal y la página intermedia (001, FR-037). El orden entre la
   cabecera y `meta refresh` MUST confirmarse contra los navegadores actuales en la investigación del
   plan. *Confirmado el 2026-12-12* (T039): entre las dos va la de retraso menor, y con el mismo
-  retraso el `meta`.
+  retraso el `meta`. *Corregido el 2026-12-18* (017/T022a, por decisión de la persona; medido en
+  Chrome 159, `specs/017-auto-submit-form/validation/browser-order.md`): una redirección por script al
+  cargar (asignación literal o calculada a `location`, o el envío de un formulario de la 017) **va
+  antes** que la cabecera y que `meta refresh`, porque la actualización declarativa espera a que el
+  documento termine de cargar; salvo si va en un temporizador más largo que su retraso, o sin retraso
+  literal. Con la calculada, la cadena termina como `computed-redirect` (FR-030). Hasta entonces, desde
+  la 001, ganaba el `meta refresh`.
 - **FR-013**: La lectura de la cabecera MUST NOT exigir leer el cuerpo de la respuesta: vale también
   para respuestas que no son HTML.
 

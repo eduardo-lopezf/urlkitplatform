@@ -71,8 +71,8 @@ describe('report rows (008)', () => {
     expect(rowOf('inspect', flagged).flags).toBe('domain-change; https-downgrade');
   });
 
-  it.each(['challenge', 'computed-redirect', 'cookie-loop'])(
-    'writes the 013 and 016 stop reason %s in the same stop column, with no final URL',
+  it.each(['challenge', 'computed-redirect', 'cookie-loop', 'form-submit'])(
+    'writes the 013, 016 and 017 stop reason %s in the same stop column, with no final URL',
     (stopReason) => {
       const r = results.inspect as Result;
       const cells = rowOf('inspect', { ...r, final: null, stopReason });

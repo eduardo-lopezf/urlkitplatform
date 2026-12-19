@@ -215,6 +215,63 @@ describe('POST /v1/check with follow: true (phase 2)', () => {
     expect(body.reputation?.scope.consulted.sort()).toEqual(['fixture-domains', 'fixture-urls']);
   });
 
+  it('says where a form submitted on load would go (1.22.0, 017 FR-021)', async () => {
+    const url = 'https://shop.example/aviso';
+    const fetcher: FetchChain = async (input) => ({
+      ok: true,
+      value: {
+        chain: {
+          input,
+          hops: [
+            {
+              index: 0,
+              url,
+              status: 200,
+              type: 'form-submit',
+              method: 'POST',
+              location: 'https://collect.example.net/recoger',
+              durationMs: 1,
+              flags: ['domain-change'],
+              error: { code: 'inspect.form-submit', params: { method: 'POST' } },
+            },
+          ],
+          final: null,
+          stopReason: 'form-submit',
+          totalMs: 1,
+          domains: 1,
+        },
+        finalResponse: null,
+      },
+    });
+    const { app } = testApp({ chainFetcher: () => fetcher, reputation: lists });
+    const res = await post(app, '/v1/check', { url, follow: true });
+    const body = (await conforms(res, 'post', '/check')) as Body & {
+      destination: { formAction?: string | null; formDomain?: string | null };
+    };
+    expect(SmartCheckSchema.safeParse(body).success).toBe(true);
+    expect(body).toMatchObject({ level: 'incomplete' });
+    expect(body.destination).toMatchObject({
+      stopReason: 'form-submit',
+      formAction: 'https://collect.example.net/recoger',
+      formDomain: 'example.net',
+    });
+  });
+
+  it('a form that cannot be told gives a null address, and no other ending has the fields', async () => {
+    const urls = ['https://shop.example/aviso'];
+    const { app } = followApp(urls, { stop: 'form-submit', error: 'inspect.form-submit' });
+    const res = await post(app, '/v1/check', { url: urls[0], follow: true });
+    const body = (await conforms(res, 'post', '/check')) as Body & { destination: object };
+    expect(body.destination).toMatchObject({ formAction: null, formDomain: null });
+    const plain = followApp(['https://shop.example/']);
+    const other = await post(plain.app, '/v1/check', {
+      url: 'https://shop.example/',
+      follow: true,
+    });
+    const otherBody = (await conforms(other, 'post', '/check')) as Body & { destination: object };
+    expect('formAction' in otherBody.destination).toBe(false);
+  });
+
   it('says how many domains the chain went through (1.20.0, 016 US1)', async () => {
     const urls = ['https://go.example/a', 'https://t.example/c', 'https://shop.example/'];
     const { app } = followApp(urls);

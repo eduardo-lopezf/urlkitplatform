@@ -356,3 +356,66 @@ test('a site that asks for cookies does not say the redirects loop (016 US2)', a
   await expect(page.getByText(/bucle|loop|Schleife/i)).toHaveCount(0);
   await expectAccessible(page);
 });
+
+test('a page that submits a form on load: reported, never submitted (017 US1)', async ({
+  page,
+}) => {
+  await page.route('**/v1/inspect', (route) =>
+    route.fulfill({
+      status: 200,
+      contentType: 'application/json',
+      headers: { 'Access-Control-Allow-Origin': '*' },
+      body: JSON.stringify({
+        input: 'https://tienda.example/aviso',
+        hops: [
+          {
+            index: 0,
+            url: 'https://tienda.example/aviso',
+            status: 200,
+            type: 'form-submit',
+            method: 'POST',
+            location: 'https://example.net/recoger',
+            durationMs: 40,
+            flags: ['domain-change'],
+            error: { code: 'inspect.form-submit', params: { method: 'POST' } },
+          },
+        ],
+        final: null,
+        stopReason: 'form-submit',
+        totalMs: 40,
+        domains: 1,
+        catalogVersion: '1.14.0',
+      }),
+    }),
+  );
+  for (const [lang, button, type, stop] of [
+    [
+      'es',
+      'Inspeccionar',
+      'Envío de formulario (detectado, no enviado)',
+      'Se detuvo: la página envía un formulario al cargar',
+    ],
+    [
+      'en',
+      'Inspect',
+      'Form submission (detected, not submitted)',
+      'Stopped: the page submits a form on load',
+    ],
+    [
+      'de',
+      'Untersuchen',
+      'Formularversand (erkannt, nicht abgesendet)',
+      'Abgebrochen: Die Seite sendet beim Laden ein Formular ab',
+    ],
+  ] as const) {
+    await page.goto(`/${lang}/inspect`);
+    await fill(page, 'URL', 'https://tienda.example/aviso');
+    await page.getByRole('button', { name: button }).click();
+    await expect(page.getByText(type)).toBeVisible();
+    await expect(page.getByText(stop)).toBeVisible();
+    await expect(page.getByTestId('inspect-form-action')).toHaveText(
+      'POST → https://example.net/recoger',
+    );
+  }
+  await expectAccessible(page);
+});

@@ -12,6 +12,8 @@ export const HopSchema = z
       'refresh-header',
       'javascript',
       'interstitial',
+      // 1.22.0 (017): a form the page submits on load, reported and never submitted.
+      'form-submit',
       'final',
     ]),
     location: z.string().nullable().optional(),
@@ -20,6 +22,8 @@ export const HopSchema = z
     error: MessageRefSchema.optional(),
     /** Catalog rule that decided the hop: a cloaked link (001 FR-037a) or a challenge (013). */
     rule: z.string().optional(),
+    /** 1.22.0 (017): only on a `form-submit` hop whose form is known. */
+    method: z.enum(['GET', 'POST']).optional(),
   })
   .openapi('Hop');
 

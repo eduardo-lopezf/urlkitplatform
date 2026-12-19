@@ -390,6 +390,39 @@ endpoints nuevos y sin ninguna petición más:
   vuelvas a proponer sin otra señal que los separe.
 - El CSV de los informes no cambia: `domains` no tiene columna y `cookie-loop` va en la de `stop`.
 
+**El formulario que se envía al cargar** (`specs/017-auto-submit-form`) está **hecha en local** con las
+puertas de calidad en verde (2026-12-18), **sin publicar**, y es la feature activa de Spec Kit. Es la
+candidata R5 del compendio de acortadores, la última sin spec. Enmienda la 001 (Redirect Inspector) y
+precisa la 011 (Smart Check, fase 2), sin herramientas ni endpoints nuevos y sin ninguna petición más:
+
+- **Se detecta y se informa, nunca se envía** (001 FR-033): enviar un formulario es una acción, no una
+  lectura. El salto pasa a `form-submit` («Envío de formulario (detectado, no enviado)»), con su
+  `method` y su `location` (la dirección del formulario, resuelta como el navegador: `<base>`,
+  `action` vacío como la propia página, `GET` por defecto), y la cadena termina con el motivo
+  `form-submit` y `final: null`. Nunca se pide esa dirección. Smart Check da «incompleto» (fila
+  `chain-form-submit`) y muestra `destination.formDomain`; **URL Reputation busca también la dirección
+  del formulario** (decisión de la persona, 2026-12-18), y si está listada manda el rojo. Catálogo
+  1.14.0, contrato 1.22.0 (los números que la etapa C de la 016 reservó y nunca publicó).
+- **Qué cuenta** (`packages/core/src/tools/inspect/form.ts`): `submit()` sin argumentos o
+  `requestSubmit()` sobre un formulario que se identifica sin ejecutar código, al cargar, con la regla
+  de la 013 **más** los manejadores de `load` y `DOMContentLoaded` y el `onload` de `<body>`. No cuentan
+  `onclick`, una función que solo se define, `$("#f").submit(handler)`, `target` a un marco o
+  `_blank`, ni `method="dialog"`. Si no se puede saber qué formulario, el salto va **sin dirección**.
+  Las utilidades de scripts viven en `script.ts`, compartidas con `logic.ts`.
+- **Precedencia medida en Chrome 159** (T003, `validation/browser-order.md`): **toda navegación por
+  script al cargar** (envío de formulario o asignación a `location`, literal o calculada) gana a `meta
+  refresh` y a la cabecera `Refresh`, salvo si va en un temporizador más largo; entre ellas, la primera
+  del script. Para la asignación a `location` es una **corrección de la 001** que la persona decidió el
+  2026-12-18 (T022a, nota en 013 FR-012): hasta entonces ganaba el `meta`. Safari no se probó (falta
+  activar su automatización).
+- **De los campos no se lee nada**, ni nombres ni valores: solo las etiquetas `<form>` y `<base>`.
+  `form-privacy.test.ts` lo vigila en las respuestas, el historial, los informes y el registro.
+- **SC-003** (`validation/real-forms.md`): 0 de 34 páginas reales con formularios de la persona en
+  `form-submit`; 9 de 11 réplicas de formularios autoenviados legítimos (SAML, OpenID Connect
+  `form_post`, 3-D Secure, pasarelas) pasan a «incompleto», el coste aceptado. `www.reddit.com/login/`
+  sirvió al analizador una verificación anti-robots que se envía sola: un verdadero positivo. Un
+  script externo (SimpleSAMLphp) no se ve.
+
 **Catálogo 1.11.0**, hecho en local el 2026-12-15 y publicado el 2026-12-16: T1, T2, T3, T5 y T7 del compendio de
 seguimiento, sin spec, porque son reglas nuevas (MINOR). `tracking.x-share` (`s` y `t`, solo en X;
 regla nueva, porque ampliar `tracking.twitter-share` sería MAJOR), `tracking.adobe-mc` y
@@ -475,7 +508,7 @@ de las specs que salen de ellos:
 | Compendio | Candidatas (anexo A) | Qué salió de él |
 |---|---|---|
 | `docs/compendio-ataques-url.md` | A1–A13 | La 012 |
-| `docs/compendio-acortadores-redirecciones.md` | R1–R8 | La 013 (R1, R2 y el script calculado), la corrección R8 del fragmento en los `3xx`, la 015 (R7) y la 016 (R4 y R6; R3 medida y descartada) |
+| `docs/compendio-acortadores-redirecciones.md` | R1–R8 | La 013 (R1, R2 y el script calculado), la corrección R8 del fragmento en los `3xx`, la 015 (R7), la 016 (R4 y R6; R3 medida y descartada) y la 017 (R5) |
 | `docs/compendio-seguimiento-enlaces.md` | T1–T7 | Nada todavía |
 
 Los tres tienen la misma forma: técnicas con su tabla de cobertura, recomendaciones (§9), el anexo A

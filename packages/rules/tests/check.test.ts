@@ -129,6 +129,16 @@ describe('compiled check catalog', () => {
       phase: 2,
     });
   });
+
+  it('leaves a form submitted on load incomplete, never «no signals» (017 FR-021, catalog 1.14.0)', () => {
+    expect(catalog.check?.levels.find((r) => r.id === 'chain-form-submit')).toMatchObject({
+      when: { chain: 'form-submit' },
+      effect: 'incomplete',
+      item: 'destination',
+      tool: 'inspect',
+      phase: 2,
+    });
+  });
 });
 
 /**

@@ -485,6 +485,46 @@ describe('securityTool', () => {
     expect(r.value.parts.redirects).toEqual({ state: 'incomplete', reason });
   });
 
+  it('marks the redirects incomplete when the page submits a form on load (017 FR-023)', async () => {
+    const reason = { code: 'inspect.form-submit', params: { method: 'POST' } } as const;
+    const submitted: ChainObservation = {
+      chain: {
+        input: 'https://shop.example.com/',
+        hops: [
+          {
+            index: 0,
+            url: 'https://shop.example.com/',
+            status: 200,
+            type: 'form-submit',
+            method: 'POST',
+            location: 'https://collect.example.net/recoger',
+            durationMs: 1,
+            flags: ['domain-change'],
+            error: reason,
+          },
+        ],
+        final: null,
+        stopReason: 'form-submit',
+        totalMs: 1,
+        domains: 1,
+      },
+      finalResponse: null,
+    };
+    const r = await securityTool.run(
+      { url: 'https://shop.example.com/' },
+      {
+        catalog: CATALOG,
+        fetchChain: async () => ({ ok: true, value: submitted }),
+        probeTls: async () => ({ kind: 'error', code: 'tls.timeout' }),
+        queryDns: async () => ({ kind: 'unavailable' }),
+      },
+    );
+    if (!r.ok) throw new Error('expected ok');
+    expect(r.value.parts.redirects).toEqual({ state: 'incomplete', reason });
+    // The page that submits the form is not the destination: its headers are not the site's.
+    expect(r.value.parts.headers.state).not.toBe('complete');
+  });
+
   it('marks the redirects incomplete when the chain ends on a challenge page (013 FR-027)', async () => {
     const reason = { code: 'inspect.challenge', params: { provider: 'Cloudflare' } } as const;
     const challenged: ChainObservation = {

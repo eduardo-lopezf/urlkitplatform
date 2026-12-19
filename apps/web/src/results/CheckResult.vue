@@ -26,7 +26,10 @@ const { text } = useText(props.lang);
  * FR-027a and 013 FR-025: the chain stopped before the destination, and why, as the key of its
  * title. The address where it stopped is shown in both cases.
  */
-const STOPPED: Record<string, 'down' | 'challenge' | 'computed-redirect' | 'cookie-loop'> = {
+const STOPPED: Record<
+  string,
+  'down' | 'challenge' | 'computed-redirect' | 'cookie-loop' | 'form-submit'
+> = {
   'chain-unresolvable': 'down',
   'chain-network': 'down',
   'chain-timeout': 'down',
@@ -34,6 +37,8 @@ const STOPPED: Record<string, 'down' | 'challenge' | 'computed-redirect' | 'cook
   'chain-computed-redirect': 'computed-redirect',
   // 016 FR-011: the site asks for cookies, so the destination was not seen.
   'chain-cookie-loop': 'cookie-loop',
+  // 017 FR-021: the page submits a form on load, which is never submitted.
+  'chain-form-submit': 'form-submit',
 };
 const stopped = computed(() =>
   props.result.destination !== null && props.result.destination.final === null
@@ -283,6 +288,10 @@ onBeforeUnmount(() => cancelAnimationFrame(frame));
       <!-- 016 FR-003: context only, from two sites; absent in results saved before the 016. -->
       <p v-if="(result.destination.domains ?? 1) >= 2" class="note" data-testid="check-domains">
         {{ text('ui.check.domains', { count: result.destination.domains }) }}
+      </p>
+      <!-- 017 FR-021: the domain the form would send to, as plain text (011 FR-050). -->
+      <p v-if="result.destination.formDomain" class="note" data-testid="check-form-domain">
+        {{ text('ui.check.formDomain', { domain: result.destination.formDomain }) }}
       </p>
       <p class="note" data-testid="check-lists">
         <template v-if="lists && lists.consulted.length > 0">

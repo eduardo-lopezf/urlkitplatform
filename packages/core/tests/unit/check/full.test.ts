@@ -229,6 +229,22 @@ describe('phase 2: the chain', () => {
       'chain-cookie-loop',
       'incomplete',
     ],
+    // 017 FR-021: the page submits a form on load; the analyzer never submits it.
+    [
+      'form submitted on load',
+      [
+        redirect(0, OK),
+        hop(1, 'https://www.other.example/', {
+          type: 'form-submit',
+          method: 'POST',
+          location: 'https://collect.example.net/recoger',
+          error: { code: 'inspect.form-submit', params: { method: 'POST' } },
+        }),
+      ],
+      'form-submit',
+      'chain-form-submit',
+      'incomplete',
+    ],
   ])('%s gives %s', async (_name, hops, stop, id, level) => {
     const r = await full(OK, hops, { stop });
     expect(reasons(r)).toContain(id);
@@ -334,6 +350,51 @@ describe('phase 2: a chain that ends on a challenge (013 US1)', () => {
     );
     expect(r.level).toBe('red');
     expect(reasons(r)).toEqual(expect.arrayContaining(['listed-url', 'chain-cookie-loop']));
+  });
+});
+
+describe('phase 2: a form submitted on load (017)', () => {
+  const formHop = (location: string | null) =>
+    hop(1, 'https://www.other.example/aviso', {
+      type: 'form-submit',
+      location,
+      ...(location ? { method: 'POST' as const } : {}),
+      error: { code: 'inspect.form-submit', ...(location ? { params: { method: 'POST' } } : {}) },
+    });
+
+  it('the destination says where the form would go (FR-021)', async () => {
+    const r = await full(
+      OK,
+      [redirect(0, OK), formHop('https://www.collect.example.net/recoger')],
+      {
+        stop: 'form-submit',
+      },
+    );
+    expect(r.destination).toMatchObject({
+      formAction: 'https://www.collect.example.net/recoger',
+      formDomain: 'example.net',
+    });
+    expect(r.level).toBe('incomplete');
+  });
+
+  it('a form that cannot be told gives null address and domain', async () => {
+    const r = await full(OK, [redirect(0, OK), formHop(null)], { stop: 'form-submit' });
+    expect(r.destination).toMatchObject({ formAction: null, formDomain: null });
+  });
+
+  it('no other ending carries the form fields', async () => {
+    const r = await full(OK, [redirect(0, OK), hop(1, 'https://www.other.example/x')]);
+    expect(r.destination && 'formAction' in r.destination).toBe(false);
+    expect(r.destination && 'formDomain' in r.destination).toBe(false);
+  });
+
+  it('a listed form address wins: red over incomplete (US1-5, FR-022)', async () => {
+    const r = await full(OK, [redirect(0, OK), formHop('https://phish.example/login')], {
+      stop: 'form-submit',
+      lookup: lists({ urls: ['phish.example/login'] }),
+    });
+    expect(r.level).toBe('red');
+    expect(reasons(r)).toEqual(expect.arrayContaining(['listed-url', 'chain-form-submit']));
   });
 });
 

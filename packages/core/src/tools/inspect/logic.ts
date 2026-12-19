@@ -7,6 +7,8 @@ import type { Result } from '../../types.ts';
 import type { CloakedLinkRule, RuleCatalog } from '../clean/catalog.ts';
 import { cloakedRequestUrl, cloakedRuleFor } from './cloaked.ts';
 import { findChallenge } from './challenge.ts';
+import { detectAutoSubmit } from './form.ts';
+import { decodeEntities, NOSCRIPT, onLoad, scriptText, timerDelay } from './script.ts';
 
 export { cloakedRequestUrl } from './cloaked.ts';
 export { findChallenge } from './challenge.ts';
@@ -27,9 +29,6 @@ export function classifyStatus(status: number): HopType {
 const META_TAG = /<meta\b[^>]*>/gi;
 const ATTR = (name: string) =>
   new RegExp(`\\b${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s>]+))`, 'i');
-
-/** `<noscript>` content: a browser with scripts enabled, as the person's is, never applies it. */
-const NOSCRIPT = /<noscript\b[^>]*>[\s\S]*?<\/noscript\s*>/gi;
 
 /** A refresh that names an address: its delay in seconds and its target, unresolved. */
 interface Refresh {
@@ -97,69 +96,6 @@ const ANY_REDIRECT = new RegExp(
   'g',
 );
 /**
- * The start of a function body registered as an event handler: `x.onclick = function () {`,
- * `addEventListener("click", () => {` or jQuery's `.on("click", function () {`.
- */
-const HANDLER_START =
-  /(?:\.on[a-z]+\s*=|(?:addEventListener|\.on)\(\s*(["'\x60])[\w:. -]+\1\s*,)\s*(?:async\s+)?(?:function\b[^{}]*|(?:\([^()]*\)|[\w$]+)\s*=>\s*)$/;
-
-/**
- * The start of the body of a function that is only defined there: a declaration `function f() {`,
- * a function or an arrow assigned with `=` or as a property with `:`, or a method `m() {`. It runs
- * when something calls it, which only executing the script would tell (013 FR-030, precised on
- * 2026-12-12). An IIFE or a function passed as an argument (a timer, a promise) is not one.
- */
-const DEFINITION_START = new RegExp(
-  [
-    String.raw`(?:^|[;{}\n])\s*(?:async\s+)?function\b\s*\*?\s*[\w$]+\s*\([^()]*\)\s*$`,
-    String.raw`(?<![=!<>])[=:]\s*(?:async\s+)?(?:function\b\s*\*?\s*[\w$]*\s*\([^()]*\)|(?:\([^()]*\)|[\w$]+)\s*=>)\s*$`,
-    String.raw`(?:^|[,{;}\n])\s*(?:(?:async|static|get|set)\s+)*(?!(?:if|for|while|switch|catch|with|function|return)\b)[\w$]+\s*\([^()]*\)\s*$`,
-  ].join('|'),
-);
-
-/**
- * Whether the code at `index` is inside a block that `start` opens: walking back, some block that
- * is still open there begins with it.
- */
-function inBlock(code: string, index: number, start: RegExp): boolean {
-  let depth = 0;
-  for (let i = index - 1; i >= 0; i--) {
-    if (code[i] === '}') depth++;
-    else if (code[i] === '{') {
-      if (depth > 0) depth--;
-      else if (start.test(code.slice(Math.max(0, i - 200), i))) return true;
-    }
-  }
-  return false;
-}
-
-/**
- * First match of a global pattern that runs on load: outside any event handler, whose code runs
- * on a click, and, with `definitions`, outside any function that is only defined.
- */
-const onLoad = (code: string, pattern: RegExp, definitions = false) =>
-  [...code.matchAll(pattern)].find(
-    (m) =>
-      !inBlock(code, m.index, HANDLER_START) &&
-      !(definitions && inBlock(code, m.index, DEFINITION_START)),
-  );
-
-/** Script elements, including one left open by the read limit. */
-const SCRIPT = /<script\b([^>]*)>([\s\S]*?)(?:<\/script\s*>|$)/gi;
-const SCRIPT_TYPE = /\btype\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/i;
-const JS_TYPE = /^(?:|module|(?:text|application)\/(?:x-)?(?:java|ecma)script)$/i;
-
-/** The JavaScript of a document: the content of its executable `<script>` elements only. */
-function scriptText(html: string): string {
-  const parts: string[] = [];
-  for (const [, attributes = '', body = ''] of html.matchAll(SCRIPT)) {
-    const type = SCRIPT_TYPE.exec(attributes);
-    if (JS_TYPE.test((type?.[1] ?? type?.[2] ?? type?.[3] ?? '').trim())) parts.push(body);
-  }
-  return parts.join('\n');
-}
-
-/**
  * Detects a JavaScript redirect without executing anything (FR-033). Only a literal string
  * assigned to `location` is followable (data-model.md); anything computed is reported only.
  * Only script content counts: an HTML attribute such as `data-form-location="…"` is not code,
@@ -168,29 +104,33 @@ function scriptText(html: string): string {
 export function detectJsRedirect(
   html: string | null,
 ): { url: string | null; literal: boolean } | null {
+  const found = findJsRedirect(html);
+  return found && { url: found.url, literal: found.literal };
+}
+
+/**
+ * As `detectJsRedirect`, plus where the first assignment on load is in the page's JavaScript and
+ * its timer: seconds, 0 without one, `null` if the delay is not literal (017 research R3).
+ */
+function findJsRedirect(
+  html: string | null,
+): { url: string | null; literal: boolean; index: number; delay: number | null } | null {
   if (!html) return null;
   const code = scriptText(html);
   if (!code) return null;
   const literal = onLoad(code, LITERAL_ASSIGN) ?? onLoad(code, LITERAL_CALL);
-  if (literal?.[2] && !literal[2].includes('${')) return { url: literal[2], literal: true };
+  const any = onLoad(code, ANY_REDIRECT, true);
+  // 017 research R3: where the first assignment on load is, to compare it with a form submit.
+  const index = Math.min(literal?.index ?? Infinity, any?.index ?? Infinity);
+  const timer = Number.isFinite(index) ? timerDelay(code, index) : undefined;
+  const delay = timer === undefined ? 0 : timer;
+  if (literal?.[2] && !literal[2].includes('${'))
+    return { url: literal[2], literal: true, index, delay };
   // Only for what is computed: a literal one is followed as since 001 (013 FR-030).
-  return onLoad(code, ANY_REDIRECT, true) ? { url: null, literal: false } : null;
+  return any ? { url: null, literal: false, index, delay } : null;
 }
 
 const ANCHOR_HREF = /<a\b[^>]*?\bhref\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>]+))/gi;
-const NAMED_ENTITIES: Record<string, string> = { amp: '&', quot: '"', apos: "'", lt: '<', gt: '>' };
-
-function decodeEntities(text: string): string {
-  return text.replace(
-    /&(?:#(\d+)|#x([0-9a-f]+)|(amp|quot|apos|lt|gt));/gi,
-    (match, dec?: string, hex?: string, name?: string) => {
-      if (name) return NAMED_ENTITIES[name.toLowerCase()] ?? match;
-      const code = dec ? Number(dec) : parseInt(hex ?? '', 16);
-      return code <= 0x10ffff ? String.fromCodePoint(code) : match;
-    },
-  );
-}
-
 /** Serialised absolute `http(s)` URL, or `null` for anything else (relative, other schemes). */
 function absoluteHttp(text: string): string | null {
   try {
@@ -377,17 +317,39 @@ export async function inspect(
       // header (013 T039, validation/refresh.md).
       const header = refresh && (!metaTag || refresh.delay < metaTag.delay) ? refresh.url : null;
       const meta = header ? null : (metaTag?.url ?? null);
-      const js = !page || exit || header || meta ? null : detectJsRedirect(response.html);
+      const refreshDelay = header ? refresh?.delay : meta ? metaTag?.delay : undefined;
+      // 017 research R3 and 013 FR-012, corrected on 2026-12-18 (T003, T022a,
+      // validation/browser-order.md): a script navigates on load, before a declarative refresh,
+      // which waits for the document to load, unless a longer timer holds it. Between a `location`
+      // assignment and a form submit, the first in the script wins.
+      const script = !page || exit ? null : findJsRedirect(response.html);
+      const submit = !page || exit ? null : detectAutoSubmit(url, response.html);
+      const first = submit && (!script || submit.index < script.index) ? submit : script;
+      const scripted =
+        first &&
+        (refreshDelay === undefined || (first.delay !== null && first.delay <= refreshDelay))
+          ? first
+          : null;
+      const form = scripted && 'kind' in scripted ? scripted : null;
+      const js = scripted && !('kind' in scripted) ? scripted : null;
       if (exit && rule) {
         hop.type = 'interstitial';
         hop.rule = rule.id;
         next = exit;
-      } else if (header) {
-        hop.type = 'refresh-header';
-        next = header;
-      } else if (meta) {
-        hop.type = 'meta-refresh';
-        next = meta;
+      } else if (form) {
+        // 017 FR-010: reported, never submitted; the destination is not seen.
+        hop.type = 'form-submit';
+        if (form.kind === 'form') {
+          hop.method = form.method;
+          hop.location = form.action;
+          if (form.action) hop.flags = flagsFor(url, form.action);
+          hop.error = form.action
+            ? { code: 'inspect.form-submit', params: { method: form.method } }
+            : { code: 'inspect.blocked.scheme' };
+        } else {
+          hop.error = { code: 'inspect.form-submit' };
+        }
+        return done('form-submit', null);
       } else if (js) {
         hop.type = 'javascript';
         next = js.url;
@@ -396,6 +358,12 @@ export async function inspect(
           hop.error = { code: 'inspect.computed-redirect' };
           return done('computed-redirect', null);
         }
+      } else if (header) {
+        hop.type = 'refresh-header';
+        next = header;
+      } else if (meta) {
+        hop.type = 'meta-refresh';
+        next = meta;
       } else if (page) {
         next = findInterstitialLink(url, response.html);
         if (next) hop.type = 'interstitial';

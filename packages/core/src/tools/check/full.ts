@@ -35,10 +35,22 @@ export function chainConditions(chain: RedirectChain): ChainCondition[] {
   // 013 FR-025: a challenge page was reached, but it is not the destination.
   else if (chain.stopReason === 'challenge') found.add('challenge');
   else if (chain.stopReason === 'computed-redirect') found.add('computed-redirect');
+  // 017 FR-021: the page submits a form on load, which is never submitted.
+  else if (chain.stopReason === 'form-submit') found.add('form-submit');
   // Any other way of not arriving is a network failure: a chain that did not end on a page can
   // never leave the destination unexplained (FR-025).
   else found.add('network');
   return [...found];
+}
+
+/** Where a form submitted on load would go (017 FR-021); nothing for any other ending. */
+function formOf(
+  chain: RedirectChain,
+  domainOf: (url: string | null) => string | null,
+): { formAction?: string | null; formDomain?: string | null } {
+  if (chain.stopReason !== 'form-submit') return {};
+  const formAction = chain.hops.at(-1)?.location ?? null;
+  return { formAction, formDomain: domainOf(formAction) };
 }
 
 const onDomain = (host: string, domain: string) => host === domain || host.endsWith(`.${domain}`);
@@ -122,6 +134,7 @@ export function checkFull(
       hops: Math.max(chain.hops.length - 1, 0),
       stopReason: chain.stopReason,
       domains: chain.domains,
+      ...formOf(chain, domainOf),
     },
     reputation,
     arrived: chain.stopReason === 'final',

@@ -190,7 +190,8 @@ components:
       type: string
       # 013 (contrato 1.14.0): challenge y computed-redirect.
       # 016 (contrato 1.21.0): cookie-loop.
-      enum: [final, loop, max-hops, blocked, error, timeout, challenge, computed-redirect, cookie-loop]
+      # 017 (contrato 1.22.0): form-submit.
+      enum: [final, loop, max-hops, blocked, error, timeout, challenge, computed-redirect, cookie-loop, form-submit]
     Severity:
       type: string
       enum: [high, medium, low, info]

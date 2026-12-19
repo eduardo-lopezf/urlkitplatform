@@ -381,6 +381,16 @@
       "item": "destination",
       "tool": "inspect",
       "phase": 2
+    },
+    {
+      "id": "chain-form-submit",
+      "when": {
+        "chain": "form-submit"
+      },
+      "effect": "incomplete",
+      "item": "destination",
+      "tool": "inspect",
+      "phase": 2
     }
   ]
 }

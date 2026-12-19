@@ -4,6 +4,7 @@ import { inspect } from './logic.ts';
 import type { RedirectChain } from './types.ts';
 
 export * from './logic.ts';
+export { detectAutoSubmit, type AutoSubmit } from './form.ts';
 export type * from './types.ts';
 
 const input: Schema<{ url: string }> = {
