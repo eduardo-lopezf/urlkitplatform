@@ -188,7 +188,7 @@ de datos solo se puede conectar desde el propio servidor.
 ## Cuentas
 
 Desde la v3 puedes crear una cuenta en la web para gestionar tú mismo tus claves de la API y ver tu
-consumo. **No hace falta para nada más**: las once herramientas funcionan igual sin cuenta, y tener
+consumo. **No hace falta para nada más**: las doce herramientas funcionan igual sin cuenta, y tener
 una no cambia lo que se guarda al usarlas.
 
 Se entra con un código o un enlace que llega a tu correo, sin contraseñas. De una cuenta se guarda

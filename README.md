@@ -11,7 +11,7 @@ conservan por ahora ese nombre.
 > **Estado** (2026-12-08): **en línea**. La web está en
 > [urlpocketknife.com](https://urlpocketknife.com) y la API en `api.urlpocketknife.com`, en un
 > servidor propio, y los escenarios de validación ya se han ejecutado contra ese despliegue. Las
-> once herramientas y la API `/v1` anónima funcionan para cualquiera, sin cuenta.
+> doce herramientas y la API `/v1` anónima funcionan para cualquiera, sin cuenta.
 >
 > Las **cuentas** funcionan desde el 2026-12-16, con el código de entrada enviado por Scaleway
 > Transactional Email, y con ellas el historial y los informes personales.
@@ -28,6 +28,7 @@ Se usan sin cuenta, gratis y con límites razonables:
 
 | Herramienta            | Qué hace                                                                                               | Dónde se ejecuta |
 | ---------------------- | ------------------------------------------------------------------------------------------------------ | ---------------- |
+| **Smart Check**        | Dice en lenguaje llano qué señales de alarma tiene un enlace recibido y, si lo pides, a dónde lleva    | Ambos            |
 | **Smart Cleaner**      | Quita parámetros de seguimiento y desenvuelve URLs de redirección, explicando qué se eliminó y por qué | Navegador        |
 | **URL Parser**         | Descompone una URL en sus partes, permite editarlas y la reconstruye al momento                        | Navegador        |
 | **URL Diff**           | Compara dos URLs por componente y parámetro                                                            | Navegador        |
@@ -61,7 +62,7 @@ Con una cuenta, que es opcional y se abre con un código por correo, sin contras
 - **Solo se guarda lo que pides guardar**: un análisis en tu historial, o un lote de tu
   organización mientras se analiza. Los registros del servidor nunca contienen URLs, consultas ni
   IPs. El único dato personal es el correo de cada cuenta, y URL Pocket Knife no recibe datos de pago.
-- **API pública documentada** para las once herramientas, anónima con límites o con clave y
+- **API pública documentada** para las doce herramientas, anónima con límites o con clave y
   cuota por plan.
 
 Los compromisos de privacidad, en detalle y con lo que implican, están en

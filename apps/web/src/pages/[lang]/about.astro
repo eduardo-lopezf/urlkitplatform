@@ -27,12 +27,13 @@ const pick = <T,>(texts: Record<Lang, T>): T => texts[lang];
       es: (
       <article class="prose">
         <h1>Privacidad</h1>
-        <p class="lede">De las URLs que escribes solo se guardan las que tú pides guardar. En cuatro de las once herramientas, la URL que escribes no sale de tu navegador salvo que la guardes en tu historial.</p>
+        <p class="lede">De las URLs que escribes solo se guardan las que tú pides guardar. En cuatro de las doce herramientas, la URL que escribes no sale de tu navegador salvo que la guardes en tu historial.</p>
         <h2>Sin publicidad, sin cookies y sin cuenta obligatoria</h2>
-        <p>URL Pocket Knife no muestra anuncios y no usa cookies de ningún tipo. Por eso no hay banner de consentimiento: no hay nada que consentir. Las once herramientas funcionan sin registrarse; la cuenta es opcional.</p>
+        <p>URL Pocket Knife no muestra anuncios y no usa cookies de ningún tipo. Por eso no hay banner de consentimiento: no hay nada que consentir. Las doce herramientas funcionan sin registrarse; la cuenta es opcional.</p>
         <h2>Dónde se procesa cada herramienta</h2>
         <ul>
           <li><strong>Smart Cleaner, URL Parser, URL Diff y Explain URL</strong>: en tu navegador. Usarlas no envía la URL a ningún servidor.</li>
+          <li><strong>Smart Check</strong>: primero en tu navegador, sin enviar nada. Solo si pulsas «Comprobar el enlace», nuestro servidor lo visita y lo busca en las mismas listas que URL Reputation. Ni el enlace ni el resultado se guardan ni se registran.</li>
           <li><strong>Redirect Inspector, HTTP Headers, Metadata, TLS, DNS, URL Reputation y Security Analysis</strong>: en nuestro servidor, porque hay que conectarse al destino o preguntar por él. El destino ve nuestra petición, no tu IP ni tus cookies. La URL no se guarda ni se registra.</li>
           <li><strong>DNS</strong> y Security Analysis preguntan por el nombre del sitio a un resolutor público (Cloudflare o, si no responde, Quad9), desde nuestra IP y no desde la tuya.</li>
           <li><strong>URL Reputation</strong> y Security Analysis buscan el enlace en listas públicas que nuestro servidor descarga enteras. Tu enlace no se envía a esas listas.</li>
@@ -65,12 +66,13 @@ const pick = <T,>(texts: Record<Lang, T>): T => texts[lang];
       en: (
       <article class="prose">
         <h1>Privacy</h1>
-        <p class="lede">Of the URLs you enter, only the ones you ask to save are stored. In four of the eleven tools, the URL you enter does not leave your browser unless you save it to your history.</p>
+        <p class="lede">Of the URLs you enter, only the ones you ask to save are stored. In four of the twelve tools, the URL you enter does not leave your browser unless you save it to your history.</p>
         <h2>No ads, no cookies, no account required</h2>
-        <p>URL Pocket Knife shows no ads and uses no cookies of any kind. That is why there is no consent banner: there is nothing to consent to. All eleven tools work without signing up; the account is optional.</p>
+        <p>URL Pocket Knife shows no ads and uses no cookies of any kind. That is why there is no consent banner: there is nothing to consent to. All twelve tools work without signing up; the account is optional.</p>
         <h2>Where each tool runs</h2>
         <ul>
           <li><strong>Smart Cleaner, URL Parser, URL Diff and Explain URL</strong>: in your browser. Using them sends the URL to no server.</li>
+          <li><strong>Smart Check</strong>: first in your browser, sending nothing. Only if you press “Check the link” does our server visit it and look it up in the same lists as URL Reputation. Neither the link nor the result is stored or logged.</li>
           <li><strong>Redirect Inspector, HTTP Headers, Metadata, TLS, DNS, URL Reputation and Security Analysis</strong>: on our server, because someone has to connect to the destination or ask about it. The destination sees our request, not your IP or cookies. The URL is neither stored nor logged.</li>
           <li><strong>DNS</strong> and Security Analysis ask a public resolver (Cloudflare or, if it does not answer, Quad9) about the site's name, from our IP and not from yours.</li>
           <li><strong>URL Reputation</strong> and Security Analysis look the link up in public lists that our server downloads whole. Your link is not sent to those lists.</li>
@@ -103,12 +105,13 @@ const pick = <T,>(texts: Record<Lang, T>): T => texts[lang];
       de: (
       <article class="prose">
         <h1>Datenschutz</h1>
-        <p class="lede">Von den URLs, die Sie eingeben, werden nur jene gespeichert, die Sie speichern lassen. Bei vier der elf Tools verlässt die URL, die Sie eingeben, Ihren Browser nicht, es sei denn, Sie speichern sie in Ihrem Verlauf.</p>
+        <p class="lede">Von den URLs, die Sie eingeben, werden nur jene gespeichert, die Sie speichern lassen. Bei vier der zwölf Tools verlässt die URL, die Sie eingeben, Ihren Browser nicht, es sei denn, Sie speichern sie in Ihrem Verlauf.</p>
         <h2>Keine Werbung, keine Cookies, kein Konto nötig</h2>
-        <p>URL Pocket Knife zeigt keine Werbung und verwendet keinerlei Cookies. Deshalb gibt es kein Einwilligungsbanner: Es gibt nichts, wozu Sie einwilligen müssten. Alle elf Tools funktionieren ohne Registrierung; das Konto ist freiwillig.</p>
+        <p>URL Pocket Knife zeigt keine Werbung und verwendet keinerlei Cookies. Deshalb gibt es kein Einwilligungsbanner: Es gibt nichts, wozu Sie einwilligen müssten. Alle zwölf Tools funktionieren ohne Registrierung; das Konto ist freiwillig.</p>
         <h2>Wo jedes Tool läuft</h2>
         <ul>
           <li><strong>Smart Cleaner, URL Parser, URL Diff und Explain URL</strong>: in Ihrem Browser. Wer sie verwendet, sendet die URL an keinen Server.</li>
+          <li><strong>Smart Check</strong>: zuerst in Ihrem Browser, ohne etwas zu senden. Nur wenn Sie auf «Link prüfen» drücken, ruft unser Server den Link auf und sucht ihn in denselben Listen wie URL Reputation. Weder der Link noch das Ergebnis wird gespeichert oder protokolliert.</li>
           <li><strong>Redirect Inspector, HTTP Headers, Metadata, TLS, DNS, URL Reputation und Security Analysis</strong>: auf unserem Server, weil sich jemand mit dem Ziel verbinden oder danach fragen muss. Das Ziel sieht unsere Anfrage, nicht Ihre IP-Adresse oder Ihre Cookies. Die URL wird weder gespeichert noch protokolliert.</li>
           <li><strong>DNS</strong> und Security Analysis fragen einen öffentlichen Resolver (Cloudflare oder, wenn er nicht antwortet, Quad9) nach dem Namen der Website, von unserer IP-Adresse aus und nicht von Ihrer.</li>
           <li><strong>URL Reputation</strong> und Security Analysis suchen den Link in öffentlichen Listen, die unser Server vollständig herunterlädt. Ihr Link wird nicht an diese Listen gesendet.</li>

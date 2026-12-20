@@ -44,6 +44,7 @@ revisión:
 | 016, etapa A (2026-12-17) | `ui.inspect.domains` («Führt über {count} verschiedene Websites.»), `ui.check.domains` («Der Link führte über {count} verschiedene Websites.») | `/de/inspect/` y la fase 2 de `/de/check/` con un enlace que pase por dos sitios o más, como un acortador: la línea junto al resumen de la cadena y en «Wo er endet» |
 | 016, etapa B (2026-12-17) | `inspect.cookie-loop`, `check.reason.chain-cookie-loop`, `ui.inspect.stop.cookie-loop`, `ui.check.title.cookie-loop` («Die Website verlangt Cookies») | `/de/inspect/` y la fase 2 de `/de/check/` con un sitio que redirige a sí mismo tras fijar una cookie: el motivo de fin, el error del salto, el título y su motivo |
 | 017 (2026-12-18) | `inspect.form-submit`, `check.reason.chain-form-submit`, `ui.inspect.type.form-submit` («Formularversand (erkannt, nicht abgesendet)»), `ui.inspect.stop.form-submit`, `ui.check.title.form-submit` («Die Seite sendet beim Öffnen ein Formular ab»), `ui.check.formDomain` («Sie würde den Inhalt des Formulars an {domain} senden.») | `/de/inspect/` y la fase 2 de `/de/check/` con una página que envía un formulario al cargar: el tipo del salto, el motivo de fin, el título, su motivo y la línea del dominio del formulario |
+| 011, 2026-12-19 | `about.astro`, bloque `de`: el punto de Smart Check en «Wo jedes Tool läuft», y «zwölf Tools» en lugar de «elf» en los dos primeros párrafos | `/de/about` |
 
 ## Glosario
 
