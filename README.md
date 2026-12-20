@@ -167,8 +167,9 @@ su dominio definitivo**.
   cambios de dominio legítimos.
 - **El formulario que se envía al cargar** ([017](specs/017-auto-submit-form/)): Redirect Inspector
   detecta la página que envía sola un formulario, lo informa sin enviarlo y da la cadena por
-  incompleta; Smart Check dice a qué sitio lo enviaría y URL Reputation busca esa dirección (R5). Hecha
-  en local el 2026-12-18 (catálogo 1.14.0, contrato 1.22.0), sin publicar.
+  incompleta; Smart Check dice a qué sitio lo enviaría y URL Reputation busca esa dirección (R5).
+  Publicado el 2026-12-19 (catálogo 1.14.0, contrato 1.22.0). El orden entre el envío y las demás
+  redirecciones se midió en Chrome; en Safari y Firefox está sin probar.
 
 Pendiente:
 

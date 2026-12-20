@@ -66,3 +66,19 @@ presupuesto (con la 016, en local, p95 0,97 s). Las diez muestras agotan la cuot
 
 Los 35 sitios reales de `real-forms.md`, repetidos tras la corrección: los mismos resultados, salvo
 `gitlab.com`, que ya alternaba entre `challenge` y `timeout`.
+
+## Publicación (2026-12-19)
+
+La persona llevó `main` y `production` a `b76b639`, que publica la 017. Comprobado contra el despliegue
+el mismo día (registro en `specs/001-mvp-url-toolkit/validation/deployment-run.md`):
+
+- `/v1/openapi.json` declara la 1.22.0.
+- Con `https://www.reddit.com/login/`, `POST /v1/inspect` termina en `form-submit` con `final: null` y
+  `catalogVersion` 1.14.0; `POST /v1/check` con `follow: true` da `incomplete` y
+  `formDomain: "reddit.com"`, y `POST /v1/reputation` busca también la dirección del formulario.
+- La web publicada en `/es/`, `/en/` y `/de/` lleva en las páginas de Redirect Inspector y Smart Check
+  los textos `inspect.form-submit` y `check.reason.chain-form-submit`.
+
+No se revisaron desde aquí el resultado de CI de `b76b639`, la salida de
+`infrastructure/check-selfhosted.sh` de esta publicación ni el registro de la API en el servidor. El
+orden de navegación en Safari y Firefox sigue sin probarse (`browser-order.md`).

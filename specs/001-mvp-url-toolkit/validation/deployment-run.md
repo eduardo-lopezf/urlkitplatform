@@ -239,6 +239,21 @@ de CI ni la salida de `infrastructure/check-selfhosted.sh` de esta publicación 
 | `POST /v1/check` con `follow: true` y el mismo enlace | ✅ `no-signals`, `catalogVersion` 1.13.0, `destination.domains: 2` |
 | La web, `/es/`, `/en/` y `/de/`, páginas de Redirect Inspector y Smart Check | ✅ llevan `ui.inspect.domains`, `ui.check.domains`, `ui.check.title.cookie-loop`, `inspect.cookie-loop` y `chain-cookie-loop` |
 
+## La 017, el formulario que se envía al cargar (2026-12-19)
+
+`main` y `production` avanzaron de `2e057d4` a `b76b639`, con la 017 (`b76b639`; catálogo 1.14.0 y
+contrato 1.22.0) y dos commits de documentos (`148466b` y `2737451`). Sin cambios en las reglas de
+salida. Ni el resultado de CI ni la salida de `infrastructure/check-selfhosted.sh` de esta publicación
+se revisaron aquí.
+
+| Comprobación | Resultado |
+|---|---|
+| `GET /v1/openapi.json` | ✅ contrato 1.22.0 |
+| `POST /v1/inspect` con `https://www.reddit.com/login/`, que sirve al analizador una verificación que se envía sola | ✅ un salto `form-submit` con `method: "GET"`, `stopReason: "form-submit"`, `final: null`, `catalogVersion` 1.14.0 |
+| `POST /v1/check` con `follow: true` y el mismo enlace | ✅ `incomplete`, `final: null`, `formAction: "https://www.reddit.com/login/"`, `formDomain: "reddit.com"` |
+| `POST /v1/reputation` con el mismo enlace | ✅ `chain.state: "incomplete"`; la dirección del formulario, buscada en TweetFeed como último elemento de `hops` |
+| La web, `/es/`, `/en/` y `/de/`, páginas de Redirect Inspector y Smart Check | ✅ llevan los textos `inspect.form-submit` y `check.reason.chain-form-submit` |
+
 ## Correo de las cuentas (2026-12-16)
 
 Scaleway Transactional Email, región `fr-par`, con los pasos de `infrastructure/README.md`,

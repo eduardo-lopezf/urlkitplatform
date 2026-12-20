@@ -390,8 +390,9 @@ endpoints nuevos y sin ninguna petición más:
   vuelvas a proponer sin otra señal que los separe.
 - El CSV de los informes no cambia: `domains` no tiene columna y `cookie-loop` va en la de `stop`.
 
-**El formulario que se envía al cargar** (`specs/017-auto-submit-form`) está **hecha en local** con las
-puertas de calidad en verde (2026-12-18), **sin publicar**, y es la feature activa de Spec Kit. Es la
+**El formulario que se envía al cargar** (`specs/017-auto-submit-form`) está **publicada** desde el
+2026-12-19 (`production` en `b76b639`; catálogo 1.14.0, contrato 1.22.0) y es la feature activa de
+Spec Kit. Se hizo en local el 2026-12-18, con las puertas de calidad en verde. Es la
 candidata R5 del compendio de acortadores, la última sin spec. Enmienda la 001 (Redirect Inspector) y
 precisa la 011 (Smart Check, fase 2), sin herramientas ni endpoints nuevos y sin ninguna petición más:
 
@@ -444,7 +445,7 @@ Enmienda FR-007 de la 001: la web está en español, inglés y alemán estándar
 - **Solo la web.** La API (`?lang`), los correos y los informes siguen en español e inglés: `Lang`
   (`es | en | de`) es el de la web y `ApiLang` (`es | en`) el del contrato, y `toApiLang('de')` da
   `'en'`. Lo que llega de la API a `/de/` se ve en inglés. El contrato `/v1` no cambió.
-- **Está publicada** desde el 2026-12-13 (`production` en `5c3f378`, hoy en `39d1623`), y la persona decidió el
+- **Está publicada** desde el 2026-12-13 (`production` en `5c3f378`), y la persona decidió el
   2026-12-15 mantenerla así: las dos revisiones se hacen con la web en línea. Siguen pendientes la del
   alemán por una persona nativa o con dominio de de-CH (**T040**, preparada en
   `validation/translation-review.md`; la traducción inicial es de Claude) y la legal de la cruz suiza
@@ -509,7 +510,7 @@ de las specs que salen de ellos:
 |---|---|---|
 | `docs/compendio-ataques-url.md` | A1–A13 | La 012 |
 | `docs/compendio-acortadores-redirecciones.md` | R1–R8 | La 013 (R1, R2 y el script calculado), la corrección R8 del fragmento en los `3xx`, la 015 (R7), la 016 (R4 y R6; R3 medida y descartada) y la 017 (R5) |
-| `docs/compendio-seguimiento-enlaces.md` | T1–T7 | Nada todavía |
+| `docs/compendio-seguimiento-enlaces.md` | T1–T7 | El catálogo 1.11.0, sin spec (T1, T2, T3, T5 y T7), y la etapa C de la 012 (T6). Queda T4 |
 
 Los tres tienen la misma forma: técnicas con su tabla de cobertura, recomendaciones (§9), el anexo A
 de candidatas, el anexo B de principios y el **anexo C de normas** (RFC, WHATWG, W3C, Unicode o la
