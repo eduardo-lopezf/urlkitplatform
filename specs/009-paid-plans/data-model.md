@@ -45,8 +45,8 @@ plan de antes y el de después (identificadores de plan, sin datos de Stripe).
 
 | Clave | `organization` | Otros planes | Notas |
 |---|---|---|---|
-| `selfService.monthlyPrice` | entero, céntimos (provisional) | — | Lo muestra la cuenta; comprobado contra el precio de Stripe (research R6) |
-| `selfService.currency` | `"eur"` | — | ISO 4217 en minúsculas, como Stripe |
+| `selfService.monthlyPrice` | entero, céntimos | — | Lo muestra la cuenta; comprobado contra el precio de Stripe (research R6) |
+| `selfService.currency` | `"usd"` | — | ISO 4217 en minúsculas, como Stripe |
 | grupo `billing` | 20/hora | 20/hora (también `trial` y anónimo, como valor por defecto) | Crear sesiones de Checkout o del Portal |
 
 `plans.schema.json` valida la sección; `selfServiceFor(plan)` la devuelve; `limitsOf` la excluye.

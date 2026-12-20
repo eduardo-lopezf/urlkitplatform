@@ -135,3 +135,85 @@ no se borra. Repetido con la imagen reconstruida y la cuenta H: `open` antes del
 después.
 
 Al terminar se borraron las cuentas y los relojes, y no queda ninguna suscripción activa.
+
+## Precio en USD con impuestos incluidos (2026-12-19)
+
+**Contra**: el mismo entorno de prueba, con el precio nuevo (29,00 USD al mes, impuestos incluidos), la API y
+la web en local y los avisos con `stripe listen`. Cuenta ficticia, en una base de datos aparte.
+
+**El formulario de Checkout no se rellenó**: en un navegador automatizado no llega a cargar, y la extensión de
+Chrome no estaba conectada. La suscripción se creó por la API de Stripe para el cliente que había creado la
+aplicación, con una tarjeta de prueba. Los pasos 4 y 5 se repitieron después a mano («Pago desde el formulario»).
+
+| Comprobación | Resultado |
+|---|---|
+| Oferta en la cuenta | ✅ «29,00 US$ al mes, impuestos incluidos» |
+| Resumen de Checkout | ⚠️ Lleva el nombre nuevo y el IVA incluido, pero en pesos: 606,65 MXN, con 83,68 de IVA (hallazgo 7) |
+| Factura | ✅ Pagada: total 29,00 USD = 25,00 + 4,00 de IVA (16 %) |
+| Plan tras el aviso | ✅ `trial` → `organization`; límite `local` de 6000 |
+| Pedir otro pago con la suscripción activa | ✅ `kind: portal` |
+| Cancelar al final del periodo (por la API de Stripe) | ✅ «conservas el plan hasta el 19 ene 2027» y el plan sigue |
+| Borrar la cuenta | ✅ `204` y suscripción `canceled` en Stripe |
+
+**Hallazgo 7.** La web ofrece 29 USD y Checkout presenta la moneda local del cliente, por **Adaptive
+Pricing** de Stripe. Su cambio incluye una comisión del 2–4 % que paga el cliente, así que el total puede
+superar los 29 USD anunciados.
+
+**Corregido** (2026-12-19, por decisión de la persona, prueba en rojo antes): la sesión de Checkout se crea con
+`adaptive_pricing[enabled]=false`, igual en cualquier cuenta de Stripe, sin depender del panel.
+
+### Pago desde el formulario (2026-12-19, ya con la corrección del hallazgo 7)
+
+La persona responsable pagó en su navegador, con otra cuenta ficticia y la tarjeta de prueba 4242:
+
+| Comprobación | Resultado |
+|---|---|
+| Checkout | ✅ 29,00 USD, sin conversión; condiciones del servicio aceptadas y registradas por Stripe |
+| Factura | ✅ 25,00 + 4,00 de IVA incluido, con dirección en México |
+| Vuelta a la web | ✅ «Pago recibido: tu plan ya está activo», plan `organization` y próximo cobro el 19 ene 2027. Nombre visible, URL Pocket Knife |
+| Avisos | ✅ Los tres, `200` |
+| Cancelar | ✅ Por la API de Stripe, no con el botón del portal: la web dice «conservas el plan hasta el 19 ene 2027» |
+| Portal | ✅ En español, «Cancelación programada» |
+| Borrar la cuenta | ✅ `204` y suscripción `canceled`; ninguna activa |
+
+La web dice 19 de enero y el portal, 20: es el mismo instante (03:07 UTC). La cuenta de Stripe usa la zona
+horaria UTC, que es la causa probable; no se ha probado a cambiarla.
+
+### Ajustes del panel, medidos con relojes de prueba (2026-12-19)
+
+Estos ajustes no se leen ni se cambian por la API, así que se midió su efecto en el entorno de prueba:
+
+| Ajuste | Resultado |
+|---|---|
+| Antelación del aviso de renovación | ✅ `invoice.upcoming` no había salido a los 15 días de la renovación y sí a los 7 |
+| Final de los reintentos | ✅ La suscripción queda `canceled` (`payment_failed`) entre 7 y 14 días después del primer impago |
+| Correo de aviso al cliente | ✅ Estaba apagado; se activó en el panel el 2026-12-20 («Enviar correos electrónicos sobre las próximas renovaciones»), con el evento a 7 días. No se ha recibido ninguno: un entorno de prueba solo los envía a miembros del equipo |
+| Correos de pago con tarjeta fallido y de tarjeta a punto de caducar | ✅ Activados el mismo día, para que el cliente pueda corregir la tarjeta antes de la cancelación |
+
+La cuenta real tiene sus propios ajustes y hay que repetirlos allí.
+
+## Cuenta real, preparada sin abrir los pagos (2026-12-20)
+
+Por decisión de la persona, la cuenta real queda configurada, pero sus claves **no** se ponen en el
+servidor: mientras falten `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` y `STRIPE_PRICE_ORGANIZATION`,
+nadie puede pagar. El domicilio y el CFDI esperan al contador y al abogado (`validation/seller.md`).
+Se hizo desde el panel, porque el conector de Stripe solo llega al entorno de prueba.
+
+| Ajuste | Cómo quedó |
+|---|---|
+| Nombre público | «URL Pocket Knife» |
+| Descriptor del extracto bancario | `URLPOCKETKNIFE`, sin descriptor corto |
+| Domicilio de soporte | Lo escribió la persona el 2026-12-20 y Stripe lo aceptó sin tareas pendientes. Es público: el cliente lo ve en recibos y en la página de pago (LFPC, art. 76 Bis, III; `validation/seller.md`, fila 2) |
+| Teléfono | Lo puso la persona, con el domicilio; Stripe lo exige. «Mostrar el número de teléfono en los recibos y facturas» está **apagado**, pero Stripe lo da en el extracto bancario del cliente |
+| Política de privacidad | `https://urlpocketknife.com/es/about/`, donde está el texto de privacidad (`/es/privacy` no existe) |
+| Condiciones del servicio | Sin URL: `/terms` no está publicada (T047f–T047h) |
+| Producto y precio | «URL Pocket Knife Organization», categoría SaaS de uso comercial (`txcd_10103001`); precio de 29 USD al mes con los impuestos **incluidos** (`price_1UorX6LAsROOhkQIXzE2sTar`) |
+| Impuestos | «Incluir impuestos en los precios»: Sí. Sin registro fiscal: su tipo lo decide el contador, y sin él Stripe Tax no calcula el IVA |
+| Correos a clientes | Próximas renovaciones (7 días), pago con tarjeta fallido y tarjeta a punto de caducar |
+| Reintentos | Al agotarse, cancelar la suscripción (venía así) |
+| Customer Portal | Datos del cliente (nombre, correo, dirección de facturación, teléfono e identificador fiscal), medio de pago, facturas y cancelación al final del periodo; sin cambio de plan ni pausa |
+| Avisos | `https://api.urlpocketknife.com/v1/billing/webhook`, con los seis tipos de `infrastructure/README.md`, carga completa («snapshot») y la versión de API predeterminada: la API solo lee `data.object.customer`. Su secreto no se ha copiado ni mostrado |
+| Zona horaria | Ciudad de México (venía así) |
+
+Para abrir los pagos faltan el registro fiscal, las condiciones del servicio y lo pendiente de
+`validation/seller.md`; después, las tres variables en el `.env` del servidor.

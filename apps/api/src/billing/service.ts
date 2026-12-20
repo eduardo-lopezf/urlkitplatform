@@ -94,7 +94,8 @@ export function createBillingService({
       const ok =
         price.amount === offer.monthlyPrice &&
         price.currency === offer.currency &&
-        price.interval === 'month';
+        price.interval === 'month' &&
+        price.taxIncluded;
       if (!ok) logger.warn('billing.price-mismatch', { code: 'billing.unavailable' });
       priceCheck = { ok, at: now() };
       return ok;

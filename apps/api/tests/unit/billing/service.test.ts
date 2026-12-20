@@ -13,7 +13,7 @@ describe('billing service: buying (009, US1)', () => {
     expect(await t.service.state(t.account)).toEqual({
       available: true,
       plan: 'trial',
-      offer: { plan: 'organization', monthlyPrice: 2900, currency: 'eur' },
+      offer: { plan: 'organization', monthlyPrice: 2900, currency: 'usd' },
       organizationActive: true,
     });
     expect(t.provider.calls.filter((c) => c.op !== 'getPrice')).toEqual([]);
@@ -32,9 +32,11 @@ describe('billing service: buying (009, US1)', () => {
     expect((await off.state(t.account)).available).toBe(false);
     expect(await off.checkout(t.account, 'es')).toEqual({ kind: 'unavailable' });
     for (const price of [
-      { amount: 3000, currency: 'eur', interval: 'month' },
-      { amount: 2900, currency: 'usd', interval: 'month' },
-      { amount: 2900, currency: 'eur', interval: 'year' },
+      { amount: 3000, currency: 'usd', interval: 'month', taxIncluded: true },
+      { amount: 2900, currency: 'eur', interval: 'month', taxIncluded: true },
+      { amount: 2900, currency: 'usd', interval: 'year', taxIncluded: true },
+      // The web says the price includes taxes (FR-002): never charge them on top.
+      { amount: 2900, currency: 'usd', interval: 'month', taxIncluded: false },
     ]) {
       const u = await billingSetup();
       u.provider.price = price;

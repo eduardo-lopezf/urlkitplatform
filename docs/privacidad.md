@@ -1,6 +1,6 @@
 # Privacidad: qué se guarda, qué no y por qué
 
-**Estado**: vigente | **Fecha**: 2026-12-08
+**Estado**: vigente | **Fecha**: 2026-12-20
 
 Este documento describe los compromisos de privacidad del producto y cómo se materializan. No es
 un texto legal: es la descripción técnica que cualquier persona puede verificar y que el equipo
@@ -329,6 +329,10 @@ no carga ningún script suyo. Solo navega a ellas cuando pulsas el botón.
 - **Cuánto tiempo**: los datos de la suscripción en URL Pocket Knife se borran con tu cuenta. Borrar la cuenta
   cancela antes la suscripción, al momento y sin más cobros. Lo que la ley obliga a conservar de las
   facturas lo guarda Stripe, no URL Pocket Knife.
+- **Correos de Stripe**: Stripe te escribe, a la dirección con la que pagas, 7 días antes de cada
+  renovación (la ley mexicana exige avisar al menos 5 días antes), cuando falla el cobro con tu
+  tarjeta y cuando está a punto de caducar. Los envía Stripe, no URL Pocket Knife, y no llevan más
+  datos que los que Stripe ya tiene.
 - **Cancelar**: desde «Gestionar la suscripción». Conservas el plan hasta el final del mes pagado y
   después vuelves al plan de prueba; no se borra nada de lo tuyo.
 - **Lo que no cambia**: las herramientas siguen siendo gratuitas y sin cuenta. Los identificadores de

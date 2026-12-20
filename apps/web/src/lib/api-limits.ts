@@ -108,4 +108,4 @@ export const REPORT_LIMITS = {
  * The paid plan (009, research R6): the `selfService` section of plans.json and its `billing`
  * bucket. Payment happens on Stripe's pages; the price is checked against Stripe's by the API.
  */
-export const PAID_PLAN = { plan: 'organization', monthlyPrice: 2900, currency: 'eur', perHour: 20 };
+export const PAID_PLAN = { plan: 'organization', monthlyPrice: 2900, currency: 'usd', perHour: 20 };

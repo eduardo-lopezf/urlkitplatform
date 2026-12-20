@@ -221,7 +221,8 @@ y validada contra Stripe en modo de prueba (T047; seis hallazgos, corregidos, en
 `validation/quickstart.md`); su despliegue va con el resto (T112–T114). Las pruebas automáticas usan
 un proveedor en memoria. La cuenta de Stripe es **mexicana** y su fila de `docs/privacidad.md` ya está cerrada (2026-12-08),
 con lo que implica: el tratamiento de los datos de pago no ocurre en la UE. Antes de abrir los pagos
-quedan el precio definitivo, las condiciones del servicio y la prueba de SC-007 con personas:
+quedan las condiciones del servicio, lo que exige vender como persona física en México
+(`validation/seller.md`: régimen e IVA, CFDI, domicilio público y países) y la prueba de SC-007 con personas:
 
 - Stripe por su API REST, **sin SDK** (`apps/api/src/billing/stripe.ts`, `Stripe-Version` fijada), con
   Checkout y Customer Portal alojados: la web no carga scripts de Stripe y URL Pocket Knife no recibe datos de
@@ -232,7 +233,7 @@ quedan el precio definitivo, las condiciones del servicio y la prueba de SC-007 
   horario. Nunca se aplica el contenido de un aviso. La suscripción conocida cuenta solo mientras
   mantiene el plan; si no, se lee la más reciente del cliente, porque recontratar crea otra.
 - **Sin `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET` y `STRIPE_PRICE_ORGANIZATION`, los pagos están
-  desactivados, también en producción.** El precio de `selfService` en `plans.json` es provisional y
+  desactivados, también en producción.** El precio de `selfService` en `plans.json` (29 USD al mes con los impuestos incluidos, decidido el 2026-12-19)
   debe coincidir con el de Stripe, o los pagos se apagan solos.
 - Borrar una cuenta (a petición, por la CLI o por inactividad) cierra antes su sesión de Checkout
   abierta y cancela su suscripción; si Stripe no responde, no se borra. Volver al plan de prueba no borra ni revoca nada.

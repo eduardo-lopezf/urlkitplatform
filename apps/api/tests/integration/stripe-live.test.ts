@@ -17,7 +17,7 @@ describe.skipIf(!KEY.startsWith('sk_test_') || !PRICE)('Stripe test mode (009, o
     const stripe = createStripeProvider({ secretKey: KEY, priceId: PRICE });
     const org = randomUUID();
     const price = await stripe.getPrice();
-    expect(price).toMatchObject({ interval: 'month' });
+    expect(price).toMatchObject({ interval: 'month', taxIncluded: true });
     expect(price.amount).toBeGreaterThan(0);
 
     const customer = await stripe.createCustomer(

@@ -144,6 +144,9 @@ export function createStripeProvider({
             cancel_url: input.cancelUrl,
             locale: input.locale,
             'automatic_tax[enabled]': 'true',
+            // 009 FR-002, research R6: Stripe would convert the price to the customer's currency and
+            // add a fee, so they would pay something other than the price the web shows.
+            'adaptive_pricing[enabled]': 'false',
             'customer_update[address]': 'auto',
             'customer_update[name]': 'auto',
             'tax_id_collection[enabled]': 'true',
@@ -223,6 +226,7 @@ export function createStripeProvider({
         amount: Number(body.unit_amount),
         currency: String(body.currency),
         interval: typeof body.recurring?.interval === 'string' ? body.recurring.interval : null,
+        taxIncluded: body.tax_behavior === 'inclusive',
       };
     },
   };

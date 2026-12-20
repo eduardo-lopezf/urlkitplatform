@@ -629,7 +629,7 @@
   "ui.account.billing.title": "Plan",
   "ui.account.billing.current": "Sie haben den Plan {plan}.",
   "ui.account.billing.off": "Kostenpflichtige Pläne sind noch nicht verfügbar.",
-  "ui.account.billing.offer": "Plan {plan}: {price} pro Monat, zuzüglich der Steuern Ihres Landes, die beim Bezahlen berechnet werden. Er erhöht die Limits Ihrer Schlüssel, Stapel, Ihres Verlaufs und Ihrer Berichte.",
+  "ui.account.billing.offer": "Plan {plan}: {price} pro Monat, inklusive Steuern. Er erhöht die Limits Ihrer Schlüssel, Stapel, Ihres Verlaufs und Ihrer Berichte.",
   "ui.account.billing.buyNote": "Sie bezahlen auf der Seite von Stripe: URL Pocket Knife sieht Ihre Karte und Ihre Rechnungsdaten nie. Sie können jederzeit kündigen.",
   "ui.account.billing.terms": "Nutzungsbedingungen des kostenpflichtigen Plans",
   "ui.account.billing.buy": "Zum kostenpflichtigen Plan wechseln",

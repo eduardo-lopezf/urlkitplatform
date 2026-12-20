@@ -86,7 +86,7 @@ Cada código tiene su texto en `packages/i18n` (es y en) o su correspondencia en
 En `/[lang]/account`, una sección «Plan»:
 
 - el plan vigente y sus límites (ya mostrados por la 006);
-- con `offer`: el plan de pago, su precio al mes («impuestos según tu país, al pagar») y
+- con `offer`: el plan de pago, su precio al mes («impuestos incluidos») y
   «Pasar al plan de pago», que pide `checkout` y navega a la `url`;
 - con `subscription`: su estado (activa hasta / próximo cobro, se cancela el …, cobro fallido y
   próximo reintento) y «Gestionar la suscripción», que pide `portal`;

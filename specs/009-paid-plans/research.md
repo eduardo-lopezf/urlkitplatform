@@ -97,16 +97,23 @@ leer convierte los reintentos de Stripe en nuestra cola, sin una propia.
 ## R6. Precio: dato del plan, comprobado contra Stripe
 
 **Decisión**: `plans.json` gana, en el plan contratable, la sección `selfService`:
-`{ "monthlyPrice": <céntimos>, "currency": "eur" }`. El identificador del precio en Stripe va en el
+`{ "monthlyPrice": <céntimos>, "currency": "usd" }`. El identificador del precio en Stripe va en el
 entorno (`STRIPE_PRICE_ORGANIZATION`), porque es distinto en modo de prueba y en producción. Al
 activar los pagos, el servicio lee ese precio en Stripe y, si su importe, su moneda o su intervalo
-(mensual) no coinciden con `plans.json`, deja los pagos desactivados y lo registra
+(mensual) no coinciden con `plans.json`, o si el precio no incluye los impuestos (`tax_behavior` distinto
+de `inclusive`), deja los pagos desactivados y lo registra
 (`billing.price-mismatch`).
 
 **Razón**: la página muestra el precio de `plans.json` (Principio X) y Stripe cobra el suyo; la
-comprobación impide que digan cosas distintas. El valor de `plans.json` en esta parte es
-**provisional** (lo dice su `$comment`) hasta que la persona fije el precio; la comprobación obliga a
-cambiar los dos a la vez.
+comprobación impide que digan cosas distintas. El valor fue **provisional** (29,00 €)
+hasta el 2026-12-19, cuando la persona fijó 29 USD con los impuestos incluidos; la comprobación obliga a cambiar los dos a la vez.
+
+**Enmienda del 2026-12-19: sin conversión a la moneda local.** Adaptive Pricing, de Stripe, presenta el
+pago en la moneda del cliente con una comisión del 2–4 % a su cargo, así que Checkout mostraba un importe
+distinto del anunciado (606,65 MXN por 29 USD). La sesión se crea con `adaptive_pricing[enabled]=false`. Se
+fija en el código y no en el panel para que la cuenta de prueba y la real se comporten igual. Coste
+aceptado: el cliente paga en dólares, con el cambio de su banco, y no hay métodos de pago que exijan la
+moneda local.
 
 ## R7. Configuración y modos
 

@@ -8,7 +8,11 @@ nada más. Antes de publicarlo (T047g) hacen falta:
 - una revisión jurídica de todo el texto, y en especial de lo marcado **[REVISIÓN JURÍDICA]**:
   consumo, impuestos, limitación de responsabilidad y ley aplicable dependen de quién vende, desde
   dónde y a quién;
-- que el precio de la sección 3 sea el definitivo de `plans.json` y de Stripe.
+- que el precio de la sección 3 sea el mismo en Stripe que en `plans.json` (29 USD, decidido el
+  2026-12-19).
+
+Actualizado el 2026-12-19: vende una **persona física** residente en México, no una empresa. Lo que la
+ley mexicana exige por eso, con sus fuentes, está en [seller.md](./seller.md).
 
 Cuando esté aprobado, se traduce al inglés y al alemán estándar suizo, se escribe en
 `apps/web/src/pages/[lang]/terms.astro` y se pone `TERMS_EFFECTIVE` (FR-072, FR-073). Las notas para
@@ -22,10 +26,15 @@ En vigor desde el [PENDIENTE: fecha].
 
 ### 1. Quién presta el servicio
 
-URL Pocket Knife lo presta [PENDIENTE: nombre o razón social], [PENDIENTE: persona física o tipo de
-sociedad], con domicilio en [PENDIENTE: domicilio y país] [PENDIENTE: identificador fiscal, si se
-publica]. Para cualquier cuestión sobre estas condiciones o sobre tu suscripción puedes escribir a
-[PENDIENTE: correo de contacto].
+URL Pocket Knife lo presta [PENDIENTE: nombre completo, como figura en el RFC], persona física con
+actividad empresarial, con domicilio en [PENDIENTE: domicilio físico], México, y teléfono [PENDIENTE:
+teléfono]. «URL Pocket Knife» es el nombre del servicio, no el de una sociedad. Para cualquier
+cuestión, aclaración o reclamación sobre estas condiciones o sobre tu suscripción puedes llamar a ese
+teléfono o escribir a [PENDIENTE: correo de contacto].
+
+_Nota: el domicilio físico y el teléfono son obligatorios antes de la compra (LFPC, art. 76 Bis,
+fracción III). El RFC no hace falta aquí por esa norma; va en las facturas. Este repositorio es
+público: no escribas los datos en este borrador hasta haber decidido cuáles se publican._
 
 ### 2. A qué se aplican
 
@@ -42,8 +51,9 @@ es una enmienda aparte._
 
 ### 3. Qué incluye el plan y cuánto cuesta
 
-El plan de pago cuesta **[PENDIENTE: 29,00 €, provisional] al mes**, más los impuestos que
-correspondan según tu país, que se calculan en la página de pago antes de confirmar.
+El plan de pago cuesta **29 dólares estadounidenses (USD) al mes, impuestos incluidos**. Es el
+importe que se te cobra, sea cual sea tu país; la página de pago y la factura dicen qué parte es
+impuesto.
 
 A cambio, tu organización tiene los límites ampliados del plan de pago: más análisis por hora y por
 día en la API, lotes más grandes, más claves activas, un historial más grande e informes más
@@ -58,21 +68,28 @@ _Nota: los límites no se copian aquí para que el texto no se quede atrás cuan
 
 El pago se hace en las páginas de **Stripe**, nuestro proveedor de pagos. Tu tarjeta, tus datos de
 facturación y tus datos fiscales se introducen allí: URL Pocket Knife no los recibe ni los guarda.
-Stripe calcula los impuestos, emite las facturas y las conserva; puedes verlas y descargarlas desde
-«Gestionar la suscripción» en tu cuenta. Qué compartimos con Stripe y qué guarda se explica en la
+Stripe calcula los impuestos y emite un recibo o factura de cada cobro, que puedes ver y descargar
+desde «Gestionar la suscripción» en tu cuenta. Si necesitas un CFDI, [PENDIENTE: cómo pedirlo y en qué
+plazo]. Qué compartimos con Stripe y qué guarda se explica en la
 página de privacidad.
 
 La suscripción se cobra **por adelantado cada mes**, desde el día en que la contratas, hasta que la
-canceles. El plan de pago se activa cuando Stripe confirma el pago.
+canceles: es un **cobro automático recurrente** de 29 USD, el mismo día de cada mes. Recibirás un aviso
+por correo al menos **cinco días naturales** antes de cada renovación, y puedes cancelar sin
+penalización. El plan de pago se activa cuando Stripe confirma el pago.
 
-[REVISIÓN JURÍDICA: moneda de cobro y de facturación, y qué impuestos aplica quien vende desde
-[PENDIENTE: país] a clientes de otros países, en particular a consumidores de la Unión Europea.]
+[REVISIÓN JURÍDICA: si el precio debe mostrarse también en pesos a clientes en México, y qué impuestos
+aplica quien vende desde México a clientes de otros países, en particular a consumidores de la Unión
+Europea.]
 
 ### 5. Cancelar
 
 Puedes cancelar en cualquier momento desde «Gestionar la suscripción». Al cancelar **conservas el
 plan de pago hasta el final del periodo ya pagado**; después tu organización vuelve al plan de
 prueba y no se te vuelve a cobrar. Hasta esa fecha puedes reanudar la suscripción.
+
+[REVISIÓN JURÍDICA: si cancelar en cualquier momento con efecto al final del periodo pagado cumple la
+cancelación «de manera inmediata» de la LFPC, art. 76 Bis, fracción IX.]
 
 Volver al plan de prueba **no borra nada**: tus claves, tu historial y tus informes siguen ahí. Lo que
 supere los límites del plan de prueba sigue funcionando, pero no puedes crear más hasta volver a
@@ -94,7 +111,9 @@ escribiendo a [PENDIENTE: correo de contacto] y los hace quien presta el servici
 
 _Nota: la 009 deja los reembolsos al operador, sin autoservicio. Falta decidir cuándo proceden (por
 ejemplo, ninguno por periodos ya empezados, salvo error de cobro o lo que exija la ley del
-consumidor) y revisar si la ley aplicable impone un derecho de desistimiento. [REVISIÓN JURÍDICA]_
+consumidor) y revisar si la ley aplicable impone un derecho de desistimiento. En México, el art. 56 de la LFPC da cinco días hábiles para
+revocar, pero lo excluye en servicios que se prestan dentro de los diez días hábiles siguientes a la
+compra, que parece ser el caso. [REVISIÓN JURÍDICA]_
 
 ### 8. Cambios de precio, de límites y de estas condiciones
 
@@ -158,8 +177,12 @@ solo dice que se cancela «sin más cobros».]
 
 ### 13. Ley aplicable
 
-[PENDIENTE y REVISIÓN JURÍDICA: ley aplicable y tribunales competentes, y cómo se respetan los
-derechos que la ley del país de un consumidor no permita excluir.]
+Estas condiciones se rigen por la ley de México. Nada en ellas limita los derechos que la Ley Federal
+de Protección al Consumidor da a quien contrata como consumidor, que son irrenunciables, ni su derecho
+a acudir a la Procuraduría Federal del Consumidor (Profeco).
+
+[REVISIÓN JURÍDICA: confirmar el párrafo, los tribunales competentes y cómo se respetan los
+derechos de un consumidor de otro país.]
 
 ---
 
@@ -167,10 +190,10 @@ derechos que la ley del país de un consumidor no permita excluir.]
 
 | Qué | Quién |
 |---|---|
-| Nombre o razón social, forma (persona física o sociedad), domicilio, país, identificador fiscal si se publica y correo de contacto | La persona responsable |
-| Precio definitivo (sección 3), igual en `plans.json` y en Stripe | La persona responsable |
+| Nombre como en el RFC, domicilio físico, teléfono y correo de contacto | La persona responsable |
+| Cómo se pide un CFDI (sección 4) | La persona responsable |
 | Política de reembolsos (secciones 7 y 12) | La persona responsable, con revisión jurídica |
 | Plazo de aviso de cambios (sección 8) | La persona responsable |
-| Impuestos y moneda (sección 4), limitación de responsabilidad (sección 10), ley aplicable (sección 13), desistimiento (sección 7) | Revisión jurídica |
+| Impuestos y moneda (sección 4), cancelación (sección 5), limitación de responsabilidad (sección 10), ley aplicable (sección 13), desistimiento (sección 7) | Revisión jurídica |
 | Si los avisos de la sección 8 se añaden a los correos de `docs/privacidad.md` | La persona responsable |
 | Fecha de entrada en vigor | Al aprobar el texto (T047g) |

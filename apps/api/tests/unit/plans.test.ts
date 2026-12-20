@@ -248,7 +248,7 @@ describe('the trial plan and the key limit (006, research R8)', () => {
 
   it('offers only organization by self-service, with a monthly price (009)', () => {
     const offer = selfServiceFor('organization');
-    expect(offer?.currency).toBe('eur');
+    expect(offer?.currency).toBe('usd');
     expect(Number.isInteger(offer?.monthlyPrice)).toBe(true);
     expect(offer?.monthlyPrice).toBeGreaterThan(0);
     expect(selfServiceFor('trial')).toBeNull();

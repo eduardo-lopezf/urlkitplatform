@@ -9,7 +9,7 @@ detalles de cada operación están en [contracts/api-billing.md](./contracts/api
 - La pila de desarrollo de la 008: PostgreSQL, Valkey y Mailpit con `docker compose up -d` (en esta
   máquina, `POSTGRES_PORT=5433`), y la API con `SMTP_URL` hacia Mailpit.
 - **Una cuenta de Stripe en modo de prueba** (la crea la persona responsable; nadie más), con un
-  producto y un precio mensual que coincidan con `selfService` de `plans.json`, Stripe Tax y el
+  producto y un precio mensual con los impuestos incluidos que coincidan con `selfService` de `plans.json`, Stripe Tax y el
   Customer Portal configurados como dice `contracts/stripe.md`.
 - En `.env`: `STRIPE_SECRET_KEY` (`sk_test_…`), `STRIPE_PRICE_ORGANIZATION` y, tras el paso de abajo,
   `STRIPE_WEBHOOK_SECRET`.

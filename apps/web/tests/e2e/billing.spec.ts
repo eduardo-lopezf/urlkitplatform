@@ -23,7 +23,7 @@ const ACCOUNT = {
 const OFFER = {
   available: true,
   plan: 'trial',
-  offer: { plan: 'organization', monthlyPrice: 2900, currency: 'eur' },
+  offer: { plan: 'organization', monthlyPrice: 2900, currency: 'usd' },
   organizationActive: true,
 };
 const CHECKOUT_URL = 'https://checkout.stripe.test/c/pay/cs_test_1';
@@ -80,8 +80,8 @@ test('shows the price and goes to the provider to pay, in Spanish', async ({ pag
   const calls = await fakeApi(page, [OFFER]);
   await withSession(page);
   await page.goto('/es/account');
-  await expect(plan(page)).toContainText('29,00 €');
-  await expect(plan(page)).toContainText('impuestos');
+  await expect(plan(page)).toContainText('29,00 US$');
+  await expect(plan(page)).toContainText('impuestos incluidos');
   await expectAccessible(page);
   await plan(page).getByRole('button', { name: 'Pasar al plan de pago' }).click();
   await page.waitForURL(CHECKOUT_URL);
@@ -94,7 +94,7 @@ test('the offer links to the terms of service only once they are in force (FR-07
   await fakeApi(page, [OFFER]);
   await withSession(page);
   await page.goto('/es/account');
-  await expect(plan(page)).toContainText('29,00 €');
+  await expect(plan(page)).toContainText('29,00 US$');
   const link = plan(page).getByRole('link', { name: 'Condiciones del servicio del plan de pago' });
   if (TERMS_EFFECTIVE === null) await expect(link).toHaveCount(0);
   else await expect(link).toHaveAttribute('href', '/es/terms');
@@ -105,7 +105,7 @@ test('shows the price in English, and works at 320 px', async ({ page }) => {
   await fakeApi(page, [OFFER]);
   await withSession(page);
   await page.goto('/en/account');
-  await expect(plan(page)).toContainText('€29.00');
+  await expect(plan(page)).toContainText('$29.00 a month, taxes included');
   await expect(plan(page).getByRole('button', { name: 'Upgrade to the paid plan' })).toBeVisible();
   expect(await page.evaluate(() => document.documentElement.scrollWidth > innerWidth)).toBe(false);
 });

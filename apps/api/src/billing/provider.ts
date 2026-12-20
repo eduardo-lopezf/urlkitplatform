@@ -24,6 +24,8 @@ export interface ProviderPrice {
   currency: string;
   /** `month` for a monthly price; null if it is not recurring. */
   interval: string | null;
+  /** The amount is what the customer pays: taxes come out of it, never on top (FR-002). */
+  taxIncluded: boolean;
 }
 
 export interface CheckoutRequest {
@@ -89,7 +91,7 @@ export class MemoryBillingProvider implements BillingProvider {
     string,
     { customerId: string; organizationId: string; url: string; open: boolean }
   >();
-  price: ProviderPrice = { amount: 2900, currency: 'eur', interval: 'month' };
+  price: ProviderPrice = { amount: 2900, currency: 'usd', interval: 'month', taxIncluded: true };
   /** Operations that throw a ProviderError until removed. */
   readonly failing = new Set<Operation>();
   readonly #idempotent = new Map<string, unknown>();

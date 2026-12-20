@@ -48,7 +48,7 @@ const pick = <T,>(texts: Record<Lang, T>): T => texts[lang];
         </ul>
         <p>Los informes no se guardan: se generan al pedirlos. Las copias de seguridad incluyen las cuentas y el historial, pero no los lotes, y se guardan 30 días como mucho.</p>
         <h2>Si contratas el plan de pago</h2>
-        <p>Se paga en las páginas de Stripe, que recibe tu correo y el identificador de tu organización. La tarjeta y los datos de facturación los recoge Stripe y URL Pocket Knife no los recibe; aquí solo se guardan los identificadores, el estado y las fechas de la suscripción.</p>
+        <p>Se paga en las páginas de Stripe, que recibe tu correo y el identificador de tu organización. La tarjeta y los datos de facturación los recoge Stripe y URL Pocket Knife no los recibe; aquí solo se guardan los identificadores, el estado y las fechas de la suscripción. Stripe te avisa por correo 7 días antes de cada renovación, si falla el cobro y si tu tarjeta está a punto de caducar.</p>
         <h2>Qué se mide</h2>
         <p>Contadores agregados y anónimos: cuántas veces se usa cada herramienta, cuántas fallan y cuánto tardan las inspecciones. Tu navegador envía solo el nombre de la herramienta y el resultado (por ejemplo, «clean, copied»), sin la URL ni ningún identificador.</p>
         <h2>Los límites de uso</h2>
@@ -87,7 +87,7 @@ const pick = <T,>(texts: Record<Lang, T>): T => texts[lang];
         </ul>
         <p>Reports are not stored: they are generated on request. Backups include the accounts and the history, but not the batches, and are kept for 30 days at most.</p>
         <h2>If you take the paid plan</h2>
-        <p>You pay on Stripe's pages, and Stripe receives your e-mail address and your organization's identifier. Stripe collects the card and the billing details and URL Pocket Knife does not receive them; only the subscription's identifiers, status and dates are stored here.</p>
+        <p>You pay on Stripe's pages, and Stripe receives your e-mail address and your organization's identifier. Stripe collects the card and the billing details and URL Pocket Knife does not receive them; only the subscription's identifiers, status and dates are stored here. Stripe e-mails you 7 days before each renewal, when a charge fails and when your card is about to expire.</p>
         <h2>What is measured</h2>
         <p>Aggregated, anonymous counters: how often each tool is used, how often it fails and how long inspections take. Your browser sends only the tool name and the outcome (for example "clean, copied"), never the URL or any identifier.</p>
         <h2>The usage limits</h2>
@@ -126,7 +126,7 @@ const pick = <T,>(texts: Record<Lang, T>): T => texts[lang];
         </ul>
         <p>Berichte werden nicht gespeichert: Sie werden bei der Anfrage erstellt. Die Sicherungskopien enthalten die Konten und den Verlauf, aber nicht die Stapel, und werden höchstens 30 Tage aufbewahrt.</p>
         <h2>Wenn Sie den kostenpflichtigen Plan abschliessen</h2>
-        <p>Bezahlt wird auf den Seiten von Stripe, das Ihre E-Mail-Adresse und die Kennung Ihrer Organisation erhält. Die Karte und die Rechnungsdaten erfasst Stripe, und URL Pocket Knife erhält sie nicht; hier werden nur die Kennungen, der Status und die Daten des Abos gespeichert.</p>
+        <p>Bezahlt wird auf den Seiten von Stripe, das Ihre E-Mail-Adresse und die Kennung Ihrer Organisation erhält. Die Karte und die Rechnungsdaten erfasst Stripe, und URL Pocket Knife erhält sie nicht; hier werden nur die Kennungen, der Status und die Daten des Abos gespeichert. Stripe benachrichtigt Sie per E-Mail 7 Tage vor jeder Verlängerung, wenn eine Abbuchung fehlschlägt und wenn Ihre Karte bald abläuft.</p>
         <h2>Was gemessen wird</h2>
         <p>Zusammengefasste, anonyme Zähler: wie oft jedes Tool verwendet wird, wie oft es fehlschlägt und wie lange die Untersuchungen dauern. Ihr Browser sendet nur den Namen des Tools und das Ergebnis (zum Beispiel «clean, copied»), nie die URL oder eine Kennung.</p>
         <h2>Die Nutzungslimits</h2>

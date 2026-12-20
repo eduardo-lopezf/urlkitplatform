@@ -13,7 +13,7 @@ Todas a `https://api.stripe.com/v1`, con `Authorization: Bearer <STRIPE_SECRET_K
 | Operación | Llamada | Qué se envía | Qué se usa de la respuesta |
 |---|---|---|---|
 | Crear cliente | `POST /customers` | `email` de la cuenta, `metadata[organization_id]` | `id` |
-| Sesión de pago | `POST /checkout/sessions` | `mode=subscription`, `customer`, `line_items[0][price]=STRIPE_PRICE_ORGANIZATION`, `line_items[0][quantity]=1`, `success_url`, `cancel_url`, `locale`, `automatic_tax[enabled]=true`, `customer_update[address]=auto`, `customer_update[name]=auto`, `tax_id_collection[enabled]=true`, `client_reference_id=<organización>`, `subscription_data[metadata][organization_id]`, `consent_collection[terms_of_service]=required` y `custom_text[terms_of_service_acceptance][message]` con la URL de `/<idioma>/terms` (enmienda del 2026-12-17, research R13) | `id`, `url`, `expires_at` |
+| Sesión de pago | `POST /checkout/sessions` | `mode=subscription`, `customer`, `line_items[0][price]=STRIPE_PRICE_ORGANIZATION`, `line_items[0][quantity]=1`, `success_url`, `cancel_url`, `locale`, `automatic_tax[enabled]=true`, `adaptive_pricing[enabled]=false` (enmienda del 2026-12-19, research R6), `customer_update[address]=auto`, `customer_update[name]=auto`, `tax_id_collection[enabled]=true`, `client_reference_id=<organización>`, `subscription_data[metadata][organization_id]`, `consent_collection[terms_of_service]=required` y `custom_text[terms_of_service_acceptance][message]` con la URL de `/<idioma>/terms` (enmienda del 2026-12-17, research R13) | `id`, `url`, `expires_at` |
 | Sesión abierta | `GET /checkout/sessions/{id}` | — | `status`, `url`: se reutiliza mientras está `open` (SC-006) |
 | Cerrar sesión de pago | `POST /checkout/sessions/{id}/expire` | — | — (antes de borrar una cuenta, si sigue `open`) |
 | Sesión de gestión | `POST /billing_portal/sessions` | `customer`, `return_url`, `locale` | `url` |
@@ -41,7 +41,8 @@ Cualquier otro tipo: `200` sin efecto. Un aviso de una organización desconocida
 
 Se documenta en `infrastructure/README.md`:
 
-- un producto con un precio mensual recurrente, cuyo importe y moneda coinciden con
+- un producto con un precio mensual recurrente **con los impuestos incluidos** (`tax_behavior:
+  inclusive`), cuyo importe y moneda coinciden con
   `selfService` de `plans.json`;
 - Stripe Tax activado con el registro fiscal de quien vende;
 - el Customer Portal con: facturas, medio de pago, datos de facturación y cancelación **al final del

@@ -362,24 +362,40 @@ con Stripe. En `.env`:
 
 En el panel de Stripe (no en el código):
 
-1. Un producto con un precio **mensual recurrente**, con el importe de `plans.json`.
+1. Un producto llamado «URL Pocket Knife Organization» (el cliente lo ve al pagar) con un precio **mensual recurrente**, con el importe y la moneda de `plans.json` (29 USD) y
+   los **impuestos incluidos** (`tax_behavior: inclusive`). Si el precio los suma aparte o no lo
+   especifica, la API deja los pagos desactivados (`billing.price-mismatch`).
 2. **Stripe Tax** activado, con el registro fiscal de quien vende.
-3. El **Customer Portal** con facturas, medio de pago, datos de facturación y cancelación **al final
-   del periodo**; sin cambio de plan (solo hay uno).
+3. El **Customer Portal** con facturas, medio de pago, datos de facturación (con el identificador
+   fiscal) y cancelación **al final del periodo**; sin cambio de plan (solo hay uno).
 4. En «Reintentos» (Billing → Revenue recovery): reintentos inteligentes y, al agotarse, **cancelar
    la suscripción**. Así una suscripción sin cobrar vuelve sola al plan de prueba.
 5. Un endpoint de avisos en `https://<API_DOMAIN>/v1/billing/webhook` con estos seis tipos:
    `checkout.session.completed`, `customer.subscription.created`, `customer.subscription.updated`,
-   `customer.subscription.deleted`, `invoice.paid` e `invoice.payment_failed`.
+   `customer.subscription.deleted`, `invoice.paid` e `invoice.payment_failed`, con la carga completa
+   («snapshot»).
 6. En _Settings → Public details_, la URL de las condiciones del servicio
    (`https://urlpocketknife.com/es/terms`). Desde la enmienda del 2026-12-17 la página de pago exige
    aceptarlas, y **sin esa URL Stripe rechaza crear la sesión de pago**, también en el entorno de
    prueba (009 research R13).
+7. En los correos a clientes de Billing, el aviso de **próximas renovaciones**, con 7 días de
+   antelación: la ley mexicana exige avisar al menos 5 días naturales antes de cada renovación
+   automática (009 `validation/seller.md`). También los de **pago con tarjeta fallido** y **tarjeta a
+   punto de caducar**, para que el cliente la corrija antes de que se cancele la suscripción.
+8. En _Settings → Account_, la **zona horaria de México**. Sin ella el portal y los correos dan las
+   fechas en UTC, un día después de lo que dice la web para un cobro nocturno (009
+   `validation/quickstart.md`, 2026-12-19).
+9. En _Public details_, el **nombre público** «URL Pocket Knife», que el cliente ve en la página de pago,
+   y el descriptor del extracto bancario `URLPOCKETKNIFE`.
+
+Cada cuenta de Stripe tiene sus propios ajustes: lo configurado en el entorno de prueba no pasa a la
+real. La conversión a la moneda local (Adaptive Pricing) no hace falta apagarla en el panel: la API la
+desactiva en cada sesión de pago (009 research R6).
 
 La API llama a `api.stripe.com` por HTTPS: las reglas de salida lo permiten (es una dirección
 pública). El aviso solo hace que la API lea la suscripción en Stripe; además, cada hora repasa las que
 no han terminado. Stripe necesita su fila en `docs/privacidad.md` confirmada **antes de abrir los
-pagos al público**, igual que el precio definitivo y las condiciones del servicio.
+pagos al público**, igual que las condiciones del servicio y lo pendiente de 009 `validation/seller.md`.
 
 En desarrollo, con una cuenta de Stripe en modo de prueba, los avisos se reenvían a la API local con
 la CLI de Stripe, que imprime el `whsec_…` que va en `.env`:

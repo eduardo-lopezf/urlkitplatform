@@ -76,7 +76,7 @@ describe('GET /v1/account/billing (009)', () => {
     expect(await res.json()).toEqual({
       available: true,
       plan: 'trial',
-      offer: { plan: 'organization', monthlyPrice: 2900, currency: 'eur' },
+      offer: { plan: 'organization', monthlyPrice: 2900, currency: 'usd' },
       organizationActive: true,
     });
   });

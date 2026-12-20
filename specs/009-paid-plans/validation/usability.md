@@ -27,7 +27,7 @@ compra, se fíe de pagar en otra página y vuelva a encontrar su factura.
   hasta que vuelve a la cuenta con el plan de pago activo, y hasta que tiene abierta la factura en la
   página de gestión de Stripe.
 - **Registro**: los tres tiempos, si dudó al salir a la página de Stripe (y qué dijo), si entendió que
-  los impuestos se suman, si buscó la factura en la cuenta de URLkit antes que en «Gestionar la
+  el precio ya incluye los impuestos, si buscó la factura en la cuenta de URLkit antes que en «Gestionar la
   suscripción», y comentarios literales.
 - **Éxito**: las tres cosas, sin ayuda. Si alguien no lo consigue, se anota la causa y se corrige la
   sección antes de abrir los pagos.

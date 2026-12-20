@@ -126,6 +126,7 @@ describe('Stripe provider (009)', () => {
       cancel_url: 'http://localhost:4321/es/account?billing=cancelled',
       locale: 'es',
       'automatic_tax[enabled]': 'true',
+      'adaptive_pricing[enabled]': 'false',
       'customer_update[address]': 'auto',
       'customer_update[name]': 'auto',
       'tax_id_collection[enabled]': 'true',
@@ -264,21 +265,29 @@ describe('Stripe provider (009)', () => {
     expect(Object.fromEntries(seen[1]?.form ?? [])).toEqual({ cancel_at_period_end: 'true' });
   });
 
-  it('reads the price amount, currency and interval', async () => {
-    reply = () => ({
-      status: 200,
-      body: {
-        id: 'price_123',
-        unit_amount: 2900,
-        currency: 'eur',
-        recurring: { interval: 'month' },
-      },
-    });
-    expect(await provider().getPrice()).toEqual({
-      amount: 2900,
-      currency: 'eur',
-      interval: 'month',
-    });
+  it('reads the price amount, currency and interval, and whether it includes taxes', async () => {
+    for (const [behavior, taxIncluded] of [
+      ['inclusive', true],
+      ['exclusive', false],
+      ['unspecified', false],
+    ] as const) {
+      reply = () => ({
+        status: 200,
+        body: {
+          id: 'price_123',
+          unit_amount: 2900,
+          currency: 'usd',
+          recurring: { interval: 'month' },
+          tax_behavior: behavior,
+        },
+      });
+      expect(await provider().getPrice()).toEqual({
+        amount: 2900,
+        currency: 'usd',
+        interval: 'month',
+        taxIncluded,
+      });
+    }
     expect(seen[0]?.path).toBe('/v1/prices/price_123');
   });
 

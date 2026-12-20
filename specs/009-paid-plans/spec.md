@@ -77,6 +77,19 @@ sitio ni la página de pago pedía aceptarlas.
   publican hasta que el texto tiene fecha de entrada en vigor. Nunca hay en línea un texto legal sin
   revisar.
 
+### Session 2026-12-19 (quién vende y a qué precio)
+
+- Q: ¿Quién vende? → A: La persona responsable, como **persona física** residente en México, con RFC
+  activo. No hay empresa ni hace falta para esta parte.
+- Q: ¿Cuánto cuesta el plan? → A: **29 USD al mes, con los impuestos incluidos**, en lugar de los
+  29,00 € provisionales más impuestos. Es lo que paga el cliente, sea cual sea su país; el impuesto
+  sale de ahí.
+- Q: ¿En qué moneda se cobra? → A: **Siempre en dólares**, la moneda anunciada. No se usa la conversión a
+  la moneda local que ofrece Stripe (Adaptive Pricing), porque suma una comisión del 2–4 % que paga el
+  cliente. Si paga con una tarjeta en otra moneda, el cambio lo pone su banco.
+- Abierto: a qué países se vende y qué domicilio y teléfono se publican. Qué exige la ley mexicana en
+  cada punto está en [validation/seller.md](./validation/seller.md).
+
 ## User Scenarios & Testing *(mandatory)*
 
 ### User Story 1 - Pasar al plan de pago (Priority: P1)
@@ -208,7 +221,10 @@ cuenta muestra el aviso y la organización conserva el plan de pago; agotados lo
   contratar por autoservicio y su precio mensual. En esta parte, solo el plan `organization`, con sus
   límites actuales.
 - **FR-002**: La cuenta MUST mostrar el plan de la organización, sus límites y, si puede contratar
-  otro, el plan de pago con su precio mensual, sus límites y que los impuestos se calculan al pagar.
+  otro, el plan de pago con su precio mensual, sus límites y que el precio incluye los
+  impuestos (enmienda del 2026-12-19). Si el precio del proveedor no los incluye, los pagos MUST quedar
+  desactivados, como cuando el importe no coincide. El pago MUST presentarse por ese importe y en esa
+  moneda, sin conversión del proveedor.
 - **FR-003**: Los límites de una organización (peticiones, lotes, claves, historial, informes) MUST
   ser en todo momento los de su plan vigente; cambiar de plan MUST NOT exigir claves nuevas.
 
