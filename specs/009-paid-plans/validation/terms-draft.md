@@ -1,10 +1,13 @@
 # Borrador de las condiciones del servicio (009/T047f)
 
-**Estado**: borrador de Claude, del 2026-12-17. **No es un texto aprobado ni asesoramiento
-jurídico.** Sale de lo que la spec de la 009 y `docs/privacidad.md` dicen que hace el producto, y de
+**Estado**: borrador de Claude, del 2026-12-17, puesto al día el 2026-12-20. **No es un texto
+aprobado ni asesoramiento jurídico.** Sale de lo que la spec de la 009 y `docs/privacidad.md` dicen que hace el producto, y de
 nada más. Antes de publicarlo (T047g) hacen falta:
 
 - los datos marcados **[PENDIENTE]**, que da la persona responsable;
+- que la persona acepte o cambie lo marcado **[PROPUESTA]**: un texto que Claude propone para un punto
+  que decide ella (reembolsos, plazo de aviso), para que la revisión jurídica tenga algo concreto que
+  revisar;
 - una revisión jurídica de todo el texto, y en especial de lo marcado **[REVISIÓN JURÍDICA]**:
   consumo, impuestos, limitación de responsabilidad y ley aplicable dependen de quién vende, desde
   dónde y a quién;
@@ -13,6 +16,12 @@ nada más. Antes de publicarlo (T047g) hacen falta:
 
 Actualizado el 2026-12-19: vende una **persona física** residente en México, no una empresa. Lo que la
 ley mexicana exige por eso, con sus fuentes, está en [seller.md](./seller.md).
+
+Puesto al día el 2026-12-20 con lo decidido y medido desde entonces (`validation/quickstart.md`): el
+cobro siempre en dólares, sin conversión de Stripe (T047l); los correos que envía Stripe (renovación
+a 7 días, cobro fallido y tarjeta a punto de caducar); el final de los reintentos, medido con relojes
+de prueba; los países, aún sin decidir; y propuestas para los reembolsos, el plazo de aviso y el
+borrado de la cuenta.
 
 Cuando esté aprobado, se traduce al inglés y al alemán estándar suizo, se escribe en
 `apps/web/src/pages/[lang]/terms.astro` y se pone `TERMS_EFFECTIVE` (FR-072, FR-073). Las notas para
@@ -34,7 +43,8 @@ teléfono o escribir a [PENDIENTE: correo de contacto].
 
 _Nota: el domicilio físico y el teléfono son obligatorios antes de la compra (LFPC, art. 76 Bis,
 fracción III). El RFC no hace falta aquí por esa norma; va en las facturas. Este repositorio es
-público: no escribas los datos en este borrador hasta haber decidido cuáles se publican._
+público: no escribas los datos en este borrador. El domicilio y el teléfono ya están en los datos
+públicos de la cuenta real de Stripe (2026-12-20); en la página publicada (T047g) van los mismos._
 
 ### 2. A qué se aplican
 
@@ -44,6 +54,11 @@ cuenta para su organización.
 Las herramientas de la web y la API sin clave siguen siendo **gratuitas y sin cuenta**, con sus
 límites de siempre, y no necesitan aceptar estas condiciones. Tener una cuenta tampoco obliga a pagar:
 toda cuenta nueva tiene el plan de prueba, sin coste.
+
+El plan de pago se puede contratar desde [PENDIENTE: países donde se vende].
+
+_Nota: los países están sin decidir (`seller.md`, «A qué países vender»). Hoy la página de pago admite
+cualquier país; vender solo en México exige una enmienda de la spec._
 
 _Nota: las herramientas gratuitas y la cuenta sin pago no tienen hoy condiciones propias; la 009 solo
 cubre el plan de pago. Si la revisión jurídica pide condiciones generales para todo el servicio, eso
@@ -78,6 +93,15 @@ canceles: es un **cobro automático recurrente** de 29 USD, el mismo día de cad
 por correo al menos **cinco días naturales** antes de cada renovación, y puedes cancelar sin
 penalización. El plan de pago se activa cuando Stripe confirma el pago.
 
+Se cobra **siempre en dólares estadounidenses**. Si tu tarjeta está en otra moneda, el cambio y sus
+posibles comisiones los aplica tu banco, no URL Pocket Knife ni Stripe.
+
+Stripe te escribe, a la dirección con la que pagas, antes de cada renovación, si un cobro falla y si tu
+tarjeta está a punto de caducar.
+
+_Nota: el aviso de renovación sale hoy **7 días** antes (ajuste del panel de Stripe, medido con
+relojes de prueba); el texto promete el mínimo de la ley, cinco días, para no depender del ajuste._
+
 [REVISIÓN JURÍDICA: si el precio debe mostrarse también en pesos a clientes en México, y qué impuestos
 aplica quien vende desde México a clientes de otros países, en particular a consumidores de la Unión
 Europea.]
@@ -97,17 +121,28 @@ estar dentro de ellos o volver a pagar.
 
 ### 6. Cobros que fallan
 
-Si un cobro falla, conservas el plan de pago mientras Stripe lo reintenta durante unos días, y tu
-cuenta te avisa de cuándo y de cómo cambiar la tarjeta. Si todos los reintentos fallan, la
-suscripción termina y tu organización vuelve al plan de prueba, sin perder nada, como en la sección 5.
+Si un cobro falla, conservas el plan de pago mientras Stripe lo reintenta durante unos días; Stripe
+te escribe y tu cuenta te dice cómo cambiar la tarjeta. Si todos los reintentos fallan, la
+suscripción termina, por lo general entre una y dos semanas después del primer fallo, y tu
+organización vuelve al plan de prueba, sin perder nada, como en la sección 5.
 
 _Nota: el número y el plazo de los reintentos los fija la configuración de Stripe («reintentos
-inteligentes»), no el código; por eso el texto no da cifras._
+inteligentes»), no el código. Con la de hoy, la suscripción terminó entre 7 y 14 días después del
+primer impago (relojes de prueba, 2026-12-19); por eso el texto dice «por lo general»._
 
 ### 7. Reembolsos
 
-[PENDIENTE: política de reembolsos.] Los reembolsos no se piden desde la cuenta: se solicitan
-escribiendo a [PENDIENTE: correo de contacto] y los hace quien presta el servicio desde Stripe.
+[PROPUESTA] El plan se activa al pagar y se puede usar desde ese momento, así que **no se reembolsan
+los meses ya empezados**. Sí se reembolsan:
+
+- un cobro duplicado o hecho por error;
+- un cobro hecho después de que cancelaras, si la cancelación ya debía haberlo evitado;
+- lo que exija la ley de protección al consumidor que te sea aplicable.
+
+Los reembolsos no se piden desde la cuenta: se solicitan escribiendo a [PENDIENTE: correo de
+contacto], en los [PROPUESTA: 30] días siguientes al cobro, y los hace quien presta el servicio desde
+Stripe, a la misma tarjeta. Stripe no devuelve su comisión, pero el reembolso es por el importe
+completo que pagaste.
 
 _Nota: la 009 deja los reembolsos al operador, sin autoservicio. Falta decidir cuándo proceden (por
 ejemplo, ninguno por periodos ya empezados, salvo error de cobro o lo que exija la ley del
@@ -118,7 +153,7 @@ compra, que parece ser el caso. [REVISIÓN JURÍDICA]_
 ### 8. Cambios de precio, de límites y de estas condiciones
 
 Si cambiamos el precio del plan, las suscripciones existentes conservan el precio anterior hasta que
-te avisemos por correo con al menos **[PENDIENTE: plazo, por ejemplo 30 días]** de antelación; si no
+te avisemos por correo con al menos **[PROPUESTA: 30 días]** de antelación; si no
 estás de acuerdo, puedes cancelar antes de que se aplique. Las suscripciones nuevas pagan el precio
 nuevo desde que se publica.
 
@@ -172,8 +207,13 @@ cancela al momento, sin más cobros**, y te lo decimos antes de confirmar. Una c
 sin que nadie entre en ella ni use una de sus claves se borra sola, con un aviso por correo 30 días
 antes, y su suscripción se cancela igual.
 
-[PENDIENTE: si al borrar la cuenta con el periodo empezado se reembolsa la parte no usada; la 009
-solo dice que se cancela «sin más cobros».]
+[PROPUESTA] Borrar la cuenta no reembolsa la parte del mes ya pagado, como en la sección 7; si
+quieres conservar el plan hasta el final del mes, cancela primero la suscripción y borra la cuenta
+después.
+
+_Nota: la 009 solo dice que se cancela «sin más cobros» (FR-024). La alternativa es reembolsar la
+parte no usada a prorrata, que exige un reembolso manual en Stripe por cada cuenta borrada. La
+página de borrado de la cuenta debería decir lo que se elija, antes de confirmar._
 
 ### 13. Ley aplicable
 
@@ -190,10 +230,11 @@ derechos de un consumidor de otro país.]
 
 | Qué | Quién |
 |---|---|
-| Nombre como en el RFC, domicilio físico, teléfono y correo de contacto | La persona responsable |
-| Cómo se pide un CFDI (sección 4) | La persona responsable |
-| Política de reembolsos (secciones 7 y 12) | La persona responsable, con revisión jurídica |
-| Plazo de aviso de cambios (sección 8) | La persona responsable |
+| Nombre como en el RFC, domicilio físico, teléfono y correo de contacto (sección 1) | La persona responsable; el domicilio y el teléfono ya están en Stripe |
+| Países donde se vende (sección 2) | La persona responsable, con el contador (`seller.md`) |
+| Cómo se pide un CFDI (sección 4) | La persona responsable, con el contador |
+| Reembolsos y su plazo (sección 7) y borrar la cuenta (sección 12): aceptar o cambiar la propuesta | La persona responsable, con revisión jurídica |
+| Plazo de aviso de cambios (sección 8): aceptar o cambiar los 30 días propuestos | La persona responsable |
 | Impuestos y moneda (sección 4), cancelación (sección 5), limitación de responsabilidad (sección 10), ley aplicable (sección 13), desistimiento (sección 7) | Revisión jurídica |
 | Si los avisos de la sección 8 se añaden a los correos de `docs/privacidad.md` | La persona responsable |
 | Fecha de entrada en vigor | Al aprobar el texto (T047g) |
