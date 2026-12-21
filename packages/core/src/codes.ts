@@ -76,6 +76,7 @@ export const CODES = [
   'explain.part.wrapper-encoded',
   'explain.part.fragment',
   'explain.part.fragment.cloaked',
+  'explain.part.fragment.param',
 
   // Explain URL: signals (informational notices, never a verdict)
   'explain.signal.userinfo-deception',

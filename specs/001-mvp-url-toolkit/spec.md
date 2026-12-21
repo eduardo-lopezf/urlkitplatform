@@ -285,6 +285,10 @@ de "enviar a" y comprobar que la URL se conserva en cada paso.
 - **FR-010**: MUST eliminar parámetros de seguimiento según un catálogo mantenido (como mínimo:
   `utm_*`, `fbclid`, `gclid`, `dclid`, `gbraid`, `wbraid`, `msclkid`, `mc_cid`, `mc_eid`,
   `igshid`, `yclid`, `_hsenc`, `_hsmi`, `mkt_tok`, `twclid`, `ttclid`, `si` en dominios conocidos).
+  *(Enmendado el 2026-12-20)*: también en un fragmento con forma de consulta (`#utm_source=x&…`),
+  con las mismas reglas y modos; una ruta de aplicación (`#/`, `#!`), un fragmento de texto (`:~:`) o
+  cualquier fragmento con una parte sin `nombre=valor` se conserva entero
+  (`specs/018-fragment-tracking`, FR-001 y FR-010–FR-013).
 - **FR-011**: MUST desenvolver URLs de redirección conocidas (buscadores, redes sociales,
   servicios de "enlaces seguros" de correo), incluidos envoltorios anidados.
 - **FR-012**: El modo por defecto MUST ser "seguro": solo aplica FR-010 y FR-011. Un modo
@@ -294,6 +298,9 @@ de "enviar a" y comprobar que la URL se conserva en cada paso.
   modo MUST recordarse solo en el navegador de la persona.
 - **FR-013**: MUST conservar los parámetros no catalogados como seguimiento.
 - **FR-014**: MUST mostrar cada elemento eliminado con su motivo y permitir conservarlo.
+  *(Enmendado el 2026-12-20)*: cada parámetro eliminado dice además si estaba en la consulta o en el
+  fragmento (`location`); conservar es por nombre, en los dos sitios (`specs/018-fragment-tracking`,
+  FR-012).
 - **FR-015**: MUST ofrecer, como acción explícita, expandir un enlace acortado mediante
   Redirect Inspector y limpiar el destino.
 - **FR-015a** *(2026-12-08)*: Cuando una regla del catálogo de enlaces encubiertos (FR-037a)
@@ -363,6 +370,8 @@ de "enviar a" y comprobar que la URL se conserva en cada paso.
 - **FR-041**: MUST ofrecer opciones de comparación: ignorar orden de parámetros, ignorar
   parámetros de seguimiento, normalizar (mayúsculas del host, puerto por defecto, codificación
   equivalente, barra final).
+  *(Precisado el 2026-12-20)*: «ignorar parámetros de seguimiento» ignora también los de un fragmento
+  con forma de consulta (`specs/018-fragment-tracking`, FR-030).
 - **FR-042**: MUST indicar explícitamente cuando las URLs son equivalentes con las opciones
   elegidas.
 
@@ -370,7 +379,9 @@ de "enviar a" y comprobar que la URL se conserva en cada paso.
 
 - **FR-050**: MUST describir en lenguaje sencillo cada componente de la URL y su función.
 - **FR-051**: MUST identificar el dominio registrable real y la plataforma de cada parámetro de
-  seguimiento conocido.
+  seguimiento conocido. *(Precisado el 2026-12-20)*: también los de un fragmento con forma de
+  consulta, como partes `fragment-param`; los no catalogados del fragmento se describen como
+  parámetros que lee la página (`specs/018-fragment-tracking`, FR-020).
 - **FR-051a** *(2026-12-08)*: Cuando una regla de envoltorio del catálogo (la misma de Smart
   Cleaner, FR-011) reconoce el host y la ruta, el parámetro que la regla declara como portador del
   destino MUST describirse como el destino del enlace, con la plataforma de la regla

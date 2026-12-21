@@ -241,3 +241,39 @@ describe('wrapper destination param (FR-051a)', () => {
       ).not.toContain('explain.part.param.wrapper-destination');
   });
 });
+
+describe('params in the fragment (018, US3)', () => {
+  it('describes each param of a query-shaped fragment after the fragment', () => {
+    const r = run('https://example.com/#utm_source=x&seccion=3');
+    expect(r.parts.slice(-3)).toEqual([
+      {
+        component: 'fragment',
+        value: 'utm_source=x&seccion=3',
+        message: { code: 'explain.part.fragment' },
+      },
+      {
+        component: 'fragment-param',
+        value: 'utm_source=x',
+        message: {
+          code: 'explain.part.param.tracking',
+          params: { name: 'utm_source', platform: 'UTM' },
+        },
+        platform: 'UTM',
+      },
+      {
+        component: 'fragment-param',
+        value: 'seccion=3',
+        message: { code: 'explain.part.fragment.param', params: { name: 'seccion' } },
+      },
+    ]);
+  });
+
+  it.each([
+    'https://example.com/#instalacion',
+    'https://example.com/#/ruta?utm_source=x',
+    'https://example.com/#utm_source=x:~:text=frase',
+    'https://example.com/#seccion&utm_source=x',
+  ])('describes %s as before', (url) => {
+    expect(run(url).parts.some((p) => p.component === 'fragment-param')).toBe(false);
+  });
+});

@@ -4,6 +4,7 @@
  */
 import type { Schema, ToolDefinition } from '../../registry.ts';
 import type { MessageRef, ParsedUrl, Result } from '../../types.ts';
+import { fragmentParams } from '../../url/fragment.ts';
 import { hostToUnicode, parseUrl } from '../../url/parse.ts';
 import { splitRaw } from '../../url/raw.ts';
 import type { RuleCatalog } from '../clean/catalog.ts';
@@ -196,7 +197,29 @@ function parts(url: ParsedUrl, catalog: RuleCatalog): ExplainedPart[] {
         { code: 'explain.part.fragment.cloaked', params: { platform } },
         platform,
       );
-    } else add('fragment', url.fragment, { code: 'explain.part.fragment' });
+    } else {
+      add('fragment', url.fragment, { code: 'explain.part.fragment' });
+      // 018 FR-020, research R6: each param of a query-shaped fragment, like those of the query.
+      for (const p of fragmentParams(url.fragment) ?? []) {
+        const value = `${p.name}=${p.value ?? ''}`;
+        const rule = matchParamRule(p.name, url.registrableDomain, catalog);
+        if (rule)
+          add(
+            'fragment-param',
+            value,
+            {
+              code: 'explain.part.param.tracking',
+              params: { name: p.name, platform: rule.platform },
+            },
+            rule.platform,
+          );
+        else
+          add('fragment-param', value, {
+            code: 'explain.part.fragment.param',
+            params: { name: p.name },
+          });
+      }
+    }
   }
   return out;
 }

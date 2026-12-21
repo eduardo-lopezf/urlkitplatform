@@ -129,7 +129,7 @@ Guía de contribución y puertas de calidad: [CONTRIBUTING.md](CONTRIBUTING.md).
 | [docs/compendio-acortadores-redirecciones.md](docs/compendio-acortadores-redirecciones.md) | Acortadores y redirecciones: abusos, mitigaciones y cobertura          |
 | [docs/compendio-seguimiento-enlaces.md](docs/compendio-seguimiento-enlaces.md)             | Seguimiento en enlaces: qué cuenta cada parámetro y qué se limpia      |
 | [infrastructure/README.md](infrastructure/README.md)                                       | Despliegue autogestionado y publicación de versiones                   |
-| [specs/](specs/)                                                                           | Especificación, plan, decisiones y tareas de cada parte (001–017)      |
+| [specs/](specs/)                                                                           | Especificación, plan, decisiones y tareas de cada parte (001–018)      |
 | [SECURITY.md](SECURITY.md)                                                                 | Cómo reportar una vulnerabilidad                                       |
 
 ## Hoja de ruta
@@ -171,6 +171,12 @@ su dominio definitivo**.
   incompleta; Smart Check dice a qué sitio lo enviaría y URL Reputation busca esa dirección (R5).
   Publicado el 2026-12-19 (catálogo 1.14.0, contrato 1.22.0). El orden entre el envío y las demás
   redirecciones se midió en Chrome; en Safari y Firefox está sin probar.
+- **El seguimiento dentro del fragmento** ([018](specs/018-fragment-tracking/)): Smart Cleaner quita
+  también los parámetros del catálogo que van detrás de `#` cuando el fragmento tiene forma de
+  consulta (`#utm_source=x&…`, `#xtor=…`), y dice que estaban «en el fragmento»; Explain URL los
+  describe y URL Diff los ignora con «ignorar parámetros de seguimiento». Las rutas de aplicación
+  (`#/…`, `#!/…`) y los fragmentos de texto (`#:~:text=`) no se tocan. Hecho en local el 2026-12-20,
+  sin publicar (contrato 1.23.0; el catálogo no cambia).
 
 Pendiente:
 
@@ -196,10 +202,10 @@ positivos medidos sobre 219 URLs legítimas.
 Candidatas de los compendios **sin spec**, que entran solo si la persona lo decide:
 
 - Del de seguimiento ([docs/compendio-seguimiento-enlaces.md](docs/compendio-seguimiento-enlaces.md)):
-  los parámetros dentro del fragmento (T4), que necesitan spec porque cambian lo que hace Smart
-  Cleaner (001 FR-010). T1, T2, T3, T5 y T7 están hechas en el catálogo 1.11.0, publicado
-  el 2026-12-16: `s` y `t` del botón de compartir de X, Adobe `adobe_mc`, AT Internet `xtor`, las redes de
-  afiliación en modo `max` y una prueba de que ninguna regla toca parámetros de firma.
+  ninguna. T4, los parámetros dentro del fragmento, es la [018](specs/018-fragment-tracking/). T1,
+  T2, T3, T5 y T7 están hechas en el catálogo 1.11.0, publicado el 2026-12-16: `s` y `t` del botón de
+  compartir de X, Adobe `adobe_mc`, AT Internet `xtor`, las redes de afiliación en modo `max` y una
+  prueba de que ninguna regla toca parámetros de firma.
 - Del de acortadores ([docs/compendio-acortadores-redirecciones.md](docs/compendio-acortadores-redirecciones.md)):
   ninguna. R4 y R6 están hechas con la [016](specs/016-chain-behavior/), R3 se descartó en ella, R5 es
   la [017](specs/017-auto-submit-form/) y R7 la [015](specs/015-proofpoint-unwrap/).

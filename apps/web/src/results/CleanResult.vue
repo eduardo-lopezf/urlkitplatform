@@ -70,6 +70,9 @@ const keepable = (item: RemovedItem) => props.interactive && item.kind === 'para
               >={{ item.value }}</template
             ></code
           >
+          <span v-if="item.location === 'fragment'" class="tag">{{
+            text('ui.clean.location.fragment')
+          }}</span>
           <span v-if="item.platform" class="uk-muted">· {{ item.platform }}</span>
         </div>
         <p>{{ text(item.reason) }}</p>
@@ -102,7 +105,11 @@ const keepable = (item: RemovedItem) => props.interactive && item.kind === 'para
     <output class="mono">{{ result.maxPreview.output }}</output>
     <ul class="uk-muted">
       <li v-for="(item, i) in result.maxPreview.extra" :key="`x-${i}`">
-        {{ kindLabel(item) }} <code>{{ item.name }}</code> — {{ text(item.reason) }}
+        {{ kindLabel(item) }} <code>{{ item.name }}</code
+        ><template v-if="item.location === 'fragment'">
+          ({{ text('ui.clean.location.fragment') }})</template
+        >
+        — {{ text(item.reason) }}
       </li>
     </ul>
     <button v-if="interactive" type="button" class="uk-button" @click="emit('apply-max')">

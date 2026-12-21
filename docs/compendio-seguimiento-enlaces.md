@@ -32,7 +32,8 @@ cuando el parámetro solo se entiende con el servicio que lo pone.
 > pocas versiones y las plataformas cambian sus parámetros sin avisar. Contrástese antes de citarlo
 > fuera de aquí. La sección «Cobertura en URL Pocket Knife» está verificada contra el código en esa
 > misma fecha (catálogo de reglas 1.7.0) y repasada el 2026-12-15 con el catálogo 1.11.0 (T1, T2, T3,
-> T5 y T7, publicado el 2026-12-16); si cambia una regla, cambia aquí.
+> T5 y T7, publicado el 2026-12-16) y el 2026-12-20 con la 018 (T4, en local, sin publicar); si cambia
+> una regla, cambia aquí.
 >
 > Y una tercera, propia de este tema: **nada de esto es asesoramiento legal.** Cuándo un
 > identificador es dato personal lo deciden el RGPD, la directiva ePrivacy y quien las aplica, no
@@ -49,7 +50,7 @@ cuando el parámetro solo se entiende con el servicio que lo pone.
 | Dos modos | **`safe`**, por defecto: parámetros de seguimiento catalogados y envoltorios de redirección. **`max`**, a elección de la persona: además, reglas por sitio (la forma canónica de un producto, parámetros que en ese sitio son de contexto) con vista previa de lo que añade (FR-012). La elección se recuerda solo en el navegador |
 | El catálogo | `packages/rules/data/tracking-params.json`: **37 reglas globales o acotadas a dominios** (36 en `safe`, 1 en `max`). `packages/rules/data/domains/`: **19 reglas por sitio** (Facebook, Google, LinkedIn, TikTok, YouTube, cuatro tiendas y la excepción `ref`). Cada regla nueva es MINOR y añade un caso al corpus (Principio X) |
 | Motivos | Seis, cada uno con su texto: `clean.reason.campaign`, `.ad-click`, `.email`, `.analytics`, `.social`, `.affiliate`. Y dos más que no son seguimiento: `.wrapper` (se extrajo el destino de un envoltorio) y `.canonical` (forma corta equivalente de un producto) |
-| El fragmento | **No se toca.** Ni Smart Cleaner ni ninguna regla miran lo que va detrás de `#` (técnica 7) |
+| El fragmento | **Solo si tiene forma de consulta** (`#utm_source=x&…`, 018, en local): sus parámetros del catálogo se quitan con las mismas reglas y modos que en la consulta, y cada uno dice que estaba «en el fragmento». Una ruta de aplicación (`#/`, `#!`), un fragmento de texto (`:~:`) o un fragmento con alguna parte sin `nombre=valor` se conserva entero. Las reglas por sitio de `max` no lo miran (técnica 7) |
 | El enlace compartible del producto | Las páginas de las herramientas guardan la entrada en el **fragmento** (`#u=…`), que el navegador nunca envía al servidor (`packages/core/src/tools/share.ts`) |
 
 ---
@@ -93,7 +94,7 @@ destinatario, y entonces es la técnica 3 con otro nombre.
 | `utm_*` | **Sí** | `tracking.utm` (prefijo `utm_`, `safe`, global), motivo `clean.reason.campaign` |
 | Matomo | **Sí** | `tracking.matomo`: `pk_*` y prefijo `mtm_` |
 | Adobe, Webtrends | **Sí** | `tracking.adobe` (`s_cid`), `tracking.webtrends` (`wt.mc_id`) |
-| AT Internet / Piano `xtor` | **En la consulta** (catálogo 1.11.0, publicado) | `tracking.xtor`, global, `safe`, motivo `campaign`. En el fragmento, donde también se usa, no: depende de T4 |
+| AT Internet / Piano `xtor` | **En la consulta** (catálogo 1.11.0, publicado) | `tracking.xtor`, global, `safe`, motivo `campaign`. En el fragmento, donde también se usa, desde la 018 (T4, en local) |
 | Identificador dentro de `utm_content` | **No, y no se distingue** | Se quita con el resto de `utm_*`, así que el efecto práctico es el correcto; lo que no se dice es que ese valor identificaba a alguien |
 
 ---
@@ -364,7 +365,7 @@ la página quería señalar quien compartió, lo que a veces dice más de lo pre
 
 | Variante | Cobertura | Herramienta y regla |
 |---|---|---|
-| Parámetros en el fragmento | **No** | Smart Cleaner no toca el fragmento (§0). **Explain URL** y **URL Parser** lo muestran completo, así que se ve. Candidata T4 |
+| Parámetros en el fragmento | **Sí, si el fragmento tiene forma de consulta** (018, en local) | **Smart Cleaner** quita los del catálogo con `location: "fragment"`; **Explain URL** describe cada uno como parte `fragment-param`, y **URL Diff** los ignora con «ignorar parámetros de seguimiento». Las rutas de aplicación (`#/ruta?utm_source=x`) y los fragmentos de texto se conservan enteros, a propósito (018 FR-001). Candidata T4 |
 | En la ruta | **Parcial, solo por sitio** | Las reglas canónicas de `max` (Amazon, eBay, AliExpress, Etsy, LinkedIn) reducen la ruta a su forma mínima en los sitios que conocen. En general, no |
 | En el subdominio | **No** | Ninguna regla cambia el host, y no debe: el host es el sitio |
 | Fragmento de texto | **No, y es correcto** | No es seguimiento. Se conserva |
@@ -443,16 +444,17 @@ la persona deja de usarla (8.2, 8.3). Las dos cosas le quitan valor a la limpiez
 
 ## Anexo A. Candidatas
 
-Lo que hoy no se cubre y podría cubrirse. **Ninguna está especificada**; las reglas nuevas del
+Lo que no se cubría y podía cubrirse. **Solo T4 tiene spec propia** (la 018); las reglas nuevas del
 catálogo son MINOR y llevan su caso en el corpus (Principio X), así que la mayoría no necesita spec
-propia sino una revisión del catálogo, salvo T4 y T6, que cambian lo que hace Smart Cleaner.
+propia sino una revisión del catálogo, salvo T4 y T6, que cambian lo que hace Smart Cleaner. Hoy
+están todas hechas.
 
 | # | Candidata | Técnica | Dónde iría | Coste | Notas |
 |---|---|---|---|---|---|
 | T1 | X: `s` y `t` del botón de compartir | 4 | `tracking-params.json`, acotada a `x.com` y `twitter.com`, `safe` | muy bajo | **Hecha** (catálogo 1.11.0, 2026-12-15), publicada el 2026-12-16: `tracking.x-share`, regla nueva en vez de ampliar `tracking.twitter-share` (cambiarla sería MAJOR). Comprobado contra el proveedor `twitter` de ClearURLs, que quita `s` y `t`. Un `t` con forma de token fuera de X sigue dando `secret-token` (012 research R7) |
 | T2 | Adobe `adobe_mc` | 5 | `tracking-params.json`, global, `safe`, motivo `analytics` | muy bajo | **Hecha** (catálogo 1.11.0, 2026-12-15), publicada el 2026-12-16: `tracking.adobe-mc`. Lleva el identificador de visitante entre dominios |
-| T3 | AT Internet / Piano `xtor` | 1 | `tracking-params.json`, global, `safe`, motivo `campaign` | muy bajo | **Hecha** (catálogo 1.11.0, 2026-12-15), publicada el 2026-12-16: `tracking.xtor`, en la consulta. En el fragmento depende de T4 |
-| T4 | Parámetros catalogados dentro del fragmento | 7 | `core` (Smart Cleaner) | medio | Solo con fragmentos de forma `clave=valor&…` y solo nombres del catálogo. Riesgo: las aplicaciones de una sola página usan el fragmento como ruta. Cambia 001 FR-010; necesita spec o enmienda |
+| T3 | AT Internet / Piano `xtor` | 1 | `tracking-params.json`, global, `safe`, motivo `campaign` | muy bajo | **Hecha** (catálogo 1.11.0, 2026-12-15), publicada el 2026-12-16: `tracking.xtor`, en la consulta. En el fragmento, con T4 (018) |
+| T4 | Parámetros catalogados dentro del fragmento | 7 | `core` (Smart Cleaner) | medio | Solo con fragmentos de forma `clave=valor&…` y solo nombres del catálogo. Riesgo: las aplicaciones de una sola página usan el fragmento como ruta. Cambia 001 FR-010; necesita spec o enmienda. **Hecha** en local (2026-12-20, `specs/018-fragment-tracking`, sin publicar): forma estricta (FR-001), sin reglas nuevas en el catálogo, contrato 1.23.0 (`RemovedItem.location`). 0 cambios en 103 fragmentos legítimos y en las 224 URLs de la 012; el 100 % de 32 casos con seguimiento |
 | T5 | Redes de afiliación (`awc`, `clickid`, `aff_id`…) | 6 | `domains/functional-exceptions.json`, `max` | bajo | **Hecha** (catálogo 1.11.0, 2026-12-15), publicada el 2026-12-16: `tracking.affiliate-networks` en `max`, con `awc`, `cjevent`, `sscid`, `tduid`, `ranSiteID` y `ranEAID`. Ninguno aparece en el corpus ni en las 219 URLs legítimas de la 012. `clickid` y `aff_id` quedan fuera: son nombres genéricos sin red propia. `ranMID` también, porque es un ajuste del comercio y no un parámetro de la página |
 | T6 | Avisar del identificador por destinatario sin nombre conocido | 3 | Lo cubre la 012, etapa C (FR-033, token aparente) | — | **Hecha** (2026-12-14), publicada el 2026-12-15: `secret-token`, como información y no como limpieza, que rompería enlaces |
 | T7 | Prueba de que ninguna regla toca parámetros de firma | 8.3 | `packages/rules/tests` | muy bajo | Una lista de nombres que nunca deben coincidir (`X-Amz-*`, `signature`, `sig`, `token`, `expires`…) comprobada contra todas las reglas del catálogo. Convierte «por construcción» en garantía. **Hecha** (2026-12-15), publicada el 2026-12-16: `packages/rules/tests/signatures.test.ts` |

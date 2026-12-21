@@ -2880,6 +2880,78 @@
    "trackingParams": [
     "utm_source"
    ]
+  },
+  {
+   "id": "fragment-018-000",
+   "url": "https://www.elpais.com/espana/2026-11-05/noticia.html#utm_source=newsletter&utm_medium=email",
+   "mode": "safe",
+   "expected": "https://www.elpais.com/espana/2026-11-05/noticia.html",
+   "trackingParams": [
+    "utm_source",
+    "utm_medium"
+   ]
+  },
+  {
+   "id": "fragment-018-001",
+   "url": "https://www.lemonde.fr/economie/article/2026/12/01/titulo_123_456.html#xtor=RSS-3208",
+   "mode": "safe",
+   "expected": "https://www.lemonde.fr/economie/article/2026/12/01/titulo_123_456.html",
+   "trackingParams": [
+    "xtor"
+   ]
+  },
+  {
+   "id": "fragment-018-002",
+   "url": "https://www.elpais.com/?utm_campaign=a#utm_campaign=b&seccion=3",
+   "mode": "safe",
+   "expected": "https://www.elpais.com/#seccion=3",
+   "trackingParams": [
+    "utm_campaign"
+   ]
+  },
+  {
+   "id": "fragment-018-003",
+   "url": "https://www.example.com/oferta#awc=1234_5678_abc&color=rojo",
+   "mode": "max",
+   "expected": "https://www.example.com/oferta#color=rojo",
+   "trackingParams": [
+    "awc"
+   ]
+  },
+  {
+   "id": "fragment-018-004",
+   "url": "https://www.example.com/oferta#awc=1234_5678_abc&color=rojo",
+   "mode": "safe",
+   "expected": "https://www.example.com/oferta#awc=1234_5678_abc&color=rojo",
+   "trackingParams": []
+  },
+  {
+   "id": "fragment-018-005",
+   "url": "https://app.example.com/#/carrito?utm_source=x",
+   "mode": "safe",
+   "expected": "https://app.example.com/#/carrito?utm_source=x",
+   "trackingParams": []
+  },
+  {
+   "id": "fragment-018-006",
+   "url": "https://app.example.com/#!/perfil?utm_source=x",
+   "mode": "safe",
+   "expected": "https://app.example.com/#!/perfil?utm_source=x",
+   "trackingParams": []
+  },
+  {
+   "id": "fragment-018-007",
+   "url": "https://developer.mozilla.org/en-US/docs/Web/URI/Fragment/Text_fragments#utm_source=x:~:text=syntax",
+   "mode": "safe",
+   "expected": "https://developer.mozilla.org/en-US/docs/Web/URI/Fragment/Text_fragments#utm_source=x:~:text=syntax",
+   "trackingParams": []
+  },
+  {
+   "id": "fragment-018-008",
+   "url": "https://www.example.com/articulo#seccion&utm_source=x",
+   "mode": "safe",
+   "expected": "https://www.example.com/articulo#seccion&utm_source=x",
+   "trackingParams": []
   }
  ]
 }

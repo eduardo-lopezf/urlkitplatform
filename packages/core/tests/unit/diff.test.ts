@@ -144,3 +144,44 @@ describe('diff', () => {
     expect(diffTool.share.decode(fragment)).toEqual(input);
   });
 });
+
+describe('tracking in the fragment (018, US3)', () => {
+  const ignore = { ignoreTracking: true };
+
+  it('ignores catalogued params of a query-shaped fragment', () => {
+    expect(
+      run('https://a.example/#utm_source=a', 'https://a.example/#utm_source=b', ignore).equivalent,
+    ).toBe(true);
+    expect(
+      run('https://a.example/#utm_source=a&seccion=1', 'https://a.example/#seccion=1', ignore)
+        .equivalent,
+    ).toBe(true);
+    expect(run('https://a.example/#utm_source=a', 'https://a.example/', ignore).equivalent).toBe(
+      true,
+    );
+  });
+
+  it('still reports what is left of the fragment', () => {
+    const r = run(
+      'https://a.example/#utm_source=a&seccion=1',
+      'https://a.example/#seccion=2',
+      ignore,
+    );
+    expect(r.differences).toEqual([
+      { component: 'fragment', change: 'modified', before: 'seccion=1', after: 'seccion=2' },
+    ]);
+  });
+
+  it('compares as before without the option or without the shape', () => {
+    const r = run('https://a.example/#utm_source=a', 'https://a.example/#utm_source=b');
+    expect(r.differences.map((d) => d.component)).toEqual(['fragment']);
+    expect(
+      run('https://a.example/#/r?utm_source=a', 'https://a.example/#/r?utm_source=b', ignore)
+        .equivalent,
+    ).toBe(false);
+    expect(
+      run('https://a.example/#x&utm_source=a', 'https://a.example/#x&utm_source=b', ignore)
+        .equivalent,
+    ).toBe(false);
+  });
+});

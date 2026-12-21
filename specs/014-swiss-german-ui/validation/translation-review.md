@@ -47,6 +47,7 @@ revisión:
 | 011, 2026-12-19 | `about.astro`, bloque `de`: el punto de Smart Check en «Wo jedes Tool läuft», y «zwölf Tools» en lugar de «elf» en los dos primeros párrafos | `/de/about` |
 | 009, enmienda del 2026-12-19 | `ui.account.billing.offer` («inklusive Steuern») y la misma frase en `api.astro` | La oferta del plan de pago en `/de/account/` y `/de/api` |
 | 009, 2026-12-20 | `about.astro`, bloque `de`: la frase de los correos de Stripe («Stripe benachrichtigt Sie per E-Mail 7 Tage vor jeder Verlängerung…») en el párrafo de los pagos | `/de/about` |
+| 018 (2026-12-20) | `ui.clean.location.fragment` («im Fragment»), `ui.explain.component.fragment-param` («Fragment-Parameter»), `explain.part.fragment.param` («{name}: ein Parameter, den die Seite liest. Er wird nicht an den Server gesendet.») | `/de/clean/` con `https://example.com/articulo#utm_source=x` (la etiqueta junto al parámetro quitado) y `/de/explain/` con `https://example.com/#utm_source=x&seccion=3` (las partes del fragmento) |
 
 ## Glosario
 

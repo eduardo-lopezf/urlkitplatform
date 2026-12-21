@@ -392,8 +392,8 @@ endpoints nuevos y sin ninguna petición más:
 - El CSV de los informes no cambia: `domains` no tiene columna y `cookie-loop` va en la de `stop`.
 
 **El formulario que se envía al cargar** (`specs/017-auto-submit-form`) está **publicada** desde el
-2026-12-19 (`production` en `b76b639`; catálogo 1.14.0, contrato 1.22.0) y es la feature activa de
-Spec Kit. Se hizo en local el 2026-12-18, con las puertas de calidad en verde. Es la
+2026-12-19 (`production` en `b76b639`; catálogo 1.14.0, contrato 1.22.0). Fue la feature activa de
+Spec Kit hasta la 018. Se hizo en local el 2026-12-18, con las puertas de calidad en verde. Es la
 candidata R5 del compendio de acortadores, la última sin spec. Enmienda la 001 (Redirect Inspector) y
 precisa la 011 (Smart Check, fase 2), sin herramientas ni endpoints nuevos y sin ninguna petición más:
 
@@ -424,6 +424,31 @@ precisa la 011 (Smart Check, fase 2), sin herramientas ni endpoints nuevos y sin
   `form_post`, 3-D Secure, pasarelas) pasan a «incompleto», el coste aceptado. `www.reddit.com/login/`
   sirvió al analizador una verificación anti-robots que se envía sola: un verdadero positivo. Un
   script externo (SimpleSAMLphp) no se ve.
+
+**El seguimiento dentro del fragmento** (`specs/018-fragment-tracking`) está **implementada en local**
+desde el 2026-12-20, sin publicar, y es la feature activa de Spec Kit. Es la candidata T4 del
+compendio de seguimiento, la última sin hacer. Enmienda la 001 (Smart Cleaner FR-010 y FR-014,
+Explain URL FR-051, URL Diff FR-041) y precisa la 011 (FR-012), sin herramientas, endpoints, reglas ni
+peticiones nuevas; **el catálogo no cambia de versión** (1.14.0), el contrato pasa a la **1.23.0**:
+
+- **Forma estricta** (FR-001, `packages/core/src/url/fragment.ts`): un fragmento se lee como consulta
+  solo si no está vacío, no empieza por `/` ni `!`, no contiene `:~:` y **cada** parte separada por `&`
+  es `nombre=valor` con nombre. Si no, se conserva entero: las rutas de aplicación
+  (`#/carrito?utm_source=x`) conservan su seguimiento a propósito. `fragmentParams` parte con el mismo
+  `parseQuery` de la consulta.
+- **Smart Cleaner** filtra el fragmento en el mismo `cleanParams`, con las mismas reglas, modos y
+  `keep` (por nombre, en los dos sitios). Cada parámetro quitado lleva `location` (`query` o
+  `fragment`; `RemovedItem.location`, opcional, para que valgan las respuestas guardadas antes). Las
+  reglas por sitio de `max` (forma canónica, `query: "drop"`) **no miran el fragmento**. Lo que queda
+  conserva su texto original; si no queda nada, la salida va sin `#`.
+- **Explain URL** añade una parte `fragment-param` por parámetro (`explain.part.param.tracking` o el
+  código nuevo `explain.part.fragment.param`); **URL Diff** con `ignoreTracking` los ignora. Smart
+  Check lo hereda sin cambios y su nivel no cambia.
+- Medido con el catálogo real (`apps/api/tests/unit/clean-fragment.test.ts`): el 100 % de 32 casos con
+  seguimiento en el fragmento, 0 cambios en 103 fragmentos legítimos y en las 224 URLs de
+  `explain/legit.json`, comparadas con su salida de antes (`fixtures/clean/legit-baseline.json`).
+  `ga-allow-anchor` es de legado (analytics.js) y `#xtor=` no tiene fuente del proveedor comprobada
+  (`validation/fixtures-sources.md`).
 
 **Catálogo 1.11.0**, hecho en local el 2026-12-15 y publicado el 2026-12-16: T1, T2, T3, T5 y T7 del compendio de
 seguimiento, sin spec, porque son reglas nuevas (MINOR). `tracking.x-share` (`s` y `t`, solo en X;
@@ -511,7 +536,7 @@ de las specs que salen de ellos:
 |---|---|---|
 | `docs/compendio-ataques-url.md` | A1–A13 | La 012 |
 | `docs/compendio-acortadores-redirecciones.md` | R1–R8 | La 013 (R1, R2 y el script calculado), la corrección R8 del fragmento en los `3xx`, la 015 (R7), la 016 (R4 y R6; R3 medida y descartada) y la 017 (R5) |
-| `docs/compendio-seguimiento-enlaces.md` | T1–T7 | El catálogo 1.11.0, sin spec (T1, T2, T3, T5 y T7), y la etapa C de la 012 (T6). Queda T4 |
+| `docs/compendio-seguimiento-enlaces.md` | T1–T7 | El catálogo 1.11.0, sin spec (T1, T2, T3, T5 y T7), la etapa C de la 012 (T6) y la 018 (T4) |
 
 Los tres tienen la misma forma: técnicas con su tabla de cobertura, recomendaciones (§9), el anexo A
 de candidatas, el anexo B de principios y el **anexo C de normas** (RFC, WHATWG, W3C, Unicode o la

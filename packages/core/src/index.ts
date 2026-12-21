@@ -9,6 +9,7 @@ export {
   type ParseOptions,
 } from './url/parse.ts';
 export { analyzeHost, isSpecialUseName, type HostInfo } from './url/host.ts';
+export { fragmentParams } from './url/fragment.ts';
 export type * from './tools/clean/catalog.ts';
 export { WRAPPER_ENCODINGS } from './tools/clean/catalog.ts';
 export * from './tools/check/types.ts';

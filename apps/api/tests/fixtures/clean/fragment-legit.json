@@ -1,0 +1,521 @@
+{
+  "source": "SC-002 de la 018: URLs legítimas con fragmento que Smart Cleaner no debe cambiar en ningún modo. Dominios reales o de ejemplo; identificadores, tokens y correos inventados (Principio V). La categoría other-site-scoped usa nombres que el catálogo solo quita en otros sitios. Procedencia en specs/018-fragment-tracking/validation/fixtures-sources.md.",
+  "reviewed": "2026-12-20",
+  "cases": [
+    {
+      "kind": "anchor",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/API/URL#instance_properties",
+      "id": "anchor-001"
+    },
+    {
+      "kind": "anchor",
+      "url": "https://developer.mozilla.org/es/docs/Web/HTML/Element/a#atributos",
+      "id": "anchor-002"
+    },
+    {
+      "kind": "anchor",
+      "url": "https://en.wikipedia.org/wiki/URL#Syntax",
+      "id": "anchor-003"
+    },
+    {
+      "kind": "anchor",
+      "url": "https://es.wikipedia.org/wiki/Localizador_de_recursos_uniforme#Esquema",
+      "id": "anchor-004"
+    },
+    {
+      "kind": "anchor",
+      "url": "https://de.wikipedia.org/wiki/Uniform_Resource_Locator#Aufbau",
+      "id": "anchor-005"
+    },
+    {
+      "kind": "anchor",
+      "url": "https://www.rfc-editor.org/rfc/rfc3986#section-3.5",
+      "id": "anchor-006"
+    },
+    {
+      "kind": "anchor",
+      "url": "https://datatracker.ietf.org/doc/html/rfc6749#section-4.2.2",
+      "id": "anchor-007"
+    },
+    {
+      "kind": "anchor",
+      "url": "https://url.spec.whatwg.org/#fragment-state",
+      "id": "anchor-008"
+    },
+    {
+      "kind": "anchor",
+      "url": "https://html.spec.whatwg.org/multipage/browsing-the-web.html#scroll-to-fragid",
+      "id": "anchor-009"
+    },
+    {
+      "kind": "anchor",
+      "url": "https://nodejs.org/api/url.html#urlhash",
+      "id": "anchor-010"
+    },
+    {
+      "kind": "anchor",
+      "url": "https://docs.python.org/3/library/urllib.parse.html#urllib.parse.urlparse",
+      "id": "anchor-011"
+    },
+    {
+      "kind": "anchor",
+      "url": "https://www.typescriptlang.org/docs/handbook/2/narrowing.html#truthiness-narrowing",
+      "id": "anchor-012"
+    },
+    {
+      "kind": "anchor",
+      "url": "https://vuejs.org/guide/essentials/reactivity-fundamentals.html#ref",
+      "id": "anchor-013"
+    },
+    {
+      "kind": "anchor",
+      "url": "https://docs.astro.build/en/guides/routing/#dynamic-routes",
+      "id": "anchor-014"
+    },
+    {
+      "kind": "anchor",
+      "url": "https://hono.dev/docs/api/routing#basic",
+      "id": "anchor-015"
+    },
+    {
+      "kind": "anchor",
+      "url": "https://vitest.dev/api/#test-each",
+      "id": "anchor-016"
+    },
+    {
+      "kind": "anchor",
+      "url": "https://playwright.dev/docs/locators#locate-by-role",
+      "id": "anchor-017"
+    },
+    {
+      "kind": "anchor",
+      "url": "https://github.com/nodejs/node#readme",
+      "id": "anchor-018"
+    },
+    {
+      "kind": "anchor",
+      "url": "https://github.com/nodejs/node/blob/main/README.md#download",
+      "id": "anchor-019"
+    },
+    {
+      "kind": "anchor",
+      "url": "https://github.com/nodejs/node/blob/0d5b60150f10bc04cad47877717e0eb837f939a7/lib/url.js#L120-L140",
+      "id": "anchor-020"
+    },
+    {
+      "kind": "anchor",
+      "url": "https://github.com/vuejs/core/issues/1234#issuecomment-987654321",
+      "id": "anchor-021"
+    },
+    {
+      "kind": "anchor",
+      "url": "https://gitlab.com/gitlab-org/gitlab/-/blob/master/README.md#L10",
+      "id": "anchor-022"
+    },
+    {
+      "kind": "anchor",
+      "url": "https://stackoverflow.com/questions/123456/titulo/123789#123789",
+      "id": "anchor-023"
+    },
+    {
+      "kind": "anchor",
+      "url": "https://www.w3.org/TR/fragid-best-practices/#introduction",
+      "id": "anchor-024"
+    },
+    {
+      "kind": "anchor",
+      "url": "https://www.unicode.org/reports/tr46/#Processing",
+      "id": "anchor-025"
+    },
+    {
+      "kind": "anchor",
+      "url": "https://docs.stripe.com/api/checkout/sessions/create#create_checkout_session-mode",
+      "id": "anchor-026"
+    },
+    {
+      "kind": "anchor",
+      "url": "https://www.postgresql.org/docs/current/sql-select.html#SQL-WITH",
+      "id": "anchor-027"
+    },
+    {
+      "kind": "anchor",
+      "url": "https://kysely.dev/docs/getting-started#installation",
+      "id": "anchor-028"
+    },
+    {
+      "kind": "anchor",
+      "url": "https://example.com/docs#instalacion",
+      "id": "anchor-029"
+    },
+    {
+      "kind": "anchor",
+      "url": "https://example.com/faq#pregunta-12",
+      "id": "anchor-030"
+    },
+    {
+      "kind": "anchor",
+      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2018-16673#a8",
+      "id": "anchor-031"
+    },
+    {
+      "kind": "anchor",
+      "url": "https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:32016R0679#d1e2254-1-1",
+      "id": "anchor-032"
+    },
+    {
+      "kind": "anchor",
+      "url": "https://www.fnac.es/a7906723/Libro-Ejemplo#omnsearchpos=1",
+      "id": "anchor-033"
+    },
+    {
+      "kind": "anchor",
+      "url": "https://example.com/#",
+      "id": "anchor-034"
+    },
+    {
+      "kind": "anchor",
+      "url": "https://example.com/a#top",
+      "id": "anchor-035"
+    },
+    {
+      "kind": "anchor",
+      "url": "https://example.com/a#%C3%A9t%C3%A9",
+      "id": "anchor-036"
+    },
+    {
+      "kind": "spa-route",
+      "url": "https://app.example.com/#/settings/profile",
+      "id": "spa-route-037"
+    },
+    {
+      "kind": "spa-route",
+      "url": "https://app.example.com/#/carrito?utm_source=x",
+      "id": "spa-route-038"
+    },
+    {
+      "kind": "spa-route",
+      "url": "https://app.example.com/#/buscar?q=botas&utm_campaign=invierno",
+      "id": "spa-route-039"
+    },
+    {
+      "kind": "spa-route",
+      "url": "https://angular.example.org/#!/productos?categoria=libros&orden=precio",
+      "id": "spa-route-040"
+    },
+    {
+      "kind": "spa-route",
+      "url": "https://example.com/#!/perfil",
+      "id": "spa-route-041"
+    },
+    {
+      "kind": "spa-route",
+      "url": "https://example.com/#!perfil",
+      "id": "spa-route-042"
+    },
+    {
+      "kind": "spa-route",
+      "url": "https://mail.google.com/mail/u/0/#inbox",
+      "id": "spa-route-043"
+    },
+    {
+      "kind": "spa-route",
+      "url": "https://mail.google.com/mail/u/0/#inbox/FMfcgz1tQfg31V3O9by7DuOHNVbJv5wr",
+      "id": "spa-route-044"
+    },
+    {
+      "kind": "spa-route",
+      "url": "https://mail.google.com/mail/u/0/#search/factura",
+      "id": "spa-route-045"
+    },
+    {
+      "kind": "spa-route",
+      "url": "https://outlook.live.com/mail/0/#/inbox",
+      "id": "spa-route-046"
+    },
+    {
+      "kind": "spa-route",
+      "url": "https://www.icloud.com/iclouddrive/0L6xtLI47Kza1QP2ZZ8zlBQV9#Presupuesto",
+      "id": "spa-route-047"
+    },
+    {
+      "kind": "spa-route",
+      "url": "https://app.example.com/#/informes/2026?desde=01&hasta=12",
+      "id": "spa-route-048"
+    },
+    {
+      "kind": "spa-route",
+      "url": "https://admin.example.com/#/users/42/edit",
+      "id": "spa-route-049"
+    },
+    {
+      "kind": "spa-route",
+      "url": "https://example.com/index.html#/ruta/con/varios/niveles",
+      "id": "spa-route-050"
+    },
+    {
+      "kind": "spa-route",
+      "url": "https://www.typescriptlang.org/play/?#code/7iLIora5FLwxaqo6-83GyWALvhoKZSQR6lDOp1dCL7a7Q6usFN3FrRmcCPwu",
+      "id": "spa-route-051"
+    },
+    {
+      "kind": "app-state",
+      "url": "https://www.openstreetmap.org/#map=15/40.4168/-3.7038",
+      "id": "app-state-052"
+    },
+    {
+      "kind": "app-state",
+      "url": "https://www.openstreetmap.org/#map=12/19.4326/-99.1332&layers=C",
+      "id": "app-state-053"
+    },
+    {
+      "kind": "app-state",
+      "url": "https://docs.google.com/spreadsheets/d/12L0Kx6rATQMaa4Frl9Y6dXwwXqcmM_LmYjM8i9PYnIv/edit#gid=253326213",
+      "id": "app-state-054"
+    },
+    {
+      "kind": "app-state",
+      "url": "https://docs.google.com/spreadsheets/d/12L0Kx6rATQMaa4Frl9Y6dXwwXqcmM_LmYjM8i9PYnIv/edit#gid=0&range=A1:C10",
+      "id": "app-state-055"
+    },
+    {
+      "kind": "app-state",
+      "url": "https://excalidraw.com/#room=bdcbfbac01b839f6009a,SJTGkbLPUvU-Gr6ynqhokf",
+      "id": "app-state-056"
+    },
+    {
+      "kind": "app-state",
+      "url": "https://excalidraw.com/#json=5aB3kL9pQ2,xYz7wVu4tS1",
+      "id": "app-state-057"
+    },
+    {
+      "kind": "app-state",
+      "url": "https://example.com/manual.pdf#page=12",
+      "id": "app-state-058"
+    },
+    {
+      "kind": "app-state",
+      "url": "https://example.com/manual.pdf#page=3&zoom=150",
+      "id": "app-state-059"
+    },
+    {
+      "kind": "app-state",
+      "url": "https://example.com/manual.pdf#nameddest=capitulo2",
+      "id": "app-state-060"
+    },
+    {
+      "kind": "app-state",
+      "url": "https://example.com/video.mp4#t=30",
+      "id": "app-state-061"
+    },
+    {
+      "kind": "app-state",
+      "url": "https://example.com/video.mp4#t=10,20",
+      "id": "app-state-062"
+    },
+    {
+      "kind": "app-state",
+      "url": "https://example.com/imagen.jpg#xywh=160,120,320,240",
+      "id": "app-state-063"
+    },
+    {
+      "kind": "app-state",
+      "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ#t=42",
+      "id": "app-state-064"
+    },
+    {
+      "kind": "app-state",
+      "url": "https://codepen.io/pen/#html=%3Cp%3Ehola%3C%2Fp%3E",
+      "id": "app-state-065"
+    },
+    {
+      "kind": "app-state",
+      "url": "https://regex101.com/#javascript",
+      "id": "app-state-066"
+    },
+    {
+      "kind": "app-state",
+      "url": "https://example.com/galeria#foto=7&vista=grande",
+      "id": "app-state-067"
+    },
+    {
+      "kind": "app-state",
+      "url": "https://example.com/mapa#lat=40.41&lng=-3.70&z=12",
+      "id": "app-state-068"
+    },
+    {
+      "kind": "app-state",
+      "url": "https://example.com/tabla#sort=precio&dir=asc",
+      "id": "app-state-069"
+    },
+    {
+      "kind": "app-state",
+      "url": "https://jsfiddle.example/#&togetherjs=AbCdEf123",
+      "id": "app-state-070"
+    },
+    {
+      "kind": "app-state",
+      "url": "https://example.com/color#hex=ff8800",
+      "id": "app-state-071"
+    },
+    {
+      "kind": "text-fragment",
+      "url": "https://example.com/articulo#:~:text=frase%20exacta",
+      "id": "text-fragment-072"
+    },
+    {
+      "kind": "text-fragment",
+      "url": "https://example.com/#utm_source=x:~:text=frase",
+      "id": "text-fragment-073"
+    },
+    {
+      "kind": "text-fragment",
+      "url": "https://en.wikipedia.org/wiki/URL#:~:text=Uniform%20Resource%20Locator",
+      "id": "text-fragment-074"
+    },
+    {
+      "kind": "text-fragment",
+      "url": "https://example.com/a#seccion:~:text=inicio,fin",
+      "id": "text-fragment-075"
+    },
+    {
+      "kind": "text-fragment",
+      "url": "https://example.com/a#:~:text=uno&text=dos",
+      "id": "text-fragment-076"
+    },
+    {
+      "kind": "text-fragment",
+      "url": "https://web.dev/articles/text-fragments#:~:text=prefix-,start,end,-suffix",
+      "id": "text-fragment-077"
+    },
+    {
+      "kind": "text-fragment",
+      "url": "https://example.com/a#:~:text=caf%C3%A9",
+      "id": "text-fragment-078"
+    },
+    {
+      "kind": "text-fragment",
+      "url": "https://developer.mozilla.org/en-US/docs/Web/URI/Fragment/Text_fragments#:~:text=syntax",
+      "id": "text-fragment-079"
+    },
+    {
+      "kind": "text-fragment",
+      "url": "https://example.com/a#utm_campaign=y&x=1:~:text=hola",
+      "id": "text-fragment-080"
+    },
+    {
+      "kind": "text-fragment",
+      "url": "https://example.com/a#:~:text=utm_source",
+      "id": "text-fragment-081"
+    },
+    {
+      "kind": "own-share",
+      "url": "https://urlpocketknife.com/es/clean#u=https%3A%2F%2Fejemplo.com%2F%3Futm_source%3Dx%26id%3D1&m=max&k=utm_source",
+      "id": "own-share-082"
+    },
+    {
+      "kind": "own-share",
+      "url": "https://urlpocketknife.com/en/explain#u=https%3A%2F%2Fexample.com%2F%23utm_source%3Dx",
+      "id": "own-share-083"
+    },
+    {
+      "kind": "own-share",
+      "url": "https://urlpocketknife.com/de/diff#a=https%3A%2F%2Fexample.com%2F&b=https%3A%2F%2Fexample.org%2F",
+      "id": "own-share-084"
+    },
+    {
+      "kind": "own-share",
+      "url": "https://urlpocketknife.com/es/parse#u=https%3A%2F%2Fejemplo.com%2Fa",
+      "id": "own-share-085"
+    },
+    {
+      "kind": "own-share",
+      "url": "https://urlpocketknife.com/es/check#u=https%3A%2F%2Fejemplo.com%2F",
+      "id": "own-share-086"
+    },
+    {
+      "kind": "auth-token",
+      "url": "https://app.example.com/callback#access_token=SlAV32hkKG&token_type=Bearer&expires_in=3600&state=af0ifjsldkj",
+      "id": "auth-token-087"
+    },
+    {
+      "kind": "auth-token",
+      "url": "https://app.example.com/callback#access_token=2YotnFZFEjr1zCsicMWpAA&state=xyz&token_type=example&expires_in=3600",
+      "id": "auth-token-088"
+    },
+    {
+      "kind": "auth-token",
+      "url": "https://app.example.com/cb#id_token=eyJhbGciOiJSUzI1NiJ9.eyJzdWIiOiIxIn0.c2lnbmF0dXJl&state=af0ifjsldkj",
+      "id": "auth-token-089"
+    },
+    {
+      "kind": "auth-token",
+      "url": "https://app.example.com/cb#code=SplxlOBeZQQYbYS6WxSbIA&id_token=eyJhbGciOiJSUzI1NiJ9.e30.c2ln&state=af0ifjsldkj",
+      "id": "auth-token-090"
+    },
+    {
+      "kind": "auth-token",
+      "url": "https://app.example.com/cb#error=access_denied&error_description=The+user+denied&state=xyz",
+      "id": "auth-token-091"
+    },
+    {
+      "kind": "auth-token",
+      "url": "https://app.example.com/cb#access_token=ya29.a0AfH6SMBx&token_type=Bearer&expires_in=3599&scope=email%20profile",
+      "id": "auth-token-092"
+    },
+    {
+      "kind": "auth-token",
+      "url": "https://app.example.com/#access_token=abc&token_type=bearer&expires_in=3600",
+      "id": "auth-token-093"
+    },
+    {
+      "kind": "auth-token",
+      "url": "https://example.supabase.co/auth/v1/callback#access_token=eyJ0.e30.c2ln&refresh_token=r1Abc&expires_in=3600&token_type=bearer&type=magiclink",
+      "id": "auth-token-094"
+    },
+    {
+      "kind": "auth-token",
+      "url": "https://app.example.com/login#session_state=1a2b3c&code=xyz123",
+      "id": "auth-token-095"
+    },
+    {
+      "kind": "auth-token",
+      "url": "https://checkout.stripe.com/c/pay/cs_test_RjfWS6Y78RNrztELQ8KiXJZClLJTVUqUaJKauVntTVRKWL9LoDpS1ypMj6#fid83HXJr",
+      "id": "auth-token-096"
+    },
+    {
+      "kind": "auth-token",
+      "url": "https://matrix.example.org/#/room/!abc:example.org",
+      "id": "auth-token-097"
+    },
+    {
+      "kind": "auth-token",
+      "url": "https://app.example.com/reset#token=Zx9Kq2Lm&email=persona%40example.com",
+      "id": "auth-token-098"
+    },
+    {
+      "kind": "other-site-scoped",
+      "url": "https://example.com/#si=abc123",
+      "id": "other-site-scoped-099"
+    },
+    {
+      "kind": "other-site-scoped",
+      "url": "https://example.com/#t=AbC123&s=20",
+      "id": "other-site-scoped-100"
+    },
+    {
+      "kind": "other-site-scoped",
+      "url": "https://example.com/#ref_src=twsrc%5Etfw",
+      "id": "other-site-scoped-101"
+    },
+    {
+      "kind": "other-site-scoped",
+      "url": "https://example.com/#feature=share",
+      "id": "other-site-scoped-102"
+    },
+    {
+      "kind": "other-site-scoped",
+      "url": "https://example.com/#source=home&timestamp=1700000000",
+      "id": "other-site-scoped-103"
+    }
+  ]
+}

@@ -1,0 +1,3175 @@
+{
+  "source": "Salida de Smart Cleaner sobre apps/api/tests/fixtures/explain/legit.json antes de la 018, con el catálogo 1.14.0 (018/T002). Referencia de SC-003.",
+  "recorded": "2026-12-20",
+  "cases": [
+    {
+      "id": "shop-001",
+      "url": "https://www.amazon.es/dp/B0FTVECPKF",
+      "safe": {
+        "output": "https://www.amazon.es/dp/B0FTVECPKF",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.amazon.es/dp/B0FTVECPKF",
+        "removed": []
+      }
+    },
+    {
+      "id": "shop-002",
+      "url": "https://www.amazon.com/Wireless-Earbuds-Bluetooth/dp/B0T9D9BHHC/ref=sr_1_3?keywords=earbuds&qid=1786212120&sr=8-3",
+      "safe": {
+        "output": "https://www.amazon.com/Wireless-Earbuds-Bluetooth/dp/B0T9D9BHHC/ref=sr_1_3?keywords=earbuds&qid=1786212120&sr=8-3",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.amazon.com/dp/B0T9D9BHHC",
+        "removed": [
+          {
+            "kind": "path",
+            "name": "/Wireless-Earbuds-Bluetooth/dp/B0T9D9BHHC/ref=sr_1_3",
+            "value": "/dp/B0T9D9BHHC",
+            "ruleId": "canonical.amazon-product",
+            "platform": "Amazon",
+            "reason": {
+              "code": "clean.reason.canonical"
+            }
+          },
+          {
+            "kind": "param",
+            "name": "keywords",
+            "value": "earbuds",
+            "ruleId": "canonical.amazon-product",
+            "platform": "Amazon",
+            "reason": {
+              "code": "clean.reason.canonical"
+            }
+          },
+          {
+            "kind": "param",
+            "name": "qid",
+            "value": "1786212120",
+            "ruleId": "canonical.amazon-product",
+            "platform": "Amazon",
+            "reason": {
+              "code": "clean.reason.canonical"
+            }
+          },
+          {
+            "kind": "param",
+            "name": "sr",
+            "value": "8-3",
+            "ruleId": "canonical.amazon-product",
+            "platform": "Amazon",
+            "reason": {
+              "code": "clean.reason.canonical"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "shop-003",
+      "url": "https://www.amazon.de/gp/product/B07DNMHU2N?th=1&psc=1",
+      "safe": {
+        "output": "https://www.amazon.de/gp/product/B07DNMHU2N?th=1&psc=1",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.amazon.de/dp/B07DNMHU2N",
+        "removed": [
+          {
+            "kind": "path",
+            "name": "/gp/product/B07DNMHU2N",
+            "value": "/dp/B07DNMHU2N",
+            "ruleId": "canonical.amazon-product",
+            "platform": "Amazon",
+            "reason": {
+              "code": "clean.reason.canonical"
+            }
+          },
+          {
+            "kind": "param",
+            "name": "th",
+            "value": "1",
+            "ruleId": "canonical.amazon-product",
+            "platform": "Amazon",
+            "reason": {
+              "code": "clean.reason.canonical"
+            }
+          },
+          {
+            "kind": "param",
+            "name": "psc",
+            "value": "1",
+            "ruleId": "canonical.amazon-product",
+            "platform": "Amazon",
+            "reason": {
+              "code": "clean.reason.canonical"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "shop-004",
+      "url": "https://www.zalando.es/nike-sportswear-zapatillas-3l1psd-tynvllm6z.html",
+      "safe": {
+        "output": "https://www.zalando.es/nike-sportswear-zapatillas-3l1psd-tynvllm6z.html",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.zalando.es/nike-sportswear-zapatillas-3l1psd-tynvllm6z.html",
+        "removed": []
+      }
+    },
+    {
+      "id": "shop-005",
+      "url": "https://www.ikea.com/es/es/p/billy-estanteria-blanco-18425590/",
+      "safe": {
+        "output": "https://www.ikea.com/es/es/p/billy-estanteria-blanco-18425590/",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.ikea.com/es/es/p/billy-estanteria-blanco-18425590/",
+        "removed": []
+      }
+    },
+    {
+      "id": "shop-006",
+      "url": "https://articulo.mercadolibre.com.mx/MLM-3852512085-audifonos-inalambricos-_JM",
+      "safe": {
+        "output": "https://articulo.mercadolibre.com.mx/MLM-3852512085-audifonos-inalambricos-_JM",
+        "removed": []
+      },
+      "max": {
+        "output": "https://articulo.mercadolibre.com.mx/MLM-3852512085-audifonos-inalambricos-_JM",
+        "removed": []
+      }
+    },
+    {
+      "id": "shop-007",
+      "url": "https://es.aliexpress.com/item/1005549463493159.html?spm=a2g0o.productlist.main.1.qqM1qz1U&algo_pvid=d5f3ed71-99c5-458e-be89-8bcd3ab8d557",
+      "safe": {
+        "output": "https://es.aliexpress.com/item/1005549463493159.html?algo_pvid=d5f3ed71-99c5-458e-be89-8bcd3ab8d557",
+        "removed": [
+          {
+            "kind": "param",
+            "name": "spm",
+            "value": "a2g0o.productlist.main.1.qqM1qz1U",
+            "ruleId": "tracking.alibaba-spm",
+            "platform": "Alibaba",
+            "reason": {
+              "code": "clean.reason.analytics"
+            }
+          }
+        ]
+      },
+      "max": {
+        "output": "https://es.aliexpress.com/item/1005549463493159.html",
+        "removed": [
+          {
+            "kind": "param",
+            "name": "spm",
+            "value": "a2g0o.productlist.main.1.qqM1qz1U",
+            "ruleId": "tracking.alibaba-spm",
+            "platform": "Alibaba",
+            "reason": {
+              "code": "clean.reason.analytics"
+            }
+          },
+          {
+            "kind": "param",
+            "name": "algo_pvid",
+            "value": "d5f3ed71-99c5-458e-be89-8bcd3ab8d557",
+            "ruleId": "canonical.aliexpress-item",
+            "platform": "AliExpress",
+            "reason": {
+              "code": "clean.reason.canonical"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "shop-008",
+      "url": "https://www.ebay.com/itm/380233883733?hash=item65dfa886e1:g:PMFQKPbAgLWhaFJ0",
+      "safe": {
+        "output": "https://www.ebay.com/itm/380233883733?hash=item65dfa886e1:g:PMFQKPbAgLWhaFJ0",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.ebay.com/itm/380233883733",
+        "removed": [
+          {
+            "kind": "param",
+            "name": "hash",
+            "value": "item65dfa886e1:g:PMFQKPbAgLWhaFJ0",
+            "ruleId": "canonical.ebay-item",
+            "platform": "eBay",
+            "reason": {
+              "code": "clean.reason.canonical"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "shop-009",
+      "url": "https://www.etsy.com/listing/1255852198/handmade-ceramic-mug?ga_order=most_relevant&ref=sr_gallery-1-4",
+      "safe": {
+        "output": "https://www.etsy.com/listing/1255852198/handmade-ceramic-mug?ga_order=most_relevant&ref=sr_gallery-1-4",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.etsy.com/listing/1255852198",
+        "removed": [
+          {
+            "kind": "param",
+            "name": "ref",
+            "value": "sr_gallery-1-4",
+            "ruleId": "tracking.ref",
+            "platform": "Varias (referencia)",
+            "reason": {
+              "code": "clean.reason.affiliate"
+            }
+          },
+          {
+            "kind": "path",
+            "name": "/listing/1255852198/handmade-ceramic-mug",
+            "value": "/listing/1255852198",
+            "ruleId": "canonical.etsy-listing",
+            "platform": "Etsy",
+            "reason": {
+              "code": "clean.reason.canonical"
+            }
+          },
+          {
+            "kind": "param",
+            "name": "ga_order",
+            "value": "most_relevant",
+            "ruleId": "canonical.etsy-listing",
+            "platform": "Etsy",
+            "reason": {
+              "code": "clean.reason.canonical"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "shop-010",
+      "url": "https://tienda-ejemplo.myshopify.com/products/camiseta-algodon?variant=75576029696283",
+      "safe": {
+        "output": "https://tienda-ejemplo.myshopify.com/products/camiseta-algodon?variant=75576029696283",
+        "removed": []
+      },
+      "max": {
+        "output": "https://tienda-ejemplo.myshopify.com/products/camiseta-algodon?variant=75576029696283",
+        "removed": []
+      }
+    },
+    {
+      "id": "shop-011",
+      "url": "https://www.pccomponentes.com/portatil-gaming-8132?sku=56149051",
+      "safe": {
+        "output": "https://www.pccomponentes.com/portatil-gaming-8132?sku=56149051",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.pccomponentes.com/portatil-gaming-8132?sku=56149051",
+        "removed": []
+      }
+    },
+    {
+      "id": "shop-012",
+      "url": "https://www.elcorteingles.es/moda-mujer/A12124246-vestido-midi/",
+      "safe": {
+        "output": "https://www.elcorteingles.es/moda-mujer/A12124246-vestido-midi/",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.elcorteingles.es/moda-mujer/A12124246-vestido-midi/",
+        "removed": []
+      }
+    },
+    {
+      "id": "shop-013",
+      "url": "https://www.decathlon.es/es/p/bicicleta-montana-rockrider/_/R-p-502741?mc=3165757",
+      "safe": {
+        "output": "https://www.decathlon.es/es/p/bicicleta-montana-rockrider/_/R-p-502741?mc=3165757",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.decathlon.es/es/p/bicicleta-montana-rockrider/_/R-p-502741?mc=3165757",
+        "removed": []
+      }
+    },
+    {
+      "id": "shop-014",
+      "url": "https://www.zara.com/es/es/mujer-vestidos-l1066.html?v1=2420896&color=rojo&color=negro",
+      "safe": {
+        "output": "https://www.zara.com/es/es/mujer-vestidos-l1066.html?v1=2420896&color=rojo&color=negro",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.zara.com/es/es/mujer-vestidos-l1066.html?v1=2420896&color=rojo&color=negro",
+        "removed": []
+      }
+    },
+    {
+      "id": "shop-015",
+      "url": "https://www.mediamarkt.es/es/category/televisores-300.html?brand=LG&brand=Samsung&page=2",
+      "safe": {
+        "output": "https://www.mediamarkt.es/es/category/televisores-300.html?brand=LG&brand=Samsung&page=2",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.mediamarkt.es/es/category/televisores-300.html?brand=LG&brand=Samsung&page=2",
+        "removed": []
+      }
+    },
+    {
+      "id": "shop-016",
+      "url": "https://www.idealista.com/venta-viviendas/madrid-madrid/con-precio-hasta_300000,ascensor/?ordenado-por=fecha-publicacion-desc",
+      "safe": {
+        "output": "https://www.idealista.com/venta-viviendas/madrid-madrid/con-precio-hasta_300000,ascensor/?ordenado-por=fecha-publicacion-desc",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.idealista.com/venta-viviendas/madrid-madrid/con-precio-hasta_300000,ascensor/?ordenado-por=fecha-publicacion-desc",
+        "removed": []
+      }
+    },
+    {
+      "id": "shop-017",
+      "url": "https://www.booking.com/hotel/es/ejemplo-centro.es.html?checkin=2027-03-01&checkout=2027-03-04&group_adults=2&no_rooms=1",
+      "safe": {
+        "output": "https://www.booking.com/hotel/es/ejemplo-centro.es.html?checkin=2027-03-01&checkout=2027-03-04&group_adults=2&no_rooms=1",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.booking.com/hotel/es/ejemplo-centro.es.html?checkin=2027-03-01&checkout=2027-03-04&group_adults=2&no_rooms=1",
+        "removed": []
+      }
+    },
+    {
+      "id": "shop-018",
+      "url": "https://www.airbnb.es/rooms/143985426741478792?adults=2&check_in=2027-04-10&check_out=2027-04-14&source_impression_id=p3_5931513613_6rgrV1M5eRFVwqU0",
+      "safe": {
+        "output": "https://www.airbnb.es/rooms/143985426741478792?adults=2&check_in=2027-04-10&check_out=2027-04-14&source_impression_id=p3_5931513613_6rgrV1M5eRFVwqU0",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.airbnb.es/rooms/143985426741478792?adults=2&check_in=2027-04-10&check_out=2027-04-14&source_impression_id=p3_5931513613_6rgrV1M5eRFVwqU0",
+        "removed": []
+      }
+    },
+    {
+      "id": "shop-019",
+      "url": "https://www.galaxus.ch/de/s1/product/apple-iphone-16-128-gb-schwarz-61-sim-esim-48-mpx-5g-smartphone-54430135",
+      "safe": {
+        "output": "https://www.galaxus.ch/de/s1/product/apple-iphone-16-128-gb-schwarz-61-sim-esim-48-mpx-5g-smartphone-54430135",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.galaxus.ch/de/s1/product/apple-iphone-16-128-gb-schwarz-61-sim-esim-48-mpx-5g-smartphone-54430135",
+        "removed": []
+      }
+    },
+    {
+      "id": "shop-020",
+      "url": "https://www.digitec.ch/de/s1/producttype/notebook-6?filter=t_bra%3D47&filter=t_bra%3D4",
+      "safe": {
+        "output": "https://www.digitec.ch/de/s1/producttype/notebook-6?filter=t_bra%3D47&filter=t_bra%3D4",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.digitec.ch/de/s1/producttype/notebook-6?filter=t_bra%3D47&filter=t_bra%3D4",
+        "removed": []
+      }
+    },
+    {
+      "id": "shop-021",
+      "url": "https://www.coop.ch/de/lebensmittel/fruechte-gemuese/c/m_0001?page=1&pageSize=60&sort=mostlyBought",
+      "safe": {
+        "output": "https://www.coop.ch/de/lebensmittel/fruechte-gemuese/c/m_0001?page=1&pageSize=60&sort=mostlyBought",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.coop.ch/de/lebensmittel/fruechte-gemuese/c/m_0001?page=1&pageSize=60&sort=mostlyBought",
+        "removed": []
+      }
+    },
+    {
+      "id": "shop-022",
+      "url": "https://www.liverpool.com.mx/tienda/pdp/smart-tv-samsung-55/5180679943?skuid=5180679943",
+      "safe": {
+        "output": "https://www.liverpool.com.mx/tienda/pdp/smart-tv-samsung-55/5180679943?skuid=5180679943",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.liverpool.com.mx/tienda/pdp/smart-tv-samsung-55/5180679943?skuid=5180679943",
+        "removed": []
+      }
+    },
+    {
+      "id": "shop-023",
+      "url": "https://www.walmart.com/ip/Kitchen-Stand-Mixer/273509920?athbdg=L1600",
+      "safe": {
+        "output": "https://www.walmart.com/ip/Kitchen-Stand-Mixer/273509920?athbdg=L1600",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.walmart.com/ip/Kitchen-Stand-Mixer/273509920?athbdg=L1600",
+        "removed": []
+      }
+    },
+    {
+      "id": "shop-024",
+      "url": "https://www.bestbuy.com/site/laptop-15/1090493.p?skuId=0403403",
+      "safe": {
+        "output": "https://www.bestbuy.com/site/laptop-15/1090493.p?skuId=0403403",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.bestbuy.com/site/laptop-15/1090493.p?skuId=0403403",
+        "removed": []
+      }
+    },
+    {
+      "id": "shop-025",
+      "url": "https://www.wallapop.com/item/bicicleta-de-carretera-578401275",
+      "safe": {
+        "output": "https://www.wallapop.com/item/bicicleta-de-carretera-578401275",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.wallapop.com/item/bicicleta-de-carretera-578401275",
+        "removed": []
+      }
+    },
+    {
+      "id": "shop-026",
+      "url": "https://www.vinted.es/items/7111976233-abrigo-de-lana",
+      "safe": {
+        "output": "https://www.vinted.es/items/7111976233-abrigo-de-lana",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.vinted.es/items/7111976233-abrigo-de-lana",
+        "removed": []
+      }
+    },
+    {
+      "id": "shop-027",
+      "url": "https://www.fnac.es/a7906723/Libro-Ejemplo#omnsearchpos=1",
+      "safe": {
+        "output": "https://www.fnac.es/a7906723/Libro-Ejemplo#omnsearchpos=1",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.fnac.es/a7906723/Libro-Ejemplo#omnsearchpos=1",
+        "removed": []
+      }
+    },
+    {
+      "id": "shop-028",
+      "url": "https://store.steampowered.com/app/5217627/Ejemplo_Game/",
+      "safe": {
+        "output": "https://store.steampowered.com/app/5217627/Ejemplo_Game/",
+        "removed": []
+      },
+      "max": {
+        "output": "https://store.steampowered.com/app/5217627/Ejemplo_Game/",
+        "removed": []
+      }
+    },
+    {
+      "id": "shop-029",
+      "url": "https://www.nike.com/es/t/air-max-90-zapatillas-IzbxCq/4EDGDK-380",
+      "safe": {
+        "output": "https://www.nike.com/es/t/air-max-90-zapatillas-IzbxCq/4EDGDK-380",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.nike.com/es/t/air-max-90-zapatillas-IzbxCq/4EDGDK-380",
+        "removed": []
+      }
+    },
+    {
+      "id": "shop-030",
+      "url": "https://www.lego.com/es-es/product/ejemplo-20968?age-gate=grown_up",
+      "safe": {
+        "output": "https://www.lego.com/es-es/product/ejemplo-20968?age-gate=grown_up",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.lego.com/es-es/product/ejemplo-20968?age-gate=grown_up",
+        "removed": []
+      }
+    },
+    {
+      "id": "shop-031",
+      "url": "https://www.carrefour.es/supermercado/leche-entera/R-761076354/p",
+      "safe": {
+        "output": "https://www.carrefour.es/supermercado/leche-entera/R-761076354/p",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.carrefour.es/supermercado/leche-entera/R-761076354/p",
+        "removed": []
+      }
+    },
+    {
+      "id": "shop-032",
+      "url": "https://www.google.com/shopping/product/1144624473033103715?q=auriculares&prds=eto:6972985783154047552,pid:0352265041529129171",
+      "safe": {
+        "output": "https://www.google.com/shopping/product/1144624473033103715?q=auriculares&prds=eto:6972985783154047552,pid:0352265041529129171",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.google.com/shopping/product/1144624473033103715?q=auriculares&prds=eto:6972985783154047552,pid:0352265041529129171",
+        "removed": []
+      }
+    },
+    {
+      "id": "shop-033",
+      "url": "https://www.temu.com/es/goods.html?goods_id=601651694528213&_oak_mp_inf=Ed2giXN0r6vr_pix1Qp5Y_gUyL-XpRrzIxjaLwVkA",
+      "safe": {
+        "output": "https://www.temu.com/es/goods.html?goods_id=601651694528213&_oak_mp_inf=Ed2giXN0r6vr_pix1Qp5Y_gUyL-XpRrzIxjaLwVkA",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.temu.com/es/goods.html?goods_id=601651694528213&_oak_mp_inf=Ed2giXN0r6vr_pix1Qp5Y_gUyL-XpRrzIxjaLwVkA",
+        "removed": []
+      }
+    },
+    {
+      "id": "shop-034",
+      "url": "https://www.shein.com/Dress-p-35575306.html?src_identifier=on%3DIMAGE_COMPONENT&mallCode=1",
+      "safe": {
+        "output": "https://www.shein.com/Dress-p-35575306.html?src_identifier=on%3DIMAGE_COMPONENT&mallCode=1",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.shein.com/Dress-p-35575306.html?src_identifier=on%3DIMAGE_COMPONENT&mallCode=1",
+        "removed": []
+      }
+    },
+    {
+      "id": "shop-035",
+      "url": "https://www.ticketmaster.es/event/concierto-ejemplo-entradas/032947",
+      "safe": {
+        "output": "https://www.ticketmaster.es/event/concierto-ejemplo-entradas/032947",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.ticketmaster.es/event/concierto-ejemplo-entradas/032947",
+        "removed": []
+      }
+    },
+    {
+      "id": "shop-036",
+      "url": "https://www.ryanair.com/es/es/trip/flights/select?adults=1&dateOut=2027-05-02&originIata=MAD&destinationIata=BCN&isReturn=false",
+      "safe": {
+        "output": "https://www.ryanair.com/es/es/trip/flights/select?adults=1&dateOut=2027-05-02&originIata=MAD&destinationIata=BCN&isReturn=false",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.ryanair.com/es/es/trip/flights/select?adults=1&dateOut=2027-05-02&originIata=MAD&destinationIata=BCN&isReturn=false",
+        "removed": []
+      }
+    },
+    {
+      "id": "shop-037",
+      "url": "https://www.renfe.com/es/es/viajar/informacion-util/horarios",
+      "safe": {
+        "output": "https://www.renfe.com/es/es/viajar/informacion-util/horarios",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.renfe.com/es/es/viajar/informacion-util/horarios",
+        "removed": []
+      }
+    },
+    {
+      "id": "shop-038",
+      "url": "https://www.uber.com/global/es/r/cities/madrid/",
+      "safe": {
+        "output": "https://www.uber.com/global/es/r/cities/madrid/",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.uber.com/global/es/r/cities/madrid/",
+        "removed": []
+      }
+    },
+    {
+      "id": "news-001",
+      "url": "https://elpais.com/espana/2026-12-10/el-gobierno-aprueba-el-presupuesto.html",
+      "safe": {
+        "output": "https://elpais.com/espana/2026-12-10/el-gobierno-aprueba-el-presupuesto.html",
+        "removed": []
+      },
+      "max": {
+        "output": "https://elpais.com/espana/2026-12-10/el-gobierno-aprueba-el-presupuesto.html",
+        "removed": []
+      }
+    },
+    {
+      "id": "news-002",
+      "url": "https://elpais.com/economia/2026-11-28/la-inflacion-baja.html?rel=lom",
+      "safe": {
+        "output": "https://elpais.com/economia/2026-11-28/la-inflacion-baja.html?rel=lom",
+        "removed": []
+      },
+      "max": {
+        "output": "https://elpais.com/economia/2026-11-28/la-inflacion-baja.html?rel=lom",
+        "removed": []
+      }
+    },
+    {
+      "id": "news-003",
+      "url": "https://www.elmundo.es/espana/2026/12/09/a7fa867062d2b058095308ee.html",
+      "safe": {
+        "output": "https://www.elmundo.es/espana/2026/12/09/a7fa867062d2b058095308ee.html",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.elmundo.es/espana/2026/12/09/a7fa867062d2b058095308ee.html",
+        "removed": []
+      }
+    },
+    {
+      "id": "news-004",
+      "url": "https://www.lavanguardia.com/internacional/20261209/17298950/cumbre-clima.html",
+      "safe": {
+        "output": "https://www.lavanguardia.com/internacional/20261209/17298950/cumbre-clima.html",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.lavanguardia.com/internacional/20261209/17298950/cumbre-clima.html",
+        "removed": []
+      }
+    },
+    {
+      "id": "news-005",
+      "url": "https://www.bbc.com/news/articles/c7oy8kowjppo",
+      "safe": {
+        "output": "https://www.bbc.com/news/articles/c7oy8kowjppo",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.bbc.com/news/articles/c7oy8kowjppo",
+        "removed": []
+      }
+    },
+    {
+      "id": "news-006",
+      "url": "https://www.bbc.co.uk/news/world-europe-54509519",
+      "safe": {
+        "output": "https://www.bbc.co.uk/news/world-europe-54509519",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.bbc.co.uk/news/world-europe-54509519",
+        "removed": []
+      }
+    },
+    {
+      "id": "news-007",
+      "url": "https://www.nytimes.com/2026/12/09/world/europe/climate-summit.html?smid=nytcore-ios-share&referringSource=articleShare",
+      "safe": {
+        "output": "https://www.nytimes.com/2026/12/09/world/europe/climate-summit.html?smid=nytcore-ios-share&referringSource=articleShare",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.nytimes.com/2026/12/09/world/europe/climate-summit.html?smid=nytcore-ios-share&referringSource=articleShare",
+        "removed": []
+      }
+    },
+    {
+      "id": "news-008",
+      "url": "https://www.theguardian.com/world/2026/dec/09/climate-summit-agreement",
+      "safe": {
+        "output": "https://www.theguardian.com/world/2026/dec/09/climate-summit-agreement",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.theguardian.com/world/2026/dec/09/climate-summit-agreement",
+        "removed": []
+      }
+    },
+    {
+      "id": "news-009",
+      "url": "https://www.lemonde.fr/international/article/2026/12/09/sommet-climat_6237792_3210.html",
+      "safe": {
+        "output": "https://www.lemonde.fr/international/article/2026/12/09/sommet-climat_6237792_3210.html",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.lemonde.fr/international/article/2026/12/09/sommet-climat_6237792_3210.html",
+        "removed": []
+      }
+    },
+    {
+      "id": "news-010",
+      "url": "https://www.nzz.ch/schweiz/bundesrat-budget-ld.1362740",
+      "safe": {
+        "output": "https://www.nzz.ch/schweiz/bundesrat-budget-ld.1362740",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.nzz.ch/schweiz/bundesrat-budget-ld.1362740",
+        "removed": []
+      }
+    },
+    {
+      "id": "news-011",
+      "url": "https://www.srf.ch/news/schweiz/abstimmung-resultate",
+      "safe": {
+        "output": "https://www.srf.ch/news/schweiz/abstimmung-resultate",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.srf.ch/news/schweiz/abstimmung-resultate",
+        "removed": []
+      }
+    },
+    {
+      "id": "news-012",
+      "url": "https://www.20min.ch/story/wetter-schnee-im-flachland-438819783223",
+      "safe": {
+        "output": "https://www.20min.ch/story/wetter-schnee-im-flachland-438819783223",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.20min.ch/story/wetter-schnee-im-flachland-438819783223",
+        "removed": []
+      }
+    },
+    {
+      "id": "news-013",
+      "url": "https://www.tagesanzeiger.ch/stadt-zuerich-neue-tramlinie-c0d8276e8dab",
+      "safe": {
+        "output": "https://www.tagesanzeiger.ch/stadt-zuerich-neue-tramlinie-c0d8276e8dab",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.tagesanzeiger.ch/stadt-zuerich-neue-tramlinie-c0d8276e8dab",
+        "removed": []
+      }
+    },
+    {
+      "id": "news-014",
+      "url": "https://www.eluniversal.com.mx/nacion/reforma-electoral-aprobada/",
+      "safe": {
+        "output": "https://www.eluniversal.com.mx/nacion/reforma-electoral-aprobada/",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.eluniversal.com.mx/nacion/reforma-electoral-aprobada/",
+        "removed": []
+      }
+    },
+    {
+      "id": "news-015",
+      "url": "https://www.milenio.com/politica/congreso-aprueba-presupuesto-2027",
+      "safe": {
+        "output": "https://www.milenio.com/politica/congreso-aprueba-presupuesto-2027",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.milenio.com/politica/congreso-aprueba-presupuesto-2027",
+        "removed": []
+      }
+    },
+    {
+      "id": "news-016",
+      "url": "https://www.reuters.com/world/europe/eu-leaders-agree-budget-2026-12-09/",
+      "safe": {
+        "output": "https://www.reuters.com/world/europe/eu-leaders-agree-budget-2026-12-09/",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.reuters.com/world/europe/eu-leaders-agree-budget-2026-12-09/",
+        "removed": []
+      }
+    },
+    {
+      "id": "news-017",
+      "url": "https://apnews.com/article/climate-summit-agreement-1d4f8ffd6c43f06cb332ae7b0eab5a9c",
+      "safe": {
+        "output": "https://apnews.com/article/climate-summit-agreement-1d4f8ffd6c43f06cb332ae7b0eab5a9c",
+        "removed": []
+      },
+      "max": {
+        "output": "https://apnews.com/article/climate-summit-agreement-1d4f8ffd6c43f06cb332ae7b0eab5a9c",
+        "removed": []
+      }
+    },
+    {
+      "id": "news-018",
+      "url": "https://www.washingtonpost.com/world/2026/12/09/climate-summit/?utm_source=twitter&utm_medium=social",
+      "safe": {
+        "output": "https://www.washingtonpost.com/world/2026/12/09/climate-summit/",
+        "removed": [
+          {
+            "kind": "param",
+            "name": "utm_source",
+            "value": "twitter",
+            "ruleId": "tracking.utm",
+            "platform": "UTM",
+            "reason": {
+              "code": "clean.reason.campaign"
+            }
+          },
+          {
+            "kind": "param",
+            "name": "utm_medium",
+            "value": "social",
+            "ruleId": "tracking.utm",
+            "platform": "UTM",
+            "reason": {
+              "code": "clean.reason.campaign"
+            }
+          }
+        ]
+      },
+      "max": {
+        "output": "https://www.washingtonpost.com/world/2026/12/09/climate-summit/",
+        "removed": [
+          {
+            "kind": "param",
+            "name": "utm_source",
+            "value": "twitter",
+            "ruleId": "tracking.utm",
+            "platform": "UTM",
+            "reason": {
+              "code": "clean.reason.campaign"
+            }
+          },
+          {
+            "kind": "param",
+            "name": "utm_medium",
+            "value": "social",
+            "ruleId": "tracking.utm",
+            "platform": "UTM",
+            "reason": {
+              "code": "clean.reason.campaign"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "news-019",
+      "url": "https://edition.cnn.com/2026/12/09/europe/climate-summit-intl/index.html",
+      "safe": {
+        "output": "https://edition.cnn.com/2026/12/09/europe/climate-summit-intl/index.html",
+        "removed": []
+      },
+      "max": {
+        "output": "https://edition.cnn.com/2026/12/09/europe/climate-summit-intl/index.html",
+        "removed": []
+      }
+    },
+    {
+      "id": "news-020",
+      "url": "https://www.spiegel.de/politik/deutschland/bundestag-haushalt-a-330cc226-66f2-4d2c-a6e5-a2256fbbaf90",
+      "safe": {
+        "output": "https://www.spiegel.de/politik/deutschland/bundestag-haushalt-a-330cc226-66f2-4d2c-a6e5-a2256fbbaf90",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.spiegel.de/politik/deutschland/bundestag-haushalt-a-330cc226-66f2-4d2c-a6e5-a2256fbbaf90",
+        "removed": []
+      }
+    },
+    {
+      "id": "news-021",
+      "url": "https://www.lefigaro.fr/international/sommet-climat-20261209",
+      "safe": {
+        "output": "https://www.lefigaro.fr/international/sommet-climat-20261209",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.lefigaro.fr/international/sommet-climat-20261209",
+        "removed": []
+      }
+    },
+    {
+      "id": "news-022",
+      "url": "https://www.corriere.it/esteri/26_dicembre_09/vertice-clima-44958cc4-ea97-4db1-9e17-90871d8f62a7.shtml",
+      "safe": {
+        "output": "https://www.corriere.it/esteri/26_dicembre_09/vertice-clima-44958cc4-ea97-4db1-9e17-90871d8f62a7.shtml",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.corriere.it/esteri/26_dicembre_09/vertice-clima-44958cc4-ea97-4db1-9e17-90871d8f62a7.shtml",
+        "removed": []
+      }
+    },
+    {
+      "id": "news-023",
+      "url": "https://www.publico.es/politica/congreso-ley.html",
+      "safe": {
+        "output": "https://www.publico.es/politica/congreso-ley.html",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.publico.es/politica/congreso-ley.html",
+        "removed": []
+      }
+    },
+    {
+      "id": "news-024",
+      "url": "https://www.eldiario.es/politica/congreso-aprueba-ley_1_05404136.html",
+      "safe": {
+        "output": "https://www.eldiario.es/politica/congreso-aprueba-ley_1_05404136.html",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.eldiario.es/politica/congreso-aprueba-ley_1_05404136.html",
+        "removed": []
+      }
+    },
+    {
+      "id": "news-025",
+      "url": "https://www.abc.es/espana/congreso-aprueba-ley-20261209181751-nt.html",
+      "safe": {
+        "output": "https://www.abc.es/espana/congreso-aprueba-ley-20261209181751-nt.html",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.abc.es/espana/congreso-aprueba-ley-20261209181751-nt.html",
+        "removed": []
+      }
+    },
+    {
+      "id": "news-026",
+      "url": "https://amp.elmundo.es/espana/2026/12/09/795c4e2c2247384e7f80b2dc.html",
+      "safe": {
+        "output": "https://amp.elmundo.es/espana/2026/12/09/795c4e2c2247384e7f80b2dc.html",
+        "removed": []
+      },
+      "max": {
+        "output": "https://amp.elmundo.es/espana/2026/12/09/795c4e2c2247384e7f80b2dc.html",
+        "removed": []
+      }
+    },
+    {
+      "id": "news-027",
+      "url": "https://www.20minutos.es/noticia/6268523/0/temporal-nieve/",
+      "safe": {
+        "output": "https://www.20minutos.es/noticia/6268523/0/temporal-nieve/",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.20minutos.es/noticia/6268523/0/temporal-nieve/",
+        "removed": []
+      }
+    },
+    {
+      "id": "news-028",
+      "url": "https://news.google.com/stories/DTOUZn0LSMQcBjyLUy5iV9CJ8EIloMUiWQMszITW?hl=es&gl=ES&ceid=ES%3Aes",
+      "safe": {
+        "output": "https://news.google.com/stories/DTOUZn0LSMQcBjyLUy5iV9CJ8EIloMUiWQMszITW?hl=es&gl=ES&ceid=ES%3Aes",
+        "removed": []
+      },
+      "max": {
+        "output": "https://news.google.com/stories/DTOUZn0LSMQcBjyLUy5iV9CJ8EIloMUiWQMszITW?hl=es&gl=ES&ceid=ES%3Aes",
+        "removed": []
+      }
+    },
+    {
+      "id": "news-029",
+      "url": "https://www.infobae.com/america/mundo/2026/12/09/cumbre-del-clima/",
+      "safe": {
+        "output": "https://www.infobae.com/america/mundo/2026/12/09/cumbre-del-clima/",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.infobae.com/america/mundo/2026/12/09/cumbre-del-clima/",
+        "removed": []
+      }
+    },
+    {
+      "id": "news-030",
+      "url": "https://www.clarin.com/politica/congreso-aprueba-ley_0_PQ2zBLMohc.html",
+      "safe": {
+        "output": "https://www.clarin.com/politica/congreso-aprueba-ley_0_PQ2zBLMohc.html",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.clarin.com/politica/congreso-aprueba-ley_0_PQ2zBLMohc.html",
+        "removed": []
+      }
+    },
+    {
+      "id": "news-031",
+      "url": "https://www.economist.com/europe/2026/12/09/the-climate-summit",
+      "safe": {
+        "output": "https://www.economist.com/europe/2026/12/09/the-climate-summit",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.economist.com/europe/2026/12/09/the-climate-summit",
+        "removed": []
+      }
+    },
+    {
+      "id": "news-032",
+      "url": "https://www.ft.com/content/699851ac-bdf2-45d9-9217-1d6ceec10412",
+      "safe": {
+        "output": "https://www.ft.com/content/699851ac-bdf2-45d9-9217-1d6ceec10412",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.ft.com/content/699851ac-bdf2-45d9-9217-1d6ceec10412",
+        "removed": []
+      }
+    },
+    {
+      "id": "news-033",
+      "url": "https://www.bloomberg.com/news/articles/2026-12-09/eu-agrees-budget",
+      "safe": {
+        "output": "https://www.bloomberg.com/news/articles/2026-12-09/eu-agrees-budget",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.bloomberg.com/news/articles/2026-12-09/eu-agrees-budget",
+        "removed": []
+      }
+    },
+    {
+      "id": "news-034",
+      "url": "https://www.heise.de/news/Neue-Browser-Version-7518872.html",
+      "safe": {
+        "output": "https://www.heise.de/news/Neue-Browser-Version-7518872.html",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.heise.de/news/Neue-Browser-Version-7518872.html",
+        "removed": []
+      }
+    },
+    {
+      "id": "news-035",
+      "url": "https://arstechnica.com/security/2026/12/browser-patch/",
+      "safe": {
+        "output": "https://arstechnica.com/security/2026/12/browser-patch/",
+        "removed": []
+      },
+      "max": {
+        "output": "https://arstechnica.com/security/2026/12/browser-patch/",
+        "removed": []
+      }
+    },
+    {
+      "id": "docs-001",
+      "url": "https://docs.google.com/document/d/1mHM2FEOe77t4fZtw1wfKkey1GqUv4yFD5bZkMA12uRQ/edit?usp=sharing",
+      "safe": {
+        "output": "https://docs.google.com/document/d/1mHM2FEOe77t4fZtw1wfKkey1GqUv4yFD5bZkMA12uRQ/edit?usp=sharing",
+        "removed": []
+      },
+      "max": {
+        "output": "https://docs.google.com/document/d/1mHM2FEOe77t4fZtw1wfKkey1GqUv4yFD5bZkMA12uRQ/edit",
+        "removed": [
+          {
+            "kind": "param",
+            "name": "usp",
+            "value": "sharing",
+            "ruleId": "tracking.google-docs-share",
+            "platform": "Google Docs / Drive",
+            "reason": {
+              "code": "clean.reason.social"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "docs-002",
+      "url": "https://docs.google.com/spreadsheets/d/12L0Kx6rATQMaa4Frl9Y6dXwwXqcmM_LmYjM8i9PYnIv/edit#gid=253326213",
+      "safe": {
+        "output": "https://docs.google.com/spreadsheets/d/12L0Kx6rATQMaa4Frl9Y6dXwwXqcmM_LmYjM8i9PYnIv/edit#gid=253326213",
+        "removed": []
+      },
+      "max": {
+        "output": "https://docs.google.com/spreadsheets/d/12L0Kx6rATQMaa4Frl9Y6dXwwXqcmM_LmYjM8i9PYnIv/edit#gid=253326213",
+        "removed": []
+      }
+    },
+    {
+      "id": "docs-003",
+      "url": "https://docs.google.com/presentation/d/1z491D8n2Mp0Nf9W_H8uN4NoKPV3S9OtpLlr8TeBib18/edit?usp=drive_link",
+      "safe": {
+        "output": "https://docs.google.com/presentation/d/1z491D8n2Mp0Nf9W_H8uN4NoKPV3S9OtpLlr8TeBib18/edit?usp=drive_link",
+        "removed": []
+      },
+      "max": {
+        "output": "https://docs.google.com/presentation/d/1z491D8n2Mp0Nf9W_H8uN4NoKPV3S9OtpLlr8TeBib18/edit",
+        "removed": [
+          {
+            "kind": "param",
+            "name": "usp",
+            "value": "drive_link",
+            "ruleId": "tracking.google-docs-share",
+            "platform": "Google Docs / Drive",
+            "reason": {
+              "code": "clean.reason.social"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "docs-004",
+      "url": "https://docs.google.com/forms/d/e/1FAIpQLO5-lj4ZsGcmYOxL0vJTSCNWPbw1a7YphVcXMWcHy4kC_7L1hEI/viewform?usp=sf_link",
+      "safe": {
+        "output": "https://docs.google.com/forms/d/e/1FAIpQLO5-lj4ZsGcmYOxL0vJTSCNWPbw1a7YphVcXMWcHy4kC_7L1hEI/viewform?usp=sf_link",
+        "removed": []
+      },
+      "max": {
+        "output": "https://docs.google.com/forms/d/e/1FAIpQLO5-lj4ZsGcmYOxL0vJTSCNWPbw1a7YphVcXMWcHy4kC_7L1hEI/viewform",
+        "removed": [
+          {
+            "kind": "param",
+            "name": "usp",
+            "value": "sf_link",
+            "ruleId": "tracking.google-docs-share",
+            "platform": "Google Docs / Drive",
+            "reason": {
+              "code": "clean.reason.social"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "docs-005",
+      "url": "https://drive.google.com/file/d/1lH9PRFRkTExVgkUs2mvgCOQNO0iNlhnU/view?usp=sharing",
+      "safe": {
+        "output": "https://drive.google.com/file/d/1lH9PRFRkTExVgkUs2mvgCOQNO0iNlhnU/view?usp=sharing",
+        "removed": []
+      },
+      "max": {
+        "output": "https://drive.google.com/file/d/1lH9PRFRkTExVgkUs2mvgCOQNO0iNlhnU/view",
+        "removed": [
+          {
+            "kind": "param",
+            "name": "usp",
+            "value": "sharing",
+            "ruleId": "tracking.google-docs-share",
+            "platform": "Google Docs / Drive",
+            "reason": {
+              "code": "clean.reason.social"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "docs-006",
+      "url": "https://drive.google.com/drive/folders/17eAMAKw5Eyh4u4SuX9lGVHK6g-OePvaA?usp=drive_link",
+      "safe": {
+        "output": "https://drive.google.com/drive/folders/17eAMAKw5Eyh4u4SuX9lGVHK6g-OePvaA?usp=drive_link",
+        "removed": []
+      },
+      "max": {
+        "output": "https://drive.google.com/drive/folders/17eAMAKw5Eyh4u4SuX9lGVHK6g-OePvaA",
+        "removed": [
+          {
+            "kind": "param",
+            "name": "usp",
+            "value": "drive_link",
+            "ruleId": "tracking.google-docs-share",
+            "platform": "Google Docs / Drive",
+            "reason": {
+              "code": "clean.reason.social"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "docs-007",
+      "url": "https://www.dropbox.com/scl/fi/xusurkj4wucbxoa9ucgfd3gb3/informe.pdf?rlkey=w5h7wren4ozsmuqbfcqynsa53&dl=0",
+      "safe": {
+        "output": "https://www.dropbox.com/scl/fi/xusurkj4wucbxoa9ucgfd3gb3/informe.pdf?rlkey=w5h7wren4ozsmuqbfcqynsa53&dl=0",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.dropbox.com/scl/fi/xusurkj4wucbxoa9ucgfd3gb3/informe.pdf?rlkey=w5h7wren4ozsmuqbfcqynsa53&dl=0",
+        "removed": []
+      }
+    },
+    {
+      "id": "docs-008",
+      "url": "https://www.dropbox.com/s/szupqec9blq1ado/presupuesto.xlsx?dl=0",
+      "safe": {
+        "output": "https://www.dropbox.com/s/szupqec9blq1ado/presupuesto.xlsx?dl=0",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.dropbox.com/s/szupqec9blq1ado/presupuesto.xlsx?dl=0",
+        "removed": []
+      }
+    },
+    {
+      "id": "docs-009",
+      "url": "https://1drv.ms/w/s!AERdsPEWzpj7KPf?e=XvrKMU",
+      "safe": {
+        "output": "https://1drv.ms/w/s!AERdsPEWzpj7KPf?e=XvrKMU",
+        "removed": []
+      },
+      "max": {
+        "output": "https://1drv.ms/w/s!AERdsPEWzpj7KPf?e=XvrKMU",
+        "removed": []
+      }
+    },
+    {
+      "id": "docs-010",
+      "url": "https://onedrive.live.com/?cid=CE2B46734CBFA151&id=08D6960A63EB05A6%21969",
+      "safe": {
+        "output": "https://onedrive.live.com/?cid=CE2B46734CBFA151&id=08D6960A63EB05A6%21969",
+        "removed": []
+      },
+      "max": {
+        "output": "https://onedrive.live.com/?cid=CE2B46734CBFA151&id=08D6960A63EB05A6%21969",
+        "removed": []
+      }
+    },
+    {
+      "id": "docs-011",
+      "url": "https://www.notion.so/equipo/Plan-trimestral-7f3cb62ced93cef484205e4194facd08",
+      "safe": {
+        "output": "https://www.notion.so/equipo/Plan-trimestral-7f3cb62ced93cef484205e4194facd08",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.notion.so/equipo/Plan-trimestral-7f3cb62ced93cef484205e4194facd08",
+        "removed": []
+      }
+    },
+    {
+      "id": "docs-012",
+      "url": "https://www.figma.com/design/KquR1fLRauNacSwP0A9oNI/Prototipo-web?node-id=0-1&t=2SXhkrDVlaVrBLEM-0",
+      "safe": {
+        "output": "https://www.figma.com/design/KquR1fLRauNacSwP0A9oNI/Prototipo-web?node-id=0-1&t=2SXhkrDVlaVrBLEM-0",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.figma.com/design/KquR1fLRauNacSwP0A9oNI/Prototipo-web?node-id=0-1&t=2SXhkrDVlaVrBLEM-0",
+        "removed": []
+      }
+    },
+    {
+      "id": "docs-013",
+      "url": "https://github.com/nodejs/node/blob/0d5b60150f10bc04cad47877717e0eb837f939a7/lib/url.js#L120-L140",
+      "safe": {
+        "output": "https://github.com/nodejs/node/blob/0d5b60150f10bc04cad47877717e0eb837f939a7/lib/url.js#L120-L140",
+        "removed": []
+      },
+      "max": {
+        "output": "https://github.com/nodejs/node/blob/0d5b60150f10bc04cad47877717e0eb837f939a7/lib/url.js#L120-L140",
+        "removed": []
+      }
+    },
+    {
+      "id": "docs-014",
+      "url": "https://github.com/nodejs/node/commit/41d263529ac44f0c5ffdf99c49608dada2db6082",
+      "safe": {
+        "output": "https://github.com/nodejs/node/commit/41d263529ac44f0c5ffdf99c49608dada2db6082",
+        "removed": []
+      },
+      "max": {
+        "output": "https://github.com/nodejs/node/commit/41d263529ac44f0c5ffdf99c49608dada2db6082",
+        "removed": []
+      }
+    },
+    {
+      "id": "docs-015",
+      "url": "https://github.com/whatwg/url/pull/367/files",
+      "safe": {
+        "output": "https://github.com/whatwg/url/pull/367/files",
+        "removed": []
+      },
+      "max": {
+        "output": "https://github.com/whatwg/url/pull/367/files",
+        "removed": []
+      }
+    },
+    {
+      "id": "docs-016",
+      "url": "https://gitlab.com/gitlab-org/gitlab/-/merge_requests/460969/diffs",
+      "safe": {
+        "output": "https://gitlab.com/gitlab-org/gitlab/-/merge_requests/460969/diffs",
+        "removed": []
+      },
+      "max": {
+        "output": "https://gitlab.com/gitlab-org/gitlab/-/merge_requests/460969/diffs",
+        "removed": []
+      }
+    },
+    {
+      "id": "docs-017",
+      "url": "https://gist.github.com/ejemplo/daa4519ea80517ef7a433ec6605db72c",
+      "safe": {
+        "output": "https://gist.github.com/ejemplo/daa4519ea80517ef7a433ec6605db72c",
+        "removed": []
+      },
+      "max": {
+        "output": "https://gist.github.com/ejemplo/daa4519ea80517ef7a433ec6605db72c",
+        "removed": []
+      }
+    },
+    {
+      "id": "docs-018",
+      "url": "https://www.canva.com/design/DAGfUB-iMwH/NcNlSANFaC7JpG_Oq7HO-C/view?utm_content=DAGfUB-iMwH&utm_campaign=designshare&utm_medium=link&utm_source=editor",
+      "safe": {
+        "output": "https://www.canva.com/design/DAGfUB-iMwH/NcNlSANFaC7JpG_Oq7HO-C/view",
+        "removed": [
+          {
+            "kind": "param",
+            "name": "utm_content",
+            "value": "DAGfUB-iMwH",
+            "ruleId": "tracking.utm",
+            "platform": "UTM",
+            "reason": {
+              "code": "clean.reason.campaign"
+            }
+          },
+          {
+            "kind": "param",
+            "name": "utm_campaign",
+            "value": "designshare",
+            "ruleId": "tracking.utm",
+            "platform": "UTM",
+            "reason": {
+              "code": "clean.reason.campaign"
+            }
+          },
+          {
+            "kind": "param",
+            "name": "utm_medium",
+            "value": "link",
+            "ruleId": "tracking.utm",
+            "platform": "UTM",
+            "reason": {
+              "code": "clean.reason.campaign"
+            }
+          },
+          {
+            "kind": "param",
+            "name": "utm_source",
+            "value": "editor",
+            "ruleId": "tracking.utm",
+            "platform": "UTM",
+            "reason": {
+              "code": "clean.reason.campaign"
+            }
+          }
+        ]
+      },
+      "max": {
+        "output": "https://www.canva.com/design/DAGfUB-iMwH/NcNlSANFaC7JpG_Oq7HO-C/view",
+        "removed": [
+          {
+            "kind": "param",
+            "name": "utm_content",
+            "value": "DAGfUB-iMwH",
+            "ruleId": "tracking.utm",
+            "platform": "UTM",
+            "reason": {
+              "code": "clean.reason.campaign"
+            }
+          },
+          {
+            "kind": "param",
+            "name": "utm_campaign",
+            "value": "designshare",
+            "ruleId": "tracking.utm",
+            "platform": "UTM",
+            "reason": {
+              "code": "clean.reason.campaign"
+            }
+          },
+          {
+            "kind": "param",
+            "name": "utm_medium",
+            "value": "link",
+            "ruleId": "tracking.utm",
+            "platform": "UTM",
+            "reason": {
+              "code": "clean.reason.campaign"
+            }
+          },
+          {
+            "kind": "param",
+            "name": "utm_source",
+            "value": "editor",
+            "ruleId": "tracking.utm",
+            "platform": "UTM",
+            "reason": {
+              "code": "clean.reason.campaign"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "docs-019",
+      "url": "https://app.box.com/s/muov1z55rwoksrth5liyfkkr2zio295e",
+      "safe": {
+        "output": "https://app.box.com/s/muov1z55rwoksrth5liyfkkr2zio295e",
+        "removed": []
+      },
+      "max": {
+        "output": "https://app.box.com/s/muov1z55rwoksrth5liyfkkr2zio295e",
+        "removed": []
+      }
+    },
+    {
+      "id": "docs-020",
+      "url": "https://wetransfer.com/downloads/7baa3bf560220c5aee25ec896940c152dee5a4a31a020a/015765",
+      "safe": {
+        "output": "https://wetransfer.com/downloads/7baa3bf560220c5aee25ec896940c152dee5a4a31a020a/015765",
+        "removed": []
+      },
+      "max": {
+        "output": "https://wetransfer.com/downloads/7baa3bf560220c5aee25ec896940c152dee5a4a31a020a/015765",
+        "removed": []
+      }
+    },
+    {
+      "id": "docs-021",
+      "url": "https://www.icloud.com/iclouddrive/0L6xtLI47Kza1QP2ZZ8zlBQV9#Presupuesto",
+      "safe": {
+        "output": "https://www.icloud.com/iclouddrive/0L6xtLI47Kza1QP2ZZ8zlBQV9#Presupuesto",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.icloud.com/iclouddrive/0L6xtLI47Kza1QP2ZZ8zlBQV9#Presupuesto",
+        "removed": []
+      }
+    },
+    {
+      "id": "docs-022",
+      "url": "https://forms.office.com/Pages/ResponsePage.aspx?id=15FlpP4wa_rLQkc08pWL30J6PZKNIedSinrFtj79dJI8GFyY2D0y9rAgwVn0",
+      "safe": {
+        "output": "https://forms.office.com/Pages/ResponsePage.aspx?id=15FlpP4wa_rLQkc08pWL30J6PZKNIedSinrFtj79dJI8GFyY2D0y9rAgwVn0",
+        "removed": []
+      },
+      "max": {
+        "output": "https://forms.office.com/Pages/ResponsePage.aspx?id=15FlpP4wa_rLQkc08pWL30J6PZKNIedSinrFtj79dJI8GFyY2D0y9rAgwVn0",
+        "removed": []
+      }
+    },
+    {
+      "id": "docs-023",
+      "url": "https://ejemplo.sharepoint.com/:w:/r/sites/Equipo/_layouts/15/Doc.aspx?sourcedoc=%7BD0C8F107-083B-486F-B08B-D2F34085FED0%7D&file=Acta.docx&action=default&mobileredirect=true",
+      "safe": {
+        "output": "https://ejemplo.sharepoint.com/:w:/r/sites/Equipo/_layouts/15/Doc.aspx?sourcedoc=%7BD0C8F107-083B-486F-B08B-D2F34085FED0%7D&file=Acta.docx&action=default&mobileredirect=true",
+        "removed": []
+      },
+      "max": {
+        "output": "https://ejemplo.sharepoint.com/:w:/r/sites/Equipo/_layouts/15/Doc.aspx?sourcedoc=%7BD0C8F107-083B-486F-B08B-D2F34085FED0%7D&file=Acta.docx&action=default&mobileredirect=true",
+        "removed": []
+      }
+    },
+    {
+      "id": "docs-024",
+      "url": "https://ejemplo.typeform.com/to/iEXbADGF",
+      "safe": {
+        "output": "https://ejemplo.typeform.com/to/iEXbADGF",
+        "removed": []
+      },
+      "max": {
+        "output": "https://ejemplo.typeform.com/to/iEXbADGF",
+        "removed": []
+      }
+    },
+    {
+      "id": "docs-025",
+      "url": "https://form.jotform.com/594147044852895",
+      "safe": {
+        "output": "https://form.jotform.com/594147044852895",
+        "removed": []
+      },
+      "max": {
+        "output": "https://form.jotform.com/594147044852895",
+        "removed": []
+      }
+    },
+    {
+      "id": "docs-026",
+      "url": "https://trello.com/c/xou5768R/42-revisar-presupuesto",
+      "safe": {
+        "output": "https://trello.com/c/xou5768R/42-revisar-presupuesto",
+        "removed": []
+      },
+      "max": {
+        "output": "https://trello.com/c/xou5768R/42-revisar-presupuesto",
+        "removed": []
+      }
+    },
+    {
+      "id": "docs-027",
+      "url": "https://miro.com/app/board/uXjVUhFlFfH0=/",
+      "safe": {
+        "output": "https://miro.com/app/board/uXjVUhFlFfH0=/",
+        "removed": []
+      },
+      "max": {
+        "output": "https://miro.com/app/board/uXjVUhFlFfH0=/",
+        "removed": []
+      }
+    },
+    {
+      "id": "docs-028",
+      "url": "https://www.overleaf.com/project/390d5b851d11ad61591be8f6",
+      "safe": {
+        "output": "https://www.overleaf.com/project/390d5b851d11ad61591be8f6",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.overleaf.com/project/390d5b851d11ad61591be8f6",
+        "removed": []
+      }
+    },
+    {
+      "id": "docs-029",
+      "url": "https://arxiv.org/abs/2612.79561",
+      "safe": {
+        "output": "https://arxiv.org/abs/2612.79561",
+        "removed": []
+      },
+      "max": {
+        "output": "https://arxiv.org/abs/2612.79561",
+        "removed": []
+      }
+    },
+    {
+      "id": "docs-030",
+      "url": "https://pubmed.ncbi.nlm.nih.gov/90284392/",
+      "safe": {
+        "output": "https://pubmed.ncbi.nlm.nih.gov/90284392/",
+        "removed": []
+      },
+      "max": {
+        "output": "https://pubmed.ncbi.nlm.nih.gov/90284392/",
+        "removed": []
+      }
+    },
+    {
+      "id": "docs-031",
+      "url": "https://doi.org/10.1038/s41586-026-24590-x",
+      "safe": {
+        "output": "https://doi.org/10.1038/s41586-026-24590-x",
+        "removed": []
+      },
+      "max": {
+        "output": "https://doi.org/10.1038/s41586-026-24590-x",
+        "removed": []
+      }
+    },
+    {
+      "id": "docs-032",
+      "url": "https://isbnsearch.org/isbn/9780306406157",
+      "safe": {
+        "output": "https://isbnsearch.org/isbn/9780306406157",
+        "removed": []
+      },
+      "max": {
+        "output": "https://isbnsearch.org/isbn/9780306406157",
+        "removed": []
+      }
+    },
+    {
+      "id": "spa-001",
+      "url": "https://mail.google.com/mail/u/0/#inbox",
+      "safe": {
+        "output": "https://mail.google.com/mail/u/0/#inbox",
+        "removed": []
+      },
+      "max": {
+        "output": "https://mail.google.com/mail/u/0/#inbox",
+        "removed": []
+      }
+    },
+    {
+      "id": "spa-002",
+      "url": "https://mail.google.com/mail/u/0/#inbox/FMfcgz1tQfg31V3O9by7DuOHNVbJv5wr",
+      "safe": {
+        "output": "https://mail.google.com/mail/u/0/#inbox/FMfcgz1tQfg31V3O9by7DuOHNVbJv5wr",
+        "removed": []
+      },
+      "max": {
+        "output": "https://mail.google.com/mail/u/0/#inbox/FMfcgz1tQfg31V3O9by7DuOHNVbJv5wr",
+        "removed": []
+      }
+    },
+    {
+      "id": "spa-003",
+      "url": "https://outlook.live.com/mail/0/inbox",
+      "safe": {
+        "output": "https://outlook.live.com/mail/0/inbox",
+        "removed": []
+      },
+      "max": {
+        "output": "https://outlook.live.com/mail/0/inbox",
+        "removed": []
+      }
+    },
+    {
+      "id": "spa-004",
+      "url": "https://app.example.com/#/settings/profile",
+      "safe": {
+        "output": "https://app.example.com/#/settings/profile",
+        "removed": []
+      },
+      "max": {
+        "output": "https://app.example.com/#/settings/profile",
+        "removed": []
+      }
+    },
+    {
+      "id": "spa-005",
+      "url": "https://angular.example.org/#!/productos?categoria=libros&orden=precio",
+      "safe": {
+        "output": "https://angular.example.org/#!/productos?categoria=libros&orden=precio",
+        "removed": []
+      },
+      "max": {
+        "output": "https://angular.example.org/#!/productos?categoria=libros&orden=precio",
+        "removed": []
+      }
+    },
+    {
+      "id": "spa-006",
+      "url": "https://web.whatsapp.com/",
+      "safe": {
+        "output": "https://web.whatsapp.com/",
+        "removed": []
+      },
+      "max": {
+        "output": "https://web.whatsapp.com/",
+        "removed": []
+      }
+    },
+    {
+      "id": "spa-007",
+      "url": "https://twitter.com/i/web/status/1329797015137017602",
+      "safe": {
+        "output": "https://twitter.com/i/web/status/1329797015137017602",
+        "removed": []
+      },
+      "max": {
+        "output": "https://twitter.com/i/web/status/1329797015137017602",
+        "removed": []
+      }
+    },
+    {
+      "id": "spa-008",
+      "url": "https://x.com/ejemplo/status/2130010682138394667?s=20",
+      "safe": {
+        "output": "https://x.com/ejemplo/status/2130010682138394667",
+        "removed": [
+          {
+            "kind": "param",
+            "name": "s",
+            "value": "20",
+            "ruleId": "tracking.x-share",
+            "platform": "X (Twitter)",
+            "reason": {
+              "code": "clean.reason.social"
+            }
+          }
+        ]
+      },
+      "max": {
+        "output": "https://x.com/ejemplo/status/2130010682138394667",
+        "removed": [
+          {
+            "kind": "param",
+            "name": "s",
+            "value": "20",
+            "ruleId": "tracking.x-share",
+            "platform": "X (Twitter)",
+            "reason": {
+              "code": "clean.reason.social"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "spa-009",
+      "url": "https://www.instagram.com/p/CqoaxVtmlJr/?igsh=aeebmui9ggijr5jq",
+      "safe": {
+        "output": "https://www.instagram.com/p/CqoaxVtmlJr/",
+        "removed": [
+          {
+            "kind": "param",
+            "name": "igsh",
+            "value": "aeebmui9ggijr5jq",
+            "ruleId": "tracking.igshid",
+            "platform": "Instagram",
+            "reason": {
+              "code": "clean.reason.social"
+            }
+          }
+        ]
+      },
+      "max": {
+        "output": "https://www.instagram.com/p/CqoaxVtmlJr/",
+        "removed": [
+          {
+            "kind": "param",
+            "name": "igsh",
+            "value": "aeebmui9ggijr5jq",
+            "ruleId": "tracking.igshid",
+            "platform": "Instagram",
+            "reason": {
+              "code": "clean.reason.social"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "spa-010",
+      "url": "https://www.facebook.com/photo/?fbid=2191970456825229&set=a.234922481762845",
+      "safe": {
+        "output": "https://www.facebook.com/photo/?fbid=2191970456825229&set=a.234922481762845",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.facebook.com/photo/?fbid=2191970456825229&set=a.234922481762845",
+        "removed": []
+      }
+    },
+    {
+      "id": "spa-011",
+      "url": "https://www.linkedin.com/posts/ejemplo_activity-5969910827822133514-G7Bb",
+      "safe": {
+        "output": "https://www.linkedin.com/posts/ejemplo_activity-5969910827822133514-G7Bb",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.linkedin.com/posts/ejemplo_activity-5969910827822133514-G7Bb",
+        "removed": []
+      }
+    },
+    {
+      "id": "spa-012",
+      "url": "https://www.tiktok.com/@ejemplo/video/1792289554873268089",
+      "safe": {
+        "output": "https://www.tiktok.com/@ejemplo/video/1792289554873268089",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.tiktok.com/@ejemplo/video/1792289554873268089",
+        "removed": []
+      }
+    },
+    {
+      "id": "spa-013",
+      "url": "https://www.reddit.com/r/programming/comments/7h7fnv1/url_parsing_edge_cases/",
+      "safe": {
+        "output": "https://www.reddit.com/r/programming/comments/7h7fnv1/url_parsing_edge_cases/",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.reddit.com/r/programming/comments/7h7fnv1/url_parsing_edge_cases/",
+        "removed": []
+      }
+    },
+    {
+      "id": "spa-014",
+      "url": "https://news.ycombinator.com/item?id=47166408",
+      "safe": {
+        "output": "https://news.ycombinator.com/item?id=47166408",
+        "removed": []
+      },
+      "max": {
+        "output": "https://news.ycombinator.com/item?id=47166408",
+        "removed": []
+      }
+    },
+    {
+      "id": "spa-015",
+      "url": "https://stackoverflow.com/questions/50355446/how-to-parse-a-url-in-javascript",
+      "safe": {
+        "output": "https://stackoverflow.com/questions/50355446/how-to-parse-a-url-in-javascript",
+        "removed": []
+      },
+      "max": {
+        "output": "https://stackoverflow.com/questions/50355446/how-to-parse-a-url-in-javascript",
+        "removed": []
+      }
+    },
+    {
+      "id": "spa-016",
+      "url": "https://open.spotify.com/track/pUkz2gGjOER0xEt3JgQaPX?si=373f0291ac16a2ee",
+      "safe": {
+        "output": "https://open.spotify.com/track/pUkz2gGjOER0xEt3JgQaPX",
+        "removed": [
+          {
+            "kind": "param",
+            "name": "si",
+            "value": "373f0291ac16a2ee",
+            "ruleId": "tracking.si",
+            "platform": "YouTube / Spotify",
+            "reason": {
+              "code": "clean.reason.social"
+            }
+          }
+        ]
+      },
+      "max": {
+        "output": "https://open.spotify.com/track/pUkz2gGjOER0xEt3JgQaPX",
+        "removed": [
+          {
+            "kind": "param",
+            "name": "si",
+            "value": "373f0291ac16a2ee",
+            "ruleId": "tracking.si",
+            "platform": "YouTube / Spotify",
+            "reason": {
+              "code": "clean.reason.social"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "spa-017",
+      "url": "https://open.spotify.com/playlist/37i9dQZF1OQA89MNpGsOWK",
+      "safe": {
+        "output": "https://open.spotify.com/playlist/37i9dQZF1OQA89MNpGsOWK",
+        "removed": []
+      },
+      "max": {
+        "output": "https://open.spotify.com/playlist/37i9dQZF1OQA89MNpGsOWK",
+        "removed": []
+      }
+    },
+    {
+      "id": "spa-018",
+      "url": "https://music.apple.com/es/album/ejemplo/4962569824?i=6588623764",
+      "safe": {
+        "output": "https://music.apple.com/es/album/ejemplo/4962569824?i=6588623764",
+        "removed": []
+      },
+      "max": {
+        "output": "https://music.apple.com/es/album/ejemplo/4962569824?i=6588623764",
+        "removed": []
+      }
+    },
+    {
+      "id": "spa-019",
+      "url": "https://www.youtube.com/watch?v=ObwBd7mijEC&t=42s",
+      "safe": {
+        "output": "https://www.youtube.com/watch?v=ObwBd7mijEC&t=42s",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.youtube.com/watch?v=ObwBd7mijEC&t=42s",
+        "removed": []
+      }
+    },
+    {
+      "id": "spa-020",
+      "url": "https://www.youtube.com/watch?v=KbODkTsNjDv&list=PLOOCIRqq5Nk4uHELb07ZqbJRuxD-2g6ip&index=3",
+      "safe": {
+        "output": "https://www.youtube.com/watch?v=KbODkTsNjDv&list=PLOOCIRqq5Nk4uHELb07ZqbJRuxD-2g6ip&index=3",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.youtube.com/watch?v=KbODkTsNjDv&list=PLOOCIRqq5Nk4uHELb07ZqbJRuxD-2g6ip&index=3",
+        "removed": []
+      }
+    },
+    {
+      "id": "spa-021",
+      "url": "https://youtu.be/s2_Wwqtjeoj?si=_m0LZx_Wovqs86vf",
+      "safe": {
+        "output": "https://youtu.be/s2_Wwqtjeoj",
+        "removed": [
+          {
+            "kind": "param",
+            "name": "si",
+            "value": "_m0LZx_Wovqs86vf",
+            "ruleId": "tracking.si",
+            "platform": "YouTube / Spotify",
+            "reason": {
+              "code": "clean.reason.social"
+            }
+          }
+        ]
+      },
+      "max": {
+        "output": "https://youtu.be/s2_Wwqtjeoj",
+        "removed": [
+          {
+            "kind": "param",
+            "name": "si",
+            "value": "_m0LZx_Wovqs86vf",
+            "ruleId": "tracking.si",
+            "platform": "YouTube / Spotify",
+            "reason": {
+              "code": "clean.reason.social"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "spa-022",
+      "url": "https://vimeo.com/007029202",
+      "safe": {
+        "output": "https://vimeo.com/007029202",
+        "removed": []
+      },
+      "max": {
+        "output": "https://vimeo.com/007029202",
+        "removed": []
+      }
+    },
+    {
+      "id": "spa-023",
+      "url": "https://www.twitch.tv/videos/1914849913",
+      "safe": {
+        "output": "https://www.twitch.tv/videos/1914849913",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.twitch.tv/videos/1914849913",
+        "removed": []
+      }
+    },
+    {
+      "id": "spa-024",
+      "url": "https://discord.com/channels/361998705152505979/292463015770880481",
+      "safe": {
+        "output": "https://discord.com/channels/361998705152505979/292463015770880481",
+        "removed": []
+      },
+      "max": {
+        "output": "https://discord.com/channels/361998705152505979/292463015770880481",
+        "removed": []
+      }
+    },
+    {
+      "id": "spa-025",
+      "url": "https://app.slack.com/client/TA5GONXSE4N/CIW0RQI7KFE",
+      "safe": {
+        "output": "https://app.slack.com/client/TA5GONXSE4N/CIW0RQI7KFE",
+        "removed": []
+      },
+      "max": {
+        "output": "https://app.slack.com/client/TA5GONXSE4N/CIW0RQI7KFE",
+        "removed": []
+      }
+    },
+    {
+      "id": "spa-026",
+      "url": "https://teams.microsoft.com/l/channel/19%3a769b11dd794c649a32cb944b542c71d5%40thread.tacv2/General?groupId=4c43814f-c8f8-4143-a8c4-23ca2850e86b&tenantId=9d887c66-e282-4ee5-a62b-36b2ef536812",
+      "safe": {
+        "output": "https://teams.microsoft.com/l/channel/19%3a769b11dd794c649a32cb944b542c71d5%40thread.tacv2/General?groupId=4c43814f-c8f8-4143-a8c4-23ca2850e86b&tenantId=9d887c66-e282-4ee5-a62b-36b2ef536812",
+        "removed": []
+      },
+      "max": {
+        "output": "https://teams.microsoft.com/l/channel/19%3a769b11dd794c649a32cb944b542c71d5%40thread.tacv2/General?groupId=4c43814f-c8f8-4143-a8c4-23ca2850e86b&tenantId=9d887c66-e282-4ee5-a62b-36b2ef536812",
+        "removed": []
+      }
+    },
+    {
+      "id": "spa-027",
+      "url": "https://zoom.us/j/43495823782?pwd=Kndi6Ki32dNu14ZrfOC4vyifqPgyM3tN.1",
+      "safe": {
+        "output": "https://zoom.us/j/43495823782?pwd=Kndi6Ki32dNu14ZrfOC4vyifqPgyM3tN.1",
+        "removed": []
+      },
+      "max": {
+        "output": "https://zoom.us/j/43495823782?pwd=Kndi6Ki32dNu14ZrfOC4vyifqPgyM3tN.1",
+        "removed": []
+      }
+    },
+    {
+      "id": "spa-028",
+      "url": "https://meet.google.com/eig-sj52-tcf",
+      "safe": {
+        "output": "https://meet.google.com/eig-sj52-tcf",
+        "removed": []
+      },
+      "max": {
+        "output": "https://meet.google.com/eig-sj52-tcf",
+        "removed": []
+      }
+    },
+    {
+      "id": "spa-029",
+      "url": "https://calendar.google.com/calendar/u/0/r/eventedit/yQ-60dBvpCMCrWz3oNbJt34lPBEXxF7mBkOpLGUf",
+      "safe": {
+        "output": "https://calendar.google.com/calendar/u/0/r/eventedit/yQ-60dBvpCMCrWz3oNbJt34lPBEXxF7mBkOpLGUf",
+        "removed": []
+      },
+      "max": {
+        "output": "https://calendar.google.com/calendar/u/0/r/eventedit/yQ-60dBvpCMCrWz3oNbJt34lPBEXxF7mBkOpLGUf",
+        "removed": []
+      }
+    },
+    {
+      "id": "spa-030",
+      "url": "https://www.google.com/maps/place/Museo+del+Prado/@40.4137818,-3.6921271,17z/data=!3m1!4b1!4m6!3m5!1s0xd42262c79d9:0x1e48d0535dd1151d!8m2!3d40.4137818!4d-3.6921271",
+      "safe": {
+        "output": "https://www.google.com/maps/place/Museo+del+Prado/@40.4137818,-3.6921271,17z/data=!3m1!4b1!4m6!3m5!1s0xd42262c79d9:0x1e48d0535dd1151d!8m2!3d40.4137818!4d-3.6921271",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.google.com/maps/place/Museo+del+Prado/@40.4137818,-3.6921271,17z/data=!3m1!4b1!4m6!3m5!1s0xd42262c79d9:0x1e48d0535dd1151d!8m2!3d40.4137818!4d-3.6921271",
+        "removed": []
+      }
+    },
+    {
+      "id": "spa-031",
+      "url": "https://www.google.com/maps/dir/?api=1&origin=Madrid&destination=Toledo&travelmode=driving",
+      "safe": {
+        "output": "https://www.google.com/maps/dir/?api=1&origin=Madrid&destination=Toledo&travelmode=driving",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.google.com/maps/dir/?api=1&origin=Madrid&destination=Toledo&travelmode=driving",
+        "removed": []
+      }
+    },
+    {
+      "id": "spa-032",
+      "url": "https://maps.app.goo.gl/8fBEr5IHbXcXKpRjS",
+      "safe": {
+        "output": "https://maps.app.goo.gl/8fBEr5IHbXcXKpRjS",
+        "removed": []
+      },
+      "max": {
+        "output": "https://maps.app.goo.gl/8fBEr5IHbXcXKpRjS",
+        "removed": []
+      }
+    },
+    {
+      "id": "spa-033",
+      "url": "https://www.openstreetmap.org/#map=15/40.4168/-3.7038",
+      "safe": {
+        "output": "https://www.openstreetmap.org/#map=15/40.4168/-3.7038",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.openstreetmap.org/#map=15/40.4168/-3.7038",
+        "removed": []
+      }
+    },
+    {
+      "id": "spa-034",
+      "url": "https://www.strava.com/activities/21990970136",
+      "safe": {
+        "output": "https://www.strava.com/activities/21990970136",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.strava.com/activities/21990970136",
+        "removed": []
+      }
+    },
+    {
+      "id": "spa-035",
+      "url": "https://excalidraw.com/#room=bdcbfbac01b839f6009a,SJTGkbLPUvU-Gr6ynqhokf",
+      "safe": {
+        "output": "https://excalidraw.com/#room=bdcbfbac01b839f6009a,SJTGkbLPUvU-Gr6ynqhokf",
+        "removed": []
+      },
+      "max": {
+        "output": "https://excalidraw.com/#room=bdcbfbac01b839f6009a,SJTGkbLPUvU-Gr6ynqhokf",
+        "removed": []
+      }
+    },
+    {
+      "id": "spa-036",
+      "url": "https://codepen.io/ejemplo/pen/U4923Z4",
+      "safe": {
+        "output": "https://codepen.io/ejemplo/pen/U4923Z4",
+        "removed": []
+      },
+      "max": {
+        "output": "https://codepen.io/ejemplo/pen/U4923Z4",
+        "removed": []
+      }
+    },
+    {
+      "id": "spa-037",
+      "url": "https://jsfiddle.net/ejemplo/1dfd5nr2/",
+      "safe": {
+        "output": "https://jsfiddle.net/ejemplo/1dfd5nr2/",
+        "removed": []
+      },
+      "max": {
+        "output": "https://jsfiddle.net/ejemplo/1dfd5nr2/",
+        "removed": []
+      }
+    },
+    {
+      "id": "spa-038",
+      "url": "https://regex101.com/r/9NvV2m/1",
+      "safe": {
+        "output": "https://regex101.com/r/9NvV2m/1",
+        "removed": []
+      },
+      "max": {
+        "output": "https://regex101.com/r/9NvV2m/1",
+        "removed": []
+      }
+    },
+    {
+      "id": "spa-039",
+      "url": "https://www.typescriptlang.org/play/?#code/7iLIora5FLwxaqo6-83GyWALvhoKZSQR6lDOp1dCL7a7Q6usFN3FrRmcCPwu",
+      "safe": {
+        "output": "https://www.typescriptlang.org/play/?#code/7iLIora5FLwxaqo6-83GyWALvhoKZSQR6lDOp1dCL7a7Q6usFN3FrRmcCPwu",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.typescriptlang.org/play/?#code/7iLIora5FLwxaqo6-83GyWALvhoKZSQR6lDOp1dCL7a7Q6usFN3FrRmcCPwu",
+        "removed": []
+      }
+    },
+    {
+      "id": "reference-001",
+      "url": "https://www.google.com/search?q=como+limpiar+un+enlace&hl=es&sca_esv=cfeec48f18625ec3&ei=Sty9wvFdxQjxO24eqI0y7V",
+      "safe": {
+        "output": "https://www.google.com/search?q=como+limpiar+un+enlace&hl=es",
+        "removed": [
+          {
+            "kind": "param",
+            "name": "sca_esv",
+            "value": "cfeec48f18625ec3",
+            "ruleId": "tracking.google-search",
+            "platform": "Google Search",
+            "reason": {
+              "code": "clean.reason.analytics"
+            }
+          },
+          {
+            "kind": "param",
+            "name": "ei",
+            "value": "Sty9wvFdxQjxO24eqI0y7V",
+            "ruleId": "tracking.google-search",
+            "platform": "Google Search",
+            "reason": {
+              "code": "clean.reason.analytics"
+            }
+          }
+        ]
+      },
+      "max": {
+        "output": "https://www.google.com/search?q=como+limpiar+un+enlace&hl=es",
+        "removed": [
+          {
+            "kind": "param",
+            "name": "sca_esv",
+            "value": "cfeec48f18625ec3",
+            "ruleId": "tracking.google-search",
+            "platform": "Google Search",
+            "reason": {
+              "code": "clean.reason.analytics"
+            }
+          },
+          {
+            "kind": "param",
+            "name": "ei",
+            "value": "Sty9wvFdxQjxO24eqI0y7V",
+            "ruleId": "tracking.google-search",
+            "platform": "Google Search",
+            "reason": {
+              "code": "clean.reason.analytics"
+            }
+          }
+        ]
+      }
+    },
+    {
+      "id": "reference-002",
+      "url": "https://www.bing.com/search?q=url+parser&form=QBLH&sp=-1&pq=url+parser&sc=10-10&qs=n&sk=&cvid=CEF81FE2EAAFC9CBFE34DAD2DE62769E",
+      "safe": {
+        "output": "https://www.bing.com/search?q=url+parser&form=QBLH&sp=-1&pq=url+parser&sc=10-10&qs=n&sk=&cvid=CEF81FE2EAAFC9CBFE34DAD2DE62769E",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.bing.com/search?q=url+parser&form=QBLH&sp=-1&pq=url+parser&sc=10-10&qs=n&sk=&cvid=CEF81FE2EAAFC9CBFE34DAD2DE62769E",
+        "removed": []
+      }
+    },
+    {
+      "id": "reference-003",
+      "url": "https://duckduckgo.com/?q=url+encoding&t=h_&ia=web",
+      "safe": {
+        "output": "https://duckduckgo.com/?q=url+encoding&t=h_&ia=web",
+        "removed": []
+      },
+      "max": {
+        "output": "https://duckduckgo.com/?q=url+encoding&t=h_&ia=web",
+        "removed": []
+      }
+    },
+    {
+      "id": "reference-004",
+      "url": "https://es.wikipedia.org/wiki/Localizador_de_recursos_uniforme",
+      "safe": {
+        "output": "https://es.wikipedia.org/wiki/Localizador_de_recursos_uniforme",
+        "removed": []
+      },
+      "max": {
+        "output": "https://es.wikipedia.org/wiki/Localizador_de_recursos_uniforme",
+        "removed": []
+      }
+    },
+    {
+      "id": "reference-005",
+      "url": "https://en.wikipedia.org/wiki/URL_(disambiguation)",
+      "safe": {
+        "output": "https://en.wikipedia.org/wiki/URL_(disambiguation)",
+        "removed": []
+      },
+      "max": {
+        "output": "https://en.wikipedia.org/wiki/URL_(disambiguation)",
+        "removed": []
+      }
+    },
+    {
+      "id": "reference-006",
+      "url": "https://de.wikipedia.org/wiki/Uniform_Resource_Locator#Aufbau",
+      "safe": {
+        "output": "https://de.wikipedia.org/wiki/Uniform_Resource_Locator#Aufbau",
+        "removed": []
+      },
+      "max": {
+        "output": "https://de.wikipedia.org/wiki/Uniform_Resource_Locator#Aufbau",
+        "removed": []
+      }
+    },
+    {
+      "id": "reference-007",
+      "url": "https://www.rae.es/drae2001/url",
+      "safe": {
+        "output": "https://www.rae.es/drae2001/url",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.rae.es/drae2001/url",
+        "removed": []
+      }
+    },
+    {
+      "id": "reference-008",
+      "url": "https://dle.rae.es/enlace?m=form",
+      "safe": {
+        "output": "https://dle.rae.es/enlace?m=form",
+        "removed": []
+      },
+      "max": {
+        "output": "https://dle.rae.es/enlace?m=form",
+        "removed": []
+      }
+    },
+    {
+      "id": "reference-009",
+      "url": "https://www.boe.es/buscar/act.php?id=BOE-A-2018-16673",
+      "safe": {
+        "output": "https://www.boe.es/buscar/act.php?id=BOE-A-2018-16673",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.boe.es/buscar/act.php?id=BOE-A-2018-16673",
+        "removed": []
+      }
+    },
+    {
+      "id": "reference-010",
+      "url": "https://www.agenciatributaria.es/AEAT.internet/Inicio.shtml",
+      "safe": {
+        "output": "https://www.agenciatributaria.es/AEAT.internet/Inicio.shtml",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.agenciatributaria.es/AEAT.internet/Inicio.shtml",
+        "removed": []
+      }
+    },
+    {
+      "id": "reference-011",
+      "url": "https://sede.agenciatributaria.gob.es/Sede/procedimientoini/G229.shtml",
+      "safe": {
+        "output": "https://sede.agenciatributaria.gob.es/Sede/procedimientoini/G229.shtml",
+        "removed": []
+      },
+      "max": {
+        "output": "https://sede.agenciatributaria.gob.es/Sede/procedimientoini/G229.shtml",
+        "removed": []
+      }
+    },
+    {
+      "id": "reference-012",
+      "url": "https://www.admin.ch/gov/de/start/dokumentation/medienmitteilungen.msg-id-773783.html",
+      "safe": {
+        "output": "https://www.admin.ch/gov/de/start/dokumentation/medienmitteilungen.msg-id-773783.html",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.admin.ch/gov/de/start/dokumentation/medienmitteilungen.msg-id-773783.html",
+        "removed": []
+      }
+    },
+    {
+      "id": "reference-013",
+      "url": "https://www.ch.ch/de/steuern-und-finanzen/",
+      "safe": {
+        "output": "https://www.ch.ch/de/steuern-und-finanzen/",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.ch.ch/de/steuern-und-finanzen/",
+        "removed": []
+      }
+    },
+    {
+      "id": "reference-014",
+      "url": "https://www.gob.mx/sat/acciones-y-programas/declaracion-anual",
+      "safe": {
+        "output": "https://www.gob.mx/sat/acciones-y-programas/declaracion-anual",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.gob.mx/sat/acciones-y-programas/declaracion-anual",
+        "removed": []
+      }
+    },
+    {
+      "id": "reference-015",
+      "url": "https://www.sat.gob.mx/portal/public/tramites/factura-electronica",
+      "safe": {
+        "output": "https://www.sat.gob.mx/portal/public/tramites/factura-electronica",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.sat.gob.mx/portal/public/tramites/factura-electronica",
+        "removed": []
+      }
+    },
+    {
+      "id": "reference-016",
+      "url": "https://europa.eu/youreurope/citizens/travel/index_es.htm",
+      "safe": {
+        "output": "https://europa.eu/youreurope/citizens/travel/index_es.htm",
+        "removed": []
+      },
+      "max": {
+        "output": "https://europa.eu/youreurope/citizens/travel/index_es.htm",
+        "removed": []
+      }
+    },
+    {
+      "id": "reference-017",
+      "url": "https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:32016R0679",
+      "safe": {
+        "output": "https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:32016R0679",
+        "removed": []
+      },
+      "max": {
+        "output": "https://eur-lex.europa.eu/legal-content/ES/TXT/?uri=CELEX:32016R0679",
+        "removed": []
+      }
+    },
+    {
+      "id": "reference-018",
+      "url": "https://www.rfc-editor.org/rfc/rfc3986#section-3.2",
+      "safe": {
+        "output": "https://www.rfc-editor.org/rfc/rfc3986#section-3.2",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.rfc-editor.org/rfc/rfc3986#section-3.2",
+        "removed": []
+      }
+    },
+    {
+      "id": "reference-019",
+      "url": "https://url.spec.whatwg.org/#concept-host-parser",
+      "safe": {
+        "output": "https://url.spec.whatwg.org/#concept-host-parser",
+        "removed": []
+      },
+      "max": {
+        "output": "https://url.spec.whatwg.org/#concept-host-parser",
+        "removed": []
+      }
+    },
+    {
+      "id": "reference-020",
+      "url": "https://developer.mozilla.org/es/docs/Web/API/URL/URL",
+      "safe": {
+        "output": "https://developer.mozilla.org/es/docs/Web/API/URL/URL",
+        "removed": []
+      },
+      "max": {
+        "output": "https://developer.mozilla.org/es/docs/Web/API/URL/URL",
+        "removed": []
+      }
+    },
+    {
+      "id": "reference-021",
+      "url": "https://nodejs.org/api/url.html#the-whatwg-url-api",
+      "safe": {
+        "output": "https://nodejs.org/api/url.html#the-whatwg-url-api",
+        "removed": []
+      },
+      "max": {
+        "output": "https://nodejs.org/api/url.html#the-whatwg-url-api",
+        "removed": []
+      }
+    },
+    {
+      "id": "reference-022",
+      "url": "https://www.w3.org/TR/referrer-policy/#referrer-policies",
+      "safe": {
+        "output": "https://www.w3.org/TR/referrer-policy/#referrer-policies",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.w3.org/TR/referrer-policy/#referrer-policies",
+        "removed": []
+      }
+    },
+    {
+      "id": "reference-023",
+      "url": "https://datatracker.ietf.org/doc/html/rfc7519",
+      "safe": {
+        "output": "https://datatracker.ietf.org/doc/html/rfc7519",
+        "removed": []
+      },
+      "max": {
+        "output": "https://datatracker.ietf.org/doc/html/rfc7519",
+        "removed": []
+      }
+    },
+    {
+      "id": "reference-024",
+      "url": "https://www.unicode.org/reports/tr46/#Processing",
+      "safe": {
+        "output": "https://www.unicode.org/reports/tr46/#Processing",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.unicode.org/reports/tr46/#Processing",
+        "removed": []
+      }
+    },
+    {
+      "id": "reference-025",
+      "url": "https://scholar.google.com/scholar?q=url+phishing&hl=es&as_sdt=0%2C5",
+      "safe": {
+        "output": "https://scholar.google.com/scholar?q=url+phishing&hl=es&as_sdt=0%2C5",
+        "removed": []
+      },
+      "max": {
+        "output": "https://scholar.google.com/scholar?q=url+phishing&hl=es&as_sdt=0%2C5",
+        "removed": []
+      }
+    },
+    {
+      "id": "reference-026",
+      "url": "https://www.coursera.org/learn/ejemplo?action=enroll",
+      "safe": {
+        "output": "https://www.coursera.org/learn/ejemplo?action=enroll",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.coursera.org/learn/ejemplo?action=enroll",
+        "removed": []
+      }
+    },
+    {
+      "id": "reference-027",
+      "url": "https://www.duolingo.com/learn",
+      "safe": {
+        "output": "https://www.duolingo.com/learn",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.duolingo.com/learn",
+        "removed": []
+      }
+    },
+    {
+      "id": "reference-028",
+      "url": "https://www.imdb.com/title/tt3484816/",
+      "safe": {
+        "output": "https://www.imdb.com/title/tt3484816/",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.imdb.com/title/tt3484816/",
+        "removed": []
+      }
+    },
+    {
+      "id": "reference-029",
+      "url": "https://www.goodreads.com/book/show/20773697-ejemplo",
+      "safe": {
+        "output": "https://www.goodreads.com/book/show/20773697-ejemplo",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.goodreads.com/book/show/20773697-ejemplo",
+        "removed": []
+      }
+    },
+    {
+      "id": "reference-030",
+      "url": "https://www.tripadvisor.es/Restaurant_Review-g187514-d3268106-Reviews-Ejemplo-Madrid.html",
+      "safe": {
+        "output": "https://www.tripadvisor.es/Restaurant_Review-g187514-d3268106-Reviews-Ejemplo-Madrid.html",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.tripadvisor.es/Restaurant_Review-g187514-d3268106-Reviews-Ejemplo-Madrid.html",
+        "removed": []
+      }
+    },
+    {
+      "id": "auth-001",
+      "url": "https://accounts.google.com/signin/v2/identifier?continue=https%3A%2F%2Fmail.google.com%2Fmail%2F&service=mail&flowName=GlifWebSignIn",
+      "safe": {
+        "output": "https://accounts.google.com/signin/v2/identifier?continue=https%3A%2F%2Fmail.google.com%2Fmail%2F&service=mail&flowName=GlifWebSignIn",
+        "removed": []
+      },
+      "max": {
+        "output": "https://accounts.google.com/signin/v2/identifier?continue=https%3A%2F%2Fmail.google.com%2Fmail%2F&service=mail&flowName=GlifWebSignIn",
+        "removed": []
+      }
+    },
+    {
+      "id": "auth-002",
+      "url": "https://login.microsoftonline.com/common/oauth2/v2.0/authorize?client_id=d46a2202-24da-42cc-8a54-b8687da41cfc&response_type=code&redirect_uri=https%3A%2F%2Fapp.example.com%2Fcallback&scope=openid%20profile&state=tdHqqP5c6K9pOs-BKBfbUKv7Y3o6uf3m&code_challenge=sm7WkSjb0N8GfRiGXG4vlkoiVVJqo8kEAOoEqYWM4_O&code_challenge_method=S256",
+      "safe": {
+        "output": "https://login.microsoftonline.com/common/oauth2/v2.0/authorize?client_id=d46a2202-24da-42cc-8a54-b8687da41cfc&response_type=code&redirect_uri=https%3A%2F%2Fapp.example.com%2Fcallback&scope=openid%20profile&state=tdHqqP5c6K9pOs-BKBfbUKv7Y3o6uf3m&code_challenge=sm7WkSjb0N8GfRiGXG4vlkoiVVJqo8kEAOoEqYWM4_O&code_challenge_method=S256",
+        "removed": []
+      },
+      "max": {
+        "output": "https://login.microsoftonline.com/common/oauth2/v2.0/authorize?client_id=d46a2202-24da-42cc-8a54-b8687da41cfc&response_type=code&redirect_uri=https%3A%2F%2Fapp.example.com%2Fcallback&scope=openid%20profile&state=tdHqqP5c6K9pOs-BKBfbUKv7Y3o6uf3m&code_challenge=sm7WkSjb0N8GfRiGXG4vlkoiVVJqo8kEAOoEqYWM4_O&code_challenge_method=S256",
+        "removed": []
+      }
+    },
+    {
+      "id": "auth-003",
+      "url": "https://github.com/login?return_to=%2Fsettings%2Fprofile",
+      "safe": {
+        "output": "https://github.com/login?return_to=%2Fsettings%2Fprofile",
+        "removed": []
+      },
+      "max": {
+        "output": "https://github.com/login?return_to=%2Fsettings%2Fprofile",
+        "removed": []
+      }
+    },
+    {
+      "id": "auth-004",
+      "url": "https://github.com/login/oauth/authorize?client_id=Iv1.14f1c6a11da7a01e&redirect_uri=https%3A%2F%2Fapp.example.com%2Fauth&state=290e069bc7bb24f3fbbc299c7eb9e0f3",
+      "safe": {
+        "output": "https://github.com/login/oauth/authorize?client_id=Iv1.14f1c6a11da7a01e&redirect_uri=https%3A%2F%2Fapp.example.com%2Fauth&state=290e069bc7bb24f3fbbc299c7eb9e0f3",
+        "removed": []
+      },
+      "max": {
+        "output": "https://github.com/login/oauth/authorize?client_id=Iv1.14f1c6a11da7a01e&redirect_uri=https%3A%2F%2Fapp.example.com%2Fauth&state=290e069bc7bb24f3fbbc299c7eb9e0f3",
+        "removed": []
+      }
+    },
+    {
+      "id": "auth-005",
+      "url": "https://www.amazon.es/ap/signin?openid.return_to=https%3A%2F%2Fwww.amazon.es%2F&openid.mode=checkid_setup",
+      "safe": {
+        "output": "https://www.amazon.es/ap/signin?openid.return_to=https%3A%2F%2Fwww.amazon.es%2F&openid.mode=checkid_setup",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.amazon.es/ap/signin?openid.return_to=https%3A%2F%2Fwww.amazon.es%2F&openid.mode=checkid_setup",
+        "removed": []
+      }
+    },
+    {
+      "id": "auth-006",
+      "url": "https://app.example.com/login?next=/dashboard",
+      "safe": {
+        "output": "https://app.example.com/login?next=/dashboard",
+        "removed": []
+      },
+      "max": {
+        "output": "https://app.example.com/login?next=/dashboard",
+        "removed": []
+      }
+    },
+    {
+      "id": "auth-007",
+      "url": "https://app.example.com/login?returnUrl=%2Faccount%2Forders",
+      "safe": {
+        "output": "https://app.example.com/login?returnUrl=%2Faccount%2Forders",
+        "removed": []
+      },
+      "max": {
+        "output": "https://app.example.com/login?returnUrl=%2Faccount%2Forders",
+        "removed": []
+      }
+    },
+    {
+      "id": "auth-008",
+      "url": "https://shop.example.com/cart?redirect=/checkout&step=2",
+      "safe": {
+        "output": "https://shop.example.com/cart?redirect=/checkout&step=2",
+        "removed": []
+      },
+      "max": {
+        "output": "https://shop.example.com/cart?redirect=/checkout&step=2",
+        "removed": []
+      }
+    },
+    {
+      "id": "auth-009",
+      "url": "https://example.org/logout?post_logout_redirect_uri=https%3A%2F%2Fexample.org%2F",
+      "safe": {
+        "output": "https://example.org/logout?post_logout_redirect_uri=https%3A%2F%2Fexample.org%2F",
+        "removed": []
+      },
+      "max": {
+        "output": "https://example.org/logout?post_logout_redirect_uri=https%3A%2F%2Fexample.org%2F",
+        "removed": []
+      }
+    },
+    {
+      "id": "auth-010",
+      "url": "https://id.example.net/authorize?response_type=code&client_id=web&redirect_uri=https://example.net/cb&nonce=hBbdItwUidZnIk6xgHTPBKwF",
+      "safe": {
+        "output": "https://id.example.net/authorize?response_type=code&client_id=web&redirect_uri=https://example.net/cb&nonce=hBbdItwUidZnIk6xgHTPBKwF",
+        "removed": []
+      },
+      "max": {
+        "output": "https://id.example.net/authorize?response_type=code&client_id=web&redirect_uri=https://example.net/cb&nonce=hBbdItwUidZnIk6xgHTPBKwF",
+        "removed": []
+      }
+    },
+    {
+      "id": "auth-011",
+      "url": "https://www.paypal.com/myaccount/summary",
+      "safe": {
+        "output": "https://www.paypal.com/myaccount/summary",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.paypal.com/myaccount/summary",
+        "removed": []
+      }
+    },
+    {
+      "id": "auth-012",
+      "url": "https://www.bbva.es/personas.html",
+      "safe": {
+        "output": "https://www.bbva.es/personas.html",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.bbva.es/personas.html",
+        "removed": []
+      }
+    },
+    {
+      "id": "auth-013",
+      "url": "https://www.caixabank.es/particular/home/particulares_es.html",
+      "safe": {
+        "output": "https://www.caixabank.es/particular/home/particulares_es.html",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.caixabank.es/particular/home/particulares_es.html",
+        "removed": []
+      }
+    },
+    {
+      "id": "auth-014",
+      "url": "https://ebanking.ubs.com/workbench/WorkbenchOpenAction.do",
+      "safe": {
+        "output": "https://ebanking.ubs.com/workbench/WorkbenchOpenAction.do",
+        "removed": []
+      },
+      "max": {
+        "output": "https://ebanking.ubs.com/workbench/WorkbenchOpenAction.do",
+        "removed": []
+      }
+    },
+    {
+      "id": "auth-015",
+      "url": "https://www.santander.com.mx/personas/index.html",
+      "safe": {
+        "output": "https://www.santander.com.mx/personas/index.html",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.santander.com.mx/personas/index.html",
+        "removed": []
+      }
+    },
+    {
+      "id": "auth-016",
+      "url": "https://checkout.stripe.com/c/pay/cs_test_RjfWS6Y78RNrztELQ8KiXJZClLJTVUqUaJKauVntTVRKWL9LoDpS1ypMj6#fid83HXJrDAclw0r5cvwQP5joWMsVI-eboQAdnjLG1D",
+      "safe": {
+        "output": "https://checkout.stripe.com/c/pay/cs_test_RjfWS6Y78RNrztELQ8KiXJZClLJTVUqUaJKauVntTVRKWL9LoDpS1ypMj6#fid83HXJrDAclw0r5cvwQP5joWMsVI-eboQAdnjLG1D",
+        "removed": []
+      },
+      "max": {
+        "output": "https://checkout.stripe.com/c/pay/cs_test_RjfWS6Y78RNrztELQ8KiXJZClLJTVUqUaJKauVntTVRKWL9LoDpS1ypMj6#fid83HXJrDAclw0r5cvwQP5joWMsVI-eboQAdnjLG1D",
+        "removed": []
+      }
+    },
+    {
+      "id": "auth-017",
+      "url": "https://billing.stripe.com/p/login/test_MlrkR1HAOiy56Se0RRSD",
+      "safe": {
+        "output": "https://billing.stripe.com/p/login/test_MlrkR1HAOiy56Se0RRSD",
+        "removed": []
+      },
+      "max": {
+        "output": "https://billing.stripe.com/p/login/test_MlrkR1HAOiy56Se0RRSD",
+        "removed": []
+      }
+    },
+    {
+      "id": "auth-018",
+      "url": "https://appleid.apple.com/sign-in",
+      "safe": {
+        "output": "https://appleid.apple.com/sign-in",
+        "removed": []
+      },
+      "max": {
+        "output": "https://appleid.apple.com/sign-in",
+        "removed": []
+      }
+    },
+    {
+      "id": "auth-019",
+      "url": "https://auth.example.com/realms/main/protocol/openid-connect/auth?client_id=portal&redirect_uri=https%3A%2F%2Fportal.example.com%2F&response_mode=fragment&response_type=code&scope=openid",
+      "safe": {
+        "output": "https://auth.example.com/realms/main/protocol/openid-connect/auth?client_id=portal&redirect_uri=https%3A%2F%2Fportal.example.com%2F&response_mode=fragment&response_type=code&scope=openid",
+        "removed": []
+      },
+      "max": {
+        "output": "https://auth.example.com/realms/main/protocol/openid-connect/auth?client_id=portal&redirect_uri=https%3A%2F%2Fportal.example.com%2F&response_mode=fragment&response_type=code&scope=openid",
+        "removed": []
+      }
+    },
+    {
+      "id": "auth-020",
+      "url": "https://example.com/password/reset?lang=es",
+      "safe": {
+        "output": "https://example.com/password/reset?lang=es",
+        "removed": []
+      },
+      "max": {
+        "output": "https://example.com/password/reset?lang=es",
+        "removed": []
+      }
+    },
+    {
+      "id": "cdn-001",
+      "url": "https://images.unsplash.com/photo-1990001361981-3d2528fb531c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80",
+      "safe": {
+        "output": "https://images.unsplash.com/photo-1990001361981-3d2528fb531c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80",
+        "removed": []
+      },
+      "max": {
+        "output": "https://images.unsplash.com/photo-1990001361981-3d2528fb531c?ixlib=rb-4.0.3&auto=format&fit=crop&w=1200&q=80",
+        "removed": []
+      }
+    },
+    {
+      "id": "cdn-002",
+      "url": "https://ejemplo.imgix.net/fotos/portada.jpg?w=800&h=600&fit=crop&auto=format&s=897517b836e0adf2f53a2b6f8f2d87c0",
+      "safe": {
+        "output": "https://ejemplo.imgix.net/fotos/portada.jpg?w=800&h=600&fit=crop&auto=format&s=897517b836e0adf2f53a2b6f8f2d87c0",
+        "removed": []
+      },
+      "max": {
+        "output": "https://ejemplo.imgix.net/fotos/portada.jpg?w=800&h=600&fit=crop&auto=format&s=897517b836e0adf2f53a2b6f8f2d87c0",
+        "removed": []
+      }
+    },
+    {
+      "id": "cdn-003",
+      "url": "https://cdn.shopify.com/s/files/1/6506/7634/products/foto.jpg?v=8942849458",
+      "safe": {
+        "output": "https://cdn.shopify.com/s/files/1/6506/7634/products/foto.jpg?v=8942849458",
+        "removed": []
+      },
+      "max": {
+        "output": "https://cdn.shopify.com/s/files/1/6506/7634/products/foto.jpg?v=8942849458",
+        "removed": []
+      }
+    },
+    {
+      "id": "cdn-004",
+      "url": "https://res.cloudinary.com/demo/image/upload/w_400,h_300,c_fill/v2407251990/muestra.jpg",
+      "safe": {
+        "output": "https://res.cloudinary.com/demo/image/upload/w_400,h_300,c_fill/v2407251990/muestra.jpg",
+        "removed": []
+      },
+      "max": {
+        "output": "https://res.cloudinary.com/demo/image/upload/w_400,h_300,c_fill/v2407251990/muestra.jpg",
+        "removed": []
+      }
+    },
+    {
+      "id": "cdn-005",
+      "url": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Example.jpg/320px-Example.jpg",
+      "safe": {
+        "output": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Example.jpg/320px-Example.jpg",
+        "removed": []
+      },
+      "max": {
+        "output": "https://upload.wikimedia.org/wikipedia/commons/thumb/a/a9/Example.jpg/320px-Example.jpg",
+        "removed": []
+      }
+    },
+    {
+      "id": "cdn-006",
+      "url": "https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap",
+      "safe": {
+        "output": "https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap",
+        "removed": []
+      },
+      "max": {
+        "output": "https://fonts.googleapis.com/css2?family=Inter:wght@400;700&display=swap",
+        "removed": []
+      }
+    },
+    {
+      "id": "cdn-007",
+      "url": "https://cdn.jsdelivr.net/npm/vue@3.5.0/dist/vue.global.prod.js",
+      "safe": {
+        "output": "https://cdn.jsdelivr.net/npm/vue@3.5.0/dist/vue.global.prod.js",
+        "removed": []
+      },
+      "max": {
+        "output": "https://cdn.jsdelivr.net/npm/vue@3.5.0/dist/vue.global.prod.js",
+        "removed": []
+      }
+    },
+    {
+      "id": "cdn-008",
+      "url": "https://unpkg.com/react@19.0.0/umd/react.production.min.js",
+      "safe": {
+        "output": "https://unpkg.com/react@19.0.0/umd/react.production.min.js",
+        "removed": []
+      },
+      "max": {
+        "output": "https://unpkg.com/react@19.0.0/umd/react.production.min.js",
+        "removed": []
+      }
+    },
+    {
+      "id": "cdn-009",
+      "url": "https://registry.npmjs.org/punycode/-/punycode-2.3.1.tgz",
+      "safe": {
+        "output": "https://registry.npmjs.org/punycode/-/punycode-2.3.1.tgz",
+        "removed": []
+      },
+      "max": {
+        "output": "https://registry.npmjs.org/punycode/-/punycode-2.3.1.tgz",
+        "removed": []
+      }
+    },
+    {
+      "id": "cdn-010",
+      "url": "https://pypi.org/project/requests/2.32.3/",
+      "safe": {
+        "output": "https://pypi.org/project/requests/2.32.3/",
+        "removed": []
+      },
+      "max": {
+        "output": "https://pypi.org/project/requests/2.32.3/",
+        "removed": []
+      }
+    },
+    {
+      "id": "cdn-011",
+      "url": "https://download.example.com/releases/app-2.4.1-x64.dmg?sha256=1143734eec96dbff3c5b7d4d300bcc57e557b02296a014185ddd6161688184da",
+      "safe": {
+        "output": "https://download.example.com/releases/app-2.4.1-x64.dmg?sha256=1143734eec96dbff3c5b7d4d300bcc57e557b02296a014185ddd6161688184da",
+        "removed": []
+      },
+      "max": {
+        "output": "https://download.example.com/releases/app-2.4.1-x64.dmg?sha256=1143734eec96dbff3c5b7d4d300bcc57e557b02296a014185ddd6161688184da",
+        "removed": []
+      }
+    },
+    {
+      "id": "cdn-012",
+      "url": "https://i.ytimg.com/vi/2nd9E9lcd0V/hqdefault.jpg",
+      "safe": {
+        "output": "https://i.ytimg.com/vi/2nd9E9lcd0V/hqdefault.jpg",
+        "removed": []
+      },
+      "max": {
+        "output": "https://i.ytimg.com/vi/2nd9E9lcd0V/hqdefault.jpg",
+        "removed": []
+      }
+    },
+    {
+      "id": "cdn-013",
+      "url": "https://pbs.twimg.com/media/Gq30MKfGAmsh9VH?format=jpg&name=large",
+      "safe": {
+        "output": "https://pbs.twimg.com/media/Gq30MKfGAmsh9VH?format=jpg&name=large",
+        "removed": []
+      },
+      "max": {
+        "output": "https://pbs.twimg.com/media/Gq30MKfGAmsh9VH?format=jpg&name=large",
+        "removed": []
+      }
+    },
+    {
+      "id": "cdn-014",
+      "url": "https://lh3.googleusercontent.com/s8PSMPXZYVTQ7MF4E287Z61ejX1IGiy6kkruD0422bB8pmuj1ZmFX8pyqjx9=w1200-h630-p-k-no-nu",
+      "safe": {
+        "output": "https://lh3.googleusercontent.com/s8PSMPXZYVTQ7MF4E287Z61ejX1IGiy6kkruD0422bB8pmuj1ZmFX8pyqjx9=w1200-h630-p-k-no-nu",
+        "removed": []
+      },
+      "max": {
+        "output": "https://lh3.googleusercontent.com/s8PSMPXZYVTQ7MF4E287Z61ejX1IGiy6kkruD0422bB8pmuj1ZmFX8pyqjx9=w1200-h630-p-k-no-nu",
+        "removed": []
+      }
+    },
+    {
+      "id": "cdn-015",
+      "url": "https://media.licdn.com/dms/image/v2/D4D03AQj29LQyaFzSAH/profile-displayphoto-shrink_200_200/0/8118081099434?e=1772013999&v=beta&t=pXtOx61ZIwvwW04qzSzZ1-GFZBgfS-YAYkJ6wBs7K1X",
+      "safe": {
+        "output": "https://media.licdn.com/dms/image/v2/D4D03AQj29LQyaFzSAH/profile-displayphoto-shrink_200_200/0/8118081099434?e=1772013999&v=beta&t=pXtOx61ZIwvwW04qzSzZ1-GFZBgfS-YAYkJ6wBs7K1X",
+        "removed": []
+      },
+      "max": {
+        "output": "https://media.licdn.com/dms/image/v2/D4D03AQj29LQyaFzSAH/profile-displayphoto-shrink_200_200/0/8118081099434?e=1772013999&v=beta&t=pXtOx61ZIwvwW04qzSzZ1-GFZBgfS-YAYkJ6wBs7K1X",
+        "removed": []
+      }
+    },
+    {
+      "id": "cdn-016",
+      "url": "https://ejemplo-bucket.s3.eu-west-1.amazonaws.com/informes/2026/resumen.pdf",
+      "safe": {
+        "output": "https://ejemplo-bucket.s3.eu-west-1.amazonaws.com/informes/2026/resumen.pdf",
+        "removed": []
+      },
+      "max": {
+        "output": "https://ejemplo-bucket.s3.eu-west-1.amazonaws.com/informes/2026/resumen.pdf",
+        "removed": []
+      }
+    },
+    {
+      "id": "cdn-017",
+      "url": "https://www.gstatic.com/images/branding/product/2x/maps_96dp.png",
+      "safe": {
+        "output": "https://www.gstatic.com/images/branding/product/2x/maps_96dp.png",
+        "removed": []
+      },
+      "max": {
+        "output": "https://www.gstatic.com/images/branding/product/2x/maps_96dp.png",
+        "removed": []
+      }
+    },
+    {
+      "id": "cdn-018",
+      "url": "https://static.example.com/app.011f7b65.js",
+      "safe": {
+        "output": "https://static.example.com/app.011f7b65.js",
+        "removed": []
+      },
+      "max": {
+        "output": "https://static.example.com/app.011f7b65.js",
+        "removed": []
+      }
+    },
+    {
+      "id": "cdn-019",
+      "url": "https://example.com/assets/main-ShVVjaU4.css",
+      "safe": {
+        "output": "https://example.com/assets/main-ShVVjaU4.css",
+        "removed": []
+      },
+      "max": {
+        "output": "https://example.com/assets/main-ShVVjaU4.css",
+        "removed": []
+      }
+    },
+    {
+      "id": "cdn-020",
+      "url": "https://api.example.com/v2/products?page=3&per_page=50&sort=-created_at",
+      "safe": {
+        "output": "https://api.example.com/v2/products?page=3&per_page=50&sort=-created_at",
+        "removed": []
+      },
+      "max": {
+        "output": "https://api.example.com/v2/products?page=3&per_page=50&sort=-created_at",
+        "removed": []
+      }
+    },
+    {
+      "id": "cdn-021",
+      "url": "https://api.example.com/v1/items?fields=id,name,price&filter[status]=active&filter[status]=draft",
+      "safe": {
+        "output": "https://api.example.com/v1/items?fields=id,name,price&filter[status]=active&filter[status]=draft",
+        "removed": []
+      },
+      "max": {
+        "output": "https://api.example.com/v1/items?fields=id,name,price&filter[status]=active&filter[status]=draft",
+        "removed": []
+      }
+    },
+    {
+      "id": "cdn-022",
+      "url": "https://example.com/search?tags[]=rojo&tags[]=azul",
+      "safe": {
+        "output": "https://example.com/search?tags[]=rojo&tags[]=azul",
+        "removed": []
+      },
+      "max": {
+        "output": "https://example.com/search?tags[]=rojo&tags[]=azul",
+        "removed": []
+      }
+    },
+    {
+      "id": "cdn-023",
+      "url": "https://example.com/catalogo?id=aGVsbG8gd29ybGQ=",
+      "safe": {
+        "output": "https://example.com/catalogo?id=aGVsbG8gd29ybGQ=",
+        "removed": []
+      },
+      "max": {
+        "output": "https://example.com/catalogo?id=aGVsbG8gd29ybGQ=",
+        "removed": []
+      }
+    },
+    {
+      "id": "cdn-024",
+      "url": "https://example.com/descarga?archivo=docs%2Fmanual.pdf",
+      "safe": {
+        "output": "https://example.com/descarga?archivo=docs%2Fmanual.pdf",
+        "removed": []
+      },
+      "max": {
+        "output": "https://example.com/descarga?archivo=docs%2Fmanual.pdf",
+        "removed": []
+      }
+    },
+    {
+      "id": "cdn-025",
+      "url": "https://example.com/compartir?texto=Hola%0Aqu%C3%A9%20tal",
+      "safe": {
+        "output": "https://example.com/compartir?texto=Hola%0Aqu%C3%A9%20tal",
+        "removed": []
+      },
+      "max": {
+        "output": "https://example.com/compartir?texto=Hola%0Aqu%C3%A9%20tal",
+        "removed": []
+      }
+    },
+    {
+      "id": "expected-001",
+      "url": "https://ejemplo-bucket.s3.amazonaws.com/privado/informe.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAPV84U7K8MOYO9PNI%2F20261214%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Date=20261214T101500Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=94e2e13b24464509445cd6df7855b04f355e824e03a2d93fdf6f92f8fe3a94b6",
+      "safe": {
+        "output": "https://ejemplo-bucket.s3.amazonaws.com/privado/informe.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAPV84U7K8MOYO9PNI%2F20261214%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Date=20261214T101500Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=94e2e13b24464509445cd6df7855b04f355e824e03a2d93fdf6f92f8fe3a94b6",
+        "removed": []
+      },
+      "max": {
+        "output": "https://ejemplo-bucket.s3.amazonaws.com/privado/informe.pdf?X-Amz-Algorithm=AWS4-HMAC-SHA256&X-Amz-Credential=AKIAPV84U7K8MOYO9PNI%2F20261214%2Feu-west-1%2Fs3%2Faws4_request&X-Amz-Date=20261214T101500Z&X-Amz-Expires=3600&X-Amz-SignedHeaders=host&X-Amz-Signature=94e2e13b24464509445cd6df7855b04f355e824e03a2d93fdf6f92f8fe3a94b6",
+        "removed": []
+      }
+    },
+    {
+      "id": "expected-002",
+      "url": "https://app.example.com/session?sessionid=2DjIdX0et9ahtuV5H5s03QCpOyULVl7I",
+      "safe": {
+        "output": "https://app.example.com/session?sessionid=2DjIdX0et9ahtuV5H5s03QCpOyULVl7I",
+        "removed": []
+      },
+      "max": {
+        "output": "https://app.example.com/session?sessionid=2DjIdX0et9ahtuV5H5s03QCpOyULVl7I",
+        "removed": []
+      }
+    },
+    {
+      "id": "expected-003",
+      "url": "https://boletin.example.com/baja?email=alguien%40example.com&lista=semanal",
+      "safe": {
+        "output": "https://boletin.example.com/baja?email=alguien%40example.com&lista=semanal",
+        "removed": []
+      },
+      "max": {
+        "output": "https://boletin.example.com/baja?email=alguien%40example.com&lista=semanal",
+        "removed": []
+      }
+    },
+    {
+      "id": "expected-004",
+      "url": "https://app.example.com/verificar?token=-Rg8FlVe88t3DoLtKRaRJ88Aqak3-PYxD7RKx1MS",
+      "safe": {
+        "output": "https://app.example.com/verificar?token=-Rg8FlVe88t3DoLtKRaRJ88Aqak3-PYxD7RKx1MS",
+        "removed": []
+      },
+      "max": {
+        "output": "https://app.example.com/verificar?token=-Rg8FlVe88t3DoLtKRaRJ88Aqak3-PYxD7RKx1MS",
+        "removed": []
+      }
+    },
+    {
+      "id": "expected-005",
+      "url": "https://www.google.com/url?q=https://example.net/&sa=D",
+      "safe": {
+        "output": "https://example.net/",
+        "removed": [
+          {
+            "kind": "wrapper",
+            "name": "www.google.com",
+            "ruleId": "wrapper.google-url",
+            "platform": "Google",
+            "reason": {
+              "code": "clean.reason.wrapper",
+              "params": {
+                "platform": "Google"
+              }
+            }
+          }
+        ]
+      },
+      "max": {
+        "output": "https://example.net/",
+        "removed": [
+          {
+            "kind": "wrapper",
+            "name": "www.google.com",
+            "ruleId": "wrapper.google-url",
+            "platform": "Google",
+            "reason": {
+              "code": "clean.reason.wrapper",
+              "params": {
+                "platform": "Google"
+              }
+            }
+          }
+        ]
+      }
+    }
+  ]
+}

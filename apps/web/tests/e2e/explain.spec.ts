@@ -95,3 +95,33 @@ test('the explain page is accessible (AA)', async ({ page }) => {
   await expect(page.locator('.signals')).toBeVisible();
   await expectAccessible(page);
 });
+
+for (const [lang, label, said] of [
+  [
+    'es',
+    'Parámetro del fragmento',
+    'seccion: parámetro que lee la página. No se envía al servidor.',
+  ],
+  [
+    'en',
+    'Fragment parameter',
+    'seccion: a parameter the page reads. It is not sent to the server.',
+  ],
+  [
+    'de',
+    'Fragment-Parameter',
+    'seccion: ein Parameter, den die Seite liest. Er wird nicht an den Server gesendet.',
+  ],
+] as const) {
+  test(`/${lang}/: describes each param of a query-shaped fragment (018, US3)`, async ({
+    page,
+  }) => {
+    await page.goto(`/${lang}/explain`);
+    await fill(page, 'URL', 'https://example.com/#utm_source=x&seccion=3');
+    const parts = page.locator('.parts');
+    await expect(parts).toContainText(label);
+    await expect(parts).toContainText('utm_source=x');
+    await expect(parts).toContainText(said);
+    await expectAccessible(page);
+  });
+}

@@ -1,3 +1,4 @@
+import { TOOL_RESULTS } from '@urlkit/contracts';
 import { describe, expect, it } from 'vitest';
 import { post, testApp } from '../helpers.ts';
 import { expectContract } from './harness.ts';
@@ -27,6 +28,44 @@ describe('POST /v1/clean contract', () => {
       output: 'https://ejemplo.com/?utm_source=x',
       maxPreview: null,
     });
+  });
+
+  it('says where each removed param was (1.23.0, 018 FR-012)', async () => {
+    const { app } = testApp();
+    const res = await post(app, '/v1/clean', {
+      url: 'https://ejemplo.com/?utm_source=a#utm_source=b&seccion=3',
+    });
+    const body = (await expectContract(res, 'post', '/clean')) as {
+      output: string;
+      removed: { name: string; location?: string }[];
+    };
+    expect(body.output).toBe('https://ejemplo.com/#seccion=3');
+    expect(body.removed.map((item) => [item.name, item.location])).toEqual([
+      ['utm_source', 'query'],
+      ['utm_source', 'fragment'],
+    ]);
+  });
+
+  it('still accepts a saved result without location (018, data-model)', () => {
+    const saved = {
+      catalogVersion: '1.14.0',
+      input: 'https://ejemplo.com/?utm_source=a',
+      output: 'https://ejemplo.com/',
+      mode: 'safe',
+      changed: true,
+      removed: [
+        {
+          kind: 'param',
+          name: 'utm_source',
+          value: 'a',
+          ruleId: 'tracking.utm',
+          reason: { code: 'clean.reason.campaign' },
+        },
+      ],
+      unwrapped: [],
+      maxPreview: null,
+    };
+    expect(TOOL_RESULTS.clean.safeParse(saved).success).toBe(true);
   });
 
   it('400 returns a ToolError for invalid URLs and invalid bodies', async () => {

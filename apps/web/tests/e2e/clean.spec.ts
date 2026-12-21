@@ -108,3 +108,26 @@ test('the cleaner page is accessible (AA)', async ({ page }) => {
   await expect(page.locator('#clean-output')).toBeVisible();
   await expectAccessible(page);
 });
+
+for (const [lang, label, keep] of [
+  ['es', 'en el fragmento', 'Conservar utm_source'],
+  ['en', 'in the fragment', 'Keep utm_source'],
+  ['de', 'im Fragment', 'utm_source behalten'],
+] as const) {
+  test(`removes tracking from the fragment and says where it was (018, US1, ${lang})`, async ({
+    page,
+    requests,
+    baseURL,
+  }) => {
+    await page.goto(`/${lang}/clean`);
+    await fill(page, 'URL', 'https://ejemplo.com/articulo#utm_source=fragmento-x');
+    await expect(page.locator('#clean-output')).toHaveText('https://ejemplo.com/articulo');
+    await expect(page.getByText(label, { exact: true })).toBeVisible();
+    await expectAccessible(page);
+    await page.getByLabel(keep).check();
+    await expect(page.locator('#clean-output')).toHaveText(
+      'https://ejemplo.com/articulo#utm_source=fragmento-x',
+    );
+    expectNoUrlLeak(requests, baseURL ?? '', 'fragmento-x');
+  });
+}

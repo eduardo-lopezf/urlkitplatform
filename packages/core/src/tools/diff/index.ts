@@ -5,6 +5,7 @@
  */
 import type { Schema, ToolDefinition } from '../../registry.ts';
 import type { ParsedUrl, QueryParam, Result } from '../../types.ts';
+import { fragmentParams } from '../../url/fragment.ts';
 import { normalizePath, normalizePercentEncoding } from '../../url/normalize.ts';
 import { parseUrl } from '../../url/parse.ts';
 import { splitRaw } from '../../url/raw.ts';
@@ -54,6 +55,8 @@ interface Side {
   url: ParsedUrl;
   raw: ReturnType<typeof splitRaw>;
   params: QueryParam[];
+  /** 018 research R7: with ignoreTracking, the fragment without its catalogued params. */
+  fragment?: { raw: string | null; norm: string | null };
 }
 
 /** Raw value as written and normalised value of a component; `null` = absent. */
@@ -73,7 +76,7 @@ function components(side: Side): Array<[Exclude<Component, 'query'>, Pair]> {
     ['path', { raw: raw.path, norm: normalizePath(url.path.raw) }],
     [
       'fragment',
-      {
+      side.fragment ?? {
         raw: raw.fragment,
         norm: url.fragment === null ? null : normalizePercentEncoding(url.fragment),
       },
@@ -188,7 +191,20 @@ function side(
     options.ignoreTracking && catalog
       ? url.query.filter((p) => matchParamRule(p.name, url.registrableDomain, catalog) === null)
       : url.query;
-  return { ok: true, value: { url, raw: splitRaw(text), params } };
+  const inFragment = options.ignoreTracking && catalog ? fragmentParams(url.fragment) : null;
+  const leftInFragment = inFragment?.filter(
+    (p) => catalog && matchParamRule(p.name, url.registrableDomain, catalog) === null,
+  );
+  let fragment: Side['fragment'];
+  if (inFragment && leftInFragment && leftInFragment.length < inFragment.length) {
+    const rest = leftInFragment.map((p) => `${p.rawName}=${p.rawValue ?? ''}`).join('&');
+    fragment =
+      rest === '' ? { raw: null, norm: null } : { raw: rest, norm: normalizePercentEncoding(rest) };
+  }
+  return {
+    ok: true,
+    value: { url, raw: splitRaw(text), params, ...(fragment ? { fragment } : {}) },
+  };
 }
 
 export function diff(input: DiffInput & { catalog?: RuleCatalog }): Result<UrlComparison> {

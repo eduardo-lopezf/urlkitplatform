@@ -1,0 +1,236 @@
+{
+  "source": "SC-001 de la 018: URLs con parámetros del catálogo en un fragmento con forma de consulta. Todas con la forma que documenta cada herramienta (sources), con dominios de ejemplo y valores inventados; procedencia en specs/018-fragment-tracking/validation/fixtures-sources.md.",
+  "reviewed": "2026-12-20",
+  "sources": {
+    "ga-allow-anchor": "Google Analytics (analytics.js), opción allowAnchor: lee las utm_* tras #",
+    "at-internet-xtor": "AT Internet / Piano Analytics: xtor tras # en enlaces de RSS, boletines y campañas",
+    "matomo-hash": "Matomo: lee los parámetros de campaña pk_* y mtm_* también en el hash",
+    "compendium-t7": "docs/compendio-seguimiento-enlaces.md, técnica 7 y candidata T4, y el resto del catálogo en la misma posición"
+  },
+  "cases": [
+    {
+      "id": "track-001",
+      "url": "https://example.com/articulo#utm_source=boletin&utm_medium=email&utm_campaign=dic",
+      "expected": "https://example.com/articulo",
+      "removed": ["utm_source", "utm_medium", "utm_campaign"],
+      "source": "compendium-t7"
+    },
+    {
+      "id": "track-002",
+      "url": "https://example.com/#utm_source=x&utm_medium=y",
+      "expected": "https://example.com/",
+      "removed": ["utm_source", "utm_medium"],
+      "source": "compendium-t7"
+    },
+    {
+      "id": "track-003",
+      "url": "https://example.com/articulo#xtor=RSS-1",
+      "expected": "https://example.com/articulo",
+      "removed": ["xtor"],
+      "source": "compendium-t7"
+    },
+    {
+      "id": "track-004",
+      "url": "https://www.lemonde.example/economie/article/2026/12/01/titulo_123_456.html#xtor=RSS-3208",
+      "expected": "https://www.lemonde.example/economie/article/2026/12/01/titulo_123_456.html",
+      "removed": ["xtor"],
+      "source": "at-internet-xtor"
+    },
+    {
+      "id": "track-005",
+      "url": "https://www.franceinfo.example/monde/europe/titulo_7654321.html#xtor=RSS-3-[lestitres]",
+      "expected": "https://www.franceinfo.example/monde/europe/titulo_7654321.html",
+      "removed": ["xtor"],
+      "source": "at-internet-xtor"
+    },
+    {
+      "id": "track-006",
+      "url": "https://actu.example.fr/politique/titulo.html#xtor=EPR-32280629-[newsletter]-20261201",
+      "expected": "https://actu.example.fr/politique/titulo.html",
+      "removed": ["xtor"],
+      "source": "at-internet-xtor"
+    },
+    {
+      "id": "track-007",
+      "url": "https://www.liberation.example/societe/titulo/#xtor=CS1-1",
+      "expected": "https://www.liberation.example/societe/titulo/",
+      "removed": ["xtor"],
+      "source": "at-internet-xtor"
+    },
+    {
+      "id": "track-008",
+      "url": "https://shop.example.com/oferta#utm_source=facebook&utm_medium=cpc&utm_campaign=navidad&utm_content=v2",
+      "expected": "https://shop.example.com/oferta",
+      "removed": ["utm_source", "utm_medium", "utm_campaign", "utm_content"],
+      "source": "ga-allow-anchor"
+    },
+    {
+      "id": "track-009",
+      "url": "https://blog.example.org/post/42#utm_source=twitter&utm_medium=social",
+      "expected": "https://blog.example.org/post/42",
+      "removed": ["utm_source", "utm_medium"],
+      "source": "ga-allow-anchor"
+    },
+    {
+      "id": "track-010",
+      "url": "https://www.example.net/landing/?id=7#utm_source=newsletter&utm_campaign=w49",
+      "expected": "https://www.example.net/landing/?id=7",
+      "removed": ["utm_source", "utm_campaign"],
+      "source": "ga-allow-anchor"
+    },
+    {
+      "id": "track-011",
+      "url": "https://example.com/?utm_source=a#utm_source=b&seccion=3",
+      "expected": "https://example.com/#seccion=3",
+      "removed": ["utm_source", "utm_source"],
+      "source": "compendium-t7"
+    },
+    {
+      "id": "track-012",
+      "url": "https://example.com/docs#utm_term=cuchillo&utm_source=bing",
+      "expected": "https://example.com/docs",
+      "removed": ["utm_term", "utm_source"],
+      "source": "ga-allow-anchor"
+    },
+    {
+      "id": "track-013",
+      "url": "https://example.com/precios#plan=pro&utm_source=partner&utm_medium=referral",
+      "expected": "https://example.com/precios#plan=pro",
+      "removed": ["utm_source", "utm_medium"],
+      "source": "ga-allow-anchor"
+    },
+    {
+      "id": "track-014",
+      "url": "https://app.example.io/signup#utm_source=producthunt&ref_code=abc",
+      "expected": "https://app.example.io/signup#ref_code=abc",
+      "removed": ["utm_source"],
+      "source": "ga-allow-anchor"
+    },
+    {
+      "id": "track-015",
+      "url": "https://example.com/evento#utm_id=1234&utm_source_platform=ads",
+      "expected": "https://example.com/evento",
+      "removed": ["utm_id", "utm_source_platform"],
+      "source": "ga-allow-anchor"
+    },
+    {
+      "id": "track-016",
+      "url": "https://news.example.com/a/1#UTM_Source=Mail&UTM_Medium=Email",
+      "expected": "https://news.example.com/a/1",
+      "removed": ["UTM_Source", "UTM_Medium"],
+      "source": "ga-allow-anchor"
+    },
+    {
+      "id": "track-017",
+      "url": "https://example.com/a#utm_source=caf%C3%A9&utm_medium=e%20mail",
+      "expected": "https://example.com/a",
+      "removed": ["utm_source", "utm_medium"],
+      "source": "ga-allow-anchor"
+    },
+    {
+      "id": "track-018",
+      "url": "https://example.com/a#utm_source=x+y&lang=es",
+      "expected": "https://example.com/a#lang=es",
+      "removed": ["utm_source"],
+      "source": "ga-allow-anchor"
+    },
+    {
+      "id": "track-019",
+      "url": "https://example.com/landing#pk_campaign=invierno&pk_kwd=botas",
+      "expected": "https://example.com/landing",
+      "removed": ["pk_campaign", "pk_kwd"],
+      "source": "matomo-hash"
+    },
+    {
+      "id": "track-020",
+      "url": "https://example.com/landing#mtm_campaign=invierno&mtm_source=boletin",
+      "expected": "https://example.com/landing",
+      "removed": ["mtm_campaign", "mtm_source"],
+      "source": "matomo-hash"
+    },
+    {
+      "id": "track-021",
+      "url": "https://example.com/landing#pk_source=mastodon&vista=lista",
+      "expected": "https://example.com/landing#vista=lista",
+      "removed": ["pk_source"],
+      "source": "matomo-hash"
+    },
+    {
+      "id": "track-022",
+      "url": "https://example.com/p#fbclid=IwAR0abcDEF123",
+      "expected": "https://example.com/p",
+      "removed": ["fbclid"],
+      "source": "compendium-t7"
+    },
+    {
+      "id": "track-023",
+      "url": "https://example.com/p#gclid=Cj0KCQiA_abc123&tab=2",
+      "expected": "https://example.com/p#tab=2",
+      "removed": ["gclid"],
+      "source": "compendium-t7"
+    },
+    {
+      "id": "track-024",
+      "url": "https://example.com/p#mc_cid=a1b2c3&mc_eid=d4e5f6",
+      "expected": "https://example.com/p",
+      "removed": ["mc_cid", "mc_eid"],
+      "source": "compendium-t7"
+    },
+    {
+      "id": "track-025",
+      "url": "https://example.com/p#_hsenc=p2ANqtz-abc&_hsmi=12345",
+      "expected": "https://example.com/p",
+      "removed": ["_hsenc", "_hsmi"],
+      "source": "compendium-t7"
+    },
+    {
+      "id": "track-026",
+      "url": "https://example.com/p#msclkid=0a1b2c3d4e",
+      "expected": "https://example.com/p",
+      "removed": ["msclkid"],
+      "source": "compendium-t7"
+    },
+    {
+      "id": "track-027",
+      "url": "https://example.com/p#xtor=AD-3030&utm_source=display",
+      "expected": "https://example.com/p",
+      "removed": ["xtor", "utm_source"],
+      "source": "at-internet-xtor"
+    },
+    {
+      "id": "track-028",
+      "url": "https://www.youtube.com/watch?v=dQw4w9WgXcQ#si=AbCdEf123",
+      "expected": "https://www.youtube.com/watch?v=dQw4w9WgXcQ",
+      "removed": ["si"],
+      "source": "compendium-t7"
+    },
+    {
+      "id": "track-029",
+      "url": "https://www.google.com/url?q=https%3A%2F%2Fexample.com%2Fa%23utm_source%3Dx",
+      "expected": "https://example.com/a",
+      "removed": ["utm_source"],
+      "source": "compendium-t7"
+    },
+    {
+      "id": "track-030",
+      "url": "https://example.com/a?id=1&utm_medium=q#xtor=RSS-9&s=2",
+      "expected": "https://example.com/a?id=1#s=2",
+      "removed": ["utm_medium", "xtor"],
+      "source": "at-internet-xtor"
+    },
+    {
+      "id": "track-031",
+      "url": "https://example.com/curso#utm_source=yt&utm_medium=video&utm_campaign=lanzamiento&utm_content=desc&utm_term=curso",
+      "expected": "https://example.com/curso",
+      "removed": ["utm_source", "utm_medium", "utm_campaign", "utm_content", "utm_term"],
+      "source": "ga-allow-anchor"
+    },
+    {
+      "id": "track-032",
+      "url": "https://example.com/#adobe_mc=MCMID%3D123%7CTS%3D1700000000",
+      "expected": "https://example.com/",
+      "removed": ["adobe_mc"],
+      "source": "compendium-t7"
+    }
+  ]
+}

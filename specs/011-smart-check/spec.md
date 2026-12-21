@@ -362,7 +362,9 @@ Son textos fijos por nivel, así que se entregan con la fase 1 y crecen con la f
   (`banco.ejemplo-pagos.xyz`) no es una señal propia: lo cubre destacar el dominio registrable real.
 - **FR-012**: MUST indicar los parámetros de seguimiento reconocidos por el catálogo (número y
   plataformas) y ofrecer la versión limpia de Smart Cleaner, en modo `safe`, con copiar en un clic.
-  El seguimiento MUST NOT cambiar el nivel.
+  El seguimiento MUST NOT cambiar el nivel. *(Precisado el 2026-12-20)*: cuenta también el
+  seguimiento de un fragmento con forma de consulta, que Smart Cleaner ya quita; el nivel sigue sin
+  cambiar (`specs/018-fragment-tracking`, FR-040).
 - **FR-013**: MUST indicar si el enlace es de un acortador conocido o un enlace encubierto (001,
   FR-037a y FR-054a), y que su destino solo se conoce siguiéndolo (Redirect Inspector en la primera
   parte de la entrega; la fase 2 después). Si es un envoltorio del catálogo, MUST mostrar sin red el

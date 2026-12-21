@@ -320,6 +320,13 @@ components:
         kind: { type: string, enum: [param, wrapper, path] }
         name: { type: string }
         value: { type: string }
+        location:
+          type: string
+          enum: [query, fragment]
+          description: >
+            Solo en `kind: param`: dónde estaba el parámetro quitado. `fragment` si estaba en un
+            fragmento con forma de consulta (018 FR-001). Ausente en `wrapper` y `path`, y en
+            respuestas anteriores a la 1.23.0.
         ruleId: { type: string }
         platform: { type: string }
         reason: { $ref: '#/components/schemas/MessageRef' }

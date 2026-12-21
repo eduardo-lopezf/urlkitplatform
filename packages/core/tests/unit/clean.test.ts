@@ -52,6 +52,7 @@ describe('clean', () => {
         kind: 'param',
         name: 'utm_source',
         value: 'x',
+        location: 'query',
         ruleId: 't.utm',
         platform: 'UTM',
         reason: { code: 'clean.reason.campaign' },
@@ -60,6 +61,7 @@ describe('clean', () => {
         kind: 'param',
         name: 'fbclid',
         value: 'y',
+        location: 'query',
         ruleId: 't.fbclid',
         platform: 'Meta',
         reason: { code: 'clean.reason.ad-click' },
@@ -327,5 +329,122 @@ describe('Proofpoint URL Defense (015, US1)', () => {
   it('leaves a wrapper without encoding as it was', () => {
     const r = run('https://eur01.safelinks.example/?data=1', {}, rules());
     expect(r).toMatchObject({ changed: false, removed: [] });
+  });
+});
+
+describe('tracking in the fragment (018, US1)', () => {
+  it('removes catalogued params from a query-shaped fragment and drops the empty "#"', () => {
+    const r = run('https://ejemplo.com/articulo#utm_source=x&utm_medium=y');
+    expect(r.output).toBe('https://ejemplo.com/articulo');
+    expect(r.changed).toBe(true);
+    expect(r.removed).toEqual([
+      {
+        kind: 'param',
+        name: 'utm_source',
+        value: 'x',
+        location: 'fragment',
+        ruleId: 't.utm',
+        platform: 'UTM',
+        reason: { code: 'clean.reason.campaign' },
+      },
+      {
+        kind: 'param',
+        name: 'utm_medium',
+        value: 'y',
+        location: 'fragment',
+        ruleId: 't.utm',
+        platform: 'UTM',
+        reason: { code: 'clean.reason.campaign' },
+      },
+    ]);
+  });
+
+  it('removes a single global param', () => {
+    const r = run('https://ejemplo.com/articulo#fbclid=RSS-1');
+    expect(r.output).toBe('https://ejemplo.com/articulo');
+    expect(r.removed.map((i) => [i.ruleId, i.location])).toEqual([['t.fbclid', 'fragment']]);
+  });
+
+  it('removes the same name from the query and from the fragment, each with its place', () => {
+    const r = run('https://ejemplo.com/?utm_source=a#utm_source=b&seccion=3');
+    expect(r.output).toBe('https://ejemplo.com/#seccion=3');
+    expect(r.removed.map((i) => [i.name, i.value, i.location])).toEqual([
+      ['utm_source', 'a', 'query'],
+      ['utm_source', 'b', 'fragment'],
+    ]);
+  });
+
+  it('keeps by name, in both places (research R4)', () => {
+    const url = 'https://ejemplo.com/?utm_source=a#utm_source=b&seccion=3';
+    const r = run(url, { keep: ['utm_source'] });
+    expect(r.output).toBe(url);
+    expect(r.removed).toEqual([]);
+  });
+
+  it('keeps a param scoped to other domains, as in the query', () => {
+    const url = 'https://ejemplo.com/#si=abc';
+    expect(run(url).output).toBe(url);
+    expect(run('https://www.youtube.com/watch#si=abc').output).toBe(
+      'https://www.youtube.com/watch',
+    );
+  });
+
+  it('keeps what is not catalogued in its order and with its original text', () => {
+    expect(run('https://ejemplo.com/#b=%41&utm_source=x&a+b=1+2&c=d;e').output).toBe(
+      'https://ejemplo.com/#b=%41&a+b=1+2&c=d;e',
+    );
+  });
+
+  it('applies max-mode params in the fragment, with the max preview', () => {
+    const url = 'https://ejemplo.com/#ref=x&seccion=1';
+    const safe = run(url);
+    expect(safe.output).toBe(url);
+    expect(safe.maxPreview?.output).toBe('https://ejemplo.com/#seccion=1');
+    expect(safe.maxPreview?.extra.map((i) => [i.name, i.location])).toEqual([['ref', 'fragment']]);
+    expect(run(url, { mode: 'max' }).output).toBe('https://ejemplo.com/#seccion=1');
+  });
+
+  it('does not let a site rule drop the fragment (research R3)', () => {
+    const base = 'https://tienda.example/nombre/dp/B000000001?ref=x&color=rojo';
+    expect(run(`${base}#utm_source=y&seccion=2`, { mode: 'max' }).output).toBe(
+      'https://tienda.example/dp/B000000001#seccion=2',
+    );
+    expect(run(`${base}#opiniones`, { mode: 'max' }).output).toBe(
+      'https://tienda.example/dp/B000000001#opiniones',
+    );
+  });
+
+  it('cleans the fragment of an unwrapped destination', () => {
+    const r = run('https://www.google.com/url?q=https%3A%2F%2Fejemplo.com%2Fa%23utm_source%3Dx');
+    expect(r.output).toBe('https://ejemplo.com/a');
+    expect(r.removed.map((i) => [i.kind, i.location])).toEqual([
+      ['wrapper', undefined],
+      ['param', 'fragment'],
+    ]);
+  });
+
+  it('puts no location on wrappers and paths', () => {
+    const r = run('https://tienda.example/nombre/dp/B000000001', { mode: 'max' });
+    expect(r.removed).toHaveLength(1);
+    expect(r.removed[0]).not.toHaveProperty('location');
+  });
+});
+
+describe('fragments used for something else stay whole (018, US2)', () => {
+  it.each([
+    'https://ejemplo.com/docs#instalacion',
+    'https://app.ejemplo.com/#/carrito?utm_source=x',
+    'https://ejemplo.com/#!/perfil',
+    'https://ejemplo.com/articulo#:~:text=frase%20exacta',
+    'https://ejemplo.com/#utm_source=x:~:text=frase',
+    'https://ejemplo.com/#seccion&utm_source=x',
+    'https://ejemplo.com/#access_token=abc&token_type=bearer&expires_in=3600',
+    'https://ejemplo.com/#',
+  ])('%s', (url) => {
+    for (const mode of ['safe', 'max'] as const) {
+      const r = run(url, { mode });
+      expect(r.output).toBe(url);
+      expect(r.removed).toEqual([]);
+    }
   });
 });

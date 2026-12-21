@@ -5,6 +5,10 @@ export const RemovedItemSchema = z
     kind: z.enum(['param', 'wrapper', 'path']),
     name: z.string(),
     value: z.string().optional(),
+    location: z.enum(['query', 'fragment']).optional().openapi({
+      description:
+        'Only on `kind: param`: where the removed param was. `fragment` when it was in a query-shaped fragment (018 FR-001). Absent on `wrapper` and `path`, and in responses older than 1.23.0.',
+    }),
     ruleId: z.string(),
     platform: z.string().optional(),
     reason: MessageRefSchema,

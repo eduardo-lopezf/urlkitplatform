@@ -5,6 +5,7 @@
  */
 import type { MessageRef, ParsedUrl, QueryParam, Result } from '../../types.ts';
 import { toolError } from '../../types.ts';
+import { fragmentParams } from '../../url/fragment.ts';
 import { parseUrl } from '../../url/parse.ts';
 import { serializeUrl, toParts } from '../../url/serialize.ts';
 import type { RuleCatalog, RuleMode } from './catalog.ts';
@@ -23,6 +24,8 @@ export interface RemovedItem {
   kind: 'param' | 'wrapper' | 'path';
   name: string;
   value?: string;
+  /** 018 research R5: only on `param`, where it was. */
+  location?: 'query' | 'fragment';
   ruleId: string;
   platform?: string;
   reason: MessageRef;
@@ -157,25 +160,35 @@ function cleanParams(
   const removed: Tagged[] = [];
   const parts = toParts(url);
   const kept = (param: QueryParam) => keep.has(param.name.toLowerCase());
-  const removeParam = (param: QueryParam, meta: Omit<Tagged, 'kind' | 'name' | 'value'>) =>
+  const removeParam = (
+    param: QueryParam,
+    location: 'query' | 'fragment',
+    meta: Omit<Tagged, 'kind' | 'name' | 'value' | 'location'>,
+  ) =>
     removed.push({
       kind: 'param',
       name: param.name,
       ...(param.value === null ? {} : { value: param.value }),
+      location,
       ...meta,
     });
-
-  let query = url.query.filter((param) => {
-    const rule = kept(param) ? null : matchParamRule(param.name, url.registrableDomain, catalog);
-    if (!rule || (rule.mode === 'max' && mode === 'safe')) return true;
-    removeParam(param, {
-      ruleId: rule.id,
-      platform: rule.platform,
-      reason: { code: rule.reason },
-      mode: rule.mode,
+  // 018 research R2: the query and a query-shaped fragment go through the same filter.
+  const filterParams = (params: QueryParam[], location: 'query' | 'fragment') =>
+    params.filter((param) => {
+      const rule = kept(param) ? null : matchParamRule(param.name, url.registrableDomain, catalog);
+      if (!rule || (rule.mode === 'max' && mode === 'safe')) return true;
+      removeParam(param, location, {
+        ruleId: rule.id,
+        platform: rule.platform,
+        reason: { code: rule.reason },
+        mode: rule.mode,
+      });
+      return false;
     });
-    return false;
-  });
+
+  let query = filterParams(url.query, 'query');
+  const inFragment = fragmentParams(url.fragment);
+  const fragment = inFragment ? filterParams(inFragment, 'fragment') : null;
 
   if (mode === 'max') {
     for (const rule of matchDomainRules(url.registrableDomain, catalog)) {
@@ -198,7 +211,7 @@ function cleanParams(
       if (rule.query === 'drop') {
         query = query.filter((param) => {
           if (kept(param)) return true;
-          removeParam(param, meta);
+          removeParam(param, 'query', meta);
           return false;
         });
       }
@@ -208,11 +221,19 @@ function cleanParams(
 
   // Without params left, the `?` goes too; a URL that had a bare `?` and lost nothing keeps it.
   if (parts.query !== null) {
-    const lostParams = removed.some((r) => r.kind === 'param');
+    const lostParams = removed.some((r) => r.location === 'query');
     parts.query =
       query.length === 0 && lostParams
         ? null
         : query.map(({ rawName, rawValue }) => ({ rawName, rawValue }));
+  }
+  // 018 FR-011: what is left of the fragment keeps its raw text; without anything left, no `#`. A
+  // site rule never looks at the fragment (research R3), and a fragment that lost nothing is untouched.
+  if (inFragment && fragment && fragment.length < inFragment.length) {
+    parts.fragment =
+      fragment.length === 0
+        ? null
+        : fragment.map(({ rawName, rawValue }) => `${rawName}=${rawValue ?? ''}`).join('&');
   }
   const output = serializeUrl(parts);
   if (!output.ok) return output;
