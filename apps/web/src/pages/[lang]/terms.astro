@@ -48,7 +48,8 @@ const contact = CONTACT_EMAIL ?? '';
         pick({
           es: 'Condiciones del servicio',
           en: 'Terms of service',
-          de: 'Nutzungsbedingungen',
+          // Soft hyphen: the word alone is wider than a 320 px screen in some system fonts.
+          de: 'Nutzungs\u00ADbedingungen',
         })
       }
     </h1>
