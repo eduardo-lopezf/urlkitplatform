@@ -52,3 +52,20 @@ tocado** (no es de esta parte); el arreglo sería comparar con el secreto comple
 parte por `_`. Esta no era la única intermitencia de `pnpm test`: había otra, de causa distinta, en los
 `beforeAll` de las suites de PostgreSQL, descrita en
 [`010-url-reputation/validation/quality-gates.md`](../../010-url-reputation/validation/quality-gates.md).
+
+## Condiciones en vigor (T047g, 2026-12-21)
+
+Con el texto aprobado en `terms.astro` (es, en y de), el nombre y el correo de contacto que puso la
+persona en `apps/web/src/lib/terms.ts` y `TERMS_EFFECTIVE = '2026-12-21'`:
+
+| Puerta | Resultado |
+|---|---|
+| `pnpm lint`, `pnpm typecheck`, `pnpm boundaries` | ✅ |
+| `pnpm test` | ✅ 3719 pasan, 102 se saltan |
+| `PW_CHANNEL=chrome pnpm test:e2e` | ✅ 498/498 (con las condiciones en vigor: la página en los tres idiomas, el enlace del pie y el de la oferta) |
+| `pnpm build` | ✅ `dist/{es,en,de}/terms/index.html` |
+| `pnpm size` | ✅ máximo 113,24 kB de 150 |
+| `pnpm lhci` | ✅ 14 URLs, 48 pasadas |
+
+`headers.spec.ts` acepta ahora `/es/terms` entre los enlaces válidos cuando las condiciones están en
+vigor; con `TERMS_EFFECTIVE = null` sigue sin aceptarlo.

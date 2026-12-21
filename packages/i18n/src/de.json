@@ -692,7 +692,7 @@
   "ui.account.change.done": "Adresse geändert. Wir haben Ihre anderen Sitzungen geschlossen und die bisherige Adresse benachrichtigt.",
   "ui.account.delete": "Konto löschen",
   "ui.account.delete.what": "Ihre Adresse und Ihre Sitzungen werden gelöscht, und Ihre Schlüssel funktionieren in weniger als einer Minute nicht mehr. Das lässt sich nicht rückgängig machen.",
-  "ui.account.delete.billing": "Ihr kostenpflichtiges Abo wird sofort gekündigt, ohne weitere Abbuchungen.",
+  "ui.account.delete.billing": "Ihr kostenpflichtiges Abo wird sofort gekündigt, ohne weitere Abbuchungen. Der bereits bezahlte Teil des Monats wird nicht erstattet: Wenn Sie den Plan bis zum Monatsende behalten möchten, kündigen Sie zuerst das Abo.",
   "ui.account.delete.type": "Geben Sie zur Bestätigung Ihre Adresse ein",
   "ui.account.delete.button": "Konto löschen",
   "ui.account.delete.mismatch": "Die Adresse stimmt nicht mit der Ihres Kontos überein.",

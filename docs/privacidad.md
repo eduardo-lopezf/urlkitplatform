@@ -326,6 +326,8 @@ no carga ningún script suyo. Solo navega a ellas cuando pulsas el botón.
 | El identificador de cliente y de suscripción en Stripe, su estado (activa, cancelada, cobro fallido…), el plan y las fechas del periodo | URL Pocket Knife, en la base de datos | Aplicar los límites del plan y mostrarte el estado en tu cuenta |
 
 - **Nada más va a Stripe**: ni URLs, ni tu historial, ni tus lotes, ni tu consumo.
+- **Las condiciones del servicio** se aceptan en la página de pago de Stripe, que guarda que las
+  aceptaste con el resto del pago. URL Pocket Knife no guarda nada más por eso.
 - **Cuánto tiempo**: los datos de la suscripción en URL Pocket Knife se borran con tu cuenta. Borrar la cuenta
   cancela antes la suscripción, al momento y sin más cobros. Lo que la ley obliga a conservar de las
   facturas lo guarda Stripe, no URL Pocket Knife.

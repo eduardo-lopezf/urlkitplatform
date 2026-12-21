@@ -220,9 +220,12 @@ La v3, séptima parte (`specs/009-paid-plans`, planes de pago), está **implemen
 y validada contra Stripe en modo de prueba (T047; seis hallazgos, corregidos, en
 `validation/quickstart.md`); su despliegue va con el resto (T112–T114). Las pruebas automáticas usan
 un proveedor en memoria. La cuenta de Stripe es **mexicana** y su fila de `docs/privacidad.md` ya está cerrada (2026-12-08),
-con lo que implica: el tratamiento de los datos de pago no ocurre en la UE. Antes de abrir los pagos
-quedan las condiciones del servicio, lo que exige vender como persona física en México
-(`validation/seller.md`: régimen e IVA, CFDI, domicilio público y países) y la prueba de SC-007 con personas:
+con lo que implica: el tratamiento de los datos de pago no ocurre en la UE. Las **condiciones del
+servicio** están escritas en `/[lang]/terms` y en vigor desde el 2026-12-21 (`apps/web/src/lib/terms.ts`),
+aprobadas por la persona **sin revisión jurídica previa** (`validation/terms-draft.md`, «Aprobado»). No
+escribas en el repositorio el domicilio ni el teléfono de quien vende: están en Stripe. Quedan lo que
+exige vender como persona física en México (`validation/seller.md`: régimen e IVA y CFDI, con el
+contador), la URL de las condiciones en los datos públicos de Stripe (T047h) y la prueba de SC-007 con personas:
 
 - Stripe por su API REST, **sin SDK** (`apps/api/src/billing/stripe.ts`, `Stripe-Version` fijada), con
   Checkout y Customer Portal alojados: la web no carga scripts de Stripe y URL Pocket Knife no recibe datos de

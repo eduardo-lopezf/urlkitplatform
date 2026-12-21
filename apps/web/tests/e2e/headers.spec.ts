@@ -1,3 +1,4 @@
+import { TERMS_EFFECTIVE } from '../../src/lib/terms.ts';
 import { expect, expectAccessible, fill, test } from './fixtures.ts';
 
 const URL_IN = 'https://bit.example/secret-path?token=abc';
@@ -162,8 +163,12 @@ test('a TLS error is explained, and dark mode stays accessible', async ({ page }
     page.getByText('El certificado de seguridad del destino no es válido.'),
   ).toBeVisible();
   // Links only go to pages that exist.
-  const PAGES =
-    /^\/es\/(|check|clean|parse|inspect|diff|explain|headers|metadata|tls|dns|security|reputation|about|api|account)(#.*)?$/;
+  // The terms page exists only once the terms are in force (009 FR-073).
+  const PAGES = new RegExp(
+    `^/es/(|check|clean|parse|inspect|diff|explain|headers|metadata|tls|dns|security|reputation|about|api|account${
+      TERMS_EFFECTIVE === null ? '' : '|terms'
+    })(#.*)?$`,
+  );
   for (const href of await page
     .locator('a[href^="/es/"]')
     .evaluateAll((as) => as.map((a) => a.getAttribute('href') ?? '')))

@@ -48,6 +48,7 @@ revisión:
 | 009, enmienda del 2026-12-19 | `ui.account.billing.offer` («inklusive Steuern») y la misma frase en `api.astro` | La oferta del plan de pago en `/de/account/` y `/de/api` |
 | 009, 2026-12-20 | `about.astro`, bloque `de`: la frase de los correos de Stripe («Stripe benachrichtigt Sie per E-Mail 7 Tage vor jeder Verlängerung…») en el párrafo de los pagos | `/de/about` |
 | 018 (2026-12-20) | `ui.clean.location.fragment` («im Fragment»), `ui.explain.component.fragment-param` («Fragment-Parameter»), `explain.part.fragment.param` («{name}: ein Parameter, den die Seite liest. Er wird nicht an den Server gesendet.») | `/de/clean/` con `https://example.com/articulo#utm_source=x` (la etiqueta junto al parámetro quitado) y `/de/explain/` con `https://example.com/#utm_source=x&seccion=3` (las partes del fragmento) |
+| 009, condiciones (2026-12-20) | `terms.astro`, bloque `de`: las trece secciones de las condiciones; `ui.account.delete.billing`, segunda frase («Der bereits bezahlte Teil des Monats wird nicht erstattet…») | `/de/terms` (cuando esté en vigor) y el borrado de la cuenta en `/de/account/` con una suscripción activa. El texto necesita además la revisión jurídica que se dejó para después |
 
 ## Glosario
 

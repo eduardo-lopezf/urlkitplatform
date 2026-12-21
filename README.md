@@ -181,8 +181,9 @@ su dominio definitivo**.
 Pendiente:
 
 - Abrir los pagos: el precio está decidido (29 USD al mes, impuestos incluidos) y la cuenta real de
-  Stripe está configurada desde el 2026-12-20; faltan las condiciones del servicio, lo que exige
-  vender como persona física en México ([seller.md](specs/009-paid-plans/validation/seller.md)), el
+  Stripe está configurada desde el 2026-12-20; las condiciones del servicio están en vigor desde el
+  2026-12-21, aprobadas sin revisión jurídica previa. Faltan su URL en los datos públicos de Stripe,
+  lo que exige vender como persona física en México ([seller.md](specs/009-paid-plans/validation/seller.md)), el
   registro fiscal en Stripe (su tipo lo decide el contador; sin él no se calcula el IVA) y, al final,
   las tres variables de Stripe en el `.env` del servidor.
 - Las pruebas de usabilidad con personas. Los tiempos en producción ya están todos medidos: la v2 el

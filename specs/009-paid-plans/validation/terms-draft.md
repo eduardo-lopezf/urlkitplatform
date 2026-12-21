@@ -1,7 +1,10 @@
 # Borrador de las condiciones del servicio (009/T047f)
 
-**Estado**: borrador de Claude, del 2026-12-17, puesto al día el 2026-12-20. **No es un texto
-aprobado ni asesoramiento jurídico.** Sale de lo que la spec de la 009 y `docs/privacidad.md` dicen que hace el producto, y de
+**Estado**: **aprobado por la persona responsable el 2026-12-20, sin revisión jurídica previa**
+(decisión suya; ver «Aprobado» al final). El texto publicado está en
+`apps/web/src/pages/[lang]/terms.astro`, en es, en y de; este fichero queda como origen y como
+registro de lo que falta revisar. Borrador de Claude del 2026-12-17, puesto al día el 2026-12-20. **No
+es asesoramiento jurídico.** Sale de lo que la spec de la 009 y `docs/privacidad.md` dicen que hace el producto, y de
 nada más. Antes de publicarlo (T047g) hacen falta:
 
 - los datos marcados **[PENDIENTE]**, que da la persona responsable;
@@ -238,3 +241,26 @@ derechos de un consumidor de otro país.]
 | Impuestos y moneda (sección 4), cancelación (sección 5), limitación de responsabilidad (sección 10), ley aplicable (sección 13), desistimiento (sección 7) | Revisión jurídica |
 | Si los avisos de la sección 8 se añaden a los correos de `docs/privacidad.md` | La persona responsable |
 | Fecha de entrada en vigor | Al aprobar el texto (T047g) |
+
+## Aprobado (2026-12-20)
+
+La persona aprobó el texto para abrir los pagos sin esperar a la revisión jurídica, que se hará
+cuando haya abogado. Lo decidido, y cómo quedó cada marca en `terms.astro`:
+
+| Marca | Cómo quedó |
+|---|---|
+| [PENDIENTE] fecha | `TERMS_EFFECTIVE`, al publicar |
+| [PENDIENTE] nombre y correo (sección 1) | `SELLER_NAME` y `CONTACT_EMAIL` de `apps/web/src/lib/terms.ts`; la página no se compila con la fecha puesta y alguno vacío |
+| [PENDIENTE] domicilio y teléfono (sección 1) | No se escriben en el repositorio (decisión de la persona): la página remite a los recibos de Stripe y los da a quien los pida. **Puede no bastar para la LFPC, art. 76 Bis, III** (`seller.md`, fila 2) |
+| [PENDIENTE] países (sección 2) | Cualquier país. Las preguntas 2 y 3 de `seller.md` (IVA a clientes extranjeros y a particulares de la UE) siguen abiertas |
+| [PENDIENTE] CFDI (sección 4) | Se pide por correo, con los datos fiscales, dentro del mes del cobro: propuesta de Claude, por confirmar con el contador |
+| [PROPUESTA] reembolsos, 30 días, aviso de 30 días, borrar la cuenta (secciones 7, 8 y 12) | Aceptadas tal cual. El aviso al borrar la cuenta (`ui.account.delete.billing`) dice ahora que la parte del mes pagada no se reembolsa |
+| [REVISIÓN JURÍDICA] pesos (sección 4) | Sin cambios: solo USD |
+| [REVISIÓN JURÍDICA] cancelación (sección 5) | Se añade «sin penalización»; sigue siendo al final del periodo pagado |
+| [REVISIÓN JURÍDICA] desactivación (sección 9) | Se avisa por correo; sin reembolso del periodo en curso |
+| [REVISIÓN JURÍDICA] responsabilidad (sección 10) | Limitada a lo pagado en los últimos 12 meses, en la medida en que la ley lo permita y sin limitar los derechos del consumidor |
+| [REVISIÓN JURÍDICA] ley aplicable (sección 13) | México, con la Profeco, y los derechos irrenunciables del país del consumidor; sin tribunales concretos |
+
+Las notas en cursiva de arriba no se publican. Las tres URLs de la página de privacidad apuntan a
+`/xx/about`, donde está.
+

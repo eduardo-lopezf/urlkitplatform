@@ -10,6 +10,24 @@ constituir una empresa.
 - El plan cuesta **29 USD al mes, impuestos incluidos**. Con un IVA del 16 % quedan 25 USD netos; con un
   impuesto mayor, menos (23,97 USD con un 21 %). De ahí salen también la comisión de Stripe y el ISR.
 
+## Decidido (2026-12-20)
+
+Para abrir los pagos sin esperar al abogado ni al contador, la persona decidió:
+
+- **Publicar las condiciones sin revisión jurídica previa.** Aprueba ella el texto; los puntos que el
+  borrador marcaba [REVISIÓN JURÍDICA] quedan con una redacción prudente (ver `terms-draft.md`,
+  «Aprobado») y se revisan cuando haya abogado.
+- **Vender a cualquier país**, sin limitar la página de pago. Las preguntas 2 y 3 de abajo siguen
+  abiertas: vender a particulares de la Unión Europea puede deber IVA de su país desde la primera venta,
+  y ese registro no lo hace Stripe.
+- **Identificar a quien vende con su nombre, como en el RFC, y un correo de contacto.** El domicilio y
+  el teléfono no se escriben en el repositorio, que es público: están en los datos públicos de Stripe y
+  en sus recibos, y se dan a quien los pida. Si eso basta para la fila 2 queda para la revisión.
+- **Aceptar las propuestas** de reembolsos (30 días), aviso de cambios (30 días) y borrado de la cuenta
+  sin reembolso.
+- **CFDI**: se pide por correo, con los datos fiscales, dentro del mes del cobro (propuesta de Claude,
+  pendiente de que la confirme la persona y de que el contador diga cómo se emite).
+
 ## ¿Se puede sin empresa?
 
 Sí. La Ley Federal de Protección al Consumidor (LFPC, art. 2) considera proveedor también a la persona
@@ -47,7 +65,7 @@ sociedad que separe su patrimonio. Es una pregunta para el abogado (sección 10 
 4. **Datos del CFDI.** Quien pida uno dará su RFC, nombre, régimen y código postal. `docs/privacidad.md`
    dice que esos datos solo los tiene Stripe: si los usa quien vende para facturar, hay que corregirlo.
 
-## A qué países vender: sin decidir
+## A qué países vender: decidido el 2026-12-20, a cualquiera
 
 - **Solo México** al principio deja un impuesto y una ley de consumo. Hace falta una enmienda: hoy la
   página de pago admite cualquier país.

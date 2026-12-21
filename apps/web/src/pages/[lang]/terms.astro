@@ -1,22 +1,31 @@
 ---
 /**
  * Terms of service of the paid plan (009 FR-072). Built only once `TERMS_EFFECTIVE` has a date
- * (FR-073): until then there is no page, and `/xx/terms` is the 404. The text, approved by the
- * person responsible and a legal review, is written here per language, like the privacy page
- * (009/T047g).
+ * (FR-073): until then there is no page, and `/xx/terms` is the 404. The text is the draft of
+ * `specs/009-paid-plans/validation/terms-draft.md`, approved by the person responsible on
+ * 2026-12-20 without a legal review first (009/T047g), written here per language like the privacy
+ * page.
  */
 import { LANGS, LOCALE, type Lang } from '@urlkit/i18n';
 import Base from '../../layouts/Base.astro';
-import { TERMS_EFFECTIVE } from '../../lib/terms.ts';
+import { CONTACT_EMAIL, SELLER_NAME, TERMS_EFFECTIVE } from '../../lib/terms.ts';
 
-export const getStaticPaths = () =>
-  TERMS_EFFECTIVE === null ? [] : LANGS.map((lang) => ({ params: { lang } }));
+export const getStaticPaths = () => {
+  if (TERMS_EFFECTIVE === null) return [];
+  // Section 1 names who provides the service: a page without it must not be published.
+  if (!SELLER_NAME || !CONTACT_EMAIL) {
+    throw new Error('terms: TERMS_EFFECTIVE is set, but SELLER_NAME or CONTACT_EMAIL is missing');
+  }
+  return LANGS.map((lang) => ({ params: { lang } }));
+};
 const lang = Astro.params.lang as Lang;
 const pick = <T,>(texts: Record<Lang, T>): T => texts[lang];
 const effective = new Date(`${TERMS_EFFECTIVE}T00:00:00Z`).toLocaleDateString(LOCALE[lang], {
   dateStyle: 'long',
   timeZone: 'UTC',
 });
+const seller = SELLER_NAME ?? '';
+const contact = CONTACT_EMAIL ?? '';
 ---
 
 <Base
@@ -52,7 +61,597 @@ const effective = new Date(`${TERMS_EFFECTIVE}T00:00:00Z`).toLocaleDateString(LO
         })
       }
     </p>
-    {/* 009/T047g: the approved text, per language. */}
+    {
+      pick({
+        es: (
+          <>
+            <h2>1. Quién presta el servicio</h2>
+            <p>
+              URL Pocket Knife lo presta {seller}, persona física con actividad empresarial
+              residente en México. «URL Pocket Knife» es el nombre del servicio, no el de una
+              sociedad. Para cualquier cuestión, aclaración o reclamación sobre estas condiciones o
+              sobre tu suscripción, escribe a <a href={`mailto:${contact}`}>{contact}</a>. El domicilio físico y el teléfono figuran en
+              los recibos y facturas que envía Stripe, y los damos a quien los pida en esa misma
+              dirección.
+            </p>
+
+            <h2>2. A qué se aplican</h2>
+            <p>
+              Estas condiciones se aplican al <strong>plan de pago</strong> de URL Pocket Knife, que
+              contrata una persona con cuenta para su organización. Se puede contratar desde
+              cualquier país.
+            </p>
+            <p>
+              Las herramientas de la web y la API sin clave siguen siendo <strong>gratuitas y sin
+              cuenta</strong>, con sus límites de siempre, y no necesitan aceptar estas condiciones.
+              Tener una cuenta tampoco obliga a pagar: toda cuenta nueva tiene el plan de prueba,
+              sin coste.
+            </p>
+
+            <h2>3. Qué incluye el plan y cuánto cuesta</h2>
+            <p>
+              El plan de pago cuesta <strong>29 dólares estadounidenses (USD) al mes, impuestos
+              incluidos</strong>. Es el importe que se te cobra, sea cual sea tu país; la página de
+              pago y el recibo dicen qué parte es impuesto.
+            </p>
+            <p>
+              A cambio, tu organización tiene los límites ampliados del plan de pago: más análisis
+              por hora y por día en la API, lotes más grandes, más claves activas, un historial más
+              grande e informes más grandes. Los límites vigentes de cada plan se muestran en tu
+              cuenta y en la documentación de la API. Al llegar a un límite, la API responde que se
+              ha alcanzado, como en el plan de prueba: <strong>nunca se cobra nada extra por
+              uso</strong>.
+            </p>
+
+            <h2>4. Cómo se paga</h2>
+            <p>
+              El pago se hace en las páginas de <strong>Stripe</strong>, nuestro proveedor de pagos.
+              Tu tarjeta, tus datos de facturación y tus datos fiscales se introducen allí: URL
+              Pocket Knife no los recibe ni los guarda. Stripe emite un recibo de cada cobro, que
+              puedes ver y descargar desde «Gestionar la suscripción» en tu cuenta. Si necesitas un
+              CFDI, pídelo en <a href={`mailto:${contact}`}>{contact}</a> con tus datos fiscales, dentro del mes del cobro. Qué
+              compartimos con Stripe y qué guarda se explica en la{' '}
+              <a href="/es/about">página de privacidad</a>.
+            </p>
+            <p>
+              La suscripción se cobra <strong>por adelantado cada mes</strong>, desde el día en que
+              la contratas, hasta que la canceles: es un <strong>cobro automático
+              recurrente</strong> de 29 USD, el mismo día de cada mes. Recibirás un aviso por correo
+              al menos <strong>cinco días naturales</strong> antes de cada renovación, y puedes
+              cancelar sin penalización. El plan de pago se activa cuando Stripe confirma el pago.
+            </p>
+            <p>
+              Se cobra <strong>siempre en dólares estadounidenses</strong>. Si tu tarjeta está en
+              otra moneda, el cambio y sus posibles comisiones los aplica tu banco, no URL Pocket
+              Knife ni Stripe.
+            </p>
+            <p>
+              Stripe te escribe, a la dirección con la que pagas, antes de cada renovación, si un
+              cobro falla y si tu tarjeta está a punto de caducar.
+            </p>
+
+            <h2>5. Cancelar</h2>
+            <p>
+              Puedes cancelar en cualquier momento desde «Gestionar la suscripción», sin
+              penalización. Al cancelar <strong>conservas el plan de pago hasta el final del periodo
+              ya pagado</strong>; después tu organización vuelve al plan de prueba y no se te vuelve
+              a cobrar. Hasta esa fecha puedes reanudar la suscripción.
+            </p>
+            <p>
+              Volver al plan de prueba <strong>no borra nada</strong>: tus claves, tu historial y
+              tus informes siguen ahí. Lo que supere los límites del plan de prueba sigue
+              funcionando, pero no puedes crear más hasta volver a estar dentro de ellos o volver a
+              pagar.
+            </p>
+
+            <h2>6. Cobros que fallan</h2>
+            <p>
+              Si un cobro falla, conservas el plan de pago mientras Stripe lo reintenta durante unos
+              días; Stripe te escribe y tu cuenta te dice cómo cambiar la tarjeta. Si todos los
+              reintentos fallan, la suscripción termina, por lo general entre una y dos semanas
+              después del primer fallo, y tu organización vuelve al plan de prueba, sin perder nada,
+              como en la sección 5.
+            </p>
+
+            <h2>7. Reembolsos</h2>
+            <p>
+              El plan se activa al pagar y se puede usar desde ese momento, así que <strong>no se
+              reembolsan los meses ya empezados</strong>. Sí se reembolsan:
+            </p>
+            <ul>
+              <li>un cobro duplicado o hecho por error;</li>
+              <li>
+                un cobro hecho después de que cancelaras, si la cancelación ya debía haberlo
+                evitado;
+              </li>
+              <li>lo que exija la ley de protección al consumidor que te sea aplicable.</li>
+            </ul>
+            <p>
+              Los reembolsos se solicitan escribiendo a <a href={`mailto:${contact}`}>{contact}</a>, en los 30 días siguientes al cobro,
+              y los hace quien presta el servicio desde Stripe, a la misma tarjeta, por el importe
+              completo que pagaste.
+            </p>
+
+            <h2>8. Cambios de precio, de límites y de estas condiciones</h2>
+            <p>
+              Si cambiamos el precio del plan, las suscripciones existentes conservan el precio
+              anterior hasta que te avisemos por correo con al menos <strong>30 días</strong> de
+              antelación; si no estás de acuerdo, puedes cancelar antes de que se aplique. Las
+              suscripciones nuevas pagan el precio nuevo desde que se publica.
+            </p>
+            <p>
+              Igual con los límites: si se reducen, te avisamos con el mismo plazo. Si se amplían,
+              se aplican sin más.
+            </p>
+            <p>
+              Si cambiamos estas condiciones, publicamos la versión nueva en esta página con su
+              fecha de entrada en vigor y, si afecta a quien ya paga, te avisamos por correo con el
+              mismo plazo.
+            </p>
+
+            <h2>9. Uso aceptable</h2>
+            <p>
+              Usa el servicio para analizar enlaces y direcciones, que es para lo que existe. No lo
+              uses para:
+            </p>
+            <ul>
+              <li>
+                atacar, saturar o sondear sistemas de terceros sin permiso, ni intentar que nuestro
+                servidor alcance redes privadas;
+              </li>
+              <li>
+                saltarte los límites de tu plan, por ejemplo repartiendo el uso entre varias cuentas
+                u organizaciones;
+              </li>
+              <li>compartir tus claves fuera de tu organización o revenderlas;</li>
+              <li>cualquier actividad ilegal.</li>
+            </ul>
+            <p>
+              Si lo haces, podemos desactivar tu organización y te lo decimos por correo. Una
+              organización desactivada no puede usar sus claves; si tenía una suscripción, se
+              cancela al final del periodo pagado y no se renueva.
+            </p>
+
+            <h2>10. Disponibilidad y resultados</h2>
+            <p>
+              Hacemos lo razonable para que el servicio funcione, pero <strong>no garantizamos que
+              esté siempre disponible</strong> ni que responda en un tiempo concreto: puede haber
+              cortes, mantenimiento o fallos.
+            </p>
+            <p>
+              Los análisis describen lo que un enlace muestra en el momento de consultarlo y lo que
+              dicen las listas públicas que usamos. <strong>Ninguno dice que un enlace sea
+              seguro</strong>, y un enlace sin señales puede ser dañino. Úsalos como ayuda, no como
+              garantía.
+            </p>
+            <p>
+              En la medida en que la ley lo permita, nuestra responsabilidad frente a ti se limita a
+              lo que hayas pagado en los últimos 12 meses. Esto no limita los derechos que la ley te
+              da como consumidor.
+            </p>
+
+            <h2>11. Privacidad</h2>
+            <p>
+              Qué guardamos, durante cuánto tiempo y con qué proveedores se explica en la{' '}
+              <a href="/es/about">página de privacidad</a>, que forma parte de estas condiciones.
+              Del pago solo guardamos el estado de tu suscripción, nunca tus datos de pago.
+            </p>
+
+            <h2>12. Borrar la cuenta</h2>
+            <p>
+              Puedes borrar tu cuenta cuando quieras desde la propia cuenta. Si tienes una
+              suscripción activa, <strong>se cancela al momento, sin más cobros</strong>, y te lo
+              decimos antes de confirmar. Una cuenta que pasa 24 meses sin que nadie entre en ella ni
+              use una de sus claves se borra sola, con un aviso por correo 30 días antes, y su
+              suscripción se cancela igual.
+            </p>
+            <p>
+              Borrar la cuenta no reembolsa la parte del mes ya pagada, como en la sección 7; si
+              quieres conservar el plan hasta el final del mes, cancela primero la suscripción y
+              borra la cuenta después.
+            </p>
+
+            <h2>13. Ley aplicable</h2>
+            <p>
+              Estas condiciones se rigen por la ley de México. Nada en ellas limita los derechos que
+              la Ley Federal de Protección al Consumidor da a quien contrata como consumidor, que
+              son irrenunciables, ni su derecho a acudir a la Procuraduría Federal del Consumidor
+              (Profeco). Si contratas como consumidor desde otro país, conservas además los derechos
+              que la ley de tu país no permite renunciar.
+            </p>
+          </>
+        ),
+        en: (
+          <>
+            <h2>1. Who provides the service</h2>
+            <p>
+              URL Pocket Knife is provided by {seller}, an individual carrying on a business
+              activity, resident in Mexico. “URL Pocket Knife” is the name of the service, not of a
+              company. For any question, clarification or complaint about these terms or your
+              subscription, write to <a href={`mailto:${contact}`}>{contact}</a>. The physical address and phone number appear on the
+              receipts and invoices Stripe sends, and we give them to anyone who asks at that same
+              address.
+            </p>
+
+            <h2>2. What they apply to</h2>
+            <p>
+              These terms apply to the <strong>paid plan</strong> of URL Pocket Knife, which a person
+              with an account takes out for their organization. It can be taken out from any
+              country.
+            </p>
+            <p>
+              The web tools and the API without a key remain <strong>free and without an
+              account</strong>, with their usual limits, and do not require accepting these terms.
+              Having an account does not oblige you to pay either: every new account has the trial
+              plan, at no cost.
+            </p>
+
+            <h2>3. What the plan includes and what it costs</h2>
+            <p>
+              The paid plan costs <strong>29 US dollars (USD) a month, taxes included</strong>. That
+              is the amount you are charged, whatever your country; the payment page and the
+              receipt show how much of it is tax.
+            </p>
+            <p>
+              In return, your organization gets the higher limits of the paid plan: more analyses
+              per hour and per day in the API, larger batches, more active keys, a larger history
+              and larger reports. The current limits of each plan are shown in your account and in
+              the API documentation. When a limit is reached, the API says so, as in the trial plan:
+              <strong> nothing extra is ever charged for usage</strong>.
+            </p>
+
+            <h2>4. How you pay</h2>
+            <p>
+              Payment takes place on the pages of <strong>Stripe</strong>, our payment provider. Your
+              card, billing details and tax details are entered there: URL Pocket Knife neither
+              receives nor stores them. Stripe issues a receipt for each charge, which you can view
+              and download from “Manage the subscription” in your account. If you need a CFDI (a Mexican
+              tax invoice), request it at <a href={`mailto:${contact}`}>{contact}</a> with your tax details, within the month of the
+              charge. What we share with Stripe and what it keeps is explained on the{' '}
+              <a href="/en/about">privacy page</a>.
+            </p>
+            <p>
+              The subscription is charged <strong>in advance every month</strong>, from the day you
+              take it out, until you cancel it: it is an <strong>automatic recurring
+              charge</strong> of 29 USD, on the same day each month. You will receive an email at
+              least <strong>five calendar days</strong> before each renewal, and you can cancel
+              without penalty. The paid plan is activated once Stripe confirms the payment.
+            </p>
+            <p>
+              You are <strong>always charged in US dollars</strong>. If your card is in another
+              currency, the exchange and any fees are applied by your bank, not by URL Pocket Knife
+              or Stripe.
+            </p>
+            <p>
+              Stripe writes to the address you pay with before each renewal, if a charge fails and
+              if your card is about to expire.
+            </p>
+
+            <h2>5. Cancelling</h2>
+            <p>
+              You can cancel at any time from “Manage the subscription”, without penalty. When you
+              cancel, <strong>you keep the paid plan until the end of the period already paid
+              for</strong>; after that your organization returns to the trial plan and you are not
+              charged again. Until that date you can resume the subscription.
+            </p>
+            <p>
+              Returning to the trial plan <strong>deletes nothing</strong>: your keys, history and
+              reports stay. Whatever exceeds the trial plan's limits keeps working, but you cannot
+              create more until you are back within them or pay again.
+            </p>
+
+            <h2>6. Failed charges</h2>
+            <p>
+              If a charge fails, you keep the paid plan while Stripe retries it for a few days;
+              Stripe writes to you and your account tells you how to change your card. If every
+              retry fails, the subscription ends, usually one to two weeks after the first failure,
+              and your organization returns to the trial plan, losing nothing, as in section 5.
+            </p>
+
+            <h2>7. Refunds</h2>
+            <p>
+              The plan is activated on payment and can be used from that moment, so <strong>months
+              already started are not refunded</strong>. The following are refunded:
+            </p>
+            <ul>
+              <li>a duplicate or mistaken charge;</li>
+              <li>a charge made after you cancelled, if the cancellation should have prevented it;</li>
+              <li>whatever the consumer protection law that applies to you requires.</li>
+            </ul>
+            <p>
+              Refunds are requested by writing to <a href={`mailto:${contact}`}>{contact}</a>, within 30 days of the charge, and are made
+              by the provider of the service through Stripe, to the same card, for the full amount
+              you paid.
+            </p>
+
+            <h2>8. Changes to the price, the limits and these terms</h2>
+            <p>
+              If we change the price of the plan, existing subscriptions keep the previous price
+              until we notify you by email at least <strong>30 days</strong> in advance; if you do
+              not agree, you can cancel before it applies. New subscriptions pay the new price from
+              the moment it is published.
+            </p>
+            <p>
+              The same goes for the limits: if they are reduced, we notify you with the same notice.
+              If they are increased, they simply apply.
+            </p>
+            <p>
+              If we change these terms, we publish the new version on this page with its effective
+              date and, if it affects paying customers, we notify you by email with the same notice.
+            </p>
+
+            <h2>9. Acceptable use</h2>
+            <p>
+              Use the service to analyse links and addresses, which is what it is for. Do not use it
+              to:
+            </p>
+            <ul>
+              <li>
+                attack, flood or probe third-party systems without permission, or try to make our
+                server reach private networks;
+              </li>
+              <li>
+                get around the limits of your plan, for example by spreading usage across several
+                accounts or organizations;
+              </li>
+              <li>share your keys outside your organization or resell them;</li>
+              <li>any illegal activity.</li>
+            </ul>
+            <p>
+              If you do, we may deactivate your organization and will tell you by email. A
+              deactivated organization cannot use its keys; if it had a subscription, it is
+              cancelled at the end of the paid period and not renewed.
+            </p>
+
+            <h2>10. Availability and results</h2>
+            <p>
+              We do what is reasonable to keep the service running, but <strong>we do not guarantee
+              that it is always available</strong> or that it responds within a given time: there
+              may be outages, maintenance or failures.
+            </p>
+            <p>
+              The analyses describe what a link shows at the moment it is checked and what the
+              public lists we use say. <strong>None of them says that a link is safe</strong>, and a
+              link without signals can be harmful. Use them as an aid, not as a guarantee.
+            </p>
+            <p>
+              To the extent the law allows, our liability to you is limited to what you have paid in
+              the last 12 months. This does not limit the rights the law gives you as a consumer.
+            </p>
+
+            <h2>11. Privacy</h2>
+            <p>
+              What we keep, for how long and with which providers is explained on the{' '}
+              <a href="/en/about">privacy page</a>, which is part of these terms. Of the payment we
+              only keep the status of your subscription, never your payment details.
+            </p>
+
+            <h2>12. Deleting the account</h2>
+            <p>
+              You can delete your account whenever you like from the account itself. If you have an
+              active subscription, <strong>it is cancelled at once, with no further
+              charges</strong>, and we tell you so before you confirm. An account that goes 24
+              months without anyone signing in or using one of its keys is deleted automatically,
+              with an email 30 days before, and its subscription is cancelled the same way.
+            </p>
+            <p>
+              Deleting the account does not refund the part of the month already paid, as in
+              section 7; if you want to keep the plan until the end of the month, cancel the
+              subscription first and delete the account afterwards.
+            </p>
+
+            <h2>13. Governing law</h2>
+            <p>
+              These terms are governed by the law of Mexico. Nothing in them limits the rights that
+              Mexico's Federal Consumer Protection Law gives to whoever contracts as a consumer,
+              which cannot be waived, nor their right to go to the Federal Consumer Protection
+              Agency (Profeco). If you contract as a consumer from another country, you also keep
+              the rights that the law of your country does not allow you to waive.
+            </p>
+          </>
+        ),
+        de: (
+          <>
+            <h2>1. Wer den Dienst anbietet</h2>
+            <p>
+              URL Pocket Knife wird von {seller} angeboten, einer in Mexiko ansässigen natürlichen
+              Person mit Geschäftstätigkeit. «URL Pocket Knife» ist der Name des Dienstes, nicht
+              einer Gesellschaft. Für Fragen, Klärungen oder Beschwerden zu diesen Bedingungen oder
+              zu Ihrem Abonnement schreiben Sie an <a href={`mailto:${contact}`}>{contact}</a>. Die Geschäftsadresse und die
+              Telefonnummer stehen auf den Belegen und Rechnungen, die Stripe versendet, und wir
+              teilen sie allen mit, die unter derselben Adresse danach fragen.
+            </p>
+
+            <h2>2. Wofür sie gelten</h2>
+            <p>
+              Diese Bedingungen gelten für den <strong>kostenpflichtigen Plan</strong> von URL Pocket
+              Knife, den eine Person mit Konto für ihre Organisation abschliesst. Er kann aus jedem
+              Land abgeschlossen werden.
+            </p>
+            <p>
+              Die Werkzeuge der Website und die API ohne Schlüssel bleiben <strong>kostenlos und
+              ohne Konto</strong>, mit ihren üblichen Grenzen, und erfordern nicht, diese
+              Bedingungen zu akzeptieren. Ein Konto verpflichtet auch nicht zum Bezahlen: Jedes neue
+              Konto hat den kostenlosen Testplan.
+            </p>
+
+            <h2>3. Was der Plan umfasst und was er kostet</h2>
+            <p>
+              Der kostenpflichtige Plan kostet <strong>29 US-Dollar (USD) pro Monat, inklusive
+              Steuern</strong>. Das ist der Betrag, der Ihnen belastet wird, gleich aus welchem Land;
+              die Zahlungsseite und der Beleg zeigen, welcher Teil davon Steuer ist.
+            </p>
+            <p>
+              Dafür erhält Ihre Organisation die höheren Grenzen des kostenpflichtigen Plans: mehr
+              Analysen pro Stunde und pro Tag in der API, grössere Stapel, mehr aktive Schlüssel,
+              einen grösseren Verlauf und grössere Berichte. Die aktuellen Grenzen jedes Plans
+              stehen in Ihrem Konto und in der API-Dokumentation. Wird eine Grenze erreicht, meldet
+              die API das, wie im Testplan: <strong>Für die Nutzung wird nie etwas zusätzlich
+              berechnet</strong>.
+            </p>
+
+            <h2>4. Wie Sie bezahlen</h2>
+            <p>
+              Bezahlt wird auf den Seiten von <strong>Stripe</strong>, unserem Zahlungsanbieter.
+              Ihre Karte, Ihre Rechnungs- und Steuerdaten geben Sie dort ein: URL Pocket Knife
+              erhält und speichert sie nicht. Stripe stellt für jede Belastung einen Beleg aus, den
+              Sie unter «Abo verwalten» in Ihrem Konto ansehen und herunterladen können. Wenn
+              Sie ein CFDI (eine mexikanische Steuerrechnung) brauchen, fordern Sie es unter <a href={`mailto:${contact}`}>{contact}</a>{' '}
+              mit Ihren Steuerdaten an, im Monat der Belastung. Was wir mit Stripe teilen und was
+              Stripe speichert, erklärt die <a href="/de/about">Datenschutzseite</a>.
+            </p>
+            <p>
+              Das Abonnement wird <strong>jeden Monat im Voraus</strong> belastet, ab dem Tag des
+              Abschlusses, bis Sie es kündigen: Es ist eine <strong>automatisch wiederkehrende
+              Belastung</strong> von 29 USD, jeden Monat am selben Tag. Sie erhalten mindestens{' '}
+              <strong>fünf Kalendertage</strong> vor jeder Verlängerung eine E-Mail und können ohne
+              Strafe kündigen. Der kostenpflichtige Plan wird aktiviert, sobald Stripe die Zahlung
+              bestätigt.
+            </p>
+            <p>
+              Belastet wird <strong>immer in US-Dollar</strong>. Lautet Ihre Karte auf eine andere
+              Währung, wendet Ihre Bank den Wechselkurs und allfällige Gebühren an, nicht URL Pocket
+              Knife und nicht Stripe.
+            </p>
+            <p>
+              Stripe schreibt Ihnen an die Adresse, mit der Sie bezahlen, vor jeder Verlängerung,
+              wenn eine Belastung fehlschlägt und wenn Ihre Karte bald abläuft.
+            </p>
+
+            <h2>5. Kündigen</h2>
+            <p>
+              Sie können jederzeit unter «Abo verwalten» ohne Strafe kündigen. Nach der
+              Kündigung <strong>behalten Sie den kostenpflichtigen Plan bis zum Ende des bereits
+              bezahlten Zeitraums</strong>; danach kehrt Ihre Organisation zum Testplan zurück, und
+              es wird nichts mehr belastet. Bis zu diesem Datum können Sie das Abonnement
+              fortsetzen.
+            </p>
+            <p>
+              Die Rückkehr zum Testplan <strong>löscht nichts</strong>: Ihre Schlüssel, Ihr Verlauf
+              und Ihre Berichte bleiben. Was die Grenzen des Testplans überschreitet, funktioniert
+              weiter, aber Sie können nichts Neues anlegen, bis Sie wieder innerhalb der Grenzen
+              sind oder wieder bezahlen.
+            </p>
+
+            <h2>6. Fehlgeschlagene Belastungen</h2>
+            <p>
+              Schlägt eine Belastung fehl, behalten Sie den kostenpflichtigen Plan, während Stripe es
+              einige Tage lang erneut versucht; Stripe schreibt Ihnen, und Ihr Konto zeigt, wie Sie
+              die Karte ändern. Schlagen alle Versuche fehl, endet das Abonnement, in der Regel ein
+              bis zwei Wochen nach dem ersten Fehlschlag, und Ihre Organisation kehrt zum Testplan
+              zurück, ohne etwas zu verlieren, wie in Abschnitt 5.
+            </p>
+
+            <h2>7. Rückerstattungen</h2>
+            <p>
+              Der Plan wird mit der Zahlung aktiviert und ist ab dann nutzbar, daher{' '}
+              <strong>werden angefangene Monate nicht erstattet</strong>. Erstattet werden:
+            </p>
+            <ul>
+              <li>eine doppelte oder irrtümliche Belastung;</li>
+              <li>
+                eine Belastung nach Ihrer Kündigung, wenn die Kündigung sie hätte verhindern sollen;
+              </li>
+              <li>was das für Sie geltende Konsumentenschutzrecht verlangt.</li>
+            </ul>
+            <p>
+              Rückerstattungen beantragen Sie per E-Mail an <a href={`mailto:${contact}`}>{contact}</a>, innerhalb von 30 Tagen nach der
+              Belastung. Sie erfolgen durch den Anbieter des Dienstes über Stripe, auf dieselbe
+              Karte und in voller Höhe des bezahlten Betrags.
+            </p>
+
+            <h2>8. Änderungen von Preis, Grenzen und diesen Bedingungen</h2>
+            <p>
+              Ändern wir den Preis des Plans, behalten bestehende Abonnements den bisherigen Preis,
+              bis wir Sie mindestens <strong>30 Tage</strong> im Voraus per E-Mail informieren; sind
+              Sie nicht einverstanden, können Sie vorher kündigen. Neue Abonnements zahlen den neuen
+              Preis ab seiner Veröffentlichung.
+            </p>
+            <p>
+              Ebenso bei den Grenzen: Werden sie gesenkt, informieren wir Sie mit derselben Frist.
+              Werden sie erhöht, gelten sie einfach.
+            </p>
+            <p>
+              Ändern wir diese Bedingungen, veröffentlichen wir die neue Fassung auf dieser Seite mit
+              ihrem Gültigkeitsdatum und informieren zahlende Kundinnen und Kunden, die sie
+              betrifft, per E-Mail mit derselben Frist.
+            </p>
+
+            <h2>9. Zulässige Nutzung</h2>
+            <p>
+              Nutzen Sie den Dienst, um Links und Adressen zu analysieren, dafür ist er da. Nutzen
+              Sie ihn nicht, um:
+            </p>
+            <ul>
+              <li>
+                Systeme Dritter ohne Erlaubnis anzugreifen, zu überlasten oder abzutasten, oder
+                unseren Server private Netze erreichen zu lassen;
+              </li>
+              <li>
+                die Grenzen Ihres Plans zu umgehen, etwa indem Sie die Nutzung auf mehrere Konten
+                oder Organisationen verteilen;
+              </li>
+              <li>Ihre Schlüssel ausserhalb Ihrer Organisation weiterzugeben oder weiterzuverkaufen;</li>
+              <li>rechtswidrige Tätigkeiten.</li>
+            </ul>
+            <p>
+              Tun Sie es doch, können wir Ihre Organisation deaktivieren und teilen Ihnen das per
+              E-Mail mit. Eine deaktivierte Organisation kann ihre Schlüssel nicht nutzen; ein
+              Abonnement wird zum Ende des bezahlten Zeitraums gekündigt und nicht verlängert.
+            </p>
+
+            <h2>10. Verfügbarkeit und Ergebnisse</h2>
+            <p>
+              Wir tun das Zumutbare, damit der Dienst funktioniert, <strong>garantieren aber nicht,
+              dass er immer verfügbar ist</strong> oder in einer bestimmten Zeit antwortet: Es kann
+              Ausfälle, Wartung oder Fehler geben.
+            </p>
+            <p>
+              Die Analysen beschreiben, was ein Link zum Zeitpunkt der Prüfung zeigt und was die
+              öffentlichen Listen sagen, die wir verwenden. <strong>Keine davon sagt, dass ein Link
+              sicher ist</strong>, und ein Link ohne Signale kann schädlich sein. Nutzen Sie sie als
+              Hilfe, nicht als Garantie.
+            </p>
+            <p>
+              Soweit das Gesetz es zulässt, ist unsere Haftung Ihnen gegenüber auf den Betrag
+              beschränkt, den Sie in den letzten 12 Monaten bezahlt haben. Das schränkt die Rechte
+              nicht ein, die Ihnen das Gesetz als Konsumentin oder Konsument gibt.
+            </p>
+
+            <h2>11. Datenschutz</h2>
+            <p>
+              Was wir speichern, wie lange und mit welchen Anbietern, erklärt die{' '}
+              <a href="/de/about">Datenschutzseite</a>, die Teil dieser Bedingungen ist. Von der
+              Zahlung speichern wir nur den Status Ihres Abonnements, nie Ihre Zahlungsdaten.
+            </p>
+
+            <h2>12. Das Konto löschen</h2>
+            <p>
+              Sie können Ihr Konto jederzeit im Konto selbst löschen. Haben Sie ein aktives
+              Abonnement, <strong>wird es sofort gekündigt, ohne weitere Belastungen</strong>, und
+              wir sagen Ihnen das, bevor Sie bestätigen. Ein Konto, in das sich 24 Monate lang
+              niemand anmeldet und dessen Schlüssel niemand nutzt, wird automatisch gelöscht, mit
+              einer E-Mail 30 Tage vorher, und sein Abonnement wird ebenso gekündigt.
+            </p>
+            <p>
+              Das Löschen des Kontos erstattet den bereits bezahlten Teil des Monats nicht, wie in
+              Abschnitt 7; wenn Sie den Plan bis zum Monatsende behalten möchten, kündigen Sie zuerst
+              das Abonnement und löschen danach das Konto.
+            </p>
+
+            <h2>13. Anwendbares Recht</h2>
+            <p>
+              Diese Bedingungen unterstehen mexikanischem Recht. Nichts darin schränkt die Rechte
+              ein, die das mexikanische Bundesgesetz zum Konsumentenschutz (Ley Federal de
+              Protección al Consumidor) Konsumentinnen und Konsumenten gibt und auf die nicht
+              verzichtet werden kann, noch ihr Recht, sich an die Bundesbehörde für Konsumentenschutz
+              (Profeco) zu wenden. Schliessen Sie den Vertrag als Konsumentin oder Konsument aus
+              einem anderen Land ab, behalten Sie zudem die Rechte, auf die Sie nach dem Recht Ihres
+              Landes nicht verzichten können.
+            </p>
+          </>
+        ),
+      })
+    }
   </article>
 </Base>
-

@@ -692,7 +692,7 @@
   "ui.account.change.done": "Address changed. We closed your other sessions and told the previous address.",
   "ui.account.delete": "Delete the account",
   "ui.account.delete.what": "Your address and your sessions are deleted, and your keys stop working in under a minute. It cannot be undone.",
-  "ui.account.delete.billing": "Your paid subscription will be cancelled at once, with no more charges.",
+  "ui.account.delete.billing": "Your paid subscription will be cancelled at once, with no more charges. The part of the month already paid is not refunded: to keep the plan until the end of the month, cancel the subscription first.",
   "ui.account.delete.type": "Type your address to confirm",
   "ui.account.delete.button": "Delete the account",
   "ui.account.delete.mismatch": "That address does not match the one of your account.",

@@ -692,7 +692,7 @@
   "ui.account.change.done": "Dirección cambiada. Hemos cerrado tus demás sesiones y avisado a la dirección anterior.",
   "ui.account.delete": "Borrar la cuenta",
   "ui.account.delete.what": "Se borran tu dirección y tus sesiones, y tus claves dejan de funcionar en menos de un minuto. No se puede deshacer.",
-  "ui.account.delete.billing": "Tu suscripción de pago se cancelará al momento, sin más cobros.",
+  "ui.account.delete.billing": "Tu suscripción de pago se cancelará al momento, sin más cobros. La parte del mes ya pagada no se reembolsa: si quieres conservar el plan hasta el final del mes, cancela primero la suscripción.",
   "ui.account.delete.type": "Escribe tu dirección para confirmar",
   "ui.account.delete.button": "Borrar la cuenta",
   "ui.account.delete.mismatch": "La dirección no coincide con la de tu cuenta.",
