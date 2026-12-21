@@ -74,3 +74,15 @@ catálogo sigue en la 1.14.0.
 SC-003 y vigila que un cambio futuro del limpiador no altere en silencio las URLs legítimas de la 012.
 Si se añaden casos a `explain/legit.json`, se regenera con la salida de ese momento y se revisa la
 diferencia.
+
+## Publicación (2026-12-20)
+
+La persona llevó `main` y `production` a `f16be9a`, que publica la 018, y actualizó el servidor.
+Comprobado contra el despliegue el mismo día (registro en
+`specs/001-mvp-url-toolkit/validation/deployment-run.md`):
+
+- `/v1/openapi.json` declara la 1.23.0, y `/v1/clean` sigue con el catálogo 1.14.0.
+- Los escenarios del quickstart por la API (`clean`, `keep`, los tres fragmentos que se conservan,
+  `explain`, `diff` y la fase 1 de `check`) dan lo mismo que en local.
+- La web publicada en `/es/`, `/en/` y `/de/` lleva los textos nuevos. El comportamiento en el
+  navegador no se volvió a probar en producción: es el mismo build que pasó las e2e.

@@ -800,11 +800,16 @@ En orden de utilidad, no de dificultad.
 Lo que hoy no se detecta y podría detectarse, por lo que aporta frente a lo que cuesta. Cada regla
 nueva añade al menos un caso al corpus (Principio VI y Principio X).
 
-**Nueve de estas candidatas están ya especificadas** en
+**Nueve de estas candidatas salieron en**
 [`specs/012-url-signals/`](../specs/012-url-signals/), repartidas en tres etapas por lo que
 necesita cada una (A: sin datos nuevos; B: listas cortas en el catálogo; C: criterio de
-interpretación). Especificado no es decidido: ninguna está implementada, y la tabla de abajo dice en
-qué etapa cae cada una.
+interpretación). Las tres etapas están publicadas desde el 2026-12-15, y la tabla de abajo dice en
+qué etapa cae cada una. Con A13, que ya estaba hecha, y A1 y A6, descartadas, **no queda ninguna
+candidata abierta**.
+
+**A4 no existe.** El número quedó sin asignar al redactar el compendio (2026-12-12): no aparece en
+ninguna versión de esta tabla. No se reutiliza, para que A1–A13 sigan nombrando lo mismo en la 012 y
+en el historial, como con las tareas.
 
 **A1 está descartada**, y no por coste: **011 FR-011** decidió el 2026-12-11 que un subdominio que
 contiene el nombre de otro sitio no es una señal propia, porque lo cubre destacar el dominio

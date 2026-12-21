@@ -425,8 +425,9 @@ precisa la 011 (Smart Check, fase 2), sin herramientas ni endpoints nuevos y sin
   sirvió al analizador una verificación anti-robots que se envía sola: un verdadero positivo. Un
   script externo (SimpleSAMLphp) no se ve.
 
-**El seguimiento dentro del fragmento** (`specs/018-fragment-tracking`) está **implementada en local**
-desde el 2026-12-20, sin publicar, y es la feature activa de Spec Kit. Es la candidata T4 del
+**El seguimiento dentro del fragmento** (`specs/018-fragment-tracking`) está **publicada** desde el
+2026-12-20 (`production` en `f16be9a`; contrato 1.23.0) y es la feature activa de Spec Kit. Se hizo en
+local el mismo día, con las puertas de calidad en verde. Es la candidata T4 del
 compendio de seguimiento, la última sin hacer. Enmienda la 001 (Smart Cleaner FR-010 y FR-014,
 Explain URL FR-051, URL Diff FR-041) y precisa la 011 (FR-012), sin herramientas, endpoints, reglas ni
 peticiones nuevas; **el catálogo no cambia de versión** (1.14.0), el contrato pasa a la **1.23.0**:

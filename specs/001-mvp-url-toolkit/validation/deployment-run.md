@@ -239,6 +239,24 @@ de CI ni la salida de `infrastructure/check-selfhosted.sh` de esta publicación 
 | `POST /v1/check` con `follow: true` y el mismo enlace | ✅ `no-signals`, `catalogVersion` 1.13.0, `destination.domains: 2` |
 | La web, `/es/`, `/en/` y `/de/`, páginas de Redirect Inspector y Smart Check | ✅ llevan `ui.inspect.domains`, `ui.check.domains`, `ui.check.title.cookie-loop`, `inspect.cookie-loop` y `chain-cookie-loop` |
 
+## La 018, el seguimiento dentro del fragmento (2026-12-20)
+
+`main` y `production` avanzaron de `93cd90c` a `f16be9a`, con la 018 (`f16be9a`; contrato 1.23.0, el
+catálogo sigue en la 1.14.0) y un commit de documentos (`617df37`). Sin cambios en las reglas de
+salida ni migraciones. Ni el resultado de CI ni la salida de `infrastructure/check-selfhosted.sh` de
+esta publicación se revisaron aquí. Todas las URLs de prueba son de `example.com`.
+
+| Comprobación | Resultado |
+|---|---|
+| `GET /v1/openapi.json` | ✅ contrato 1.23.0 |
+| `POST /v1/clean` con `#utm_source=x&utm_medium=y`, `#xtor=RSS-1` y `?utm_source=a#utm_source=b&seccion=3` | ✅ sin `#` en los dos primeros y `https://example.com/#seccion=3` en el tercero, cada parámetro con su `location`; `catalogVersion` 1.14.0 |
+| Lo mismo con `"keep":["utm_source"]` | ✅ sin cambios, nada quitado |
+| `POST /v1/clean` con `#/carrito?utm_source=x`, `#utm_source=x:~:text=frase` y `#seccion&utm_source=x` | ✅ sin cambios |
+| `POST /v1/explain` con `#utm_source=x&seccion=3` | ✅ dos partes `fragment-param`, con `explain.part.param.tracking` y `explain.part.fragment.param` |
+| `POST /v1/diff` con `#utm_source=a` frente a `#utm_source=b` e `ignoreTracking` | ✅ equivalentes |
+| `POST /v1/check` (fase 1) con `#utm_source=x` | ✅ `tracking.removed: 1`, `cleaned` sin `#`, nivel `pending`, el mismo que sin el seguimiento |
+| La web, `/es/`, `/en/` y `/de/` | ✅ llevan `ui.clean.location.fragment` y `ui.explain.component.fragment-param` en los tres idiomas |
+
 ## La 017, el formulario que se envía al cargar (2026-12-19)
 
 `main` y `production` avanzaron de `2e057d4` a `b76b639`, con la 017 (`b76b639`; catálogo 1.14.0 y

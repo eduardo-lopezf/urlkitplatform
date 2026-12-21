@@ -175,8 +175,8 @@ su dominio definitivo**.
   también los parámetros del catálogo que van detrás de `#` cuando el fragmento tiene forma de
   consulta (`#utm_source=x&…`, `#xtor=…`), y dice que estaban «en el fragmento»; Explain URL los
   describe y URL Diff los ignora con «ignorar parámetros de seguimiento». Las rutas de aplicación
-  (`#/…`, `#!/…`) y los fragmentos de texto (`#:~:text=`) no se tocan. Hecho en local el 2026-12-20,
-  sin publicar (contrato 1.23.0; el catálogo no cambia).
+  (`#/…`, `#!/…`) y los fragmentos de texto (`#:~:text=`) no se tocan. Publicado el 2026-12-20
+  (contrato 1.23.0; el catálogo no cambia).
 
 Pendiente:
 
@@ -206,6 +206,9 @@ Candidatas de los compendios **sin spec**, que entran solo si la persona lo deci
   T2, T3, T5 y T7 están hechas en el catálogo 1.11.0, publicado el 2026-12-16: `s` y `t` del botón de
   compartir de X, Adobe `adobe_mc`, AT Internet `xtor`, las redes de afiliación en modo `max` y una
   prueba de que ninguna regla toca parámetros de firma.
+- Del de ataques ([docs/compendio-ataques-url.md](docs/compendio-ataques-url.md)): ninguna. Nueve
+  son las señales de la [012](specs/012-url-signals/), A13 estaba hecha desde la 001, y A1 y A6 se
+  descartaron (un subdominio con el nombre de otro sitio y el combosquatting). A4 nunca se asignó.
 - Del de acortadores ([docs/compendio-acortadores-redirecciones.md](docs/compendio-acortadores-redirecciones.md)):
   ninguna. R4 y R6 están hechas con la [016](specs/016-chain-behavior/), R3 se descartó en ella, R5 es
   la [017](specs/017-auto-submit-form/) y R7 la [015](specs/015-proofpoint-unwrap/).
