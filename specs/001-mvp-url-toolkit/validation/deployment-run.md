@@ -272,6 +272,20 @@ se revisaron aquí.
 | `POST /v1/reputation` con el mismo enlace | ✅ `chain.state: "incomplete"`; la dirección del formulario, buscada en TweetFeed como último elemento de `hops` |
 | La web, `/es/`, `/en/` y `/de/`, páginas de Redirect Inspector y Smart Check | ✅ llevan los textos `inspect.form-submit` y `check.reason.chain-form-submit` |
 
+## Las condiciones del servicio (2026-12-21)
+
+Publicadas con `production` en `3d9bbb1` (009/T047g); solo la web, la API no cambia.
+
+| Comprobación | Resultado |
+|---|---|
+| `/es/terms/`, `/en/terms/`, `/de/terms/` | ✅ 200, trece secciones, `lang` `es`, `en` y `de-CH`, «en vigor desde el 21 de diciembre de 2026» |
+| Enlace del pie en `/es/`, `/en/` y `/de/` | ✅ |
+| Marcas del borrador y «ß» en la página alemana | ✅ ninguna |
+| Cabeceras (HSTS, CSP) | ✅ las de siempre |
+| Correo de contacto | ❌ → ✅ Cloudflare lo ocultaba: _Email Address Obfuscation_, activada por defecto, cambiaba las tres apariciones por enlaces a `/cdn-cgi/l/email-protection` e inyectaba `email-decode.min.js`, que la CSP deja pasar por ser del mismo origen; sin JavaScript no se veía. Se apagó desde _Security → Settings_ y al momento las tres páginas dan tres `mailto:` cada una, sin `/cdn-cgi` |
+| URL de las condiciones en los datos públicos de la cuenta real de Stripe (T047h) | ✅ guardada |
+| «Pasar al plan de pago» en `/es/account/`, con una cuenta real | ✅ abre el Checkout real con la casilla de las condiciones (lo comprobó la persona; se salió sin pagar). Los pagos quedan abiertos |
+
 ## Correo de las cuentas (2026-12-16)
 
 Scaleway Transactional Email, región `fr-par`, con los pasos de `infrastructure/README.md`,

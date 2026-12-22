@@ -56,7 +56,9 @@ navegador. El registro está en `specs/001-mvp-url-toolkit/validation/`, en `dep
 `production-run.md`. De ahí salió una trampa que conviene recordar: **Cloudflare inyecta su baliza
 de analítica por defecto** en los nombres en modo proxy que sirven HTML, aunque no haya nada creado
 en Web Analytics; la CSP la bloqueaba, y se apagó el 2026-12-08 desde _Web Analytics → Manage site_.
-Repásalo con cada nombre nuevo. **GitHub Pages**, el servicio del
+Igual con **_Email Address Obfuscation_**, que viene activada: cambiaba cada correo de las páginas por
+un enlace a `/cdn-cgi/l/email-protection` y un script suyo, y se apagó el 2026-12-21 desde
+_Security → Settings_ al publicar las condiciones. Repásalo con cada nombre nuevo. **GitHub Pages**, el servicio del
 repositorio, no se usa y debe quedar en `Source: None`: se parece en los ajustes, pero no compila.
 
 **T111 está hecha** (2026-12-01): la API corre en un **Hetzner CPX22, x86_64 y no Arm**, en Helsinki, con Ubuntu
@@ -218,14 +220,16 @@ puertas de calidad en verde; su despliegue va con el resto (T112–T114):
 
 La v3, séptima parte (`specs/009-paid-plans`, planes de pago), está **implementada en local**
 y validada contra Stripe en modo de prueba (T047; seis hallazgos, corregidos, en
-`validation/quickstart.md`); su despliegue va con el resto (T112–T114). Las pruebas automáticas usan
+`validation/quickstart.md`). **Los pagos están abiertos en producción desde el 2026-12-21**: con las
+tres variables de Stripe en el `.env` del VPS y las condiciones publicadas, el botón de la cuenta abre
+el Checkout real con la casilla de las condiciones. Las pruebas automáticas usan
 un proveedor en memoria. La cuenta de Stripe es **mexicana** y su fila de `docs/privacidad.md` ya está cerrada (2026-12-08),
 con lo que implica: el tratamiento de los datos de pago no ocurre en la UE. Las **condiciones del
 servicio** están escritas en `/[lang]/terms` y en vigor desde el 2026-12-21 (`apps/web/src/lib/terms.ts`),
 aprobadas por la persona **sin revisión jurídica previa** (`validation/terms-draft.md`, «Aprobado»). No
 escribas en el repositorio el domicilio ni el teléfono de quien vende: están en Stripe. Quedan lo que
 exige vender como persona física en México (`validation/seller.md`: régimen e IVA y CFDI, con el
-contador), la URL de las condiciones en los datos públicos de Stripe (T047h) y la prueba de SC-007 con personas:
+contador; su URL está en los datos públicos de Stripe desde el mismo día) y la prueba de SC-007 con personas:
 
 - Stripe por su API REST, **sin SDK** (`apps/api/src/billing/stripe.ts`, `Stripe-Version` fijada), con
   Checkout y Customer Portal alojados: la web no carga scripts de Stripe y URL Pocket Knife no recibe datos de

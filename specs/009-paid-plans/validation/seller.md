@@ -85,6 +85,11 @@ sociedad que separe su patrimonio. Es una pregunta para el abogado (sección 10 
    renovación, endpoint de avisos y las tres variables en el `.env` del VPS (`infrastructure/README.md`,
    «Pagos (Stripe)»). **Es el último paso: con las tres variables, los pagos quedan abiertos.**
 
+**Abiertos el 2026-12-21**, con los pasos 1 y 2 sin terminar por decisión de la persona («Decidido
+(2026-12-20)»): las condiciones están publicadas, su URL está en Stripe y el botón de la cuenta abrió el
+Checkout real con la casilla de las condiciones. Siguen pendientes el contador (preguntas 1 a 4) y el
+abogado.
+
 ## Fuentes (consultadas el 2026-12-19)
 
 - [LFPC](https://www.diputados.gob.mx/LeyesBiblio/pdf/LFPC.pdf), texto con la última reforma del

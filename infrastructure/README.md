@@ -394,8 +394,9 @@ desactiva en cada sesión de pago (009 research R6).
 
 La API llama a `api.stripe.com` por HTTPS: las reglas de salida lo permiten (es una dirección
 pública). El aviso solo hace que la API lea la suscripción en Stripe; además, cada hora repasa las que
-no han terminado. Stripe necesita su fila en `docs/privacidad.md` confirmada **antes de abrir los
-pagos al público**, igual que las condiciones del servicio y lo pendiente de 009 `validation/seller.md`.
+no han terminado. Los pagos están **abiertos desde el 2026-12-21**, con la fila de Stripe en
+`docs/privacidad.md` cerrada y las condiciones del servicio publicadas; lo pendiente de 009
+`validation/seller.md` (contador y revisión jurídica) sigue abierto por decisión de la persona.
 
 En desarrollo, con una cuenta de Stripe en modo de prueba, los avisos se reenvían a la API local con
 la CLI de Stripe, que imprime el `whsec_…` que va en `.env`:

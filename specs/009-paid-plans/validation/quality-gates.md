@@ -69,3 +69,8 @@ persona en `apps/web/src/lib/terms.ts` y `TERMS_EFFECTIVE = '2026-12-21'`:
 
 `headers.spec.ts` acepta ahora `/es/terms` entre los enlaces válidos cuando las condiciones están en
 vigor; con `TERMS_EFFECTIVE = null` sigue sin aceptarlo.
+
+Publicadas el 2026-12-21 (`production` en `3d9bbb1`, que añade un guion opcional al título alemán para
+320 px). La comprobación en producción y el correo que ocultaba Cloudflare están en 001
+`validation/deployment-run.md`, «Las condiciones del servicio».
+
