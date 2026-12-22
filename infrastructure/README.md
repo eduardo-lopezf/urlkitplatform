@@ -588,6 +588,7 @@ puesto:
 | Preset de framework         | `None`                            |
 | Comando de build            | `pnpm --filter @urlkit/web build` |
 | Variable `PUBLIC_API_URL`   | `https://api.urlpocketknife.com`  |
+| Variable `PUBLIC_SITE_URL`  | `https://urlpocketknife.com`      |
 | Variable `NODE_VERSION`     | `24`                              |
 | Rama de producción          | `production`                      |
 | Despliegues de vista previa | desactivados                      |
@@ -596,8 +597,13 @@ puesto:
   esperar a CI. Ver "Publicar una versión".
 - Sin vistas previas: cada rama tendría una copia pública en `*.pages.dev` que llama a la API de
   producción. CORS solo admite `WEB_ORIGIN`, así que su Redirect Inspector fallaría igualmente.
+  El 2026-12-21 se vio que estaban activadas para todas las ramas y se desactivaron ese día; las
+  copias ya publicadas siguen en línea hasta que se borren.
 - `PUBLIC_API_URL` se fija en el build: decide a qué API llama Redirect Inspector y qué origen
   admite la CSP (`connect-src`). Cambiarla exige volver a desplegar la web.
+- `PUBLIC_SITE_URL` (001/T115) es el origen público de la web: sale en `sitemap.xml`, en `robots.txt` y
+  en las direcciones canónicas y por idioma. Sin ella, el build de Pages falla a propósito y sigue en
+  línea la versión anterior. Está puesta en el entorno de producción desde el 2026-12-21.
 - **Cloudflare inyecta su baliza de analítica por defecto** en los nombres en modo proxy que
   sirven HTML, sin que haya nada creado en Web Analytics: `static.cloudflareinsights.com/beacon.min.js`,
   solo cuando el `User-Agent` es de un navegador. La CSP lo bloquea, pero el sitio no debe depender

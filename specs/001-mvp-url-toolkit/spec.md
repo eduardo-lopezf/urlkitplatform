@@ -274,6 +274,10 @@ de "enviar a" y comprobar que la URL se conserva en cada paso.
   navegador y permitir cambiarlo. *(Enmendado el 2026-12-13)*: la web añade el alemán estándar suizo
   (de-CH) en `/de/`, con un selector de tres banderas; la API, los correos y los informes siguen en
   español e inglés (`specs/014-swiss-german-ui`).
+- **FR-007a** *(2026-12-21)*: Los buscadores MUST poder encontrar cada página pública en sus tres
+  idiomas: un mapa del sitio (`/sitemap.xml`, nombrado en `/robots.txt`) y, en cada página, su
+  dirección canónica y sus versiones por idioma, con direcciones absolutas. Las páginas de la cuenta
+  no van en el mapa. Los enlaces internos MUST apuntar a la dirección que responde sin redirigir.
 - **FR-008**: Ante una entrada inválida, toda herramienta MUST mostrar un error que identifique
   la parte problemática; nunca un resultado silenciosamente incorrecto.
 - **FR-009**: Las cinco herramientas MUST estar disponibles mediante una API pública, versionada y

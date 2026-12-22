@@ -222,7 +222,7 @@ test('renders the chain and "Limpiar destino" opens the cleaner with it', async 
   expect(calls).toBe(1);
   await expectAccessible(page);
   await page.getByRole('link', { name: 'Limpiar destino' }).click();
-  await expect(page).toHaveURL(/\/es\/clean#u=/);
+  await expect(page).toHaveURL(/\/es\/clean\/#u=/);
   await expect(page.locator('#clean-output')).toHaveText('https://destino.example/a');
 });
 

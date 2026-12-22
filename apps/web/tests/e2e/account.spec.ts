@@ -121,7 +121,7 @@ test('signs in with the code and shows the account', async ({ page }) => {
   await expect(page.getByText('Te quedan 4 intentos')).toBeVisible();
   await fill(page, 'Código de 6 cifras', '123456');
   await page.getByRole('button', { name: 'Entrar' }).click();
-  await expect(page).toHaveURL(/\/es\/account$/);
+  await expect(page).toHaveURL(/\/es\/account\/$/);
   await expect(page.getByText('ana@example.com')).toBeVisible();
   await expect(page.getByText('cuenta-abcd2345')).toBeVisible();
   await expect(page.getByText('Quedan 29')).toBeVisible();
@@ -145,7 +145,7 @@ test('a link only signs in when "Entrar" is pressed, and leaves the address bar 
   expect(calls.some((c) => c.path === '/verify')).toBe(false);
   await expectAccessible(page);
   await page.getByRole('button', { name: 'Entrar' }).click();
-  await expect(page).toHaveURL(/\/es\/account$/);
+  await expect(page).toHaveURL(/\/es\/account\/$/);
   expect(calls.find((c) => c.path === '/verify')?.body).toEqual({ link: LINK });
 });
 
@@ -161,20 +161,20 @@ test('signing out in one tab sends the other one to sign-in', async ({ page, con
   await other.goto('/es/account');
   await expect(other.getByText('ana@example.com')).toBeVisible();
   await other.getByRole('button', { name: 'Salir', exact: true }).click();
-  await expect(other).toHaveURL(/\/es\/account\/sign-in$/);
-  await expect(page).toHaveURL(/\/es\/account\/sign-in$/);
+  await expect(other).toHaveURL(/\/es\/account\/sign-in\/$/);
+  await expect(page).toHaveURL(/\/es\/account\/sign-in\/$/);
 });
 
 test('the header of every page links to the account (006, FR-061)', async ({ page }) => {
   await page.goto('/es/');
   await page.getByRole('banner').getByRole('link', { name: 'Cuenta' }).click();
-  await page.waitForURL(/\/es\/account\/sign-in$/);
+  await page.waitForURL(/\/es\/account\/sign-in\/$/);
 });
 
 test('the account page without a session goes to sign-in', async ({ page }) => {
   await fakeAccountApi(page);
   await page.goto('/es/account');
-  await expect(page).toHaveURL(/\/es\/account\/sign-in$/);
+  await expect(page).toHaveURL(/\/es\/account\/sign-in\/$/);
 });
 
 test('the English pages are accessible and fit the viewport', async ({ page }) => {
@@ -211,7 +211,7 @@ test('creates a key, shows it once with a copy button, and revokes it after conf
   await expect(page.locator('pre')).toContainText(`authorization: Bearer ${key}`);
   await expect(
     page.getByRole('link', { name: 'Ejemplos y límites, en la página de la API.' }),
-  ).toHaveAttribute('href', '/es/api');
+  ).toHaveAttribute('href', '/es/api/');
   await expectAccessible(page);
   await page.getByRole('button', { name: 'Crear una clave' }).click();
   await page.getByRole('button', { name: 'Crear una clave' }).click();
@@ -247,6 +247,6 @@ test('shows the usage, changes the address with its code and deletes with the ty
   await expect(page.getByText('La dirección no coincide')).toBeVisible();
   await fill(page, 'Escribe tu dirección para confirmar', 'ana@example.com');
   await page.getByRole('button', { name: 'Borrar la cuenta' }).click();
-  await expect(page).toHaveURL(/\/es\/account\/sign-in$/);
+  await expect(page).toHaveURL(/\/es\/account\/sign-in\/$/);
   expect(await page.evaluate(() => localStorage.getItem('urlkit.account.session'))).toBeNull();
 });

@@ -113,11 +113,11 @@ async function confirm() {
     </div>
     <p v-if="state === 'saved'" role="status">
       {{ text('ui.history.save.saved') }}
-      <a :href="`/${lang}/account/history`">{{ text('ui.history.save.open') }}</a>
+      <a :href="`/${lang}/account/history/`">{{ text('ui.history.save.open') }}</a>
     </p>
     <p v-else-if="state === 'no-session'" role="status">
       {{ text('ui.history.save.signIn') }}
-      <a :href="`/${lang}/account/sign-in`" target="_blank" rel="noopener">{{
+      <a :href="`/${lang}/account/sign-in/`" target="_blank" rel="noopener">{{
         text('ui.history.save.signInLink')
       }}</a>
     </p>

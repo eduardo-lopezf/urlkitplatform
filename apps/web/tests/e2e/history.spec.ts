@@ -88,7 +88,7 @@ test('an empty history says how to save, and the page is accessible in es and en
 test('without a session it goes to the sign-in page', async ({ page }) => {
   await fakeHistory(page, []);
   await page.goto('/es/account/history');
-  await page.waitForURL(/\/es\/account\/sign-in$/);
+  await page.waitForURL(/\/es\/account\/sign-in\/$/);
 });
 
 /** One saved entry behind GET /v1/account/history/{id}, besides the list. */
@@ -159,12 +159,12 @@ test('«Volver a analizar» opens the tool with the input in the fragment, and t
   await withSession(page);
   await page.goto(`/es/account/history#e=${SECURITY_ENTRY.id}`);
   const again = page.getByRole('link', { name: 'Volver a analizar' });
-  await expect(again).toHaveAttribute('href', /^\/es\/security#u=/);
+  await expect(again).toHaveAttribute('href', /^\/es\/security\/#u=/);
   await page.getByRole('link', { name: 'Volver al historial' }).click();
   await expect(page.locator('.entries > li')).toHaveCount(1);
   await page.goto(`/es/account/history#e=${SECURITY_ENTRY.id}`);
   await again.click();
-  await expect(page).toHaveURL(/\/es\/security#u=/);
+  await expect(page).toHaveURL(/\/es\/security\/#u=/);
   await expect(page.getByLabel('URL').first()).toHaveValue(NETWORK_RESULTS.security.input);
   // Opening the tool does not run it, and the URL never went in a request path or query.
   for (const r of requests) expect(r.url()).not.toContain(encodeURIComponent('bit.example/x'));

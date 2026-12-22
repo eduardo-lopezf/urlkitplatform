@@ -162,7 +162,7 @@ test('the account pages send Authorization only to /v1/account, and set no cooki
     localStorage.setItem('urlkit.account.session', `uks_abcdefghjkmn_${'s'.repeat(43)}`),
   );
   await page.goto('/es/account');
-  await page.waitForURL(/\/es\/account\/sign-in$/);
+  await page.waitForURL(/\/es\/account\/sign-in\/$/);
   const sent = [];
   for (const r of requests)
     if (await r.headerValue('authorization')) sent.push(new URL(r.url()).pathname);

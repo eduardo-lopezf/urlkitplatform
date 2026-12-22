@@ -63,10 +63,10 @@ test('groups findings by severity, links each to its tool and never gives a verd
   ]);
   await expect(page.getByText('Pasa de https a http', { exact: false }).first()).toBeVisible();
   const detail = page.getByRole('link', { name: /Ver detalle en HTTP Headers/ });
-  await expect(detail).toHaveAttribute('href', /\/es\/headers#u=/);
+  await expect(detail).toHaveAttribute('href', /\/es\/headers\/#u=/);
   await expect(page.getByRole('link', { name: /Ver detalle en TLS/ })).toHaveAttribute(
     'href',
-    /\/es\/tls#u=/,
+    /\/es\/tls\/#u=/,
   );
   // A one-line summary of what was not checked comes before the findings (T088a), and links to
   // the full block, which sits right below the findings, always.
@@ -135,7 +135,7 @@ test('a listed link: the reputation finding links to URL Reputation, and reputat
   await expect(page.getByText('Esta URL aparece en la lista TweetFeed.')).toBeVisible();
   await expect(page.getByRole('link', { name: /Ver detalle en URL Reputation/ })).toHaveAttribute(
     'href',
-    /\/es\/reputation#u=/,
+    /\/es\/reputation\/#u=/,
   );
   const notChecked = page.locator('section[aria-labelledby="security-not-checked"]');
   await expect(notChecked).not.toContainText('reputación');

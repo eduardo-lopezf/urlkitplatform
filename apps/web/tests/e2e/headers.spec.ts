@@ -165,9 +165,9 @@ test('a TLS error is explained, and dark mode stays accessible', async ({ page }
   // Links only go to pages that exist.
   // The terms page exists only once the terms are in force (009 FR-073).
   const PAGES = new RegExp(
-    `^/es/(|check|clean|parse|inspect|diff|explain|headers|metadata|tls|dns|security|reputation|about|api|account${
+    `^/es/((check|clean|parse|inspect|diff|explain|headers|metadata|tls|dns|security|reputation|about|api|account${
       TERMS_EFFECTIVE === null ? '' : '|terms'
-    })(#.*)?$`,
+    })/)?(#.*)?$`,
   );
   for (const href of await page
     .locator('a[href^="/es/"]')

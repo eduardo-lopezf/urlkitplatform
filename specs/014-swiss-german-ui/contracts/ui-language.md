@@ -33,21 +33,22 @@ Se conserva el fragmento (`location.hash`), como hoy.
 ## Cabecera de cada página
 
 - `<html lang>` tiene el valor de `LOCALE[lang]`: `es`, `en` o `de-CH`.
-- Hay dos `<link rel="alternate" hreflang="…" href="…">`, uno por cada uno de los otros dos idiomas, a
-  la misma página.
+- Hay cuatro `<link rel="alternate" hreflang="…" href="…">` a la misma página: uno por idioma, el
+  propio incluido, y `x-default`, que va a la versión en inglés. Su `href` es absoluto y termina en
+  barra. *(Enmendado el 2026-12-21, 001/T115: eran dos, relativos y sin la propia página.)*
 
 ## Selector de idioma
 
 ```html
 <nav class="langs" aria-label="{ui.lang.label}">
-  <a href="/de/{page}" hreflang="de-CH" lang="de-CH" title="Schwiizerdütsch" data-keep-fragment
+  <a href="/de/{page}/" hreflang="de-CH" lang="de-CH" title="Schwiizerdütsch" data-keep-fragment
      [aria-current="page" si lang = de]>
     <img src="/flags/ch.svg" width="18" height="18" alt="Schwiizerdütsch">
   </a>
-  <a href="/en/{page}" hreflang="en" lang="en" title="English" data-keep-fragment …>
+  <a href="/en/{page}/" hreflang="en" lang="en" title="English" data-keep-fragment …>
     <img src="/flags/gb.svg" width="36" height="18" alt="English">
   </a>
-  <a href="/es/{page}" hreflang="es" lang="es" title="Español" data-keep-fragment …>
+  <a href="/es/{page}/" hreflang="es" lang="es" title="Español" data-keep-fragment …>
     <img src="/flags/mx.svg" width="32" height="18" alt="Español">
   </a>
 </nav>

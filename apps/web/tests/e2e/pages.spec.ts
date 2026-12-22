@@ -64,7 +64,7 @@ test('the terms of service and their footer link exist only once they are in for
     const response = await page.goto(`/${lang}/terms`);
     expect(response?.status(), lang).toBe(TERMS_EFFECTIVE === null ? 404 : 200);
     await page.goto(`/${lang}/`);
-    const link = page.locator(`footer a[href="/${lang}/terms"]`);
+    const link = page.locator(`footer a[href="/${lang}/terms/"]`);
     await expect(link).toHaveCount(TERMS_EFFECTIVE === null ? 0 : 1);
   }
 });

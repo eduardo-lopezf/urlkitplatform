@@ -350,6 +350,11 @@ botones; la URL se conserva; un enlace copiado reproduce la entrada en otra vent
 - [X] T113 Run the quickstart scenarios against production and record them in `specs/001-mvp-url-toolkit/validation/production-run.md`: those of `specs/001-mvp-url-toolkit/quickstart.md` and also scenarios 1–15 and the privacy checks of `specs/002-v2-network-analysis/quickstart.md`, since the v2 tools ship in the same API image and were only validated from a local machine, never from the VPS with egress-guard active. Also run `node apps/api/scripts/reference-check.ts --timing https://<API domain> --limit 10` and record the result in the SC-001 section of `specs/002-v2-network-analysis/validation/reference-sets.md` (002/T098a)
 - [X] T114 Publish the chosen providers and what their own logs contain in `docs/privacidad.md`, as that document promises
   Done 2026-12-18, with Hetzner's written answer on network flow data (7 days; 3 years with an abuse notice) in `validation/hetzner-question.md`. The table is no longer a draft; what Scaleway keeps of deleted accounts stays pending by the person's decision of 2026-12-17
+- [X] T115 Let search engines find the pages (FR-007a). Added on 2026-12-21, after two weeks of Cloudflare analytics: `/sitemap.xml` was requested and answered 404, there was no canonical link, the `hreflang` ones were relative and left out the page itself, and the internal links without the final slash cost a 308 each:
+  - `apps/web/src/pages/sitemap.xml.ts` and `robots.txt.ts`; `apps/web/src/lib/pages.ts` has the public pages and `pagePath`, the address with the final slash;
+  - `Base.astro` writes the canonical link and the four alternates (three languages and `x-default`, English like the root);
+  - the origin is the build variable `PUBLIC_SITE_URL` (T110a: no domain in the code). A Pages build without it fails instead of publishing `localhost`.
+  Covered by `apps/web/tests/e2e/seo.spec.ts`. `PUBLIC_SITE_URL` is set in the production environment of the Pages project since 2026-12-21 (`infrastructure/README.md`, "5. Web en Cloudflare Pages")
 
 ---
 

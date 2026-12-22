@@ -101,7 +101,7 @@ const reportProblem = ref<{ key: TextKey; params?: Record<string, number> } | nu
 const confirmingId = ref<string | null>(null);
 const confirmingAll = ref(false);
 
-const signInHref = `/${props.lang}/account/sign-in`;
+const signInHref = `/${props.lang}/account/sign-in/`;
 const toSignIn = () => window.location.assign(signInHref);
 const date = (iso: string) =>
   new Date(iso).toLocaleString(LOCALE[props.lang], { dateStyle: 'medium', timeStyle: 'short' });
@@ -289,7 +289,7 @@ onBeforeUnmount(() => {
 <template>
   <div class="uk-stack">
     <p v-if="!entry">
-      <a :href="`/${lang}/account`">{{ text('ui.history.back') }}</a>
+      <a :href="`/${lang}/account/`">{{ text('ui.history.back') }}</a>
     </p>
     <p v-else>
       <a href="#">{{ text('ui.history.backToList') }}</a>

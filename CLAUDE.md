@@ -42,7 +42,7 @@ Si no modificaste ningún fichero, dilo explícitamente.
 
 El MVP está **implementado y en validación**: las cinco herramientas, la API `/v1` y la web
 funcionan en local con todas las puertas de calidad en verde. En `specs/001-mvp-url-toolkit/tasks.md`
-hay 151 de 152 tareas marcadas (T108a–T108h, T093a–T093e y T055a, enlaces encubiertos de Brave y aviso de Google en
+hay 152 de 153 tareas marcadas (T108a–T108h, T093a–T093e y T055a, enlaces encubiertos de Brave y aviso de Google en
 Redirect Inspector y en la sonda de cadena de la v2, su etiqueta en la web, su aviso en Explain URL, el parámetro de destino de los envoltorios en Explain URL y el aviso de enlace encubierto en Smart Cleaner, se añadieron y cerraron el 2026-12-08 en local). Quedan abiertas T103 (prueba de usabilidad con personas; el
 protocolo está ensayado y se hace en una sesión conjunta con 002/T098b). **T114 está hecha**
 (2026-12-18): con la respuesta de Hetzner (datos de flujo de red, 7 días; 3 años si hubo aviso de
@@ -493,6 +493,9 @@ Despliegue, lo que no se deduce del código:
   rellenando preset `None`, comando de build y **directorio de salida**. Si en vez de eso se deja
   que Cloudflare detecte el proyecto, el build ejecuta `wrangler deploy` y falla en la raíz del
   monorepo. `apps/web/wrangler.jsonc` quedó de ese intento y **Pages no lo usa**.
+- `PUBLIC_SITE_URL` es variable del proyecto de Pages, como `PUBLIC_API_URL` (001/T115, 2026-12-21, **sin
+  publicar**): da el origen al sitemap y a las direcciones canónicas, y sin ella el build de Pages
+  falla. Todo enlace interno termina en barra (`pagePath`, `toolHref`): sin ella, Pages responde un 308.
 - `apps/web/src/pages/404.astro` existe porque sin `404.html` el alojamiento estático responde a
   cualquier ruta desconocida con el `index.html` de la raíz y estado 200 (T112a). Es trilingüe (014) y con
   `noindex` a propósito: la ruta que falla no dice el idioma. `apps/web/scripts/serve-dist.mjs`

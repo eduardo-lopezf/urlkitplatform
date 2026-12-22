@@ -16,7 +16,7 @@ export function readFragment<I>(
 }
 
 export function toolHref(lang: Lang, tool: ToolId, input?: unknown): string {
-  const path = `/${lang}/${tool}`;
+  const path = `/${lang}/${tool}/`; // the address the hosting serves (001/T115)
   if (input === undefined) return path;
   return `${path}#${getTool(tool).share.encode(input)}`;
 }

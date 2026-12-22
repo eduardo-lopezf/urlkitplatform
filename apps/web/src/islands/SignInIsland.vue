@@ -23,7 +23,7 @@ const challengeId = ref('');
 const busy = ref(false);
 const problem = ref<{ key: TextKey; params?: Record<string, number | string> } | null>(null);
 
-const accountHref = computed(() => `/${props.lang}/account`);
+const accountHref = computed(() => `/${props.lang}/account/`);
 
 onMounted(() => {
   const token = /^#t=([A-Za-z0-9_-]+)$/.exec(window.location.hash)?.[1];

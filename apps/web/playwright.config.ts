@@ -19,7 +19,11 @@ export default defineConfig({
     url: `${origin}/es/`,
     reuseExistingServer: false,
     timeout: 180_000,
-    env: { ASTRO_TELEMETRY_DISABLED: '1', PORT: String(port) },
+    env: {
+      ASTRO_TELEMETRY_DISABLED: '1',
+      PORT: String(port),
+      PUBLIC_SITE_URL: 'https://web.example',
+    },
   },
   projects: [
     { name: 'desktop', use: { ...devices['Desktop Chrome'], ...channel } },

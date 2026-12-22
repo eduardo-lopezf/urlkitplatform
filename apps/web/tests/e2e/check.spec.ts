@@ -123,7 +123,7 @@ test('a shortener: pending, the follow button with its warning, and Redirect Ins
     .getByRole('region', { name: 'Para saber más' })
     .getByRole('link', { name: 'Redirect Inspector' })
     .click();
-  await expect(page).toHaveURL(/\/es\/inspect#u=/);
+  await expect(page).toHaveURL(/\/es\/inspect\/#u=/);
   await expect(page.getByLabel('URL')).toHaveValue('https://bit.ly/abc');
   // FR-020 and FR-042: nothing is followed without its own click.
   expect(requests.filter((r) => /\/v1\/(inspect|check)/.test(r.url()))).toEqual([]);
@@ -209,7 +209,7 @@ test('two URLs recommend URL Diff without checking; following it opens both', as
   await paste(page, 'https://a.example/1 https://a.example/2');
   await expect(level(page)).toHaveCount(0);
   await page.getByRole('link', { name: 'Abrir URL Diff' }).click();
-  await expect(page).toHaveURL(/\/es\/diff#a=/);
+  await expect(page).toHaveURL(/\/es\/diff\/#a=/);
 });
 
 test('a text with three links offers them, and only the chosen one is checked', async ({
@@ -238,7 +238,7 @@ test('the recommendations open each tool with the link filled in', async ({ page
   await expect(recommendations.getByRole('link', { name: 'Smart Cleaner' })).toBeVisible();
   await expect(recommendations.getByRole('link', { name: 'Security Analysis' })).toBeVisible();
   await recommendations.getByRole('link', { name: 'Smart Cleaner' }).click();
-  await expect(page).toHaveURL(/\/es\/clean#u=/);
+  await expect(page).toHaveURL(/\/es\/clean\/#u=/);
 });
 
 test('a shared link shows the phase-1 result, also in English', async ({ page }) => {
@@ -595,7 +595,7 @@ test('phase 2: Smart Cleaner is offered only when the final address carries trac
     .getByRole('region', { name: 'Siguiente paso' })
     .getByRole('link', { name: 'Smart Cleaner' });
   const href = (await cleaner.getAttribute('href')) ?? '';
-  expect(href.split('#')[0]).toBe('/es/clean');
+  expect(href.split('#')[0]).toBe('/es/clean/');
   expect(new URLSearchParams(href.split('#')[1]).get('u')).toBe(final);
 });
 
@@ -616,7 +616,7 @@ test('phase 2: an arrived destination offers «Comprobar seguridad» with the fi
   };
   // FR-045: nothing to clean in the final address, so no Smart Cleaner.
   await expect(next.getByRole('link', { name: 'Smart Cleaner' })).toHaveCount(0);
-  expect(await target('Redirect Inspector')).toEqual(['/es/inspect', 'https://bit.ly/abc']);
+  expect(await target('Redirect Inspector')).toEqual(['/es/inspect/', 'https://bit.ly/abc']);
   // FR-036: «Comprobar seguridad» checks; nothing says the link is safe.
   await expect(next).not.toContainText(/\bsegur[oa]s?\b/i);
   // FR-045: a tool offered as a button is not repeated under «Para saber más».
@@ -624,7 +624,7 @@ test('phase 2: an arrived destination offers «Comprobar seguridad» with the fi
   await expect(more.getByRole('link', { name: 'Security Analysis' })).toHaveCount(0);
   await expect(more.getByRole('link', { name: 'Redirect Inspector' })).toHaveCount(0);
   await next.getByRole('link', { name: 'Comprobar seguridad' }).click();
-  await expect(page).toHaveURL(/\/es\/security#u=/);
+  await expect(page).toHaveURL(/\/es\/security\/#u=/);
   await expect(page.getByLabel('URL')).toHaveValue(final);
   // FR-042: Security Analysis does not run until the person asks.
   expect(requests.filter((r) => /\/v1\/security/.test(r.url()))).toEqual([]);

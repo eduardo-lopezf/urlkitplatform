@@ -36,7 +36,7 @@ test.describe('selector (US2)', () => {
         await page.goto(`/${from}/clean#u=${encodeURIComponent(INPUT)}`);
         await expect(page.getByLabel('URL').first()).toHaveValue(INPUT);
         await selector(page, from).getByRole('link', { name: LANG_NAMES[to] }).click();
-        await expect(page).toHaveURL(new RegExp(`/${to}/clean#u=`));
+        await expect(page).toHaveURL(new RegExp(`/${to}/clean/#u=`));
         await expect(page.getByLabel('URL').first()).toHaveValue(INPUT);
       });
     }
@@ -94,24 +94,6 @@ test.describe('no foreign text on /de/ (US1)', () => {
         return text;
       });
       expect(FOREIGN.filter((text) => body.includes(text))).toEqual([]);
-    });
-  }
-});
-
-test.describe('alternate links (US3)', () => {
-  for (const lang of LANGS) {
-    test(`/${lang}/clean declares the other two languages`, async ({ page }) => {
-      await page.goto(`/${lang}/clean`);
-      const links = page.locator('link[rel="alternate"]');
-      await expect(links).toHaveCount(2);
-      const found = await links.evaluateAll((els) =>
-        els.map((e) => [e.getAttribute('hreflang'), e.getAttribute('href')]),
-      );
-      const expected = LANGS.filter((l) => l !== lang).map((l) => [
-        l === 'de' ? 'de-CH' : l,
-        `/${l}/clean`,
-      ]);
-      expect(found.sort()).toEqual(expected.sort());
     });
   }
 });

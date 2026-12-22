@@ -81,7 +81,7 @@ test('switching language changes the text and keeps the URL', async ({ page }) =
   await page.goto(`/es/explain#u=${encodeURIComponent(url)}`);
   await expect(page.locator('.signals')).toContainText('El sitio real');
   await page.getByRole('link', { name: 'English' }).click();
-  await expect(page).toHaveURL(/\/en\/explain#u=/);
+  await expect(page).toHaveURL(/\/en\/explain\/#u=/);
   await expect(page.locator('.signals')).toContainText('The real site is ejemplo-malo.xyz');
 });
 

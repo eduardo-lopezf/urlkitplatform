@@ -212,7 +212,7 @@ test('without a session, «Confirmar» asks to sign in in another tab and keeps 
   await page.getByRole('button', { name: 'Confirmar' }).click();
   await expect(page.getByText('Entra en tu cuenta para guardar')).toBeVisible();
   const link = page.getByRole('link', { name: /Entrar/ });
-  await expect(link).toHaveAttribute('href', '/es/account/sign-in');
+  await expect(link).toHaveAttribute('href', '/es/account/sign-in/');
   await expect(link).toHaveAttribute('target', '_blank');
   await expect(page.locator('#clean-output')).toBeVisible();
   expect(saves).toHaveLength(0);

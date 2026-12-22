@@ -8,13 +8,13 @@ test('clean → explain → inspect using only "Enviar a"', async ({ page }) => 
     .getByRole('navigation', { name: 'Enviar a' })
     .getByRole('link', { name: 'Explain URL' })
     .click();
-  await expect(page).toHaveURL(/\/es\/explain#u=/);
+  await expect(page).toHaveURL(/\/es\/explain\/#u=/);
   await expect(page.getByLabel('URL')).toHaveValue('https://ejemplo.com/a');
   await page
     .getByRole('navigation', { name: 'Enviar a' })
     .getByRole('link', { name: 'Redirect Inspector' })
     .click();
-  await expect(page).toHaveURL(/\/es\/inspect#u=/);
+  await expect(page).toHaveURL(/\/es\/inspect\/#u=/);
   await expect(page.getByLabel('URL')).toHaveValue('https://ejemplo.com/a');
 });
 
@@ -168,21 +168,21 @@ test('headers → TLS → DNS → Security Analysis using only "Enviar a"', asyn
   await fill(page, 'URL', 'https://shop.example/');
   await page.getByRole('button', { name: 'Analizar' }).click();
   await sendTo('TLS').click();
-  await expect(page).toHaveURL(/\/es\/tls#u=/);
+  await expect(page).toHaveURL(/\/es\/tls\/#u=/);
   await expect(page.getByLabel('Sitio')).toHaveValue('https://shop.example/');
   await page.waitForTimeout(300);
   expect(calls.tls).toBe(0);
 
   await page.getByRole('button', { name: 'Analizar' }).click();
   await sendTo('DNS').click();
-  await expect(page).toHaveURL(/\/es\/dns#u=/);
+  await expect(page).toHaveURL(/\/es\/dns\/#u=/);
   await expect(page.getByLabel('Dominio')).toHaveValue('https://shop.example/');
   await page.waitForTimeout(300);
   expect(calls.dns).toBe(0);
 
   await page.getByRole('button', { name: 'Consultar' }).click();
   await sendTo('Security Analysis').click();
-  await expect(page).toHaveURL(/\/es\/security#u=/);
+  await expect(page).toHaveURL(/\/es\/security\/#u=/);
   await expect(page.getByLabel('URL')).toHaveValue('https://shop.example/');
   await page.waitForTimeout(300);
   expect(calls.security).toBe(0);
@@ -218,7 +218,7 @@ test('URL Reputation sends what was checked to the tools of its sendTo, without 
   for (const name of ['Redirect Inspector', 'Security Analysis', 'Explain URL', 'HTTP Headers'])
     await expect(nav.getByRole('link', { name, exact: true })).toBeVisible();
   await nav.getByRole('link', { name: 'Redirect Inspector', exact: true }).click();
-  await expect(page).toHaveURL(/\/es\/inspect#u=/);
+  await expect(page).toHaveURL(/\/es\/inspect\/#u=/);
   await expect(page.getByLabel('URL')).toHaveValue('https://shop.example/');
   await page.waitForTimeout(300);
   expect(calls.inspect ?? 0).toBe(0);

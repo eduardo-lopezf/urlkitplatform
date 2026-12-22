@@ -91,7 +91,7 @@ function explain(
 
 const day = (iso: string) => new Date(iso).toLocaleDateString(LOCALE[props.lang]);
 
-const signInHref = `/${props.lang}/account/sign-in`;
+const signInHref = `/${props.lang}/account/sign-in/`;
 const toSignIn = () => window.location.assign(signInHref);
 
 /** The tools of a bucket, as the API page names them; batches and reports (008) have their own text. */
@@ -396,7 +396,7 @@ onBeforeUnmount(() => stop?.());
           </p>
           <p class="uk-muted">{{ text('ui.account.billing.buyNote') }}</p>
           <p v-if="TERMS_EFFECTIVE !== null">
-            <a :href="`/${props.lang}/terms`">{{ text('ui.account.billing.terms') }}</a>
+            <a :href="`/${props.lang}/terms/`">{{ text('ui.account.billing.terms') }}</a>
           </p>
           <p v-if="!billing.organizationActive">{{ text('ui.account.billing.inactive') }}</p>
           <p v-else>
@@ -418,7 +418,7 @@ onBeforeUnmount(() => stop?.());
       <section class="uk-card uk-stack" aria-labelledby="account-history">
         <h2 id="account-history" class="uk-label">{{ text('ui.history.link') }}</h2>
         <p>
-          <a :href="`/${lang}/account/history`">{{
+          <a :href="`/${lang}/account/history/`">{{
             history ? text('ui.history.link.count', history) : text('ui.history.title')
           }}</a>
         </p>
@@ -428,7 +428,7 @@ onBeforeUnmount(() => stop?.());
         <h2 id="account-keys" class="uk-label">{{ text('ui.account.keys') }}</h2>
         <p class="uk-muted">
           {{ text('ui.account.keys.howto') }}
-          <a :href="`/${props.lang}/api`">{{ text('ui.account.keys.docs') }}</a>
+          <a :href="`/${props.lang}/api/`">{{ text('ui.account.keys.docs') }}</a>
         </p>
         <div v-if="fresh" class="notice uk-stack" role="status">
           <p>{{ text('ui.account.keys.new') }}</p>

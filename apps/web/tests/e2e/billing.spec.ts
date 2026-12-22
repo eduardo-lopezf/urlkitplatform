@@ -97,7 +97,7 @@ test('the offer links to the terms of service only once they are in force (FR-07
   await expect(plan(page)).toContainText('29,00 US$');
   const link = plan(page).getByRole('link', { name: 'Condiciones del servicio del plan de pago' });
   if (TERMS_EFFECTIVE === null) await expect(link).toHaveCount(0);
-  else await expect(link).toHaveAttribute('href', '/es/terms');
+  else await expect(link).toHaveAttribute('href', '/es/terms/');
 });
 
 test('shows the price in English, and works at 320 px', async ({ page }) => {

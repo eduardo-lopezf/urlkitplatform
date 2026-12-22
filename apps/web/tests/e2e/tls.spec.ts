@@ -81,7 +81,7 @@ test('"Enviar a" carries the input to HTTP Headers (and DNS once published)', as
   await fill(page, 'Sitio', 'example.com');
   await page.getByRole('button', { name: 'Analizar' }).click();
   const headers = page.getByRole('link', { name: 'HTTP Headers' }).last();
-  await expect(headers).toHaveAttribute('href', /\/es\/headers#u=https%3A%2F%2Fexample\.com/);
+  await expect(headers).toHaveAttribute('href', /\/es\/headers\/#u=https%3A%2F%2Fexample\.com/);
 });
 
 test('HTTP Headers offers TLS when the certificate is not valid (002/T053)', async ({ page }) => {
@@ -109,7 +109,7 @@ test('HTTP Headers offers TLS when the certificate is not valid (002/T053)', asy
   await page.getByRole('button', { name: 'Analizar' }).click();
   await expect(page.getByRole('link', { name: 'Revisar el certificado en TLS' })).toHaveAttribute(
     'href',
-    /\/es\/tls#u=/,
+    /\/es\/tls\/#u=/,
   );
 });
 
